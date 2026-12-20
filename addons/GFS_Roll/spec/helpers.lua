@@ -50,8 +50,21 @@ M.FrameMethods = {
   SetVertexColor = function(self, r, g, b) self._color = { r, g, b } end,
   GetFrameLevel = function(self) return self._level or 1 end,
   SetSize = function(self, w, h) self._width, self._height = w, h end,
-  CreateFontString = function() return newFrame() end,
-  CreateTexture = function() return newFrame() end,
+  -- font strings and textures are listed on their parent in creation order, so a test can read the page
+  CreateFontString = function(self, _, _, template)
+    local fs = newFrame()
+    fs._template = template
+    self._fontStrings = self._fontStrings or {}
+    table.insert(self._fontStrings, fs)
+    return fs
+  end,
+  CreateTexture = function(self)
+    local t = newFrame()
+    self._textures = self._textures or {}
+    table.insert(self._textures, t)
+    return t
+  end,
+  SetRotation = function(self, r) self._rotation = r end,
   GetSize = function(self) return self._width or nil, self._height or nil end,
   GetLeft = function() return 100 end,
   GetTop = function() return 300 end,
@@ -120,6 +133,7 @@ function M.load(opts)
       table.insert(frame._setPointHooks, fn)
     end,
     GameTooltip = newFrame("GameTooltip"),
+    C_AddOns = { GetAddOnMetadata = function(_, key) return key == "Version" and "9.9.9" or nil end },
     SettingsPanel = opts.settingsPanel and newFrame("SettingsPanel") or nil,
     UISpecialFrames = {},
     Settings = opts.noSettings and {} or {
