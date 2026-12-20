@@ -1,0 +1,28 @@
+## Interface: 16001
+## Title: GFS Map
+## Notes: Shows every boat, zeppelin, skycutter and portal on the maps and the minimap, with where each one goes. /gfsmap
+## Notes-frFR: Affiche les bateaux, zeppelins, navires volants et portails sur les cartes et la minicarte, avec leurs destinations. /gfsmap
+## Category: Garzak's Forever Suite
+## Version: 1.0.0
+## Author: Garzak
+## X-License: MIT
+## IconTexture: Interface\Minimap\Tracking\FlightMaster
+## AddonCompartmentFunc: GFS_Map_OnAddonCompartmentClick
+## SavedVariables: GFS_MapDB
+## SavedVariablesPerCharacter: GFS_MapCharDB
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\HereBeDragons\HereBeDragons-2.0.lua
+Libs\HereBeDragons\HereBeDragons-Pins-2.0.lua
+
+Locales.lua
+Util.lua
+Layers.lua
+
+Data\Transports.lua
+Layers\Transports.lua
+
+Pins.lua
+Options.lua
+Core.lua

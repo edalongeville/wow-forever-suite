@@ -1,0 +1,92 @@
+-- Strings shown in game. English is the base; French overrides it on a French client.
+-- Place names are not here: they come from the game (C_Map.GetAreaInfo), in the client's language.
+local _, ns = ...
+
+local L = setmetatable({}, { __index = function(_, k) return k end })
+ns.L = L
+
+local base = {
+  ["Boat to %s"] = "Boat to %s",
+  ["Zeppelin to %s"] = "Zeppelin to %s",
+  ["Skycutter to %s"] = "Skycutter to %s",
+  ["Portal to %s"] = "Portal to %s",
+  ["%s zeppelin tower"] = "%s zeppelin tower",
+  ["Then: %s"] = "Then: %s",
+  ["Skyborne only"] = "Skyborne only",
+  ["Boats"] = "Boats",
+  ["Zeppelins"] = "Zeppelins",
+  ["Skycutters"] = "Skycutters",
+  ["Portals"] = "Portals",
+  ["%s: %s."] = "%s: %s.",
+  ["Transports"] = "Transports",
+  ["Skyborne routes on every character"] = "Skyborne routes on every character",
+  ["Settings reset."] = "Settings reset.",
+  ["on"] = "on",
+  ["off"] = "off",
+  ["Neutral"] = "Neutral",
+  ["Map markers"] = "Map markers",
+  ["Markers size"] = "Markers size",
+  ["Markers opacity"] = "Markers opacity",
+  ["Factions shown (this character)"] = "Factions shown (this character)",
+  ["Show on continent maps"] = "Show on continent maps",
+  ["Show on regional maps"] = "Show on regional maps",
+  ["Minimap"] = "Minimap",
+  ["Markers on the minimap"] = "Markers on the minimap",
+  ["Minimap markers size"] = "Minimap markers size",
+  ["Minimap markers opacity"] = "Minimap markers opacity",
+  ["OPTIONS_INTRO"] = "Boats, zeppelins, skycutters and portals on your maps, with where each one goes.",
+  ["The settings page is not available."] = "The settings page is not available.",
+  ["The settings page can't open during combat."] = "The settings page can't open during combat.",
+  ["HELP"] = "/gfsmap: settings. /gfsmap <layer>: show or hide a layer (%s). /gfsmap transports: more options. "
+    .. "/gfsmap reset: default settings.",
+  ["TRANSPORTS_HELP"] = "/gfsmap transports: show or hide. /gfsmap transports skyborne: Skyborne routes on every "
+    .. "character. /gfsmap transports boat|zeppelin|skycutter|portal: show or hide a kind.",
+}
+
+local frFR = {
+  ["Boat to %s"] = "Bateau vers %s",
+  ["Zeppelin to %s"] = "Zeppelin vers %s",
+  ["Skycutter to %s"] = "Navire volant vers %s",
+  ["Portal to %s"] = "Portail vers %s",
+  ["%s zeppelin tower"] = "Tour des zeppelins de %s",
+  ["Then: %s"] = "Escale suivante : %s",
+  ["Skyborne only"] = "Éolides uniquement",
+  ["Boats"] = "Bateaux",
+  ["Zeppelins"] = "Zeppelins",
+  ["Skycutters"] = "Navires volants",
+  ["Portals"] = "Portails",
+  ["%s: %s."] = "%s : %s.",
+  ["Transports"] = "Transports",
+  ["Skyborne routes on every character"] = "Liaisons éolides sur tous les personnages",
+  ["Settings reset."] = "Réglages réinitialisés.",
+  ["on"] = "activé",
+  ["off"] = "désactivé",
+  ["Neutral"] = "Neutre",
+  ["Map markers"] = "Marqueurs sur la carte",
+  ["Markers size"] = "Taille des marqueurs",
+  ["Markers opacity"] = "Opacité des marqueurs",
+  ["Factions shown (this character)"] = "Factions affichées (ce personnage)",
+  ["Show on continent maps"] = "Afficher sur les cartes des continents",
+  ["Show on regional maps"] = "Afficher sur les cartes des régions",
+  ["Minimap"] = "Minicarte",
+  ["Markers on the minimap"] = "Marqueurs sur la minicarte",
+  ["Minimap markers size"] = "Taille des marqueurs de la minicarte",
+  ["Minimap markers opacity"] = "Opacité des marqueurs de la minicarte",
+  ["OPTIONS_INTRO"] = "Les bateaux, zeppelins, navires volants et portails sur vos cartes, avec leurs destinations.",
+  ["The settings page is not available."] = "La page de réglages n'est pas disponible.",
+  ["The settings page can't open during combat."] = "La page de réglages ne peut pas s'ouvrir en combat.",
+  ["HELP"] = "/gfsmap : réglages. /gfsmap <calque> : afficher ou masquer un calque (%s). /gfsmap transports : plus "
+    .. "d'options. /gfsmap reset : réglages par défaut.",
+  ["TRANSPORTS_HELP"] = "/gfsmap transports : afficher ou masquer. /gfsmap transports skyborne : liaisons éolides sur "
+    .. "tous les personnages. /gfsmap transports boat|zeppelin|skycutter|portal : afficher ou masquer un type.",
+}
+
+ns.Locales = { enUS = base, frFR = frFR }
+
+function ns.SetLocale(locale)
+  for k in pairs(L) do L[k] = nil end
+  for k, v in pairs(base) do L[k] = v end
+  for k, v in pairs(ns.Locales[locale] or {}) do L[k] = v end
+end
+
+ns.SetLocale(GetLocale and GetLocale() or "enUS")

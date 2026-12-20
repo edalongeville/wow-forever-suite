@@ -1,0 +1,108 @@
+# GFS Map: specification
+
+A World of Warcraft: Forever addon (Interface 16001), part of Garzak's Forever Suite ([charter](../../CHARTER.md)).
+
+## Purpose
+
+Points of interest on the world map, the continent maps and the minimap, grouped in **layers**. The first layer is transports: every boat, zeppelin, skycutter and portal stop of WoW: Forever (not the Deeprun Tram), and where each one goes. Planned layers: flight masters, mount vendors, recipe vendors.
+
+No timetable, no timer, no live position of the transports: only where the stops are and their destinations.
+
+## Layers
+
+A layer is one kind of point (transports, flight masters…). Every layer has the same base behaviour, described here; each layer's own rules are in its section below.
+
+### Icons
+
+- One icon per point: the game's compass ring in the faction's colour, its inside a disc in the faction's colour (blue Alliance, red Horde, yellow both factions). When the layer gives art for the point, the disc is darker (35% brightness) and the art sits on it, 40% of the icon, so a band of the darker disc separates it from the ring.
+- Size and opacity from the settings: on the maps 28 pixels and 75% by default, on the minimap 30 pixels and 75%.
+- On the world map frame, shown on the point's own map and every map above it, by kind of map shown: regional maps (zones, cities, dungeons; on by default) and continent maps (on). Never on the world map of Azeroth. The kind is checked again each time the map shown changes.
+- On the minimap (on by default), in the point's zone and its parent zone. Icons out of the minimap's range are not shown (no floating on the edge).
+
+### Overlapping icons
+
+Icons of one layer that would overlap where they are drawn show as one icon. On the world map this is measured on screen at the current zoom: zoomed out, Auberdine's three docks are one icon; zoomed in far enough for their icons to sit apart (more than 1.1 icon widths between centres), they are three again. The grouping is worked out again when the map shown, its zoom or its size changes. On the minimap, it is measured in yards against what an icon covers at the minimap's zoom, worked out again when the minimap zooms. When the map can't be measured (it was never opened), every point keeps its own icon until it is.
+
+Each point joins the first group whose first point it overlaps, in data order. A merged icon sits at its first point, coloured for both factions when its points are not all of one faction. Its tooltip lists every point's lines: the title once when they all have the same title, each title before its lines otherwise. When the game gives no position for a point, it overlaps points of the same zone map less than 3% away.
+
+### Who sees what
+
+- A disabled layer shows nothing.
+- Only the factions ticked for this character: by default its own faction and neutral (all three for a character with no faction). The choice is saved per character.
+- Then the layer's own filters.
+
+### Tooltip
+
+Short on purpose: the layer's title for the point, then the layer's own lines (for a merged icon, see above). No faction line (the icon's colour says it), no zone or coordinates, no click action.
+
+### Settings
+
+Set on one page of the game's Settings panel (Options → AddOns → GFS Map), opened by `/gfsmap` and by the game's add-on menu by the minimap (the `.toc`'s `AddonCompartmentFunc`). The page shows the addon's version, then:
+
+| Setting | Default | Saved |
+| --- | --- | --- |
+| Markers size | 28 px (12–48) | account |
+| Markers opacity | 75% (10–100%, steps of 5) | account |
+| Show on continent maps | on | account |
+| Show on regional maps | on | account |
+| Factions shown: Alliance, Horde, Neutral | the character's faction and neutral | character |
+| Markers on the minimap | on | account |
+| Minimap markers size | 30 px (12–48) | account |
+| Minimap markers opacity | 75% | account |
+
+Every change shows on the maps at once.
+
+Saved as `GFS_MapDB.settings` = `{ map = { size, alpha, continent, zone }, minimap = { enabled, size, alpha }, layers = { [layer id] = { enabled, <layer's own> } } }` and `GFS_MapCharDB.factions` = `{ A, H, N }`. Missing, invalid or out-of-range values are replaced by their defaults at login; settings from the test builds (`scale`, `map.world`, per-layer `minimap`, `continent`, `otherFaction`) are dropped. Settings of a layer that no longer exists are kept, unused.
+
+### Commands
+
+| Command | |
+| --- | --- |
+| `/gfsmap` | the settings page |
+| `/gfsmap <layer>` | that layer on or off |
+| `/gfsmap <layer> <word>` | the layer's own commands; an unknown word prints the layer's help |
+| `/gfsmap reset` | default settings, the account's and this character's |
+| `/gfsmap <anything else>` | help, listing the layers |
+
+## Layer: transports
+
+Id `transports`. Points: `Data/Transports.lua`.
+
+- One point per stop. A stop with several routes leaving from the same spot (a zeppelin tower) is one point listing every destination.
+- Art: a white drawing per kind (boat: anchor; zeppelin: blimp with a propeller; skycutter: boat on a cloud; portal: four-armed spiral), drawn for this addon (`Media/<kind>.tga`, made by `tools/icons/make_icons.py`, candidates in `tools/icons/`).
+- Own filters: each kind (boat, zeppelin, skycutter, portal) can be hidden. Skyborne-only stops (the Skyborne portal in the Violet Citadel) show only on Skyborne characters, or on every character when `skyborneAll` is on.
+- Title: the place, from the game (`C_Map.GetAreaInfo`), so in the client's language; "X zeppelin tower" for a tower.
+- Own tooltip lines: "Skyborne only" when it applies; one line per destination ("Boat to <place>", the destination's zone on the right); for the circuit boat (Auberdine, Menethil Harbor, Southshore) "Then: <the stop after>".
+- Own settings: `skyborneAll` (off), `kinds` (all on).
+- Own commands: `/gfsmap transports skyborne`, `/gfsmap transports boat|zeppelin|skycutter|portal`.
+
+### Data
+
+Each stop: zone map ID, position in percent, kind, faction, the place's AreaTable ID with an English fallback name, the destinations. Positions of the routes the original game had agree between independent public sources and the game's own transport paths; routes new in WoW: Forever (`new = true`, not shown in game: it only marks the positions to check) are checked in game, and a PR changing one says how.
+
+To check in game: stand on the dock and compare with `/run local m=C_Map.GetBestMapForUnit("player") local p=C_Map.GetPlayerMapPosition(m,"player") print(m, p.x*100, p.y*100)`.
+
+## Adding a layer
+
+1. `Data/<Name>.lua`: the points in `ns.DATA.<id>`. Every point has `map`, `x`, `y` (percent) and `side`. Our own data only (see `CLAUDE.md`), or read from the game at run time.
+2. `Layers/<Name>.lua`: the layer table (see the comment at the top of `Layers.lua`), then `ns.RegisterLayer(layer)`.
+3. Both files in `GFS_Map.toc`, data before layer, before `Pins.lua`.
+4. Its label (and help, if it has commands) in `Locales.lua`, English and French.
+5. Specs in `spec/<name>_spec.lua`, and a section in this file.
+
+## Implementation notes
+
+| File | Job |
+| --- | --- |
+| `Locales.lua` | English and French strings |
+| `Util.lua` | `ns.Try` (calls a game function that may be blocked), `ns.Print` |
+| `Layers.lua` | the layer registry, shared visibility rules, grouping overlapping points, the tooltip, place and map names (no frames: tested in `spec/`) |
+| `Data/<Name>.lua` | a layer's points |
+| `Layers/<Name>.lua` | a layer's own filters, art, title, tooltip lines, settings and commands |
+| `Pins.lua` | the icon frames, measuring overlaps on the world map and minimap, HereBeDragons-Pins placement, tooltip display |
+| `Options.lua` | the settings page |
+| `Core.lua` | settings, the player's faction and race, events, `/gfsmap`, the add-on menu entry |
+| `Media/` | `disc.tga`, the white disc tinted in the faction's colour (`tools/make_disc.py`); `<kind>.tga`, the transport drawings (`tools/icons/make_icons.py`); 64×64 TGA |
+| `Libs/` | LibStub, CallbackHandler-1.0, HereBeDragons-2.0 and -Pins-2.0, vendored (see `Libs/README.md`) |
+
+Standalone: no other addon needed.
