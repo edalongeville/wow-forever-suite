@@ -95,17 +95,17 @@ end
 
 -- Size factors of the chevron and of the name text: 1 (default) to 3, except the chevron sizes
 -- (chevsize, and hostilechevsize / partyquestchevsize for the single chevron of the hostiles),
--- which go up to 5.
+-- which go up to 5, and the health bars (barsize, otherbarsize), which go from 0.5 to 1.5.
 Core.MIN_FACTOR = 1
 -- The outline thicknesses (memberoutlinesize, friendoutlinesize, guildoutlinesize, hostileoutlinesize,
 -- partyquestoutlinesize) start at 0: no outline. npciconalpha is the service NPC icon's opacity: 0.1 (faint,
 -- never invisible) to 1 (opaque); default 0.8.
 Core.MIN_FACTORS = { memberoutlinesize = 0, friendoutlinesize = 0, guildoutlinesize = 0, hostileoutlinesize = 0,
-  partyquestoutlinesize = 0, npciconalpha = 0.1 }
+  partyquestoutlinesize = 0, npciconalpha = 0.1, barsize = 0.5, otherbarsize = 0.5 }
 Core.DEFAULT_MAX_FACTOR = 3
 Core.MAX_FACTORS = { chevsize = 5, hostilechevsize = 5, friendchevsize = 5, guildchevsize = 5,
   memberoutlinesize = 5, friendoutlinesize = 5, guildoutlinesize = 5, hostileoutlinesize = 5, npciconsize = 15,
-  partyquestchevsize = 5, partyquestoutlinesize = 5, npciconalpha = 1 }
+  partyquestchevsize = 5, partyquestoutlinesize = 5, npciconalpha = 1, barsize = 1.5, otherbarsize = 1.5 }
 Core.DEFAULT_FACTOR = 1
 -- DEFAULT_FACTORS are the defaults of the kinds that do not start at DEFAULT_FACTOR (1, which
 -- also stays the "no scaling" value the plates compare against). The hostiles start where the

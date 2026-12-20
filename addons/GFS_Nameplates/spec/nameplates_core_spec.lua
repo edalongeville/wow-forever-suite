@@ -75,6 +75,12 @@ describe("GFS Nameplates Core", function()
       assert.are.equal(5, Core.MaxFactor("chevsize"))
       assert.are.equal(3, Core.MaxFactor("textsize"))
       assert.are.equal(3, Core.MaxFactor(nil))
+      -- the health bars shrink as well as grow: 0.5 to 1.5, 1 still the default
+      for _, kind in ipairs({ "barsize", "otherbarsize" }) do
+        assert.are.equal(0.5, Core.MinFactor(kind))
+        assert.are.equal(1.5, Core.MaxFactor(kind))
+        assert.are.equal(1, Core.DefaultFactor(kind))
+      end
       assert.is_true(Core.ValidFactor(5, "chevsize"))
       assert.is_false(Core.ValidFactor(5.05, "chevsize"))
       assert.is_false(Core.ValidFactor(4, "textsize"))
@@ -391,9 +397,10 @@ describe("GFS Nameplates Core", function()
       assert.are.equal(1.5, db.othersize)
       for _, key in ipairs({ "barsize", "otherbarsize" }) do
         assert.are.equal(1, Core.InitDB(nil)[key])
-        assert.are.equal(2.5, Core.InitDB({ [key] = 2.5 })[key])
+        assert.are.equal(1.25, Core.InitDB({ [key] = 1.25 })[key])
+        assert.are.equal(0.5, Core.InitDB({ [key] = 0.5 })[key])
       end
-      for _, bad in ipairs({ 0.5, 5.5, "2", 0 / 0, 1 / 0, true, {} }) do
+      for _, bad in ipairs({ 0.4, 5.5, "2", 0 / 0, 1 / 0, true, {} }) do
         db = Core.InitDB({ chevsize = bad, textsize = bad, othersize = bad, barsize = bad, buffsize = bad,
           otherbarsize = bad })
         assert.are.equal(3, db.chevsize)

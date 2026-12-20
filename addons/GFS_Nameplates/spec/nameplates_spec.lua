@@ -1371,7 +1371,7 @@ describe("GFS Nameplates", function()
     end
 
     it("widens the health bar about its centre from Blizzard's layout, then lays it out back", function()
-      local env = load({ saved = { barsize = 2, otherbarsize = 1.5 }, overrides = layout() })
+      local env = load({ saved = { barsize = 1.5, otherbarsize = 1.25 }, overrides = layout() })
       local plate = newTreePlate("nameplate2")
       local uf = plate.UnitFrame
       local cast = newPart("Frame", uf)
@@ -1379,22 +1379,22 @@ describe("GFS Nameplates", function()
       local bar = uf.HealthBarsContainer
       local blizzard = { { "BOTTOMLEFT", cast, "TOPLEFT", 0, 2 }, { "BOTTOMRIGHT", cast, "TOPRIGHT", 0, 2 } }
 
-      -- A friendly outside the group first (otherbarsize 1.5): 65 more, 32.5 per side.
+      -- A friendly outside the group first (otherbarsize 1.25): 32.5 more, 16.25 per side.
       friend(env, plate)
+      assert.are.equal(1.25, bar.scale)
+      assert.are.same({ { "BOTTOMLEFT", cast, "TOPLEFT", -16.25 / 1.25, 2 / 1.25 },
+        { "BOTTOMRIGHT", cast, "TOPRIGHT", 16.25 / 1.25, 2 / 1.25 } }, bar.points)
+      -- Then a member (barsize 1.5): 65 more, 32.5 per side (in the bar's own units, 1.5 times larger).
+      env.world.party.nameplate2 = true
+      env.fire("GROUP_ROSTER_UPDATE")
       assert.are.equal(1.5, bar.scale)
       assert.are.same({ { "BOTTOMLEFT", cast, "TOPLEFT", -32.5 / 1.5, 2 / 1.5 },
         { "BOTTOMRIGHT", cast, "TOPRIGHT", 32.5 / 1.5, 2 / 1.5 } }, bar.points)
-      -- Then a member (barsize 2): 130 more, 65 per side (32.5 in the doubled bar's units).
-      env.world.party.nameplate2 = true
-      env.fire("GROUP_ROSTER_UPDATE")
-      assert.are.equal(2, bar.scale)
-      assert.are.same({ { "BOTTOMLEFT", cast, "TOPLEFT", -32.5, 1 }, { "BOTTOMRIGHT", cast, "TOPRIGHT", 32.5, 1 } },
-        bar.points)
 
       env.slash("barsize 1")
       assert.are.equal(1, bar.scale)
       assert.are.same(blizzard, bar.points)
-      env.slash("barsize 2")
+      env.slash("barsize 1.5")
       env.fire("NAME_PLATE_UNIT_REMOVED", "nameplate2")
       assert.are.equal(1, bar.scale)
       assert.are.same(blizzard, bar.points)
@@ -1487,12 +1487,12 @@ describe("GFS Nameplates", function()
     end)
 
     it("only scales the bar when Blizzard's layout is unknown, and says so once", function()
-      local env = load({ saved = { barsize = 2 } })
+      local env = load({ saved = { barsize = 1.5 } })
       local plate = newTreePlate("nameplate2")
       local bar = plate.UnitFrame.HealthBarsContainer
       env.world.party.nameplate2 = true
       friend(env, plate)
-      assert.are.equal(2, bar.scale)
+      assert.are.equal(1.5, bar.scale)
       assert.are.same({}, bar.points)
       assert.is_true(printedContains(env, "health bar size changes the height only"))
     end)
@@ -1510,8 +1510,8 @@ describe("GFS Nameplates", function()
       env.fire("GROUP_ROSTER_UPDATE")
       assert.are.equal(1.5, uf.HealthBarsContainer.scale)
       assert.are.near(1.6, uf.AurasFrame.scale, 1e-9)
-      env.slash("barsize 3")
-      assert.are.equal(3, uf.HealthBarsContainer.scale)
+      env.slash("barsize 0.75")
+      assert.are.equal(0.75, uf.HealthBarsContainer.scale)
       env.slash("buffsize 1")
       assert.are.near(0.8, uf.AurasFrame.scale, 1e-9)
       env.slash("buffsize 2")
@@ -1530,19 +1530,19 @@ describe("GFS Nameplates", function()
       env.world.target = nil
       env.world.party.nameplate2 = true
       env.fire("PLAYER_TARGET_CHANGED")
-      assert.are.equal(3, uf.HealthBarsContainer.scale)
+      assert.are.equal(0.75, uf.HealthBarsContainer.scale)
       env.fire("NAME_PLATE_UNIT_REMOVED", "nameplate2")
       assert.are.equal(1, uf.HealthBarsContainer.scale)
       assert.are.near(0.8, uf.AurasFrame.scale, 1e-9)
       env.fire("NAME_PLATE_UNIT_ADDED", "nameplate2")
-      assert.are.equal(3, uf.HealthBarsContainer.scale)
+      assert.are.equal(0.75, uf.HealthBarsContainer.scale)
       env.slash("off")
       assert.are.equal(1, uf.HealthBarsContainer.scale)
       assert.are.near(0.8, uf.AurasFrame.scale, 1e-9)
 
       env.slash("on")
       env.slash("")
-      assert.is_true(printedContains(env, "barsize 3, buffsize 2"))
+      assert.is_true(printedContains(env, "barsize 0.75, buffsize 2"))
       assert.is_true(printedContains(env, "otherbarsize 1.25"))
       env.slash("otherbarsize 4")
       assert.is_true(printedContains(env, "invalid otherbarsize"))
@@ -2055,15 +2055,15 @@ describe("GFS Nameplates", function()
     end)
 
     it("sizes a friend's full plate with friendsize and otherbarsize (compact off), not the member sizes", function()
-      local env = load({ saved = { compact = false, friendsize = 2, othersize = 3, otherbarsize = 2, textsize = 3,
-        barsize = 2 } })
+      local env = load({ saved = { compact = false, friendsize = 2, othersize = 3, otherbarsize = 1.5, textsize = 3,
+        barsize = 1.5 } })
       local plate = newTreePlate("nameplate2")
       friend(env, plate)
       assert.are.same({}, alphas(plate))
       looksFriend(env, plate, "#3FA7FF", true)
       local _, holder = env.label(plate)
       assert.are.equal(2, holder.scale)
-      assert.are.equal(2, plate.UnitFrame.HealthBarsContainer.scale)
+      assert.are.equal(1.5, plate.UnitFrame.HealthBarsContainer.scale)
 
       -- Off gives the original bar scale back.
       env.slash("off")
@@ -2071,7 +2071,7 @@ describe("GFS Nameplates", function()
     end)
 
     it("keeps a friend's full plate at size 1 with the default othersize and otherbarsize", function()
-      local env = load({ saved = { compact = false, textsize = 3, barsize = 2 } })
+      local env = load({ saved = { compact = false, textsize = 3, barsize = 1.5 } })
       local plate = newTreePlate("nameplate2")
       friend(env, plate)
       local _, holder = env.label(plate)
@@ -2101,14 +2101,14 @@ describe("GFS Nameplates", function()
     end)
 
     it("gives a group member the member look, and Blizzard's colour back when no longer marked", function()
-      local env = load({ saved = { barsize = 2 } })
+      local env = load({ saved = { barsize = 1.5 } })
       local plate = newTreePlate("nameplate2")
       friend(env, plate)
       env.world.party.nameplate2 = true
       env.fire("GROUP_ROSTER_UPDATE")
       assert.are.same({ 1, 1, 1 }, alphas(plate))
       looksFriend(env, plate, "#FF4FD8", true)
-      assert.are.equal(2, plate.UnitFrame.HealthBarsContainer.scale)
+      assert.are.equal(1.5, plate.UnitFrame.HealthBarsContainer.scale)
       -- Blizzard's update hook (no colour restore) on the way back keeps Blizzard's colour known.
       env.world.party.nameplate2 = nil
       env.hooks.CompactUnitFrame_UpdateName(plate.UnitFrame)
@@ -2469,11 +2469,11 @@ describe("GFS Nameplates", function()
     end)
 
     it("gives a targeted enemy's plate back its scale when its UnitFrame showed a friendly", function()
-      local env = load({ saved = { compact = false, otherbarsize = 2 } })
+      local env = load({ saved = { compact = false, otherbarsize = 1.5 } })
       local plate = newTreePlate("nameplate2")
       local uf = plate.UnitFrame
       friendly(env, plate, 19)
-      assert.are.equal(2, uf.HealthBarsContainer.scale)
+      assert.are.equal(1.5, uf.HealthBarsContainer.scale)
       -- Blizzard's name-update hook on a UnitFrame that now shows an enemy (no restore).
       env.world.friends.nameplate2 = false
       env.hooks.CompactUnitFrame_UpdateName(uf)
@@ -2900,19 +2900,19 @@ describe("GFS Nameplates", function()
     end)
 
     it("draws the name itself with compact off, leaving the rest of the plate Blizzard's", function()
-      local env = load({ saved = { classcolor = true, compact = false, othersize = 2, otherbarsize = 2 } })
+      local env = load({ saved = { classcolor = true, compact = false, othersize = 2, otherbarsize = 1.5 } })
       local plate = newTreePlate("nameplate2")
       friendly(env, plate, "nameplate2", "MAGE")
       assert.are.same({}, alphas(plate))
       looksClass(env, plate, "#00FFFF")
       local _, holder = env.label(plate)
       assert.are.equal(2, holder.scale)
-      assert.are.equal(2, plate.UnitFrame.HealthBarsContainer.scale)
+      assert.are.equal(1.5, plate.UnitFrame.HealthBarsContainer.scale)
 
       -- Without the class colour: Blizzard's colour, still othersize and otherbarsize.
       env.slash("classcolor off")
       looksSized(env, plate, 2)
-      assert.are.equal(2, plate.UnitFrame.HealthBarsContainer.scale)
+      assert.are.equal(1.5, plate.UnitFrame.HealthBarsContainer.scale)
       env.slash("classcolor on")
       looksClass(env, plate, "#00FFFF")
       env.slash("off")
@@ -4032,7 +4032,7 @@ describe("GFS Nameplates", function()
     end)
 
     it("shows the health bar only while hurt, the target included, and never scales it", function()
-      local env = load(npcClient({ subtitle = "Gryphon Master" }, { otherbarsize = 2 }))
+      local env = load(npcClient({ subtitle = "Gryphon Master" }, { otherbarsize = 1.5 }))
       local plate = newTreePlate("nameplate5")
       showNPC(env, plate)
       local uf = plate.UnitFrame
@@ -4896,8 +4896,9 @@ describe("GFS Nameplates", function()
       assert.are.equal(1.5, env.GFS_NameplatesDB.othersize)
       for i, key in ipairs({ "barsize", "buffsize", "otherbarsize" }) do
         local sl = widget(rec, "Slider", 3 + i)
-        sl.scripts.OnValueChanged(sl, 2)
-        assert.are.equal(2, env.GFS_NameplatesDB[key])
+        local v = key == "buffsize" and 2 or 1.25
+        sl.scripts.OnValueChanged(sl, v)
+        assert.are.equal(v, env.GFS_NameplatesDB[key])
       end
       -- Then the members' name gap and the friendlies' one: whole points, -40..40.
       local gap, otherGap = widget(rec, "Slider", 7), widget(rec, "Slider", 8)
@@ -4996,9 +4997,9 @@ describe("GFS Nameplates", function()
       env.slash("chevsize 2")
       env.slash("textsize 3")
       env.slash("othersize 2")
-      env.slash("barsize 2")
+      env.slash("barsize 1.5")
       env.slash("buffsize 2")
-      env.slash("otherbarsize 2")
+      env.slash("otherbarsize 1.5")
       env.slash("namegap 7")
       env.slash("othernamegap -2")
       env.slash("hostilecolor #00ff00")
@@ -5538,7 +5539,7 @@ local function run(seed, variant)
       L("timers"); env.runTimers()
     elseif r <= 90 then
       local cmd = ({ "compact on", "compact off", "classcolor on", "classcolor off", "level on", "level off",
-        "off", "on", "barsize 2", "barsize 1", "othersize 2", "textsize 2" })[math.random(12)]
+        "off", "on", "barsize 1.5", "barsize 1", "othersize 2", "textsize 2" })[math.random(12)]
       L("slash " .. cmd)
       env.slash(cmd)
     elseif r <= 95 then
