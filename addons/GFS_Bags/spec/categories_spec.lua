@@ -171,6 +171,98 @@ describe("Categories.Build", function()
     for i, rec in ipairs(mc[1].slots) do names[i] = rec.item.name end
     assert.same({ "copper Bar", "Light Feather", "Silk Cloth" }, names)
   end)
+
+  describe("material subcategories", function()
+    local function mat(name, sub, subName, extra)
+      local it = { classID = CL.Tradegoods, subclassID = sub, subTypeName = subName, quality = 1, name = name,
+                   sellPrice = 10, count = 1 }
+      for k, v in pairs(extra or {}) do it[k] = v end
+      return it
+    end
+    local function build(items)
+      local recs = {}
+      for i, it in ipairs(items) do recs[i] = { bag = 0, slot = i, item = it } end
+      return C.Build({ { bag = 0, size = #items, family = 0 } }, recs)
+    end
+    local function keysOf(list)
+      local out = {}
+      for i, c in ipairs(list) do out[i] = c.key end
+      return out
+    end
+
+    it("splits the materials by subclass, titled with the game's name, ordered by title", function()
+      local res = build({
+        mat("Light Leather", 6, "Leather"), mat("Ruined Leather Scraps", 6, "Leather"),
+        mat("Raw Bass", 8, "Meat"), mat("Tough Jerky", 8, "Meat"), mat("Silk Cloth", 5, "Cloth"),
+        mat("Wool Cloth", 5, "Cloth"),
+      })
+      assert.same({ "materials:7:5", "materials:7:6", "materials:7:8" }, keysOf(res))
+      assert.same({ "Cloth (2)", "Leather (2)", "Meat (2)" }, { C.Title(res[1]), C.Title(res[2]), C.Title(res[3]) })
+    end)
+
+    it("merges a one-slot subclass into Other, shown last", function()
+      local res = build({
+        mat("Raw Bass", 8, "Meat"), mat("Tough Jerky", 8, "Meat"), mat("Rough Stone", 7, "Metal & Stone"),
+      })
+      assert.same({ "materials:7:8", "materials" }, keysOf(res))
+      assert.equal("Other (1)", C.Title(res[2]))
+      assert.equal("Rough Stone", res[2].slots[1].item.name)
+    end)
+
+    it("keeps the title Materials when nothing is split", function()
+      local res = build({ mat("Raw Bass", 8, "Meat"), mat("Rough Stone", 7, "Metal & Stone") })
+      assert.same({ "materials" }, keysOf(res))
+      assert.equal("Materials (2)", C.Title(res[1]))
+    end)
+
+    it("puts an item with an unknown subclass name in the plain category", function()
+      local res = build({
+        mat("Raw Bass", 8, "Meat"), mat("Tough Jerky", 8, "Meat"),
+        mat("Mystery", 3, nil), mat("Mystery 2", 3, ""),
+      })
+      assert.same({ "materials:7:8", "materials" }, keysOf(res))
+      assert.equal("Other (2)", C.Title(res[2]))
+    end)
+
+    it("groups a crafting reagent of another class by its own class and subclass", function()
+      local feather = { classID = CL.Reagent, subclassID = 0, subTypeName = "Reagent", quality = 1,
+                        isCraftingReagent = true, name = "Light Feather", count = 1 }
+      local res = build({ feather, { classID = CL.Reagent, subclassID = 0, subTypeName = "Reagent", quality = 1,
+                                      isCraftingReagent = true, name = "Ashwood", count = 1 } })
+      assert.same({ "materials:5:0" }, keysOf(res))
+    end)
+
+    it("shows the sell value and sorts by name inside a subcategory", function()
+      local res = build({
+        mat("Raw Bass", 8, "Meat", { sellPrice = 5, count = 4, quality = 3 }),
+        mat("Tough Jerky", 8, "Meat", { sellPrice = 7, count = 2, quality = 1 }),
+        mat("Bear Meat", 8, "Meat", { sellPrice = 1, count = 1, quality = 2 }),
+      })
+      assert.equal(20 + 14 + 1, res[1].value)
+      local names = {}
+      for i, rec in ipairs(res[1].slots) do names[i] = rec.item.name end
+      assert.same({ "Bear Meat", "Raw Bass", "Tough Jerky" }, names)
+    end)
+
+    it("keeps locked materials together and puts the subcategories in the Materials tab", function()
+      local res = build({
+        mat("Raw Bass", 8, "Meat", { locked = true }), mat("Tough Jerky", 8, "Meat", { locked = true }),
+        mat("Wool Cloth", 5, "Cloth"), mat("Silk Cloth", 5, "Cloth"),
+      })
+      assert.same({ "locked_materials", "materials:7:5" }, keysOf(res))
+      for _, c in ipairs(res) do assert.equal("materials", C.TabOf(c)) end
+    end)
+
+    it("leaves the special bags' free slots after the subcategories", function()
+      local twoBags = { { bag = 0, size = 2, family = 0 }, { bag = 1, size = 1, family = 32, name = "Herb Bag" } }
+      local res = C.Build(twoBags, {
+        { bag = 0, slot = 1, item = mat("Wool Cloth", 5, "Cloth") },
+        { bag = 0, slot = 2, item = mat("Silk Cloth", 5, "Cloth") },
+        { bag = 1, slot = 1 },
+      })
+      assert.same({ "materials:7:5", "bag:Herb Bag" }, keysOf(res))
+    end)
+  end)
 end)
 
 describe("Categories.Compare", function()

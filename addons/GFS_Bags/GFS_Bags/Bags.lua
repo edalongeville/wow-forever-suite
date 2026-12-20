@@ -92,7 +92,7 @@ end
 local function BuildItem(bag, slot, info)
   local link = info.hyperlink
   local id = ns.ItemID(info)
-  local _, _, _, equipLoc, _, classID, subclassID = Try(ItemAPI("GetItemInfoInstant"), id or link)
+  local _, _, subTypeName, equipLoc, _, classID, subclassID = Try(ItemAPI("GetItemInfoInstant"), id or link)
   local name, _, quality, ilvl, _, _, _, _, _, _, sellPrice, _, _, _, _, _, isReagent =
     Try(ItemAPI("GetItemInfo"), link or id)
   local isQuest, questID, questActive = ns.QuestInfo(bag, slot)
@@ -100,7 +100,7 @@ local function BuildItem(bag, slot, info)
   if q == nil or q < 0 then q = quality end
   local item = {
     itemID = id, link = link, count = info.stackCount or 1, quality = q,
-    classID = classID, subclassID = subclassID, equipLoc = equipLoc,
+    classID = classID, subclassID = subclassID, subTypeName = subTypeName, equipLoc = equipLoc,
     name = name, ilvl = ilvl, sellPrice = sellPrice or 0,
     -- the "Crafting Reagent" mark of the tooltip (a Light Feather is class Reagent, not Trade Goods)
     isCraftingReagent = isReagent and true or false,

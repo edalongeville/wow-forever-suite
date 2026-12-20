@@ -21,7 +21,7 @@ Status markers: *(v0.1.0)* is implemented, *(later)* is agreed but not built yet
 **Tabs** *(v0.10.0)*: three fixed tabs (a fourth, the keyring, when the client has one *(v0.13.0)*) sit in the title bar, at the left, just right of the bag portrait *(v0.10.1; they first hung under the window and looked out of place)*. They are text tabs: the open one in gold, on a faint gold background, underlined in gold; the others in grey. Each is labelled with its number of items. Order: Bags, Materials, Quests *(v0.10.3)*. The window has no centred title any more, since the tabs say what is shown:
 
 - **Bags** (*Sacs*): every category not listed below: Locked, gear, Consumables, Ammunition, Other, Trash, Empty slots.
-- **Materials** (*Matériaux*): Locked, Materials, and the special bags' free slots (those bags only take materials).
+- **Materials** (*Matériaux*): Locked, the material subcategories (see [Materials subcategories](#materials-subcategories)), and the special bags' free slots (those bags only take materials).
 - **Narrow window** *(v0.14.0)*: the tabs show their labels ("Bags (26)") only when they fit between the portrait and the close button; otherwise every tab becomes an icon, with its name and count in a tooltip: the backpack (`ui-hud-actionbar-bag`), linen cloth (`INV_Fabric_Linen_01`), the yellow quest "!" (`AvailableQuestIcon`) and the keyring. The keyring tab is always an icon. Checked at each layout, so it follows the resizing live; 260 px is enough for four icon tabs.
 - **Keyring** *(v0.13.0)*: a fourth tab, last, shown only when the client has a keyring (`C_ActionBar.ShouldShowKeyring`, bag `-2` = `KEYRING_CONTAINER`, size from `GetContainerNumSlots` or `GetKeyRingSize`). The tab is the game's keyring icon (`ui-hud-actionbar-keyring`) without a label, dimmed when not open; its tooltip says "Keyring (n)". It holds one category, *Keyring* (*Trousseau*), with the keyring's items only: its free slots are not shown *(v0.13.2)*. The keyring is not one of the bags the addon sorts: it is left out of the Free count, of the sort button and of "drop anywhere"; its items are never classified or locked into other categories. Search still finds them. Without a keyring the tab is hidden, and a saved "keyring" tab opens on Bags.
 - **Quests** (*Quêtes*): Locked, Usable quest items, Quest starters, Quest items.
@@ -34,7 +34,7 @@ A **+/-** button in the search row collapses every category of the open tab when
 
 Each category is titled `Title (<number of slots>)` (for a special bag: its total number of slots) and holds exactly the slots of the items it contains. It has a +/- toggle: clicking the title collapses or expands it. The collapsed state is saved **per character** *(v0.1.0)*. A horizontal line separates categories. A category is shown only when at least one slot belongs to it.
 
-Inside a category, items are sorted by quality (best first), type, item level, name, then stack size. The categories of the Materials tab (Materials, its Locked) are sorted by name instead, case ignored, then stack size *(v0.15.7)*.
+Inside a category, items are sorted by quality (best first), type, item level, name, then stack size. The categories of the Materials tab (the material subcategories, Materials, its Locked) are sorted by name instead, case ignored, then stack size *(v0.15.7)*.
 
 Display order:
 
@@ -55,6 +55,17 @@ Display order:
 13. **Empty slots** (*Emplacements libres*): every empty slot of the normal bags, always last
 
 When an item matches several rules, the first match wins: Locked > Usable quest item > Quest starter > Quest > Trash > Ammunition > Gear > Materials > Consumables > Other.
+
+### Materials subcategories
+
+*(v1.1.0)* The materials (rule 8 above) are not shown in one category but split by the item's class and subclass (`classID`, `subclassID` from `GetItemInfoInstant`): Meat, Leather, Herb, Cloth, Metal & Stone, Elemental... Each subclass is its own collapsible category.
+
+- The title is the game's own name for the subclass (`itemSubType`, the third return of `GetItemInfoInstant`), read at run time, so it is in the client's language and needs no entry in `Locales.lua`. The title line follows the usual format and shows the sell value.
+- The IDs are not hardcoded: an item is grouped by whatever `classID` and `subclassID` the client returns. The collapsed state is saved per character under the key `materials:<classID>:<subclassID>`, which does not depend on the language.
+- A subclass holding a **single slot** is merged into the plain **Materials** category (*Matériaux*), so there is never a title line for one item. When at least one subclass category is shown, that plain category is titled **Other** (*Divers*); when nothing is split, it keeps the title *Materials*. An item whose subclass or subclass name is unknown (not in the client cache yet) also goes to it.
+- Order in the Materials tab: Locked first (it stays a single category), then the subclass categories by title (case ignored), then the plain category (*Other* or *Materials*). Inside each, items are sorted by name.
+- Only the materials are split. Locked materials stay together in Locked, and the other categories are unchanged.
+- To check in the Forever client: open the bags with materials of several kinds, and see that each kind has its own titled category, in French on a French client.
 
 ### Special bags
 

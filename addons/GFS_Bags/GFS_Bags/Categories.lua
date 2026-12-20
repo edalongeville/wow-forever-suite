@@ -56,6 +56,7 @@ local TAB_OF = {
 }
 function C.TabOf(cat)
   if cat.special then return "materials" end
+  if cat.key and cat.key:find("^materials:") then return "materials" end -- a material subcategory
   return TAB_OF[cat.key] or "bags"
 end
 
@@ -132,13 +133,27 @@ function C.IsAmmoBag(family)
   return family > 0 and family % 4 ~= 0
 end
 
+-- The subcategory of a material: one per item class and subclass (Meat, Leather, Herb, Cloth...),
+-- titled with the game's own name for the subclass, read at run time so it is in the client's
+-- language. An item whose subclass or its name is not known goes to the plain "materials" group.
+-- Returns key, title (title nil for the plain group).
+function C.MaterialGroup(item)
+  local name = item.subTypeName
+  if type(name) == "string" and name ~= "" and item.classID and item.subclassID then
+    return "materials:" .. item.classID .. ":" .. item.subclassID, name
+  end
+  return "materials", nil
+end
+
 -- Builds the categories to show.
 --   bags:  ordered list of { bag = id, size = n, family = 0 for a normal bag, name = "..." }
 --   slots: list of { bag = id, slot = n, item = nil (empty) or {
---            itemID, link, count, quality, classID, subclassID, ilvl, name, sellPrice, isBound, isQuest,
---            startsQuest, usable, locked } }
+--            itemID, link, count, quality, classID, subclassID, subTypeName, ilvl, name, sellPrice,
+--            isBound, isQuest, startsQuest, usable, locked } }
 -- Returns the ordered list of { key, title, special, slots = { slot records }, total, value }.
--- Every item goes to its category, whatever bag it is in. A special bag (family ~= 0: herb bag,
+-- Every item goes to its category, whatever bag it is in. The materials are split by item subclass
+-- (see C.MaterialGroup): a subclass holding a single slot is merged into the plain Materials
+-- category, titled "Other" when at least one subclass category exists. A special bag (family ~= 0: herb bag,
 -- quiver, reagent bag…) gets a category holding only its free slots, titled with its total
 -- number of slots (`total`, free or not); special bags of the same name share one category.
 -- Categories without a slot are left out, a full special bag's included.
@@ -173,13 +188,24 @@ function C.Build(bags, slots)
     end
     g.slots[#g.slots + 1] = rec
   end
+  local function isSub(key) return key:find("^materials:") ~= nil end
 
   for _, rec in ipairs(slots) do
     if rec.bag == keyBag then
       if rec.item then add("keyring", C.TITLES.keyring, rec) end -- its free slots are not shown
     elseif rec.item then
       local key = C.Classify(rec.item)
-      add(key, C.TITLES[key], rec)
+      if key == "materials" then
+        local sub, subTitle = C.MaterialGroup(rec.item)
+        if subTitle then
+          add(sub, subTitle, rec)
+          groups[sub].sub = true
+        else
+          add(key, C.TITLES[key], rec)
+        end
+      else
+        add(key, C.TITLES[key], rec)
+      end
     elseif ammoBag[rec.bag] then
       add("ammo", C.TITLES.ammo, rec)
     elseif specialOf[rec.bag] then
@@ -190,11 +216,30 @@ function C.Build(bags, slots)
     end
   end
 
+  -- Material subclasses with a single slot go back to the plain Materials category.
+  local subs = {}
+  for key, g in pairs(groups) do
+    if isSub(key) then
+      if #g.slots == 1 then
+        add("materials", C.TITLES.materials, g.slots[1])
+        groups[key] = nil
+      else
+        subs[#subs + 1] = g
+      end
+    end
+  end
+  table.sort(subs, function(a, b)
+    local ta, tb = a.title:lower(), b.title:lower()
+    if ta ~= tb then return ta < tb end
+    return a.key < b.key
+  end)
+  if #subs > 0 and groups.materials then groups.materials.title = L["Other"] end
+
   local out = {}
   local function emit(g)
     if not g then return end
-    table.sort(g.slots, C.BY_NAME[g.key] and C.CompareByName or C.Compare)
-    if C.VALUED[g.key] then
+    table.sort(g.slots, (C.BY_NAME[g.key] or g.sub) and C.CompareByName or C.Compare)
+    if C.VALUED[g.key] or g.sub then
       local value = 0
       for _, rec in ipairs(g.slots) do
         if rec.item then value = value + (rec.item.sellPrice or 0) * (rec.item.count or 1) end
@@ -203,7 +248,12 @@ function C.Build(bags, slots)
     end
     out[#out + 1] = g
   end
-  for _, key in ipairs(C.ORDER) do emit(groups[key]) end
+  for _, key in ipairs(C.ORDER) do
+    if key == "materials" then
+      for _, g in ipairs(subs) do emit(g) end
+    end
+    emit(groups[key])
+  end
   emit(groups.trash)
   for _, g in ipairs(special) do
     if #g.slots > 0 then emit(g) end -- a full special bag is not shown
