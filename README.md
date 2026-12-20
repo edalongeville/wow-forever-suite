@@ -19,7 +19,7 @@ In the game's addon list, they are grouped under **Garzak's Forever Suite**.
 | GFS EscortWarning | Warns before you accept an escort quest, with your group's readiness. | In the suite |
 | GFS Nameplates | Chevrons and coloured names on nameplates for your group, friends, guild and quest enemies. | Moving in |
 | GFS Map | Boats, zeppelins and portals on the map and minimap, with where each one goes. | Moving in |
-| GFS Roll | Who chose Need, Greed or Pass on each loot roll, with a roll history. | Moving in |
+| GFS Roll | Who chose Need, Greed or Pass on each loot roll, with a roll history. | In the suite |
 | GFS Quests | Quest helpers, starting with quest items: their quest, its status and level. | Planned |
 | GFS Chat | Chat improvements. | Planned |
 | GFS UnitFrames | Unit frame improvements. | Planned |
