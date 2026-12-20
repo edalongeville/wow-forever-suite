@@ -16,7 +16,7 @@ In the game's addon list, they are grouped under **Garzak's Forever Suite**.
 | Addon | What it does | Status |
 |---|---|---|
 | GFS Bags | One bag window with sorted, collapsible item categories. | Moving in |
-| GFS EscortWarning | Warns before you accept an escort quest, with your group's readiness. | Moving in |
+| GFS EscortWarning | Warns before you accept an escort quest, with your group's readiness. | In the suite |
 | GFS Nameplates | Chevrons and coloured names on nameplates for your group, friends, guild and quest enemies. | Moving in |
 | GFS Map | Boats, zeppelins and portals on the map and minimap, with where each one goes. | Moving in |
 | GFS Roll | Who chose Need, Greed or Pass on each loot roll, with a roll history. | Moving in |
@@ -24,7 +24,7 @@ In the game's addon list, they are grouped under **Garzak's Forever Suite**.
 | GFS Chat | Chat improvements. | Planned |
 | GFS UnitFrames | Unit frame improvements. | Planned |
 
-"Moving in": the addon exists in its own repository and is being brought into this one under its new name.
+"Moving in": the addon exists in its own repository and is being brought into this one under its new name. "In the suite": imported here, first release to come with the release workflow.
 
 ## Install
 
