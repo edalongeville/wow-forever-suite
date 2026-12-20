@@ -1,0 +1,54 @@
+# Garzak's Forever Suite
+
+Quality-of-life addons for **World of Warcraft: Forever**, by Garzak.
+
+Each addon is small, does one job, and works on its own. Install the ones you want; install them all and you get the full suite. What they have in common (see [CHARTER.md](CHARTER.md)):
+
+- **The player plays.** No automation: the addons show, sort, highlight and warn, they never act for you.
+- **Blizzard's rules.** Nothing that bends the add-on policy or works around the game's protections.
+- **The classic look.** The game's own frames, textures and fonts.
+- **English and French**, other languages welcome later.
+
+In the game's addon list, they are grouped under **Garzak's Forever Suite**.
+
+## Addons
+
+| Addon | What it does | Status |
+|---|---|---|
+| GFS Bags | One bag window with sorted, collapsible item categories. | Moving in |
+| GFS EscortWarning | Warns before you accept an escort quest, with your group's readiness. | Moving in |
+| GFS Nameplates | Chevrons and coloured names on nameplates for your group, friends, guild and quest enemies. | Moving in |
+| GFS Map | Boats, zeppelins and portals on the map and minimap, with where each one goes. | Moving in |
+| GFS Roll | Who chose Need, Greed or Pass on each loot roll, with a roll history. | Moving in |
+| GFS Quests | Quest helpers, starting with quest items: their quest, its status and level. | Planned |
+| GFS Chat | Chat improvements. | Planned |
+| GFS UnitFrames | Unit frame improvements. | Planned |
+
+"Moving in": the addon exists in its own repository and is being brought into this one under its new name.
+
+## Install
+
+- **MyForeverJourney**: the companion installs and updates the suite's addons.
+- **By hand**: download `GFS_<Name>-v<version>.zip` from the [releases](../../releases) and extract it into `World of Warcraft/<Forever folder>/Interface/AddOns/`.
+
+The addons are not published on CurseForge.
+
+## Development
+
+```
+addons/GFS_<Name>/
+  GFS_<Name>/     what ships (the folder that goes in Interface/AddOns)
+  spec/           busted tests
+  SPEC.md         how the addon behaves
+tools/
+  new-addon.sh    creates a new addon folder
+  check.sh        luacheck + busted, for one addon or all of them
+```
+
+Requirements: Lua 5.1, luacheck, busted (`tools/check.sh` installs them on Debian/Ubuntu).
+
+For local testing, link an addon into the game: `ln -s "$PWD/addons/GFS_Bags/GFS_Bags" "<Forever folder>/Interface/AddOns/GFS_Bags"`.
+
+## Licence
+
+[MIT](LICENSE).

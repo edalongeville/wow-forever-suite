@@ -1,0 +1,23 @@
+-- Events, saved settings and /gfs__LOWER__.
+local ADDON, ns = ...
+local L = ns.L
+
+local function initDB()
+  __ADDON__DB = __ADDON__DB or {}
+end
+
+local events = {}
+
+function events.ADDON_LOADED(name)
+  if name ~= ADDON then return end
+  initDB()
+end
+
+local frame = CreateFrame("Frame")
+frame:SetScript("OnEvent", function(_, event, ...) events[event](...) end)
+for event in pairs(events) do frame:RegisterEvent(event) end
+
+SLASH___UPPER__1 = "/gfs__LOWER__"
+SlashCmdList.__UPPER__ = function()
+  ns.Print(L.HELP)
+end
