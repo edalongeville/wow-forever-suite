@@ -115,6 +115,16 @@ function handlers.PLAYER_MONEY()
   ns.UI:UpdateFooter()
 end
 
+-- The game refuses a protected function called from addon code, or from code an addon tainted: it
+-- shows its "blocked" popup and fires these events (addon name, function name). Our own is
+-- reported in the chat with the function's name, which is what finding the cause starts from.
+local function ActionBlocked(addon, func)
+  if addon ~= ADDON then return end
+  ns.Print(L["The game blocked the function %s."]:format(tostring(func)))
+end
+handlers.ADDON_ACTION_FORBIDDEN = ActionBlocked
+handlers.ADDON_ACTION_BLOCKED = ActionBlocked
+
 Core:SetScript("OnEvent", function(_, event, ...)
   local h = handlers[event]
   if h then h(...) end

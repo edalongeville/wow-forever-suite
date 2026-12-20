@@ -123,6 +123,10 @@ While the layout is frozen, every slot keeps its place and only its contents upd
 
 `/gfsbags` (open or close), `/gfsbags size <24-64>`, `/gfsbags reset` (position and size), `/gfsbags sort` (sort and merge stacks), `/gfsbags status` (the bag windows the addon found, whether they are hooked and shown, the number of bag slots; for diagnosing in game), `/gfsbags dump` (the default bag window's parts and what our window copied), `/gfsbags debug`.
 
+## Blocked actions
+
+*(v1.1.1)* When the game refuses a protected function called from our code, or from game code that our code tainted, it shows its "blocked" popup and fires `ADDON_ACTION_FORBIDDEN` or `ADDON_ACTION_BLOCKED` with the addon name and the function name. For our own addon, the chat then says `GFS Bags: The game blocked the function <name>.` (*Le jeu a bloqué la fonction <nom>.*). It changes nothing else: the point is to know which function it was, since the popup does not say.
+
 ## Implementation notes
 
 - Files, in load order *(v0.11.1)*:
