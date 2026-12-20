@@ -40,6 +40,44 @@ local function Refresh()
   refreshing = false
 end
 
+local function Try(fn, ...)
+  local ok, a = pcall(fn, ...)
+  if ok then return a end
+end
+
+-- The suite's separator (CHARTER.md §3): a thin gold line fading out at both ends, a small gold
+-- diamond in its middle. Returns the y below it.
+local WIDTH, GOLD = 560, { 0.85, 0.7, 0.4 }
+
+local function Fade(tex, fromAlpha, toAlpha)
+  local r, g, b = GOLD[1], GOLD[2], GOLD[3]
+  tex:SetColorTexture(1, 1, 1, 1)
+  local done = CreateColor and Try(function()
+    tex:SetGradient("HORIZONTAL", CreateColor(r, g, b, fromAlpha), CreateColor(r, g, b, toAlpha))
+    return true
+  end)
+  if not done then tex:SetColorTexture(r, g, b, 0.6) end
+end
+
+local function Separator(panel, y)
+  y = y - 10
+  local half = WIDTH / 2 - 8
+  local left = panel:CreateTexture(nil, "ARTWORK")
+  left:SetSize(half, 1)
+  left:SetPoint("TOPLEFT", panel, "TOPLEFT", 16, y)
+  Fade(left, 0, 0.8)
+  local right = panel:CreateTexture(nil, "ARTWORK")
+  right:SetSize(half, 1)
+  right:SetPoint("TOPLEFT", panel, "TOPLEFT", 16 + WIDTH - half, y)
+  Fade(right, 0.8, 0)
+  local diamond = panel:CreateTexture(nil, "ARTWORK")
+  diamond:SetSize(6, 6)
+  diamond:SetPoint("CENTER", panel, "TOPLEFT", 16 + WIDTH / 2, y)
+  diamond:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 1)
+  Try(diamond.SetRotation, diamond, math.pi / 4)
+  return y - 14
+end
+
 local function Build()
   if type(Settings) ~= "table" or type(Settings.RegisterCanvasLayoutCategory) ~= "function"
     or type(Settings.RegisterAddOnCategory) ~= "function" then
@@ -115,10 +153,12 @@ local function Build()
 
   local version = Version()
   Label(ns.TITLE .. (version and (" " .. version) or ""), 16, y, "GameFontNormalLarge")
-  y = y - 26
+  y = y - 20
+  y = Separator(panel, y)
   local intro = Label(L.OPT_INTRO, 16, y)
-  intro:SetWidth(580)
-  y = y - 36
+  intro:SetWidth(WIDTH)
+  y = y - math.max(14, Try(intro.GetStringHeight, intro) or 14)
+  y = Separator(panel, y)
 
   -- Display
   Header(L.OPT_DISPLAY)

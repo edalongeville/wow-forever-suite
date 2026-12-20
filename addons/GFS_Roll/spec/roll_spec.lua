@@ -448,6 +448,25 @@ describe("options panel", function()
     assert.are.equal(42, H.opened)
   end)
 
+  -- CHARTER.md §3: name and version, separator, what the addon does, separator, the settings
+  it("starts with the suite's header", function()
+    local panel = H.category.panel
+    local title, intro = panel._fontStrings[1], panel._fontStrings[2]
+    assert.are.equal("GameFontNormalLarge", title._template)
+    assert.are.equal("GFS Roll 9.9.9", title._text)
+    assert.are.equal(ns.L.OPT_INTRO, intro._text)
+    local diamonds = {}
+    for _, t in ipairs(panel._textures) do
+      if t._rotation then diamonds[#diamonds + 1] = t end
+    end
+    assert.are.equal(2, #diamonds)
+    -- top to bottom (y grows negative): title, diamond, intro, diamond
+    local function y(r) return r._points[1][5] end
+    assert.is_true(y(title) > y(diamonds[1]))
+    assert.is_true(y(diamonds[1]) > y(intro))
+    assert.is_true(y(intro) > y(diamonds[2]))
+  end)
+
   it("opens the history on a right click in the add-on menu", function()
     env.GFS_Roll_OnAddonCompartmentClick("GFS_Roll", "RightButton")
     assert.is_nil(H.opened)

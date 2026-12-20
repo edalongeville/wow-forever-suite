@@ -28,7 +28,7 @@ A World of Warcraft: Forever addon (Interface 16001), part of Garzak's Forever S
 
 ## Options
 
-Everything is in an options page: **Options -> AddOns -> GFS Roll**, `/gfsroll`, or the game's add-on menu (the numbered icon by the minimap: left click for the options, right click for the history). It has the bar toggle and how long the result stays, Move / Reset position / Test roll / Test roll x5 buttons, the history (open, number of items kept, clear), the roll data source and debug messages.
+The main page opens with the suite's header (CHARTER.md §3: name and version, separator, what the addon does, separator). Everything is in an options page: **Options -> AddOns -> GFS Roll**, `/gfsroll`, or the game's add-on menu (the numbered icon by the minimap: left click for the options, right click for the history). It has the bar toggle and how long the result stays, Move / Reset position / Test roll / Test roll x5 buttons, the history (open, number of items kept, clear), the roll data source and debug messages.
 
 ## Commands
 
