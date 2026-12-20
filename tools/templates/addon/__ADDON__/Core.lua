@@ -11,6 +11,7 @@ local events = {}
 function events.ADDON_LOADED(name)
   if name ~= ADDON then return end
   initDB()
+  ns.Options.Build()
 end
 
 local frame = CreateFrame("Frame")
@@ -18,6 +19,7 @@ frame:SetScript("OnEvent", function(_, event, ...) events[event](...) end)
 for event in pairs(events) do frame:RegisterEvent(event) end
 
 SLASH___UPPER__1 = "/gfs__LOWER__"
-SlashCmdList.__UPPER__ = function()
-  ns.Print(L.HELP)
+SlashCmdList.__UPPER__ = function(msg)
+  local cmd = (msg or ""):lower():match("^%s*(%S*)")
+  if cmd == "" then ns.Options.Open() else ns.Print("\n" .. L.HELP) end
 end
