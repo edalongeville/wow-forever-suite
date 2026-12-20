@@ -12,7 +12,7 @@ globals = {
 
 -- WoW API used (read only).
 read_globals = {
-  "CreateFrame", "GetLocale", "issecretvalue",
+  "C_AddOns", "CreateColor", "CreateFrame", "GetAddOnMetadata", "GetLocale", "issecretvalue", "Settings",
 }
 
 files["spec/"] = { std = "+busted", globals = { "_G" } }

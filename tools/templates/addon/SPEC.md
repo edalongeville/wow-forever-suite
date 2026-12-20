@@ -10,11 +10,14 @@ TODO: what the player sees and does, case by case. Say what the addon does not d
 
 ## Options
 
-TODO, or "None." Saved in `__ADDON__DB` (account-wide).
+A page in the game's Settings panel (Options → AddOns → GFS __NAME__), also opened by `/gfs__LOWER__`. It starts with the suite's header (CHARTER.md §3): **GFS __NAME__ <version>**, a separator, what the addon does, a separator. Then:
+
+TODO: the settings, or "None yet." Saved in `__ADDON__DB` (account-wide).
 
 ## Commands
 
-- `/gfs__LOWER__`: shows the help.
+- `/gfs__LOWER__`: opens the options.
+- `/gfs__LOWER__ help` (or anything else): shows the help.
 
 ## Strings
 
@@ -23,5 +26,6 @@ English and French, in `__ADDON__/Locales.lua`.
 ## Implementation notes
 
 - `Locales.lua`: strings.
-- `Util.lua`: `ns.Try` (game APIs Forever may block or lack), `ns.Plain` (secret values), `ns.Print`.
+- `Util.lua`: `ns.TITLE`, `ns.Try` (game APIs Forever may block or lack), `ns.Plain` (secret values), `ns.Print`.
+- `Options.lua`: the settings page and its header.
 - `Core.lua`: events, saved variables, slash command.

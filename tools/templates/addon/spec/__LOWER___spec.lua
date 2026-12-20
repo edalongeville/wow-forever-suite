@@ -22,10 +22,44 @@ describe("loading", function()
     H.load()
     assert.are.same({}, _G.__ADDON__DB)
   end)
+end)
 
-  it("answers /gfs__LOWER__", function()
-    local ns = H.load()
+describe("settings page", function()
+  it("is registered under the addon's title and opens with /gfs__LOWER__", function()
+    H.load()
+    assert.are.equal("GFS __NAME__", H.settings.registered.name)
     H.slash()
+    assert.are.equal(H.settings.registered, H.settings.opened)
+  end)
+
+  -- CHARTER.md §3: name and version, separator, what the addon does, separator, the settings
+  it("starts with the suite's header", function()
+    local ns = H.load()
+    local panel = ns.Options.panel
+    local title, intro = panel._fontStrings[1], panel._fontStrings[2]
+    assert.are.equal("GFS __NAME__ 9.9.9", title._text)
+    assert.are.equal("GameFontNormalLarge", title._template)
+    assert.are.equal(ns.L.OPT_INTRO, intro._text)
+    local diamonds = {}
+    for _, t in ipairs(panel._textures) do
+      if t._rotation then diamonds[#diamonds + 1] = t end
+    end
+    assert.are.equal(2, #diamonds)
+    -- top to bottom (y grows negative): title, diamond, intro, diamond
+    assert.is_true(H.y(title) > H.y(diamonds[1]))
+    assert.is_true(H.y(diamonds[1]) > H.y(intro))
+    assert.is_true(H.y(intro) > H.y(diamonds[2]))
+  end)
+
+  it("says so when the client has no Settings panel", function()
+    H.load({ settings = false })
+    H.slash()
+    assert.truthy(H.printed[1]:find("could not be opened", 1, true))
+  end)
+
+  it("prints the help for anything else", function()
+    local ns = H.load()
+    H.slash("help")
     assert.truthy(H.printed[1]:find(ns.L.HELP, 1, true))
   end)
 end)

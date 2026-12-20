@@ -25,6 +25,8 @@ function ns.Read(fn, ...)
   return ns.Plain(a), ns.Plain(b)
 end
 
+ns.TITLE = "GFS __NAME__" -- the name players see: Settings page, chat prefix
+
 function ns.Print(...)
-  print("|cffffd100GFS __NAME__|r:", ...)
+  print("|cffffd100" .. ns.TITLE .. "|r:", ...)
 end

@@ -19,6 +19,18 @@ Every addon in this repository follows these rules. A feature that breaks one of
 - The game's own templates, textures, fonts and colours (`PortraitFrameTemplate`, `UI-Panel-*`, `GameFontNormal`…). No flat or "modern" skin, no custom fonts.
 - An addon's window should look like it shipped with the game. When in doubt, copy how a Blizzard window of the same kind looks.
 
+### The settings page
+
+Every addon has a settings page in the game's Settings panel (Options → AddOns → GFS <Name>), registered under its `## Title` and opened by `/gfs<name>`. The main page shows, from the top:
+
+1. **The name and version**: `GFS <Name> <x.y.z>`, the version read from the `.toc`, in `GameFontNormalLarge`.
+2. **A separator**: a thin gold line (`0.85, 0.7, 0.4`) fading out at both ends, with a small gold diamond (6 px, turned 45°) in its middle, 560 px wide.
+3. **What the addon does**: one or two sentences in the client's language (`L.OPT_INTRO`).
+4. **The same separator.**
+5. **The settings**, and nothing else above them.
+
+`tools/templates/addon/GFS_<Name>/Options.lua` is the reference implementation (`tools/new-addon.sh` copies it), and its spec checks the order. Each addon keeps its own copy: no shared code (§5). Sub-pages, for an addon that needs more than one page, are not covered by this rule yet.
+
 ## 4. Quality of life, nothing more
 
 - One addon, one job. A feature that belongs to another job goes in that addon, or in a new one.

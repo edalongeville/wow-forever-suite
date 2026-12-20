@@ -6,11 +6,15 @@ local L = setmetatable({}, { __index = function(_, k) return k end })
 ns.L = L
 
 local enUS = {
-  HELP = "/gfs__LOWER__: this help",
+  OPT_INTRO = "TODO: what the addon does, in one or two sentences.",
+  OPT_UNAVAILABLE = "The options page could not be opened.",
+  HELP = "/gfs__LOWER__: options\n/gfs__LOWER__ help: this help",
 }
 
 local frFR = {
-  HELP = "/gfs__LOWER__ : cette aide",
+  OPT_INTRO = "TODO : ce que fait l'addon, en une ou deux phrases.",
+  OPT_UNAVAILABLE = "La page d'options n'a pas pu s'ouvrir.",
+  HELP = "/gfs__LOWER__ : options\n/gfs__LOWER__ help : cette aide",
 }
 
 ns.Locales = { enUS = enUS, frFR = frFR }
