@@ -28,7 +28,9 @@ A monorepo of World of Warcraft: Forever addons (Interface 16001), each distribu
 ## Checks and versions
 - Run `tools/check.sh [GFS_<Name> ...]` before pushing (luacheck and busted, for every addon when none is named).
 - Every change to `addons/GFS_<Name>/GFS_<Name>/` bumps `## Version` in its `.toc` (semantic versioning).
-- Releases are GitHub releases tagged `GFS_<Name>/v<x.y.z>`, installed by the MyForeverJourney companion. Not published on CurseForge.
+- CI (`.github/workflows/ci.yml`) checks only the addons a pull request touches (`tools/changed-addons.sh`; a change to `tools/` or `.github/` checks them all), and fails a change to an addon's shipped folder whose `## Version` did not change (`tools/check-version.sh`). Run `tools/check-version.sh origin/main GFS_<Name>` to see it locally.
+- Releases are GitHub releases tagged `GFS_<Name>/v<x.y.z>`, installed by the MyForeverJourney companion. Not published on CurseForge. To release: run the *Release* workflow from the Actions tab on `main` and pick the addon; it checks, zips (`tools/package.sh`) the shipped folder as `GFS_<Name>-v<x.y.z>.zip` and creates the release. It refuses a version that was already released.
+- `tools/new-addon.sh` adds the new addon to the Release workflow's list; CI fails when that list and `addons/` differ.
 
 ## Pull requests
 - One addon per pull request, unless the change is to the whole repository (tools, CI, charter).
