@@ -1,0 +1,18 @@
+## Interface: 16001
+## Title: GFS Roll
+## Notes: Shows who chose Need, Greed or Pass on each loot roll, with a roll history. /gfsroll
+## Notes-frFR: Affiche qui a choisi Besoin, Cupidité ou Passer sur chaque jet de butin, avec un historique. /gfsroll
+## Category: Garzak's Forever Suite
+## Version: 1.0.0
+## Author: Garzak
+## X-License: MIT
+## IconTexture: Interface\Buttons\UI-GroupLoot-Dice-Up
+## AddonCompartmentFunc: GFS_Roll_OnAddonCompartmentClick
+## SavedVariables: GFS_RollDB
+
+Locales.lua
+Core.lua
+UI.lua
+Feed.lua
+Advice.lua
+Options.lua
