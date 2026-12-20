@@ -24,7 +24,7 @@ In the game's addon list, they are grouped under **Garzak's Forever Suite**.
 | GFS Chat | Chat improvements. | Planned |
 | GFS UnitFrames | Unit frame improvements. | Planned |
 
-"In the suite": imported here, first release to come with the release workflow.
+"In the suite": imported here; no release published yet (run the *Release* workflow from the Actions tab).
 
 ## Install
 

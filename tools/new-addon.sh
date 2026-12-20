@@ -31,7 +31,23 @@ template="$root/tools/templates/addon"
   render < "$template/$rel" > "$out"
 done
 
+# the Release workflow lists the addons in its dropdown, in alphabetical order
+release="$root/.github/workflows/release.yml"
+if [ -f "$release" ]; then
+  python3 - "$release" "$addon" <<'PY'
+import re, sys
+path, addon = sys.argv[1], sys.argv[2]
+text = open(path).read()
+items = re.findall(r"^          - (GFS_\w+)$", text, re.M)
+if addon not in items:
+    items = sorted(items + [addon])
+    block = "".join("          - %s\n" % a for a in items)
+    text = re.sub(r"(?:^          - GFS_\w+\n)+", lambda m: block, text, count=1, flags=re.M)
+    open(path, "w").write(text)
+PY
+fi
+
 echo "Created addons/$addon:"
 (cd "$dest" && find . -type f | sed 's|^\./|  |' | sort)
-echo "Next: fill in SPEC.md and the TODOs in $addon/$addon.toc, add the addon to README.md,"
+echo "Added $addon to the Release workflow. Next: fill in SPEC.md and the TODOs in $addon/$addon.toc, add the addon to README.md,"
 echo "then run tools/check.sh $addon."

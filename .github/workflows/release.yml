@@ -1,0 +1,55 @@
+name: Release
+
+# Publishes one addon: the GitHub release tagged GFS_<Name>/v<version> (the version of its .toc, on main),
+# with the zip GFS_<Name>-v<version>.zip. MyForeverJourney finds the addons by that tag prefix.
+# Run it from the Actions tab, on main. New addon: add it to the list below (CI checks it is there).
+on:
+  workflow_dispatch:
+    inputs:
+      addon:
+        description: Addon to release
+        type: choice
+        required: true
+        options:
+          - GFS_Bags
+          - GFS_EscortWarning
+          - GFS_Map
+          - GFS_Nameplates
+          - GFS_Roll
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "Run this workflow on main, not on ${{ github.ref_name }}" >&2
+          exit 1
+      - uses: actions/checkout@v4
+      - name: Checks
+        run: tools/check.sh ${{ inputs.addon }}
+      - name: Zip
+        id: zip
+        run: |
+          zip_path="$(tools/package.sh "${{ inputs.addon }}")"
+          version="$(basename "$zip_path" .zip)"
+          version="${version##*-v}"
+          echo "zip=$zip_path" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ inputs.addon }}/v${{ steps.zip.outputs.version }}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag already exists: bump the version in the .toc first" >&2
+            exit 1
+          fi
+          gh release create "$tag" "${{ steps.zip.outputs.zip }}" \
+            --target "${{ github.sha }}" \
+            --title "${{ inputs.addon }} ${{ steps.zip.outputs.version }}" \
+            --generate-notes
