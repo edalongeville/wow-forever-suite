@@ -37,7 +37,7 @@ Short on purpose: the layer's title for the point, then the layer's own lines (f
 
 ### Settings
 
-Set on one page of the game's Settings panel (Options → AddOns → GFS Map), opened by `/gfsmap` and by the game's add-on menu by the minimap (the `.toc`'s `AddonCompartmentFunc`). The page shows the addon's version, then:
+Set on one page of the game's Settings panel (Options → AddOns → GFS Map), opened by `/gfsmap` and by the game's add-on menu by the minimap (the `.toc`'s `AddonCompartmentFunc`). The page opens with the suite's header (CHARTER.md §3: name and version, separator, what the addon does, separator), then:
 
 | Setting | Default | Saved |
 | --- | --- | --- |

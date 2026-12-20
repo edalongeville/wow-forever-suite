@@ -120,6 +120,26 @@ describe("settings page", function()
     assert.is_true(found)
   end)
 
+  -- CHARTER.md §3: name and version, separator, what the addon does, separator, the settings
+  it("starts with the suite's header", function()
+    local ns = H.login()
+    local texts, textures = rawget(H.settings.panel, "texts"), rawget(H.settings.panel, "textures")
+    local title, intro = texts[1], texts[2]
+    assert.are.equal("GameFontNormalLarge", title.template)
+    assert.are.equal("GFS Map 9.9.9", title.text)
+    assert.are.equal(ns.L["OPTIONS_INTRO"], intro.text)
+    local diamonds = {}
+    for _, t in ipairs(textures) do
+      if rawget(t, "rotation") then diamonds[#diamonds + 1] = t end
+    end
+    assert.are.equal(2, #diamonds)
+    -- top to bottom (y grows negative): title, diamond, intro, diamond
+    local function y(r) return r.points[1][5] end
+    assert.is_true(y(title) > y(diamonds[1]))
+    assert.is_true(y(diamonds[1]) > y(intro))
+    assert.is_true(y(intro) > y(diamonds[2]))
+  end)
+
   it("opens from /gfsmap and from the add-on menu by the minimap", function()
     H.login()
     SlashCmdList.GFSMAP("")

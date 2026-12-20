@@ -20,9 +20,10 @@ local function newFrame(kind)
   end
   function methods.SetChecked(self, v) self.checked = v end
   function methods.GetChecked(self) return self.checked end
-  function methods.CreateFontString(self)
-    local fs = setmetatable({}, { __index = function() return noop end })
+  function methods.CreateFontString(self, _, _, template)
+    local fs = setmetatable({ template = template, points = {} }, { __index = function() return noop end })
     fs.SetText = function(t, text) t.text = text end
+    fs.SetPoint = function(t, ...) t.points[#t.points + 1] = { ... } end
     local texts = rawget(self, "texts") or {}
     texts[#texts + 1] = fs
     rawset(self, "texts", texts)
@@ -30,8 +31,15 @@ local function newFrame(kind)
   end
   function methods.RegisterEvent(self, e) self._events[e] = true end
   function methods.UnregisterEvent(self, e) self._events[e] = nil end
-  function methods.CreateTexture()
-    return setmetatable({}, { __index = function() return function() end end })
+  -- textures are listed on their parent in creation order, like the font strings
+  function methods.CreateTexture(self)
+    local t = setmetatable({ points = {} }, { __index = function() return noop end })
+    t.SetPoint = function(tex, ...) tex.points[#tex.points + 1] = { ... } end
+    t.SetRotation = function(tex, r) tex.rotation = r end
+    local textures = rawget(self, "textures") or {}
+    textures[#textures + 1] = t
+    rawset(self, "textures", textures)
+    return t
   end
   for _, name in ipairs({ "EnableMouse", "RegisterForClicks", "SetSize", "SetPoint", "SetAllPoints", "Hide", "Show", "SetAlpha" }) do
     methods[name] = function() end
