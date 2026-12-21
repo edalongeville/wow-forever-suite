@@ -88,6 +88,7 @@ function UI:SetLockMode(on)
   self.lockMode = on
   local f = self.frame
   f.lock:SetNormalTexture(on and TEX.LOCK_ON or TEX.LOCK_OFF)
+  self:SetPortrait(on and TEX.LOCK_PORTRAIT or TEX.BACKPACK)
   if on then self:SetOutlineColor(K.LOCK_RED[1], K.LOCK_RED[2], K.LOCK_RED[3]) else self:SetOutlineColor() end
   if not on and self.pendingRebuild and f:IsShown() then
     self:Rebuild() -- the player's own click: sort the newly locked items in at once

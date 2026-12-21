@@ -370,6 +370,17 @@ end
 
 ------------------------------------------------------------------------------------------------
 
+-- The picture in the portrait, on the frame templates that have one.
+function UI:SetPortrait(texture)
+  local f = self.frame
+  if not f then return end
+  if f.SetPortraitToAsset then
+    ns.Try(f.SetPortraitToAsset, f, texture)
+  elseif f.portrait and SetPortraitToTexture then
+    ns.Try(SetPortraitToTexture, f.portrait, texture)
+  end
+end
+
 function UI:Create()
   local f, template = NewWindow()
   self.frame = f
@@ -387,11 +398,7 @@ function UI:Create()
   end
 
   -- portrait: the backpack, like the default bags; no title (the title bar holds the tabs)
-  if f.SetPortraitToAsset then
-    ns.Try(f.SetPortraitToAsset, f, TEX.BACKPACK)
-  elseif f.portrait and SetPortraitToTexture then
-    ns.Try(SetPortraitToTexture, f.portrait, TEX.BACKPACK)
-  end
+  UI:SetPortrait(TEX.BACKPACK)
   if f.SetTitle then ns.Try(f.SetTitle, f, "") end
   if type(f.Bg) == "table" and f.Bg.SetAlpha then f.Bg:SetAlpha(0.9) end
   CopyDefaultLook(f, self.look)
