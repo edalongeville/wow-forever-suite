@@ -1801,7 +1801,7 @@ describe("GFS Nameplates", function()
       assert.are.equal(0, enemy.UnitFrame.name.alpha) -- only reports
     end)
 
-    it("says why a marked member's name stays Blizzard's (not textsize), with /gfsnameplates names and debug", function()
+    it("draws a secret name text at textsize, like any other name", function()
       local overrides = driver()
       overrides.issecretvalue = function(v) return v == "secret" end
       local env = load({ overrides = overrides })
@@ -1811,17 +1811,33 @@ describe("GFS Nameplates", function()
       env.world.plates.nameplate2 = plate
       env.world.players.nameplate2, env.world.party.nameplate2 = true, true
       env.fire("NAME_PLATE_UNIT_ADDED", "nameplate2")
+      assert.are.equal(0, fs:GetAlpha()) -- ours is drawn over Blizzard's, which is faded
+      env.slash("names")
+      assert.is_truthy(printedContains(env, "0 with Blizzard's name"))
+      assert.is_false(printedContains(env, "error in"))
+    end)
+
+    it("says why a marked member's name stays Blizzard's (not textsize), with /gfsnameplates names and debug", function()
+      local overrides = driver()
+      overrides.issecretvalue = function(v) return v == "secret" end
+      local env = load({ overrides = overrides })
+      local plate = newTreePlate("nameplate2")
+      local fs = plate.UnitFrame.name
+      fs.text = "" -- no name text to draw
+      env.world.plates.nameplate2 = plate
+      env.world.players.nameplate2, env.world.party.nameplate2 = true, true
+      env.fire("NAME_PLATE_UNIT_ADDED", "nameplate2")
       assert.are.equal("#FF4FD8", hex(fs.color)) -- marked: our colour on Blizzard's name
       assert.are.equal(1, fs:GetAlpha()) -- but Blizzard's name, at Blizzard's size
       env.slash("names")
       assert.is_truthy(printedContains(env,
-        'names: nameplate2 "?" marked (member), our own name not drawn: name text unreadable (secret or empty)'))
+        'names: nameplate2 "?" marked (member), our own name not drawn: name text missing or empty'))
       assert.is_truthy(printedContains(env,
         "names: 1 plate(s), 0 without a visible name, 1 with Blizzard's name (ours not drawn)"))
       env.world.target, env.world.plates.target = "nameplate2", plate
       env.slash("debug")
       assert.is_truthy(printedContains(env,
-        "debug: marked (member), our own name not drawn: name text unreadable (secret or empty) (text secret)"))
+        "debug: marked (member), our own name not drawn: name text missing or empty (text )"))
 
       -- Readable again: our own name is drawn and nothing is reported.
       fs.text = "Farbatosz Marokbar"

@@ -797,13 +797,25 @@ local function SyncName(uf)
   end
 end
 
--- NameText returns the name text of fs, or nil when it cannot be read (or is secret).
+-- NameText returns the name text of fs, or nil when there is none, and true when the client
+-- gives it as a secret value. A secret text cannot be compared (not even with ""), but
+-- SetText, ".." and string.format take it, so it is drawn like any other name.
 local function NameText(fs)
-  local text = Method(fs, "GetText")
-  if type(text) ~= "string" or text == "" then
+  local get = Field(fs, "GetText")
+  if type(get) ~= "function" then
     return nil
   end
-  return text
+  local ok, text = pcall(get, fs)
+  if not ok or type(text) ~= "string" then
+    return nil
+  end
+  if Readable(text) == nil then
+    return text, true
+  end
+  if text == "" then
+    return nil
+  end
+  return text, false
 end
 
 -- TextWidth returns the width of one of our own labels' text at scale 1, in its own units
@@ -833,12 +845,13 @@ end
 -- the name and subtitle (rec.lowtext, rec.lowsub) is drawn with its bottom on low's bottom (+ lift
 -- + gap), where the faded health bar is, at alpha 0: FollowBar then shows one copy or the other.
 -- It returns our FontString (the chevron's anchor) and the low copy's name (nil without low), or
--- nil when the name stays Blizzard's (text or font unreadable, no CreateFrame, or fs not shown).
+-- nil when the name stays Blizzard's (no text, font unreadable, no CreateFrame, or fs not shown).
 local function ShowFullName(plate, uf, fs, size, r, g, b, lift, gap, level, subtitle, low)
-  local plain = NameText(fs)
-  local text = plain
-  if text and level then
-    text = Core.NameWithLevel(text, level)
+  local plain, secret = NameText(fs)
+  local text, suffixed = plain, false
+  if plain and level then
+    -- A secret text cannot be compared with the plain one: remember that it has the suffix.
+    text, suffixed = Core.NameWithLevel(plain, level, secret), true
   end
   local fontObject = ChosenFontObject() or Method(fs, "GetFontObject")
   if type(fontObject) ~= "table" then
@@ -847,7 +860,7 @@ local function ShowFullName(plate, uf, fs, size, r, g, b, lift, gap, level, subt
   local base = not fontObject and BaseFont(fs)
   local fail
   if not text then
-    fail = "name text unreadable (secret or empty)"
+    fail = "name text missing or empty"
   elseif not (fontObject or base) then
     fail = "name font unreadable"
   elseif type(CreateFrame) ~= "function" then
@@ -873,7 +886,7 @@ local function ShowFullName(plate, uf, fs, size, r, g, b, lift, gap, level, subt
   if rec.name and rec.name ~= fs then
     HideFullName(plate) -- the plate's name FontString changed: give the old one back
   end
-  if text ~= plain and not rec.short then
+  if suffixed and not rec.short then
     local short = rec.frame:CreateFontString(nil, "OVERLAY")
     Method(short, "SetWordWrap", false)
     Method(short, "SetJustifyH", "CENTER")
@@ -920,7 +933,7 @@ local function ShowFullName(plate, uf, fs, size, r, g, b, lift, gap, level, subt
     Method(rec.short, "SetAlpha", 0)
   end
   -- FollowBar's texts: the name with the level (nil without a level) and the name alone.
-  rec.full, rec.plain = text ~= plain and text or nil, plain
+  rec.full, rec.plain = suffixed and text or nil, plain
   -- The frame's scale is always the chosen size (never a SetFont size: the font object and its
   -- fallbacks stay whole), never lowered to fit the bar: the name stays on one line, past the bar
   -- when wider.
