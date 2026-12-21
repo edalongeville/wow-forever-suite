@@ -69,6 +69,9 @@ function ns.InitCharDB(saved, side)
   end
   db.factions = f
   player.factions = f
+  for _, layer in ipairs(ns.layers) do
+    if layer.LoadChar then layer.LoadChar(db) end
+  end
   return db
 end
 
@@ -126,7 +129,8 @@ function ns.Command(msg)
     if not LayerCommand(layer, arg) then return end
   elseif cmd == "reset" then
     GFS_MapDB = ns.InitDB({})
-    GFS_MapCharDB = ns.InitCharDB({}, player.side)
+    GFS_MapCharDB.factions = nil -- only the settings: what layers saved (markers) stays
+    GFS_MapCharDB = ns.InitCharDB(GFS_MapCharDB, player.side)
     ns.Print(L["Settings reset."])
   else
     Help()
@@ -153,6 +157,7 @@ frame:SetScript("OnEvent", function(_, event, name)
     GFS_MapCharDB = ns.InitCharDB(GFS_MapCharDB, player.side)
     ns.HookMaps()
     ns.BuildMapButton()
+    ns.BuildMarkerEditor()
     ns.BuildOptions()
     ns.RefreshPins()
   end

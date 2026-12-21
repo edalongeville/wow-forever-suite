@@ -211,7 +211,7 @@ describe("/gfsmap", function()
   it("prints the help for an unknown command", function()
     H.login()
     SlashCmdList.GFSMAP("what")
-    assert.matches("(transports)", H.printed[#H.printed], 1, true)
+    assert.matches("(transports, markers)", H.printed[#H.printed], 1, true)
   end)
 
   it("prints the layer's help for an unknown layer word", function()
@@ -267,5 +267,81 @@ describe("world map button", function()
     ns.settings.map.continent = false
     ns.RefreshPins()
     assert.is_false(b.shown)
+  end)
+end)
+
+describe("personal markers", function()
+  local function markers(list)
+    local found = {}
+    for _, pin in ipairs(list) do
+      if pin.layer and pin.layer.id == "markers" then found[#found + 1] = pin end
+    end
+    return found
+  end
+
+  local function setup(opts)
+    local ns = H.login(opts)
+    local shown = {}
+    _G.WorldMapFrame = { GetMapID = function() return 1439 end }
+    _G.C_Map.GetMapInfo = function() return { name = "x", mapType = shown.type or 3 } end
+    _G.IsAltKeyDown = function() return true end
+    _G.StaticPopupDialogs = {}
+    _G.StaticPopup_Show = function(which, _, _, data) shown.which, shown.data = which, data end
+    return ns, shown
+  end
+
+  local function popup(shown, text)
+    local box = { GetText = function() return text end }
+    StaticPopupDialogs[shown.which].OnAccept({ editBox = box }, shown.data)
+  end
+
+  it("adds, renames and deletes a marker", function()
+    local ns, shown = setup()
+    assert.is_true(ns.MapClick("LeftButton", 0.25, 0.5))
+    popup(shown, "  Copper  ")
+    local p = GFS_MapCharDB.markers[1]
+    assert.are.same({ map = 1439, x = 25, y = 50, side = "N", name = "Copper" }, p)
+    assert.are.equal(1, #markers(H.pins.world))
+    ns.EditMarker(p)
+    popup(shown, "Iron")
+    assert.are.equal("Iron", p.name)
+    ns.EditMarker(p)
+    StaticPopupDialogs[shown.which].OnAlt(nil, shown.data)
+    StaticPopupDialogs[shown.which].OnAccept(nil, shown.data)
+    assert.are.equal(0, #GFS_MapCharDB.markers)
+    assert.are.equal(0, #markers(H.pins.world))
+  end)
+
+  it("is a small dot on a continent map and a bubble on a regional one", function()
+    local ns, shown = setup({ charSaved = { markers = { { map = 1439, x = 10, y = 20, name = "Home" } } } })
+    shown.type = 2
+    ns.RefreshPins()
+    assert.matches("dot$", markers(H.pins.world)[1].icon.icon.texture)
+    shown.type = 3
+    ns.RefreshPins()
+    assert.matches("bubble$", markers(H.pins.world)[1].icon.icon.texture)
+  end)
+
+  it("only adds with Alt, on a regional map, while markers are shown", function()
+    local ns, shown = setup()
+    assert.is_false(ns.MapClick("RightButton", 0.5, 0.5))
+    shown.type = 2
+    assert.is_false(ns.MapClick("LeftButton", 0.5, 0.5))
+    shown.type = 3
+    ns.settings.map.shown = false
+    assert.is_false(ns.MapClick("LeftButton", 0.5, 0.5))
+    ns.settings.map.shown = true
+    _G.IsAltKeyDown = function() return false end
+    assert.is_false(ns.MapClick("LeftButton", 0.5, 0.5))
+  end)
+
+  it("keeps saved markers, whatever the factions ticked, through a reset", function()
+    setup({ charSaved = { factions = { A = false, H = false, N = false },
+      markers = { { map = 1439, x = 10, y = 20, name = "Home" }, { map = "bad" } } } })
+    assert.are.equal(1, #GFS_MapCharDB.markers)
+    assert.are.equal(1, #markers(H.pins.world))
+    SlashCmdList.GFSMAP("reset")
+    assert.are.equal("Home", GFS_MapCharDB.markers[1].name)
+    assert.are.equal(1, #markers(H.pins.world))
   end)
 end)

@@ -33,7 +33,7 @@ Each point joins the first group whose first point it overlaps, in data order. A
 
 ### Button on the world map
 
-A round button in the top left corner of the world map, right of the game's map pin button, in the style of the minimap's buttons (the boat drawing, an anchor, inside the tracking border). A click hides or shows every layer's markers on the world map frame; the minimap keeps its own setting. While they are hidden its icon is greyed. The choice is saved for the account. The button is only there on maps that can have markers: not on the world map of Azeroth, nor on a kind of map unticked in the settings. Its tooltip: `GFS Map` and what a click does.
+A round button in the top left corner of the world map, right of the game's map pin button, in the style of the minimap's buttons (a gold compass rose, `Media/compass.tga`, made by `tools/make_compass.py`, inside the tracking border). A click hides or shows every layer's markers on the world map frame; the minimap keeps its own setting. While they are hidden its icon is greyed. The choice is saved for the account. The button is only there on maps that can have markers: not on the world map of Azeroth, nor on a kind of map unticked in the settings. Its tooltip: `GFS Map` and what a click does.
 
 ### Tooltip
 
@@ -86,6 +86,17 @@ Each stop: zone map ID, position in percent, kind, faction, the place's AreaTabl
 
 To check in game: stand on the dock and compare with `/run local m=C_Map.GetBestMapForUnit("player") local p=C_Map.GetPlayerMapPosition(m,"player") print(m, p.x*100, p.y*100)`.
 
+## Layer: personal markers
+
+Id `markers`. The character's own points, saved in `GFS_MapCharDB.markers` = `{ { map, x, y, side = "N", name }, ... }` (written by the game at logout or `/reload`).
+
+- Add: Alt+left click on a regional map (not a continent or the world map: such a point would have no minimap position), then type a name in the game's popup (60 letters; `Marker` when empty). Not offered while the world map's markers are hidden or regional maps are unticked.
+- Hint: `Alt+click: add a marker`, right of the map button, on the maps where adding works.
+- Icon: a gold speech bubble with three dots and a dark outline (`Media/bubble.tga`, made by `tools/make_bubble.py`; the game's own bubble is 16 pixels wide and blurs when enlarged), without ring or disc, at 85% of the marker size. On continent maps, a small gold dot with a black outline instead (`Media/dot.tga`), at 40%. Never merged with another icon.
+- Tooltip: the name, then `Right-click to edit`.
+- Right-click (on the map or the minimap): a popup to rename it, with a Delete button that asks for confirmation.
+- Shown to any faction choice; hidden by `/gfsmap markers` (adding one shows them again). `/gfsmap reset` keeps the markers.
+
 ## Adding a layer
 
 1. `Data/<Name>.lua`: the points in `ns.DATA.<id>`. Every point has `map`, `x`, `y` (percent) and `side`. Our own data only (see `CLAUDE.md`), or read from the game at run time.
@@ -105,9 +116,10 @@ To check in game: stand on the dock and compare with `/run local m=C_Map.GetBest
 | `Layers/<Name>.lua` | a layer's own filters, art, title, tooltip lines, settings and commands |
 | `Pins.lua` | the icon frames, measuring overlaps on the world map and minimap, HereBeDragons-Pins placement, tooltip display |
 | `MapButton.lua` | the button on the world map |
+| `MarkerEditor.lua` | adding, renaming and deleting personal markers, and the hint |
 | `Options.lua` | the settings page |
 | `Core.lua` | settings, the player's faction and race, events, `/gfsmap`, the add-on menu entry |
-| `Media/` | `disc.tga`, the white disc tinted in the faction's colour (`tools/make_disc.py`); `<kind>.tga`, the transport drawings (`tools/icons/make_icons.py`); 64×64 TGA |
+| `Media/` | `compass.tga`, the map button's icon (`tools/make_compass.py`); `bubble.tga`, the personal markers' icon (`tools/make_bubble.py`); `disc.tga`, the white disc tinted in the faction's colour (`tools/make_disc.py`); `<kind>.tga`, the transport drawings (`tools/icons/make_icons.py`); 64×64 TGA |
 | `Libs/` | LibStub, CallbackHandler-1.0, HereBeDragons-2.0 and -Pins-2.0, vendored (see `Libs/README.md`) |
 
 Standalone: no other addon needed.

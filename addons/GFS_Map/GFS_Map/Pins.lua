@@ -11,6 +11,9 @@ local RING_FALLBACK = "Interface\\Minimap\\Tracking\\FlightMaster"
 local DISC = "Interface\\AddOns\\GFS_Map\\Media\\disc"
 local DARK = 0.35 -- how bright the disc stays under art
 
+-- Called each time the world map markers are placed: the button and the hint follow the map shown.
+ns.onWorldMapUpdate = {}
+
 -- The icon's size (pixels) and opacity (0-1) on the world map ("world") or the minimap.
 local function Size(where)
   return where == "world" and ns.settings.map.size or ns.settings.minimap.size
@@ -38,6 +41,17 @@ local function NewIcon(layer, group)
   local f = CreateFrame("Button", nil, UIParent)
   f.layer, f.group = layer, group
   f:EnableMouse(true)
+  f:SetScript("OnEnter", ShowTooltip)
+  f:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  if layer.OnClick then
+    f:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    f:SetScript("OnClick", function(_, mouseButton) layer.OnClick(point, mouseButton) end)
+  end
+  if layer.Icon then
+    f.icon = f:CreateTexture(nil, "ARTWORK")
+    f.icon:SetAllPoints()
+    return f
+  end
   f.ring = f:CreateTexture(nil, "BACKGROUND")
   f.ring:SetAllPoints()
   local atlas = RING_ATLAS[group.side] or RING_ATLAS.N
@@ -63,8 +77,6 @@ local function NewIcon(layer, group)
   else
     f.disc:SetVertexColor(r, g, b)
   end
-  f:SetScript("OnEnter", ShowTooltip)
-  f:SetScript("OnLeave", function() GameTooltip:Hide() end)
   return f
 end
 
@@ -87,8 +99,14 @@ local function Icon(layer, group, where)
   end
   f.group = group
   local size = Size(where)
-  f:SetSize(size, size)
   f:SetAlpha(Alpha(where))
+  if layer.Icon then
+    local texture, scale = layer.Icon(group.points[1], where == "world" and ns.ShownMapKind() or nil)
+    f.icon:SetTexture(texture)
+    f:SetSize(size * scale, size * scale)
+    return f
+  end
+  f:SetSize(size, size)
   f.disc:SetSize(size * 0.5, size * 0.5)
   if f.art then f.art:SetSize(size * 0.4, size * 0.4) end
   return f
@@ -197,13 +215,15 @@ local function Shown(where)
 end
 
 local function Place(where, force)
-  if where == "world" and ns.UpdateMapButton then ns.UpdateMapButton() end
+  if where == "world" then
+    for _, update in ipairs(ns.onWorldMapUpdate) do update() end
+  end
   local shown, kind = Shown(where)
   local grouped, keys = {}, {}
   if shown then
     local Close = (where == "world" and WorldMapClose() or MinimapClose()) or Never
     for i, layer in ipairs(ns.layers) do
-      grouped[i] = ns.Group(visibleByLayer[layer] or {}, Close)
+      grouped[i] = ns.Group(visibleByLayer[layer] or {}, layer.noMerge and Never or Close)
       keys[i] = ns.GroupingKey(grouped[i])
     end
   else

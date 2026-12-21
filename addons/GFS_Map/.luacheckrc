@@ -10,6 +10,7 @@ exclude_files = { "GFS_Map/Libs/" }
 globals = {
   "GFS_MapDB", -- SavedVariables
   "SlashCmdList",
+  "StaticPopupDialogs",
   "SLASH_GFSMAP1",
   "GFS_MapCharDB", -- SavedVariablesPerCharacter
   "GFS_Map_OnAddonCompartmentClick", -- the .toc's AddonCompartmentFunc
@@ -20,7 +21,7 @@ read_globals = {
   "CreateColor",
   "C_Map", "C_Minimap", "C_SuperTrack", "C_Texture", "Minimap", "WorldMapFrame", "hooksecurefunc", "CreateFrame", "GameTooltip", "GetLocale", "LibStub",
   "UiMapPoint", "UIParent", "UnitFactionGroup", "UnitRace", "FACTION_ALLIANCE", "FACTION_HORDE",
-  "HBD_PINS_WORLDMAP_SHOW_WORLD", "Enum", "Settings", "SettingsPanel", "PlaySound", "SOUNDKIT", "C_AddOns", "GetAddOnMetadata",
+  "HBD_PINS_WORLDMAP_SHOW_WORLD", "Enum", "Settings", "SettingsPanel", "PlaySound", "SOUNDKIT", "IsAltKeyDown", "StaticPopup_Show", "SAVE", "CANCEL", "DELETE", "C_AddOns", "GetAddOnMetadata",
 }
 
 files["GFS_Map/Locales.lua"] = { max_line_length = false }
