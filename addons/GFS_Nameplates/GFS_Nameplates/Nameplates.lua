@@ -2738,7 +2738,7 @@ local function BuildPanel()
     return { panel = panel, content = child, title = title }
   end
   local pages = {
-    root = NewPage("GFS Nameplates", 120),
+    root = NewPage("GFS Nameplates", 190),
     main = NewPage(L("page_main"), 190),
     players = NewPage(L("page_players"), 1090),
     quests = NewPage(L("page_quests"), 580),
@@ -2769,8 +2769,49 @@ local function BuildPanel()
     content = pages[key].content
     Label(key == "root" and rootTitle or ("GFS Nameplates - " .. pages[key].title), 16, -16, "GameFontNormalLarge")
   end
+
+  -- The suite's header on the category's own page (CHARTER.md §3): the name and version above (the
+  -- title), then a separator, what the addon does, a separator, and the hint where the settings are.
+  -- The separator is a thin gold line fading out at both ends, with a small gold diamond in its
+  -- middle. Returns the y below it.
+  local SEPARATOR_WIDTH, GOLD = 560, { 0.85, 0.7, 0.4 }
+  local function Fade(tex, fromAlpha, toAlpha)
+    local r, g, b = GOLD[1], GOLD[2], GOLD[3]
+    tex:SetColorTexture(1, 1, 1, 1)
+    local done = type(CreateColor) == "function" and pcall(function()
+      tex:SetGradient("HORIZONTAL", CreateColor(r, g, b, fromAlpha), CreateColor(r, g, b, toAlpha))
+    end)
+    if not done then
+      tex:SetColorTexture(r, g, b, 0.6)
+    end
+  end
+  local function Separator(y)
+    y = y - 10
+    local half = SEPARATOR_WIDTH / 2 - 8
+    local left = content:CreateTexture(nil, "ARTWORK")
+    left:SetSize(half, 1)
+    left:SetPoint("TOPLEFT", content, "TOPLEFT", 16, y)
+    Fade(left, 0, 0.8)
+    local right = content:CreateTexture(nil, "ARTWORK")
+    right:SetSize(half, 1)
+    right:SetPoint("TOPLEFT", content, "TOPLEFT", 16 + SEPARATOR_WIDTH - half, y)
+    Fade(right, 0.8, 0)
+    local diamond = content:CreateTexture(nil, "ARTWORK")
+    diamond:SetSize(6, 6)
+    diamond:SetPoint("CENTER", content, "TOPLEFT", 16 + SEPARATOR_WIDTH / 2, y)
+    diamond:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 1)
+    Method(diamond, "SetRotation", math.pi / 4)
+    return y - 14
+  end
   content = pages.root.content
-  Label(L("choose_section"), 16, -52)
+  local headerY = Separator(-36)
+  local intro = Label(L("intro"), 16, headerY)
+  Method(intro, "SetJustifyH", "LEFT")
+  intro:SetWidth(SEPARATOR_WIDTH)
+  local introHeight = Method(intro, "GetStringHeight")
+  headerY = headerY - math.max(14, type(introHeight) == "number" and introHeight or 14)
+  headerY = Separator(headerY)
+  Label(L("choose_section"), 16, headerY)
 
   local function Checkbox(text, y, onClick, x)
     x = x or 16

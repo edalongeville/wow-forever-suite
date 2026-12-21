@@ -334,6 +334,9 @@ Core.Locales = {
     page_npcs = "NPCs",
     page_enemies = "Enemies",
     enemies = "Enemies (hostile and neutral units you can attack)",
+    intro =
+      "Makes your group, friends, guildmates and quest mobs easy to spot on the nameplates, "
+      .. "with whole names in one font and service icons above friendly NPCs.",
     choose_section = "Choose a section on the left.",
   },
   frFR = {
@@ -372,6 +375,10 @@ Core.Locales = {
     page_npcs = "PNJ",
     page_enemies = "Ennemis",
     enemies = "Ennemis (unités hostiles et neutres attaquables)",
+    intro =
+      "Repère facilement votre groupe, vos amis, votre guilde et les monstres de quête sur "
+      .. "les plaques de nom, avec des noms entiers dans une seule police et des icônes de "
+      .. "service au-dessus des PNJ amicaux.",
     choose_section = "Choisissez une section à gauche.",
   },
   deDE = {
@@ -410,6 +417,10 @@ Core.Locales = {
     page_npcs = "NSCs",
     page_enemies = "Feinde",
     enemies = "Feinde (angreifbare feindliche und neutrale Einheiten)",
+    intro =
+      "Hebt deine Gruppe, Freunde, Gildenmitglieder und Quest-Gegner auf den "
+      .. "Namensplaketten hervor, mit vollständigen Namen in einer Schriftart und "
+      .. "Dienstsymbolen über freundlichen NSCs.",
     choose_section = "Wähle links einen Bereich.",
   },
   esES = {
@@ -448,6 +459,10 @@ Core.Locales = {
     page_npcs = "PNJ",
     page_enemies = "Enemigos",
     enemies = "Enemigos (unidades hostiles y neutrales atacables)",
+    intro =
+      "Distingue fácilmente a tu grupo, tus amigos, tu hermandad y los enemigos de misión "
+      .. "en las placas de nombre, con nombres completos en una sola fuente e iconos de "
+      .. "servicio sobre los PNJ amistosos.",
     choose_section = "Elige una sección a la izquierda.",
   },
   itIT = {
@@ -486,6 +501,10 @@ Core.Locales = {
     page_npcs = "PNG",
     page_enemies = "Nemici",
     enemies = "Nemici (unità ostili e neutrali attaccabili)",
+    intro =
+      "Rende facili da individuare il tuo gruppo, i tuoi amici, la tua gilda e i nemici "
+      .. "delle missioni sulle barre dei nomi, con nomi interi in un unico carattere e icone "
+      .. "di servizio sopra i PNG amichevoli.",
     choose_section = "Scegli una sezione a sinistra.",
   },
   ptBR = {
@@ -524,6 +543,10 @@ Core.Locales = {
     page_npcs = "PNJs",
     page_enemies = "Inimigos",
     enemies = "Inimigos (unidades hostis e neutras atacáveis)",
+    intro =
+      "Facilita encontrar seu grupo, seus amigos, sua guilda e os inimigos de missão nas "
+      .. "placas de nome, com nomes inteiros em uma única fonte e ícones de serviço sobre os "
+      .. "PNJs amistosos.",
     choose_section = "Escolha uma seção à esquerda.",
   },
   ruRU = {
@@ -562,6 +585,9 @@ Core.Locales = {
     page_npcs = "НИП",
     page_enemies = "Враги",
     enemies = "Враги (враждебные и нейтральные цели, которых можно атаковать)",
+    intro =
+      "Выделяет вашу группу, друзей, согильдийцев и цели заданий на именных табличках: "
+      .. "полные имена одним шрифтом и значки услуг над дружественными НИП.",
     choose_section = "Выберите раздел слева.",
   },
   koKR = {
@@ -600,6 +626,7 @@ Core.Locales = {
     page_npcs = "NPC",
     page_enemies = "적",
     enemies = "적 (공격할 수 있는 적대 및 중립 대상)",
+    intro = "이름표에서 파티원, 친구, 길드원, 퀘스트 몹을 쉽게 알아볼 수 있게 합니다. 이름은 한 가지 글꼴로 전부 표시하고, 우호적 NPC 위에 서비스 아이콘을 표시합니다.",
     choose_section = "왼쪽에서 항목을 선택하세요.",
   },
   zhCN = {
@@ -638,6 +665,7 @@ Core.Locales = {
     page_npcs = "NPC",
     page_enemies = "敌人",
     enemies = "敌人（可攻击的敌对和中立单位）",
+    intro = "在姓名板上轻松分辨队伍成员、好友、公会成员和任务怪物，姓名完整显示并统一字体，友方NPC头顶显示服务图标。",
     choose_section = "请在左侧选择一个分类。",
   },
   zhTW = {
@@ -676,6 +704,7 @@ Core.Locales = {
     page_npcs = "NPC",
     page_enemies = "敵人",
     enemies = "敵人（可攻擊的敵對和中立單位）",
+    intro = "在姓名板上輕鬆分辨隊伍成員、好友、公會成員和任務怪物，姓名完整顯示並統一字型，友方NPC頭頂顯示服務圖示。",
     choose_section = "請在左側選擇一個分類。",
   },
 }

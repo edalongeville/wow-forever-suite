@@ -46,6 +46,7 @@ local function newRegion()
   function r:SetAlpha(a) self.alpha = a end
   r.SetAllPoints = function() end
   function r:SetRotation(a) self.rotation = a end
+  function r:SetGradient(...) self.gradient = { ... } end
   function r:SetScale(sc) self.scale = sc end
   function r:GetScale() return self.scale or 1 end
   function r:SetColorTexture(cr, cg, cb, ca) self.color = { cr, cg, cb, ca } end
@@ -4644,6 +4645,39 @@ describe("GFS Nameplates", function()
       assert.are.same({ 42 }, rec.opened)
       env.slash("")
       assert.is_true(printedContains(env, "reset | options | debug"))
+    end)
+
+    -- CHARTER.md §3: name and version, separator, what the addon does, separator, then the settings
+    -- (here the hint to the sections, the settings being on the sub-pages).
+    it("starts the category page with the suite's header", function()
+      local overrides, rec = widgetClient()
+      overrides.C_AddOns = { GetAddOnMetadata = function() return "9.9.9" end }
+      overrides.CreateColor = function(r, g, b, a) return { r, g, b, a } end
+      load({ overrides = overrides })
+      local root = page(rec, "GFS Nameplates")
+      local title, intro, hint = root.labels[1], root.labels[2], root.labels[3]
+      assert.are.equal("GFS Nameplates 9.9.9", title.text)
+      assert.is_true(intro.text:find("^Makes your group, friends, guildmates and quest mobs") ~= nil)
+      assert.are.equal(560, intro.w)
+      assert.are.equal("Choose a section on the left.", hint.text)
+      -- the two separators: a diamond (turned 45 degrees) in the middle of two fading lines
+      local diamonds, fades = {}, 0
+      for _, t in ipairs(root.textures) do
+        if t.rotation then
+          diamonds[#diamonds + 1] = t
+        end
+        if t.gradient then
+          fades = fades + 1
+        end
+      end
+      assert.are.equal(2, #diamonds)
+      assert.are.equal(4, fades)
+      -- top to bottom (y grows negative): title, diamond, intro, diamond, hint
+      local function y(r) return r.points[1][5] end
+      assert.is_true(y(title) > y(diamonds[1]))
+      assert.is_true(y(diamonds[1]) > y(intro))
+      assert.is_true(y(intro) > y(diamonds[2]))
+      assert.is_true(y(diamonds[2]) > y(hint))
     end)
 
     it("shows a page's scroll bar only when the page is taller than the panel", function()
