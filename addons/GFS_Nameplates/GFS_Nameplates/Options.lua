@@ -12,17 +12,13 @@ local Enabled = P.Enabled
 local Factor = P.Factor
 local Field = P.Field
 local Flag = P.Flag
-local FriendColor = P.FriendColor
 local Gap = P.Gap
-local GuildColor = P.GuildColor
-local HostileColor = P.HostileColor
 local LOWER_ALPHA = P.LOWER_ALPHA
 local Method = P.Method
 local NPC_PLATES_REFUSED = P.NPC_PLATES_REFUSED
 local NpcPlates = P.NpcPlates
 local OUTLINE_DIRS = P.OUTLINE_DIRS
 local OUTLINE_UNIT = P.OUTLINE_UNIT
-local PartyQuest = P.PartyQuest
 local Print = P.Print
 local QuestMarks = P.QuestMarks
 local ResetPage = P.ResetPage
@@ -30,14 +26,9 @@ local SINGLE_HEIGHT = P.SINGLE_HEIGHT
 local STEP = P.STEP
 local SafeCall = P.SafeCall
 local SetColor = P.SetColor
-local SetCompact = P.SetCompact
-local SetEnabled = P.SetEnabled
 local SetFactor = P.SetFactor
 local SetFlag = P.SetFlag
-local SetFriendColor = P.SetFriendColor
 local SetGap = P.SetGap
-local SetGuildColor = P.SetGuildColor
-local SetHostileColor = P.SetHostileColor
 local SetNameFont = P.SetNameFont
 local SetNpcPlates = P.SetNpcPlates
 local SoftInteract = P.SoftInteract
@@ -216,7 +207,18 @@ local function BuildPanel()
 
   -- Swatch adds a colour swatch at y that opens the colour picker on get()'s colour (live
   -- apply through set, Cancel restores the previous colour) and returns its fill texture.
-  local function Swatch(y, get, set, command)
+  -- ColorOf returns the getter of a colour setting; Swatch a button showing it, which opens the colour
+  -- picker.
+  local function ColorOf(key)
+    return function()
+      return Color(key)
+    end
+  end
+  local function Swatch(y, key)
+    local get = ColorOf(key)
+    local function set(r, g, b)
+      return SetColor(key, r, g, b)
+    end
     local swatch = CreateFrame("Button", nil, content)
     swatch:SetSize(24, 24)
     swatch:SetPoint("TOPLEFT", content, "TOPLEFT", 160, y)
@@ -229,7 +231,7 @@ local function BuildPanel()
     swatch:SetScript("OnClick", function()
       SafeCall("options colour picker", function()
         if type(ColorPickerFrame) ~= "table" or type(ColorPickerFrame.SetupColorPickerAndShow) ~= "function" then
-          Print("the colour picker is not available: use /gfsnameplates " .. command .. " #RRGGBB")
+          Print("the colour picker is not available: use /gfsnameplates " .. key .. " #RRGGBB")
           return
         end
         local pr, pg, pb = get()
@@ -484,7 +486,7 @@ local function BuildPanel()
   -- The category page's settings, below its header: Enabled, the name font beside it, the nameplate
   -- stacking, Reset, then the hint to the other pages.
   content = pages.root.content
-  local enabledBox = Checkbox(L("enabled"), settingsY, SetEnabled)
+  local enabledBox = Checkbox(L("enabled"), settingsY, function(v) SetFlag("enabled", v) end)
 
   -- Name font: a drop-down listing Core.FONTS, beside the name colour of the group members.
   -- Without the client's UIDropDownMenu API it falls back to a button that cycles through them.
@@ -555,8 +557,8 @@ local function BuildPanel()
   Group(L("group_members"), -48, 312)
   -- Group members: name colour (a swatch that opens the colour picker, live apply, Cancel restores).
   Label(L("name_colour"), 16, -88)
-  local fill = Swatch(-82, Color, SetColor, "color")
-  Preview(-82, false, Color, "memberoutlinesize", "chevsize")
+  local fill = Swatch(-82, "color")
+  Preview(-82, false, ColorOf("color"), "memberoutlinesize", "chevsize")
   sliders[#sliders + 1] = { "memberoutlinesize", Slider(L("outline_size"), -128, "memberoutlinesize", OUTLINE_GEOMETRY) }
   sliders[#sliders + 1] = { "chevsize", Slider(L("chevron_size"), -168, "chevsize") }
   sliders[#sliders + 1] = { "textsize", Slider(L("text_size"), -208, "textsize") }
@@ -567,8 +569,8 @@ local function BuildPanel()
   -- Friends (on your friends list, outside your group).
   Group(L("friends"), -370, 222)
   Label(L("name_colour"), 16, -410)
-  local friendFill = Swatch(-404, FriendColor, SetFriendColor, "friendcolor")
-  Preview(-404, false, FriendColor, "friendoutlinesize", "friendchevsize")
+  local friendFill = Swatch(-404, "friendcolor")
+  Preview(-404, false, ColorOf("friendcolor"), "friendoutlinesize", "friendchevsize")
   sliders[#sliders + 1] = { "friendoutlinesize", Slider(L("outline_size"), -450, "friendoutlinesize", OUTLINE_GEOMETRY) }
   sliders[#sliders + 1] = { "friendchevsize", Slider(L("chevron_size"), -490, "friendchevsize") }
   sliders[#sliders + 1] = { "friendsize", Slider(L("text_size"), -530, "friendsize") }
@@ -578,8 +580,8 @@ local function BuildPanel()
   -- Guildmates (in your guild, outside your group, not on your friends list).
   Group(L("guildmates"), -602, 222)
   Label(L("name_colour"), 16, -642)
-  local guildFill = Swatch(-636, GuildColor, SetGuildColor, "guildcolor")
-  Preview(-636, false, GuildColor, "guildoutlinesize", "guildchevsize")
+  local guildFill = Swatch(-636, "guildcolor")
+  Preview(-636, false, ColorOf("guildcolor"), "guildoutlinesize", "guildchevsize")
   sliders[#sliders + 1] = { "guildoutlinesize", Slider(L("outline_size"), -682, "guildoutlinesize", OUTLINE_GEOMETRY) }
   sliders[#sliders + 1] = { "guildchevsize", Slider(L("chevron_size"), -722, "guildchevsize") }
   sliders[#sliders + 1] = { "guildsize", Slider(L("text_size"), -762, "guildsize") }
@@ -588,7 +590,7 @@ local function BuildPanel()
   -- Friendlies (friendly players outside your group): compact plates, class colour and level on
   -- the first row, then their text size, health bar size and name height.
   Group(L("friendlies"), -840, 190)
-  local compactBox = Checkbox(L("compact"), -872, SetCompact)
+  local compactBox = Checkbox(L("compact"), -872, function(v) SetFlag("compact", v) end)
   local classBox = Checkbox(L("class_colour"), -872, function(v) SetFlag("classcolor", v) end, 260)
   local levelBox = Checkbox(L("show_level"), -872, function(v) SetFlag("showlevel", v) end, 440)
   sliders[#sliders + 1] = { "othersize", Slider(L("text_size"), -914, "othersize") }
@@ -602,8 +604,8 @@ local function BuildPanel()
   content = pages.quests.content
   Group(L("hostiles"), -48, 232)
   Label(L("name_colour"), 16, -88)
-  local hostileFill = Swatch(-82, HostileColor, SetHostileColor, "hostilecolor")
-  Preview(-82, true, HostileColor, "hostileoutlinesize", "hostilechevsize", true)
+  local hostileFill = Swatch(-82, "hostilecolor")
+  Preview(-82, true, ColorOf("hostilecolor"), "hostileoutlinesize", "hostilechevsize", true)
   sliders[#sliders + 1] = {
     "hostileoutlinesize", Slider(L("outline_size"), -128, "hostileoutlinesize", OUTLINE_GEOMETRY),
   }
@@ -615,8 +617,8 @@ local function BuildPanel()
   -- group right below the hostiles'.
   Group(L("party_hostiles"), -290, 232)
   Label(L("name_colour"), 16, -330)
-  local partyQuestFill = Swatch(-324, PartyQuest.Color, PartyQuest.SetColor, "partyquestcolor")
-  Preview(-324, true, PartyQuest.Color, "partyquestoutlinesize", "partyquestchevsize", true)
+  local partyQuestFill = Swatch(-324, "partyquestcolor")
+  Preview(-324, true, ColorOf("partyquestcolor"), "partyquestoutlinesize", "partyquestchevsize", true)
   sliders[#sliders + 1] = {
     "partyquestoutlinesize", Slider(L("outline_size"), -370, "partyquestoutlinesize", OUTLINE_GEOMETRY),
   }
@@ -673,14 +675,14 @@ local function BuildPanel()
       ShowFont()
       enabledBox:SetChecked(Enabled())
       compactBox:SetChecked(type(db) == "table" and db.compact == true)
-      fill:SetColorTexture(Color())
-      friendFill:SetColorTexture(FriendColor())
+      fill:SetColorTexture(Color("color"))
+      friendFill:SetColorTexture(Color("friendcolor"))
       friendChevronBox:SetChecked(Flag("friendchevron"))
       bnetBox:SetChecked(Flag("bnetfriends"))
-      guildFill:SetColorTexture(GuildColor())
+      guildFill:SetColorTexture(Color("guildcolor"))
       guildChevronBox:SetChecked(Flag("guildchevron"))
-      hostileFill:SetColorTexture(HostileColor())
-      partyQuestFill:SetColorTexture(PartyQuest.Color())
+      hostileFill:SetColorTexture(Color("hostilecolor"))
+      partyQuestFill:SetColorTexture(Color("partyquestcolor"))
       for _, preview in ipairs(previews) do
         preview.update()
       end

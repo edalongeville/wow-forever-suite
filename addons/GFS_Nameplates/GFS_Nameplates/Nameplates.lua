@@ -291,65 +291,23 @@ local function Enabled()
   return type(db) == "table" and db.enabled == true
 end
 
-local function Color()
-  if type(db) == "table" and Core.ValidColor(db.color) then
-    return db.color[1], db.color[2], db.color[3]
-  end
-  local c = Core.DEFAULT_COLOR
-  return c[1], c[2], c[3]
-end
-
--- FriendColor returns the friend colour (friends outside the group).
-local function FriendColor()
-  if type(db) == "table" and Core.ValidColor(db.friendcolor) then
-    return db.friendcolor[1], db.friendcolor[2], db.friendcolor[3]
-  end
-  local c = Core.DEFAULT_FRIEND_COLOR
-  return c[1], c[2], c[3]
-end
-
--- GuildColor returns the guild colour (guildmates outside the group).
-local function GuildColor()
-  if type(db) == "table" and Core.ValidColor(db.guildcolor) then
-    return db.guildcolor[1], db.guildcolor[2], db.guildcolor[3]
-  end
-  local c = Core.DEFAULT_GUILD_COLOR
-  return c[1], c[2], c[3]
-end
-
--- HostileColor returns the hostile colour (hostile units tied to a quest).
-local function HostileColor()
-  if type(db) == "table" and Core.ValidColor(db.hostilecolor) then
-    return db.hostilecolor[1], db.hostilecolor[2], db.hostilecolor[3]
-  end
-  local c = Core.DEFAULT_HOSTILE_COLOR
+-- Color returns the saved colour setting key (its default when missing or invalid): "color"
+-- (group members), "friendcolor", "guildcolor", "hostilecolor" or "partyquestcolor".
+local function Color(key)
+  local c = type(db) == "table" and Core.ValidColor(db[key]) and db[key] or Core.BY_KEY[key].default
   return c[1], c[2], c[3]
 end
 
 -- PartyQuest holds the helpers of the hostile units tied to a party member's quest (one table, not
--- top-level locals: the main chunk is close to Lua 5.1's limit of 200 locals). Color returns
--- their colour.
+-- top-level locals: the main chunk was close to Lua 5.1's limit of 200 locals).
 local PartyQuest = {}
-function PartyQuest.Color()
-  if type(db) == "table" and Core.ValidColor(db.partyquestcolor) then
-    return db.partyquestcolor[1], db.partyquestcolor[2], db.partyquestcolor[3]
-  end
-  local c = Core.DEFAULT_PARTYQUEST_COLOR
-  return c[1], c[2], c[3]
-end
 
--- FLAG_DEFAULTS are the saved on/off settings (besides enabled and compact) and their default.
-local FLAG_DEFAULTS = {
-  friendchevron = true, bnetfriends = true, guildchevron = true, classcolor = Core.DEFAULT_CLASSCOLOR, showlevel = true,
-  npcicons = true, npccompact = true,
-}
-
--- Flag returns a saved boolean setting of FLAG_DEFAULTS (its default when missing or invalid).
+-- Flag returns the saved on/off setting key (its default when missing or invalid).
 local function Flag(key)
   if type(db) == "table" and type(db[key]) == "boolean" then
     return db[key]
   end
-  return FLAG_DEFAULTS[key] == true
+  return Core.BY_KEY[key].default == true
 end
 
 -- Factor returns a saved size factor (Core.DefaultFactor when missing or invalid): "chevsize"; for group
@@ -635,8 +593,8 @@ QuestMarks.Setup({
   Factor = Factor,
   Method = Method,
   NoticeOnce = NoticeOnce,
-  HostileColor = HostileColor,
-  PartyColor = function() return PartyQuest.Color() end,
+  HostileColor = function() return Color("hostilecolor") end,
+  PartyColor = function() return Color("partyquestcolor") end,
   OUTLINE_DIRS = OUTLINE_DIRS,
   OUTLINE_UNIT = OUTLINE_UNIT,
   GAP = GAP,
@@ -1225,7 +1183,7 @@ local function OtherFactor(key)
 end
 
 local function MemberStyle()
-  local r, g, b = Color()
+  local r, g, b = Color("color")
   return {
     kind = "member", r = r, g = g, b = b, chevron = true, size = Factor("textsize"), scales = true,
     gap = Gap("namegap"), outlinesize = Factor("memberoutlinesize"), chevsize = "chevsize",
@@ -1233,7 +1191,7 @@ local function MemberStyle()
 end
 
 local function FriendStyle(compact, level)
-  local r, g, b = FriendColor()
+  local r, g, b = Color("friendcolor")
   return {
     kind = compact and "friendcompact" or "friend",
     r = r, g = g, b = b,
@@ -1249,7 +1207,7 @@ end
 
 -- A guildmate is styled like a friend, in the guild colour (guildchevron).
 local function GuildStyle(compact, level)
-  local r, g, b = GuildColor()
+  local r, g, b = Color("guildcolor")
   return {
     kind = compact and "guildcompact" or "guild",
     r = r, g = g, b = b,
@@ -1289,9 +1247,9 @@ local function HostileStyle(party, info)
   local prefix = party and "partyquest" or "hostile"
   local r, g, b
   if party then
-    r, g, b = PartyQuest.Color()
+    r, g, b = Color("partyquestcolor")
   else
-    r, g, b = HostileColor()
+    r, g, b = Color("hostilecolor")
   end
   return {
     kind = party and "partyquest" or "quest", r = r, g = g, b = b, chevron = true, single = true,
@@ -2561,17 +2519,13 @@ ns.Plate.CompactParts = CompactParts
 ns.Plate.ContentWidth = ContentWidth
 ns.Plate.Covered = Covered
 ns.Plate.Enabled = Enabled
-ns.Plate.FLAG_DEFAULTS = FLAG_DEFAULTS
 ns.Plate.Factor = Factor
 ns.Plate.Field = Field
 ns.Plate.FindName = FindName
 ns.Plate.Flag = Flag
-ns.Plate.FriendColor = FriendColor
 ns.Plate.Gap = Gap
-ns.Plate.GuildColor = GuildColor
 ns.Plate.HealthAlpha = HealthAlpha
 ns.Plate.HealthBarParts = HealthBarParts
-ns.Plate.HostileColor = HostileColor
 ns.Plate.Info = Info
 ns.Plate.IsMember = IsMember
 ns.Plate.LOWER_ALPHA = LOWER_ALPHA

@@ -4,6 +4,7 @@ These add to the repository's `CLAUDE.md` and `CHARTER.md`.
 
 - `SPEC.md` is the source of truth for behaviour, and `docs/TECHNICAL.md` records how and why it is built that way: update them in the same pull request as the change.
 - Pure logic goes in `Core.lua` (tested in `spec/nameplates_core_spec.lua`), the quest icons in `QuestMarks.lua`, the plate work in `Nameplates.lua`, the settings layer in `Settings.lua`, the options panel in `Options.lua`, the slash command in `Commands.lua`. These load in that order (`.toc`, and the list in `spec/nameplates_spec.lua`) and share through `ns.Plate`: a later file copies what it needs at load, a value that changes at run time goes through a function, and the saved variables arrive through `ns.Plate.onReady`.
+- A new saved setting is described once, in `Core.SETTINGS`.
 - Known gaps with the charter, to fix in their own pull requests:
   - the options' strings live in `Core.Locales` (in `Core.lua`, published as `ns.Locales`), not in a `Locales.lua`;
   - the slash command's chat messages are English only.

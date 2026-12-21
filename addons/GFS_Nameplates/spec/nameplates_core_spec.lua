@@ -451,8 +451,8 @@ describe("GFS Nameplates Core", function()
       assert.are.equal(Core.DefaultFactor("chevsize"), db.hostilechevsize) -- the friends' chevron size
       assert.are.equal(1.5, db.hostilesize) -- the friendlies' othersize
       assert.are.equal(Core.DefaultGap("othernamegap"), db.hostilenamegap)
-      assert.are_not.equal(Core.DEFAULT_HOSTILE_COLOR, Core.CopyDefaultHostileColor())
-      assert.are.same(Core.DEFAULT_HOSTILE_COLOR, Core.CopyDefaultHostileColor())
+      assert.are_not.equal(Core.DEFAULT_HOSTILE_COLOR, Core.CopyDefault("hostilecolor"))
+      assert.are.same(Core.DEFAULT_HOSTILE_COLOR, Core.CopyDefault("hostilecolor"))
     end)
 
     it("InitDB keeps valid hostile values, repairs invalid ones and copies the colour", function()

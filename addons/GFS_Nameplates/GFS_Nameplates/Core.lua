@@ -63,31 +63,6 @@ function Core.FormatColor(r, g, b)
   return string.format("#%02X%02X%02X", byte(r), byte(g), byte(b))
 end
 
--- CopyDefaultColor returns a new table holding the default colour.
-function Core.CopyDefaultColor()
-  return { Core.DEFAULT_COLOR[1], Core.DEFAULT_COLOR[2], Core.DEFAULT_COLOR[3] }
-end
-
--- CopyDefaultFriendColor returns a new table holding the default friend colour.
-function Core.CopyDefaultFriendColor()
-  return { Core.DEFAULT_FRIEND_COLOR[1], Core.DEFAULT_FRIEND_COLOR[2], Core.DEFAULT_FRIEND_COLOR[3] }
-end
-
--- CopyDefaultGuildColor returns a new table holding the default guild colour.
-function Core.CopyDefaultGuildColor()
-  return { Core.DEFAULT_GUILD_COLOR[1], Core.DEFAULT_GUILD_COLOR[2], Core.DEFAULT_GUILD_COLOR[3] }
-end
-
--- CopyDefaultHostileColor returns a new table holding the default hostile (quest) colour.
-function Core.CopyDefaultHostileColor()
-  return { Core.DEFAULT_HOSTILE_COLOR[1], Core.DEFAULT_HOSTILE_COLOR[2], Core.DEFAULT_HOSTILE_COLOR[3] }
-end
-
--- CopyDefaultPartyQuestColor returns a new table holding the default party quest colour.
-function Core.CopyDefaultPartyQuestColor()
-  return { Core.DEFAULT_PARTYQUEST_COLOR[1], Core.DEFAULT_PARTYQUEST_COLOR[2], Core.DEFAULT_PARTYQUEST_COLOR[3] }
-end
-
 -- ValidColor is true for a table { r, g, b } of numbers in 0..1.
 function Core.ValidColor(c)
   return type(c) == "table" and isUnit(c[1]) and isUnit(c[2]) and isUnit(c[3])
@@ -97,40 +72,31 @@ end
 -- (chevsize, and hostilechevsize / partyquestchevsize for the single chevron of the hostiles),
 -- which go up to 5, and the health bars (barsize, otherbarsize), which go from 0.5 to 1.5.
 Core.MIN_FACTOR = 1
--- The outline thicknesses (memberoutlinesize, friendoutlinesize, guildoutlinesize, hostileoutlinesize,
--- partyquestoutlinesize) start at 0: no outline. npciconalpha is the service NPC icon's opacity: 0.1 (faint,
--- never invisible) to 1 (opaque); default 0.8.
-Core.MIN_FACTORS = { memberoutlinesize = 0, friendoutlinesize = 0, guildoutlinesize = 0, hostileoutlinesize = 0,
-  partyquestoutlinesize = 0, npciconalpha = 0.1, barsize = 0.5, otherbarsize = 0.5 }
+-- The outline thicknesses start at 0: no outline. npciconalpha is the service NPC icon's opacity:
+-- 0.1 (faint, never invisible) to 1 (opaque). A kind's own limits and default are in Core.SETTINGS;
+-- DEFAULT_FACTOR also stays the "no scaling" value the plates compare against.
 Core.DEFAULT_MAX_FACTOR = 3
-Core.MAX_FACTORS = { chevsize = 5, hostilechevsize = 5, friendchevsize = 5, guildchevsize = 5,
-  memberoutlinesize = 5, friendoutlinesize = 5, guildoutlinesize = 5, hostileoutlinesize = 5, npciconsize = 15,
-  partyquestchevsize = 5, partyquestoutlinesize = 5, npciconalpha = 1, barsize = 1.5, otherbarsize = 1.5 }
 Core.DEFAULT_FACTOR = 1
--- DEFAULT_FACTORS are the defaults of the kinds that do not start at DEFAULT_FACTOR (1, which
--- also stays the "no scaling" value the plates compare against). The hostiles start where the
--- friendlies do: the chevron at the size the friends' chevron has (chevsize), the text at 1.5 like the
--- friendlies' othersize; friends and guildmates have their own text sizes
--- (friendsize, guildsize), at the members' 1.75.
-Core.DEFAULT_FACTORS = { chevsize = 3, textsize = 1.75, buffsize = 1.1, othersize = 1.5, hostilesize = 1.5,
-  friendsize = 1.75, guildsize = 1.75, hostilechevsize = 3,
-  friendchevsize = 3, guildchevsize = 3, memberoutlinesize = 2,
-  friendoutlinesize = 2, guildoutlinesize = 2, hostileoutlinesize = 2, npciconsize = 5,
-  partyquestchevsize = 3, partyquestsize = 1.5, partyquestoutlinesize = 2, npciconalpha = 0.8 }
 
--- DefaultFactor is the default of a factor kind: its DEFAULT_FACTORS entry, else DEFAULT_FACTOR.
+-- setting returns the Core.SETTINGS entry of key (below, with the settings), or an empty table.
+local function setting(key)
+  return Core.BY_KEY[key] or {}
+end
+
+-- DefaultFactor is the default of a factor kind: its setting's, else DEFAULT_FACTOR.
 function Core.DefaultFactor(kind)
-  return Core.DEFAULT_FACTORS[kind] or Core.DEFAULT_FACTOR
+  local s = setting(kind)
+  return s.kind == "factor" and s.default or Core.DEFAULT_FACTOR
 end
 
 -- MaxFactor is the largest accepted value of a factor kind (3 for every other or nil kind).
 function Core.MaxFactor(kind)
-  return Core.MAX_FACTORS[kind] or Core.DEFAULT_MAX_FACTOR
+  return setting(kind).max or Core.DEFAULT_MAX_FACTOR
 end
 
 -- MinFactor is the smallest accepted value of a factor kind (MIN_FACTOR for every other or nil kind).
 function Core.MinFactor(kind)
-  return Core.MIN_FACTORS[kind] or Core.MIN_FACTOR
+  return setting(kind).min or Core.MIN_FACTOR
 end
 
 -- ValidFactor is true for a finite number from MinFactor(kind) to MaxFactor(kind).
@@ -180,16 +146,12 @@ Core.MAX_GAP = 40
 Core.NO_GAP = 0
 Core.DEFAULT_GAP = 5
 Core.DEFAULT_NPC_GAP = -20
-Core.GAP_KINDS = { namegap = true, othernamegap = true, hostilenamegap = true, npcnamegap = true,
-  partyquestnamegap = true, enemynamegap = true }
 
 -- DefaultGap is the default of a gap kind.
 function Core.DefaultGap(kind)
-  if kind == "npcnamegap" then
-    return Core.DEFAULT_NPC_GAP
-  end
-  if kind == "enemynamegap" then
-    return Core.NO_GAP
+  local s = setting(kind)
+  if s.kind == "gap" then
+    return s.default
   end
   return Core.DEFAULT_GAP
 end
@@ -717,85 +679,127 @@ end
 -- DEFAULT_CLASSCOLOR is the default of the class colour setting (on).
 Core.DEFAULT_CLASSCOLOR = true
 
+-- SETTINGS describes every saved setting once: its key, its kind ("flag", "color", "factor",
+-- "gap" or "font"), the options page whose Reset button it belongs to, its default and, for a
+-- factor, its limits when they are not MIN_FACTOR to DEFAULT_MAX_FACTOR. InitDB, ResetPage, the
+-- getters, the setters and the slash command read it. The data the addon keeps (npcplatesnoticed)
+-- is not a setting.
+local function flagSetting(key, page, default)
+  return { key = key, kind = "flag", page = page, default = default ~= false }
+end
+local function colorSetting(key, page, default)
+  return { key = key, kind = "color", page = page, default = default }
+end
+local function factorSetting(key, page, default, min, max)
+  return { key = key, kind = "factor", page = page, default = default, min = min, max = max }
+end
+local function gapSetting(key, page, default)
+  return { key = key, kind = "gap", page = page, default = default or Core.DEFAULT_GAP }
+end
+
+Core.SETTINGS = {
+  flagSetting("enabled", "main"),
+  { key = "font", kind = "font", page = "main", default = Core.DEFAULT_FONT },
+
+  flagSetting("compact", "players"),
+  colorSetting("color", "players", Core.DEFAULT_COLOR),
+  colorSetting("friendcolor", "players", Core.DEFAULT_FRIEND_COLOR),
+  flagSetting("friendchevron", "players"),
+  flagSetting("bnetfriends", "players"),
+  colorSetting("guildcolor", "players", Core.DEFAULT_GUILD_COLOR),
+  flagSetting("guildchevron", "players"),
+  flagSetting("classcolor", "players", Core.DEFAULT_CLASSCOLOR),
+  flagSetting("showlevel", "players"),
+  factorSetting("chevsize", "players", 3, nil, 5),
+  factorSetting("textsize", "players", 1.75),
+  factorSetting("othersize", "players", 1.5),
+  factorSetting("barsize", "players", 1, 0.5, 1.5),
+  factorSetting("buffsize", "players", 1.1),
+  factorSetting("otherbarsize", "players", 1, 0.5, 1.5),
+  factorSetting("friendchevsize", "players", 3, nil, 5),
+  factorSetting("guildchevsize", "players", 3, nil, 5),
+  factorSetting("memberoutlinesize", "players", 2, 0, 5),
+  factorSetting("friendoutlinesize", "players", 2, 0, 5),
+  factorSetting("guildoutlinesize", "players", 2, 0, 5),
+  gapSetting("namegap", "players"),
+  gapSetting("othernamegap", "players"),
+  factorSetting("friendsize", "players", 1.75),
+  factorSetting("guildsize", "players", 1.75),
+
+  colorSetting("hostilecolor", "quests", Core.DEFAULT_HOSTILE_COLOR),
+  factorSetting("hostilechevsize", "quests", 3, nil, 5),
+  factorSetting("hostilesize", "quests", 1.5),
+  factorSetting("hostileoutlinesize", "quests", 2, 0, 5),
+  gapSetting("hostilenamegap", "quests"),
+  colorSetting("partyquestcolor", "quests", Core.DEFAULT_PARTYQUEST_COLOR),
+  factorSetting("partyquestchevsize", "quests", 3, nil, 5),
+  factorSetting("partyquestsize", "quests", 1.5),
+  factorSetting("partyquestoutlinesize", "quests", 2, 0, 5),
+  gapSetting("partyquestnamegap", "quests"),
+
+  flagSetting("npcicons", "npcs"),
+  flagSetting("npccompact", "npcs"),
+  factorSetting("npcsize", "npcs", 1),
+  factorSetting("npciconsize", "npcs", 5, nil, 15),
+  gapSetting("npcnamegap", "npcs", Core.DEFAULT_NPC_GAP),
+  factorSetting("npciconalpha", "npcs", 0.8, 0.1, 1),
+
+  factorSetting("enemysize", "enemies", 1),
+  gapSetting("enemynamegap", "enemies", Core.NO_GAP),
+}
+
+-- BY_KEY: key -> its SETTINGS entry. PAGE_KEYS: page -> its setting keys. GAP_KINDS: the gap
+-- settings. FLAG_DEFAULTS: the on/off settings /gfsnameplates takes by their key -> default
+-- ("enabled" is /gfsnameplates on|off, "compact" has its own message).
+Core.BY_KEY, Core.PAGE_KEYS, Core.GAP_KINDS, Core.FLAG_DEFAULTS = {}, {}, {}, {}
+for _, s in ipairs(Core.SETTINGS) do
+  Core.BY_KEY[s.key] = s
+  Core.PAGE_KEYS[s.page] = Core.PAGE_KEYS[s.page] or {}
+  table.insert(Core.PAGE_KEYS[s.page], s.key)
+  if s.kind == "gap" then
+    Core.GAP_KINDS[s.key] = true
+  elseif s.kind == "flag" and s.key ~= "enabled" and s.key ~= "compact" then
+    Core.FLAG_DEFAULTS[s.key] = s.default
+  end
+end
+
+-- CopyDefault returns a new table holding the default of the colour setting key.
+function Core.CopyDefault(key)
+  local d = Core.BY_KEY[key].default
+  return { d[1], d[2], d[3] }
+end
+
+-- validSetting is true when v is a value the setting s accepts.
+local function validSetting(s, v)
+  if s.kind == "flag" then
+    return type(v) == "boolean"
+  elseif s.kind == "color" then
+    return Core.ValidColor(v)
+  elseif s.kind == "factor" then
+    return Core.ValidFactor(v, s.key)
+  elseif s.kind == "gap" then
+    return Core.ValidGap(v)
+  end
+  return Core.ValidFont(v)
+end
+
 -- InitDB fills the defaults of the saved settings in place and returns db (a new table when
 -- db is not a table). Invalid values are replaced by their default.
 function Core.InitDB(db)
   if type(db) ~= "table" then
     db = {}
   end
-  for _, key in ipairs({ "chevsize", "textsize", "othersize", "barsize", "buffsize", "otherbarsize",
-    "hostilechevsize", "hostilesize", "friendchevsize", "guildchevsize", "memberoutlinesize",
-    "friendoutlinesize", "guildoutlinesize", "hostileoutlinesize", "npciconsize", "npcsize", "friendsize",
-    "guildsize", "partyquestchevsize", "partyquestsize", "partyquestoutlinesize", "npciconalpha", "enemysize" }) do
-    if not Core.ValidFactor(db[key], key) then
-      db[key] = Core.DefaultFactor(key)
+  for _, s in ipairs(Core.SETTINGS) do
+    local v = db[s.key]
+    if s.kind == "color" then
+      -- Always a table of our own, of three numbers.
+      db[s.key] = validSetting(s, v) and { v[1], v[2], v[3] } or Core.CopyDefault(s.key)
+    elseif not validSetting(s, v) then
+      db[s.key] = s.default
     end
-  end
-  for _, key in ipairs({ "namegap", "othernamegap", "hostilenamegap", "npcnamegap", "partyquestnamegap",
-    "enemynamegap" }) do
-    if not Core.ValidGap(db[key]) then
-      db[key] = Core.DefaultGap(key)
-    end
-  end
-  if not Core.ValidFont(db.font) then
-    db.font = Core.DEFAULT_FONT
-  end
-  if type(db.enabled) ~= "boolean" then
-    db.enabled = true
-  end
-  if type(db.compact) ~= "boolean" then
-    db.compact = true
-  end
-  if not Core.ValidColor(db.color) then
-    db.color = Core.CopyDefaultColor()
-  else
-    db.color = { db.color[1], db.color[2], db.color[3] }
-  end
-  if not Core.ValidColor(db.friendcolor) then
-    db.friendcolor = Core.CopyDefaultFriendColor()
-  else
-    db.friendcolor = { db.friendcolor[1], db.friendcolor[2], db.friendcolor[3] }
-  end
-  if not Core.ValidColor(db.guildcolor) then
-    db.guildcolor = Core.CopyDefaultGuildColor()
-  else
-    db.guildcolor = { db.guildcolor[1], db.guildcolor[2], db.guildcolor[3] }
-  end
-  if not Core.ValidColor(db.hostilecolor) then
-    db.hostilecolor = Core.CopyDefaultHostileColor()
-  else
-    db.hostilecolor = { db.hostilecolor[1], db.hostilecolor[2], db.hostilecolor[3] }
-  end
-  if not Core.ValidColor(db.partyquestcolor) then
-    db.partyquestcolor = Core.CopyDefaultPartyQuestColor()
-  else
-    db.partyquestcolor = { db.partyquestcolor[1], db.partyquestcolor[2], db.partyquestcolor[3] }
-  end
-  for _, key in ipairs({ "friendchevron", "bnetfriends", "guildchevron", "showlevel", "npcicons", "npccompact" }) do
-    if type(db[key]) ~= "boolean" then
-      db[key] = true
-    end
-  end
-  if type(db.classcolor) ~= "boolean" then
-    db.classcolor = Core.DEFAULT_CLASSCOLOR
   end
   return db
 end
-
--- PAGE_KEYS are the saved settings of each options page, which its Reset button puts back to
--- their defaults (ResetPage). Every setting InitDB fills in is on exactly one page, except the
--- data the addon keeps (npcplatesnoticed), which no button resets.
-Core.PAGE_KEYS = {
-  main = { "enabled", "font" },
-  players = { "compact", "color", "friendcolor", "friendchevron", "bnetfriends", "guildcolor", "guildchevron",
-    "classcolor", "showlevel", "chevsize", "textsize", "othersize", "barsize", "buffsize", "otherbarsize",
-    "friendchevsize", "guildchevsize", "memberoutlinesize", "friendoutlinesize", "guildoutlinesize", "namegap",
-    "othernamegap", "friendsize", "guildsize" },
-  quests = { "hostilecolor", "hostilechevsize", "hostilesize", "hostileoutlinesize", "hostilenamegap",
-    "partyquestcolor", "partyquestchevsize", "partyquestsize", "partyquestoutlinesize", "partyquestnamegap" },
-  npcs = { "npcicons", "npccompact", "npcsize", "npciconsize", "npcnamegap", "npciconalpha" },
-  enemies = { "enemysize", "enemynamegap" },
-}
 
 -- ResetPage puts the settings of the options page page (a key of PAGE_KEYS) back to their
 -- defaults in db, and leaves every other setting as it is. It returns false (nothing changed)
