@@ -43,7 +43,7 @@ Display order:
 3. **Quest starters** (*Débutent une quête*): items that start a quest the character has not accepted yet (`GetContainerItemQuestInfo` gives a quest ID that is not active; the "!" on the icon). Once the quest is accepted, an item that is kept moves to Quest items
 4. **Quest items** (*Objets de quête*): the Quest item class, or any item the game marks as a quest item or as one that starts a quest
 5. **Bound gear** (*Équipement lié*): weapons and armour that are soulbound
-6. **Made by me** (*Fabriqué par moi*): weapons and armour not yet bound that the logged-in character made, known by the `<Made by Name>` line of their tooltip (`CraftedBy.lua`). An item without that line, or made by another character, stays in Tradable gear; a locked one goes to Locked, a grey one to Trash.
+6. **Made by me** (*Fabriqué par moi*): weapons and armour not yet bound that the logged-in character made, known by the `<Made by Name>` line of their tooltip (`CraftedBy.lua`; the name may be followed by the character's surname). An item without that line, or made by another character, stays in Tradable gear; a locked one goes to Locked, a grey one to Trash.
 7. **Tradable gear** (*Équipement échangeable*): weapons and armour that are not soulbound, unbound BoE included
 8. **Consumables** (*Consommables*): the Consumable and Reagent classes (potions, food, scrolls, spell reagents)
 9. **Materials** (*Matériaux*): the game's "Trade Goods" item class (*Artisanat*), i.e. crafting materials such as ore, bars, herbs, cloth and leather Also every item whose tooltip says "Crafting Reagent" (*Composant d'artisanat*, the `isCraftingReagent` return of `GetItemInfo`), even when its class is another one, e.g. the Light Feather (class Reagent).

@@ -9,12 +9,16 @@ local function Strip(text)
   return (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
 end
 
--- Whether one of the tooltip lines is the "made by" line with this name. format: ITEM_CREATED_BY.
+-- Whether one of the tooltip lines is the "made by" line with this character. format:
+-- ITEM_CREATED_BY. Characters of Forever have a surname ("Garzak Barbecuivre") that the line shows
+-- and UnitName may leave out: the name alone, or followed by a surname, both match.
 function ns.HasCreatorLine(lines, format, name)
-  if type(format) ~= "string" or type(name) ~= "string" then return false end
-  local wanted = Strip(format:format(name))
+  if type(format) ~= "string" or type(name) ~= "string" or name == "" then return false end
+  local pattern = Strip(format):gsub("%%%d?%$?s", "\1")
+  pattern = "^" .. pattern:gsub("%p", "%%%0"):gsub("\1", "(.+)") .. "$"
   for _, line in ipairs(lines) do
-    if type(line) == "string" and Strip(line) == wanted then return true end
+    local creator = type(line) == "string" and Strip(line):match(pattern)
+    if creator and (creator == name or creator:sub(1, #name + 1) == name .. " ") then return true end
   end
   return false
 end
