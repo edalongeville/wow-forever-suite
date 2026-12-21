@@ -5,9 +5,7 @@ local _, ns = ...
 local Core = ns.Core
 local P = ns.Plate
 
-local FLAG_DEFAULTS = P.FLAG_DEFAULTS
 local Field = P.Field
-local PartyQuest = P.PartyQuest
 local RefreshAll = P.RefreshAll
 local SafeCall = P.SafeCall
 local Try = P.Try
@@ -29,91 +27,25 @@ local function Changed()
   end
 end
 
--- SetEnabled takes true/false or the text "on"/"off".
-local function SetEnabled(value)
-  if type(db) ~= "table" then
+-- isKind is true when key is a setting of that kind (Core.SETTINGS) and the settings are loaded.
+local function isKind(key, kind)
+  local setting = Core.BY_KEY[key]
+  return type(db) == "table" and setting ~= nil and setting.kind == kind
+end
+
+-- SetColor sets the colour setting key from r, g, b in 0..1.
+local function SetColor(key, r, g, b)
+  if not isKind(key, "color") or not Core.ValidColor({ r, g, b }) then
     return false
   end
-  if type(value) == "string" then
-    value = Core.ParseOnOff(value)
-  end
-  if type(value) ~= "boolean" then
-    return false
-  end
-  db.enabled = value
+  db[key] = { r, g, b }
   Changed()
   return true
 end
 
--- SetCompact takes true/false or the text "on"/"off".
-local function SetCompact(value)
-  if type(db) ~= "table" then
-    return false
-  end
-  if type(value) == "string" then
-    value = Core.ParseOnOff(value)
-  end
-  if type(value) ~= "boolean" then
-    return false
-  end
-  db.compact = value
-  Changed()
-  return true
-end
-
--- SetColor takes r, g, b in 0..1.
-local function SetColor(r, g, b)
-  if type(db) ~= "table" or not Core.ValidColor({ r, g, b }) then
-    return false
-  end
-  db.color = { r, g, b }
-  Changed()
-  return true
-end
-
--- SetFriendColor takes r, g, b in 0..1.
-local function SetFriendColor(r, g, b)
-  if type(db) ~= "table" or not Core.ValidColor({ r, g, b }) then
-    return false
-  end
-  db.friendcolor = { r, g, b }
-  Changed()
-  return true
-end
-
--- SetGuildColor takes r, g, b in 0..1.
-local function SetGuildColor(r, g, b)
-  if type(db) ~= "table" or not Core.ValidColor({ r, g, b }) then
-    return false
-  end
-  db.guildcolor = { r, g, b }
-  Changed()
-  return true
-end
-
--- SetHostileColor takes r, g, b in 0..1.
-local function SetHostileColor(r, g, b)
-  if type(db) ~= "table" or not Core.ValidColor({ r, g, b }) then
-    return false
-  end
-  db.hostilecolor = { r, g, b }
-  Changed()
-  return true
-end
-
--- PartyQuest.SetColor takes r, g, b in 0..1.
-function PartyQuest.SetColor(r, g, b)
-  if type(db) ~= "table" or not Core.ValidColor({ r, g, b }) then
-    return false
-  end
-  db.partyquestcolor = { r, g, b }
-  Changed()
-  return true
-end
-
--- SetFlag sets one of FLAG_DEFAULTS from true/false or the text "on"/"off".
+-- SetFlag sets the on/off setting kind from true/false or the text "on"/"off".
 local function SetFlag(kind, value)
-  if type(db) ~= "table" or FLAG_DEFAULTS[kind] == nil then
+  if not isKind(kind, "flag") then
     return false
   end
   if type(value) == "string" then
@@ -127,19 +59,10 @@ local function SetFlag(kind, value)
   return true
 end
 
--- FACTOR_KINDS are the size settings SetFactor accepts.
-local FACTOR_KINDS = {
-  chevsize = true, textsize = true, othersize = true, barsize = true, buffsize = true, otherbarsize = true,
-  hostilechevsize = true, hostilesize = true, friendchevsize = true, guildchevsize = true,
-  memberoutlinesize = true, friendoutlinesize = true, guildoutlinesize = true, hostileoutlinesize = true,
-  npciconsize = true, npcsize = true, friendsize = true, guildsize = true, npciconalpha = true,
-  partyquestchevsize = true, partyquestsize = true, partyquestoutlinesize = true, enemysize = true,
-}
-
--- SetFactor sets one of FACTOR_KINDS from a number (the panel's slider) or a
+-- SetFactor sets a size setting from a number (the panel's slider) or a
 -- text (the slash command).
 local function SetFactor(kind, value)
-  if type(db) ~= "table" or not FACTOR_KINDS[kind] then
+  if not isKind(kind, "factor") then
     return false
   end
   local f
@@ -161,7 +84,7 @@ end
 -- rounded to a whole point) or a text (the slash command, a whole number). Out of range or
 -- invalid: refused, nothing changes.
 local function SetGap(kind, value)
-  if type(db) ~= "table" or not Core.GAP_KINDS[kind] then
+  if not isKind(kind, "gap") then
     return false
   end
   local n
@@ -194,7 +117,7 @@ local function ResetColor()
   if type(db) ~= "table" then
     return false
   end
-  db.color = Core.CopyDefaultColor()
+  db.color = Core.CopyDefault("color")
   Changed()
   return true
 end
@@ -426,20 +349,14 @@ function Stacking.Refused(why)
   return NPC_PLATES_REFUSED[why] or tostring(why)
 end
 
-P.FACTOR_KINDS = FACTOR_KINDS
 P.NPC_PLATES_REFUSED = NPC_PLATES_REFUSED
 P.NpcPlates = NpcPlates
 P.ResetColor = ResetColor
 P.ResetPage = ResetPage
 P.SetColor = SetColor
-P.SetCompact = SetCompact
-P.SetEnabled = SetEnabled
 P.SetFactor = SetFactor
 P.SetFlag = SetFlag
-P.SetFriendColor = SetFriendColor
 P.SetGap = SetGap
-P.SetGuildColor = SetGuildColor
-P.SetHostileColor = SetHostileColor
 P.SetNameFont = SetNameFont
 P.SetNpcPlates = SetNpcPlates
 P.SoftInteract = SoftInteract

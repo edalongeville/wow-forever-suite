@@ -9,18 +9,13 @@ local CompactParts = P.CompactParts
 local ContentWidth = P.ContentWidth
 local Covered = P.Covered
 local Enabled = P.Enabled
-local FACTOR_KINDS = P.FACTOR_KINDS
-local FLAG_DEFAULTS = P.FLAG_DEFAULTS
 local Factor = P.Factor
 local Field = P.Field
 local FindName = P.FindName
 local Flag = P.Flag
-local FriendColor = P.FriendColor
 local Gap = P.Gap
-local GuildColor = P.GuildColor
 local HealthAlpha = P.HealthAlpha
 local HealthBarParts = P.HealthBarParts
-local HostileColor = P.HostileColor
 local Info = P.Info
 local IsMember = P.IsMember
 local MAX_DEPTH = P.MAX_DEPTH
@@ -40,14 +35,9 @@ local ResetColor = P.ResetColor
 local Results = P.Results
 local SafeCall = P.SafeCall
 local SetColor = P.SetColor
-local SetCompact = P.SetCompact
-local SetEnabled = P.SetEnabled
 local SetFactor = P.SetFactor
 local SetFlag = P.SetFlag
-local SetFriendColor = P.SetFriendColor
 local SetGap = P.SetGap
-local SetGuildColor = P.SetGuildColor
-local SetHostileColor = P.SetHostileColor
 local SetNameFont = P.SetNameFont
 local SetNpcPlates = P.SetNpcPlates
 local SoftInteract = P.SoftInteract
@@ -196,11 +186,11 @@ local function ClassText(unit)
   local which = Core.NameColor(info, settings, relation)
   local name = "Blizzard's"
   if which == "member" then
-    name = "member " .. Core.FormatColor(Color())
+    name = "member " .. Core.FormatColor(Color("color"))
   elseif which == "friend" then
-    name = "friend " .. Core.FormatColor(FriendColor())
+    name = "friend " .. Core.FormatColor(Color("friendcolor"))
   elseif which == "guild" then
-    name = "guild " .. Core.FormatColor(GuildColor())
+    name = "guild " .. Core.FormatColor(Color("guildcolor"))
   elseif which == "class" then
     name = "class " .. Core.FormatColor(unpack(info.classColor))
   end
@@ -238,12 +228,13 @@ local function SlashStatus()
     end
   end
   Print(string.format("%s, colour %s, name field: %s, %d plate(s) marked", db.enabled and "on" or "off",
-    Core.FormatColor(Color()), field, n))
+    Core.FormatColor(Color("color")), field, n))
   Print(string.format("friends: colour %s, friendsize %s, chevron %s, Battle.net friends %s, %d plate(s) marked; %s",
-    Core.FormatColor(FriendColor()), tostring(Factor("friendsize")), Flag("friendchevron") and "on" or "off",
+    Core.FormatColor(Color("friendcolor")), tostring(Factor("friendsize")), Flag("friendchevron") and "on" or "off",
     Flag("bnetfriends") and "on" or "off", friends, FriendText("target", "target")))
   Print(string.format("guildmates: colour %s, guildsize %s, chevron %s, %d plate(s) marked; %s",
-    Core.FormatColor(GuildColor()), tostring(Factor("guildsize")), Flag("guildchevron") and "on" or "off", guildmates,
+    Core.FormatColor(Color("guildcolor")), tostring(Factor("guildsize")), Flag("guildchevron") and "on" or "off",
+    guildmates,
     GuildText("target", "target")))
   Print(string.format("group members: chevsize %s, textsize %s, barsize %s, buffsize %s, namegap %d",
     tostring(Factor("chevsize")), tostring(Factor("textsize")), tostring(Factor("barsize")),
@@ -252,10 +243,10 @@ local function SlashStatus()
     Flag("showlevel") and "on" or "off", tostring(Factor("othersize")), tostring(Factor("otherbarsize")),
     Gap("othernamegap")))
   Print(string.format("hostiles (quest): colour %s, hostilechevsize %s, hostilesize %s, hostilenamegap %d, "
-    .. "%d plate(s) marked; %s", Core.FormatColor(HostileColor()), tostring(Factor("hostilechevsize")),
+    .. "%d plate(s) marked; %s", Core.FormatColor(Color("hostilecolor")), tostring(Factor("hostilechevsize")),
     tostring(Factor("hostilesize")), Gap("hostilenamegap"), quests, QuestText("target", "target")))
   Print(string.format("party quest hostiles: colour %s, partyquestchevsize %s, partyquestsize %s, "
-    .. "partyquestnamegap %d, %d plate(s) marked; %s", Core.FormatColor(PartyQuest.Color()),
+    .. "partyquestnamegap %d, %d plate(s) marked; %s", Core.FormatColor(Color("partyquestcolor")),
     tostring(Factor("partyquestchevsize")), tostring(Factor("partyquestsize")), Gap("partyquestnamegap"),
     partyQuests, PartyQuest.Text("target", "target")))
   local plates = NpcPlates()
@@ -616,16 +607,16 @@ local function Slash(msg)
   if cmd == "options" then
     OpenOptions()
   elseif cmd == "on" or cmd == "off" then
-    SetEnabled(cmd)
+    SetFlag("enabled", cmd)
     Print(db.enabled and "on" or "off")
   elseif cmd == "color" or cmd == "colour" then
     local r, g, b = Core.ParseColor(arg)
-    if not r or not SetColor(r, g, b) then
+    if not r or not SetColor("color", r, g, b) then
       Print(string.format("invalid colour %q: use #RRGGBB, e.g. /gfsnameplates color #FF4FD8; nothing changed", arg or ""))
       return
     end
     Print("colour " .. Core.FormatColor(r, g, b))
-  elseif FACTOR_KINDS[cmd] then
+  elseif (Core.BY_KEY[cmd] or {}).kind == "factor" then
     if arg == "" then
       Print(string.format("%s %s (%s to %s, default %s)", cmd, tostring(Factor(cmd)),
         tostring(Core.MinFactor(cmd)), tostring(Core.MaxFactor(cmd)), tostring(Core.DefaultFactor(cmd))))
@@ -665,60 +656,23 @@ local function Slash(msg)
       return
     end
     Print("font " .. key)
-  elseif cmd == "friendcolor" or cmd == "friendcolour" then
+  elseif (Core.BY_KEY[(cmd:gsub("colour$", "color"))] or {}).kind == "color" then
+    local key = cmd:gsub("colour$", "color")
+    local default = Core.FormatColor(unpack(Core.BY_KEY[key].default))
     if arg == "" then
-      Print(string.format("friendcolor %s (default %s)", Core.FormatColor(FriendColor()),
-        Core.FormatColor(unpack(Core.DEFAULT_FRIEND_COLOR))))
+      Print(string.format("%s %s (default %s)", key, Core.FormatColor(Color(key)), default))
       return
     end
     local r, g, b = Core.ParseColor(arg)
-    if not r or not SetFriendColor(r, g, b) then
-      Print(string.format("invalid friendcolor %q: use #RRGGBB, e.g. /gfsnameplates friendcolor #3FA7FF; nothing changed", arg))
+    if not r or not SetColor(key, r, g, b) then
+      Print(string.format("invalid %s %q: use #RRGGBB, e.g. /gfsnameplates %s %s; nothing changed", key, arg, key, default))
       return
     end
-    Print("friendcolor " .. Core.FormatColor(r, g, b))
-  elseif cmd == "guildcolor" or cmd == "guildcolour" then
-    if arg == "" then
-      Print(string.format("guildcolor %s (default %s)", Core.FormatColor(GuildColor()),
-        Core.FormatColor(unpack(Core.DEFAULT_GUILD_COLOR))))
-      return
-    end
-    local r, g, b = Core.ParseColor(arg)
-    if not r or not SetGuildColor(r, g, b) then
-      Print(string.format("invalid guildcolor %q: use #RRGGBB, e.g. /gfsnameplates guildcolor #40FF40; nothing changed", arg))
-      return
-    end
-    Print("guildcolor " .. Core.FormatColor(r, g, b))
-  elseif cmd == "hostilecolor" or cmd == "hostilecolour" then
-    if arg == "" then
-      Print(string.format("hostilecolor %s (default %s)", Core.FormatColor(HostileColor()),
-        Core.FormatColor(unpack(Core.DEFAULT_HOSTILE_COLOR))))
-      return
-    end
-    local r, g, b = Core.ParseColor(arg)
-    if not r or not SetHostileColor(r, g, b) then
-      Print(string.format("invalid hostilecolor %q: use #RRGGBB, e.g. /gfsnameplates hostilecolor #FFFF00; nothing changed",
-        arg))
-      return
-    end
-    Print("hostilecolor " .. Core.FormatColor(r, g, b))
-  elseif cmd == "partyquestcolor" or cmd == "partyquestcolour" then
-    if arg == "" then
-      Print(string.format("partyquestcolor %s (default %s)", Core.FormatColor(PartyQuest.Color()),
-        Core.FormatColor(unpack(Core.DEFAULT_PARTYQUEST_COLOR))))
-      return
-    end
-    local r, g, b = Core.ParseColor(arg)
-    if not r or not PartyQuest.SetColor(r, g, b) then
-      Print(string.format(
-        "invalid partyquestcolor %q: use #RRGGBB, e.g. /gfsnameplates partyquestcolor #FFFFFF; nothing changed", arg))
-      return
-    end
-    Print("partyquestcolor " .. Core.FormatColor(r, g, b))
-  elseif FLAG_DEFAULTS[cmd] ~= nil then
+    Print(key .. " " .. Core.FormatColor(r, g, b))
+  elseif Core.FLAG_DEFAULTS[cmd] ~= nil then
     if arg == "" then
       Print(string.format("%s %s (on or off, default %s)", cmd, Flag(cmd) and "on" or "off",
-        FLAG_DEFAULTS[cmd] and "on" or "off"))
+        Core.FLAG_DEFAULTS[cmd] and "on" or "off"))
       return
     end
     if not SetFlag(cmd, arg) then
@@ -741,7 +695,7 @@ local function Slash(msg)
       Print(string.format("compact %s (on or off, default on)", db.compact and "on" or "off"))
       return
     end
-    if not SetCompact(arg) then
+    if not SetFlag("compact", arg) then
       Print(string.format("invalid compact %q: use /gfsnameplates compact on or /gfsnameplates compact off; nothing changed", arg))
       return
     end
@@ -785,7 +739,7 @@ local function Slash(msg)
     Print("stacking " .. Stacking.State())
   elseif cmd == "reset" then
     ResetColor()
-    Print("colour reset to " .. Core.FormatColor(Color()))
+    Print("colour reset to " .. Core.FormatColor(Color("color")))
   else
     SlashStatus()
   end
