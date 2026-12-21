@@ -8,7 +8,7 @@ local RING_X, RING_Y = 17, -16.5 -- the centre of the ring drawn by the border t
 local function ShowTooltip(self)
   GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
   GameTooltip:AddLine(ns.TITLE, 1, 1, 1)
-  GameTooltip:AddLine(ns.settings.map.shown and L["Click to hide the markers."] or L["Click to show the markers."])
+  GameTooltip:AddLine(ns.settings.map.shown and L["Hide markers"] or L["Show markers"])
   GameTooltip:Show()
 end
 
