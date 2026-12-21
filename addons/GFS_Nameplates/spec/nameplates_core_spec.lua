@@ -355,9 +355,7 @@ describe("GFS Nameplates Core", function()
         end
       end
       for key in pairs(Core.InitDB({})) do
-        if key ~= "npcroles" and key ~= "roleicons" then
-          assert.is_string(seen[key], key)
-        end
+        assert.is_string(seen[key], key)
       end
     end)
 
@@ -2323,20 +2321,17 @@ describe("Core service NPCs", function()
     assert.are.equal("default", Core.PlateMode(plain, ON))
   end)
 
-  it("defaults the service settings and drops the roles saved by older builds", function()
+  it("defaults the service settings", function()
     local db = Core.InitDB({})
     assert.is_true(db.npcicons)
     assert.is_true(db.npccompact)
     assert.are.equal(5, db.npciconsize)
     assert.are.equal(1, db.npcsize)
-    db = Core.InitDB({ npcicons = false, npccompact = false, npciconsize = 12, npcsize = 2,
-      npcroles = { [9] = "flight" }, roleicons = { flight = "FlightMaster" } })
+    db = Core.InitDB({ npcicons = false, npccompact = false, npciconsize = 12, npcsize = 2 })
     assert.is_false(db.npcicons)
     assert.is_false(db.npccompact)
     assert.are.equal(12, db.npciconsize)
     assert.are.equal(2, db.npcsize)
-    assert.is_nil(db.npcroles)
-    assert.is_nil(db.roleicons)
     assert.are.equal(5, Core.InitDB({ npciconsize = 16 }).npciconsize)
     assert.are.equal(1, Core.InitDB({ npcsize = 4 }).npcsize)
   end)

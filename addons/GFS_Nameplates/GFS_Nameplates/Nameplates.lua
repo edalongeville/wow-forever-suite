@@ -50,7 +50,7 @@ local PREFIX = "|cffffd100GFS Nameplates|r: "
 -- Chevron geometry, in UI units at chevsize 1 (scaled by chevsize). Each "V" is the
 -- anti-aliased white texture chevron.tga (64x32, coloured with SetVertexColor), V_WIDTH x
 -- V_HEIGHT; the upper "V" is fully opaque, the lower one sits STEP below it at LOWER_ALPHA.
--- A texture scales smoothly, unlike the rotated solid rectangles used before 0.4.1, which
+-- A texture scales smoothly, unlike rotated solid rectangles, which
 -- looked pixelated when enlarged. Those rectangles (ARM) remain the fallback when the
 -- texture cannot be loaded.
 local CHEVRON_TEXTURE = "Interface\\AddOns\\GFS_Nameplates\\chevron.tga"
@@ -93,8 +93,8 @@ local lastNameField -- the field name found on the last marked plate ("" = none 
 -- Blizzard pools UnitFrames apart from the plates (NamePlateBaseMixin:AcquireUnitFrame on
 -- NAME_PLATE_UNIT_ADDED, ReleaseUnitFrame on removal), so the UnitFrame a plate shows changes
 -- every time it is reused, and what we changed (a faded name, faded parts, scales, our name
--- and chevron frames, created as its children) lives on the UnitFrame. Keyed by plate (up to
--- 0.6.1), a UnitFrame could come back from the pool under another plate, an enemy's say,
+-- and chevron frames, created as its children) lives on the UnitFrame. Keyed by plate (as an earlier
+-- build did), a UnitFrame could come back from the pool under another plate, an enemy's say,
 -- with Blizzard's name still faded: enemies without a name.
 
 -- chevrons: UnitFrame -> chevron frame (its child, created once, lazily). singles is the same for
@@ -395,7 +395,7 @@ end
 -- time we read it (plates are recycled, so it is weak-keyed). Only used for our own name when
 -- Blizzard's has no font object. Blizzard's name is never given a font with SetFont: that
 -- would replace its font object, whose alphabet fallbacks draw Cyrillic, Korean and Chinese
--- names (0.4.0 did, so those names showed as boxes, even on recycled plates).
+-- names (an earlier build did, so those names showed as boxes, even on recycled plates).
 local baseFonts = setmetatable({}, { __mode = "k" })
 
 -- BaseFont returns { path, size, flags } of the name as Blizzard set it (cached the first
@@ -720,13 +720,13 @@ end
 -- Full name: our own FontString over Blizzard's, so the name is never cut to the bar width.
 
 -- Blizzard's name FontString lives on a pooled UnitFrame, so a name we faded travels to the
--- next unit (an enemy, say) unless it is given back. Up to 0.12.0 the alpha to give back was
--- read with GetAlpha when the name was faded, and the record of the fade was dropped whatever
--- the SetAlpha that gave it back did (Method swallows errors). A name that was ever faded
+-- next unit (an enemy, say) unless it is given back. Earlier builds read the alpha to give back
+-- with GetAlpha when the name was faded, and dropped the record of the fade whatever the
+-- SetAlpha that gave it back did (Method swallows errors). A name that was ever faded
 -- without being given back (one silent failure, or any path we never saw) was then read as
 -- "originally 0" the next time and given back as 0: the name stayed invisible for good, even
 -- on a plate refreshed as the target (enemies without a name, a third time).
--- Since 0.12.1:
+-- So now:
 --   * Blizzard's nameplate code never sets the name's alpha (Blizzard_NamePlates and
 --     CompactUnitFrame, 12.1.5 UI source: only Show/Hide, SetText and colours), so a name
 --     we do not cover is always given alpha 1, never a value read back;
@@ -1032,7 +1032,7 @@ end
 -- Blizzard's own layout uses (NamePlateUnitFrameMixin: BOTTOMLEFT / BOTTOMRIGHT on
 -- CastBarsContainer's TOPLEFT / TOPRIGHT, y = NamePlateSetupOptions.castBarToHealthBarSpacing)
 -- and the content width it computes (nameplate width minus both insets). When any of it is
--- missing, the bar is only scaled, as in 0.6.0.
+-- missing, the bar is only scaled.
 
 -- bars: plate -> { part, scale, moved }: the bar's scale before ours, and whether we laid it out
 -- (then its Blizzard layout is set back by RestoreBar).
@@ -1514,7 +1514,7 @@ end
 -- or in the faded bar's place (rec.lowtext, rec.lowsub, iconCaches.low): low while the bar is
 -- hidden, high while it is shown, so the name never covers the bar. With the curve the high copy
 -- gets the bar's alpha and the low copy FullHealthAlpha. In doubt (an alpha that cannot be
--- applied) the name stays above the bar, as before 0.24.0. NPCs always keep "(level)" (keepLevel).
+-- applied) the name stays above the bar. NPCs always keep "(level)" (keepLevel).
 --
 -- Other compact plates: the "(level)" after the name (Core.LevelSuffix; nothing to do when
 -- ShowFullName drew no level there): Blizzard's bar shows the level beside it, so the suffix goes
@@ -3206,8 +3206,8 @@ local function BuildPanel()
       end
     end
   end)
-  -- "(Beta)": the icon now comes from the game's cursor icon (0.25.0), not verified in game yet.
-  local servicesBox = Checkbox(L("show_icons") .. " (Beta)", NPC_Y - 72, function(v) SetFlag("npcicons", v) end)
+  -- Marked beta: the icon comes from the game's cursor icon, not verified in game yet.
+  local servicesBox = Checkbox(L("show_icons") .. " " .. L("beta"), NPC_Y - 72, function(v) SetFlag("npcicons", v) end)
   local serviceCompactBox = Checkbox(L("compact"), NPC_Y - 72, function(v) SetFlag("npccompact", v) end, 260)
   sliders[#sliders + 1] = { "npcsize", Slider(L("text_size"), NPC_Y - 114, "npcsize") }
   sliders[#sliders + 1] = { "npciconsize", Slider(L("icon_size"), NPC_Y - 194, "npciconsize") }
@@ -3340,7 +3340,7 @@ end
 -- at REMOVED the plate may have already given its UnitFrame back (nothing to clean: it goes to
 -- the pool with Blizzard's name still faded) and at ADDED it may not have one yet. And
 -- Blizzard does not call CompactUnitFrame_UpdateName when it gives a UnitFrame a unit
--- (CompactUnitFrame_UpdateAll skips it for units), so the 0.6.2 clean-up in that hook did not
+-- (CompactUnitFrame_UpdateAll skips it for units), so a clean-up in that hook did not
 -- always run: enemies without a name again, until the next RefreshAll. Post-hooks on the
 -- driver run at the right moment:
 --   - ReleaseUnitFrame(base): the driver gives base.UnitFrame back to the pool (base keeps it
@@ -3781,19 +3781,28 @@ local function SlashStatus()
     db.compact and "on" or "off", c))
   Print(string.format("class colour %s (other friendly players' names), %d plate(s) coloured",
     Flag("classcolor") and "on" or "off", classes))
-  Print("/gfsnameplates on | off | color #RRGGBB | chevsize 1-5 | textsize 1-3 | barsize 1-3 | buffsize 1-3"
-    .. " | namegap -40-40 | friendcolor #RRGGBB | friendchevron on|off | bnetfriends on|off"
+  -- "{}" stands for the setting's range, read from Core (MinFactor and MaxFactor, MIN_GAP and MAX_GAP
+  -- for the name heights), so the help never drifts from what the commands accept.
+  local help = ("/gfsnameplates on | off | color #RRGGBB | chevsize {} | textsize {} | barsize {} | buffsize {}"
+    .. " | namegap {} | friendcolor #RRGGBB | friendchevron on|off | bnetfriends on|off"
     .. " | guildcolor #RRGGBB | guildchevron on|off"
-    .. " | friendchevsize 1-5 | guildchevsize 1-5 | friendsize 1-3 | guildsize 1-3 | hostilecolor #RRGGBB"
-    .. " | hostilechevsize 1-5"
-    .. " | hostilesize 1-3 | hostilenamegap -40-40"
-    .. " | partyquestcolor #RRGGBB | partyquestchevsize 1-5 | partyquestsize 1-3 | partyquestnamegap -40-40"
-    .. " | memberoutlinesize|friendoutlinesize|guildoutlinesize|hostileoutlinesize|partyquestoutlinesize 0-5"
-    .. " | othersize 1-3 | otherbarsize 1-3 | othernamegap -40-40 | level on|off | compact on|off | classcolor on|off"
+    .. " | friendchevsize {} | guildchevsize {} | friendsize {} | guildsize {} | hostilecolor #RRGGBB"
+    .. " | hostilechevsize {}"
+    .. " | hostilesize {} | hostilenamegap {}"
+    .. " | partyquestcolor #RRGGBB | partyquestchevsize {} | partyquestsize {} | partyquestnamegap {}"
+    .. " | memberoutlinesize|friendoutlinesize|guildoutlinesize|hostileoutlinesize|partyquestoutlinesize {}"
+    .. " | othersize {} | otherbarsize {} | othernamegap {} | level on|off | compact on|off | classcolor on|off"
     .. " | font default|outline|chat|large|game13"
-    .. " | npcplates on|off | softinteract on|off | stacking on|off | npcicons on|off | npccompact on|off | npcsize 1-3"
-    .. " | npcnamegap -40-40 | npciconsize 1-15 | npciconalpha 0.1-1 | enemysize 1-3 | enemynamegap -40-40"
+    .. " | npcplates on|off | softinteract on|off | stacking on|off | npcicons on|off | npccompact on|off | npcsize {}"
+    .. " | npcnamegap {} | npciconsize {} | npciconalpha {} | enemysize {} | enemynamegap {}"
     .. " | reset | options | debug [all]")
+  help = help:gsub("(%a+) {}", function(kind)
+    if kind:sub(-3) == "gap" then
+      return kind .. " " .. Core.MIN_GAP .. "-" .. Core.MAX_GAP
+    end
+    return kind .. " " .. tostring(Core.MinFactor(kind)) .. "-" .. tostring(Core.MaxFactor(kind))
+  end)
+  Print(help)
 end
 
 -- PartLabel names a plate part for /gfsnameplates debug: its frame name, else the field that holds it
@@ -3853,7 +3862,7 @@ local function SlashNames()
           tostring(unit and Try(UnitName, unit) or "?"), tostring(a), tostring(shown),
           fadedNames[fs] and "yes" or "no"))
       elseif Enabled() and not Covered(uf, fs) then
-        -- Every plate's name is ours (0.26.0): Blizzard's is shown here, cut to the bar, with the
+        -- Every plate's name is ours: Blizzard's is shown here, cut to the bar, with the
         -- reason of the last attempt (marked plates: coloured and chevroned at Blizzard's size).
         unsized = unsized + 1
         local unit = PlateUnit(plate)
@@ -4240,9 +4249,6 @@ local function Slash(msg)
       return
     end
     Print("compact " .. (db.compact and "on" or "off"))
-  elseif cmd == "icon" or cmd == "icons" then
-    -- Removed in 0.25.0: the icon is the game's own cursor icon for the NPC.
-    Print("/gfsnameplates icon is gone: the friendly NPCs' icon is now the game's own cursor icon; nothing changed")
   elseif cmd == "npcplates" then
     if arg == "" then
       local on = NpcPlates()

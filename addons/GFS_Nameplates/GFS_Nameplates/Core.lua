@@ -110,7 +110,7 @@ Core.DEFAULT_FACTOR = 1
 -- DEFAULT_FACTORS are the defaults of the kinds that do not start at DEFAULT_FACTOR (1, which
 -- also stays the "no scaling" value the plates compare against). The hostiles start where the
 -- friendlies do: the chevron at the size the friends' chevron has (chevsize), the text at 1.5 like the
--- friendlies' othersize (both since 0.23.0); friends and guildmates have their own text sizes
+-- friendlies' othersize; friends and guildmates have their own text sizes
 -- (friendsize, guildsize), at the members' 1.75.
 Core.DEFAULT_FACTORS = { chevsize = 3, textsize = 1.75, buffsize = 1.1, othersize = 1.5, hostilesize = 1.5,
   friendsize = 1.75, guildsize = 1.75, hostilechevsize = 3,
@@ -172,8 +172,8 @@ end
 -- or not, the target included, like othersize), "hostilenamegap" for the hostiles tied to a
 -- quest, "partyquestnamegap" for the hostiles tied to a party member's quest. 0 is the layout
 -- without a gap (NO_GAP); the default of every kind is DEFAULT_GAP, but npcnamegap's is
--- DEFAULT_NPC_GAP (0.24.0: the name sits in the faded health bar's place, and the plate is placed
--- well above the model), and enemynamegap's (enemies not tied to a quest, 0.26.0) NO_GAP: their
+-- DEFAULT_NPC_GAP (the name sits in the faded health bar's place, and the plate is placed
+-- well above the model), and enemynamegap's (enemies not tied to a quest) NO_GAP: their
 -- name starts where Blizzard puts it.
 Core.MIN_GAP = -40
 Core.MAX_GAP = 40
@@ -322,6 +322,7 @@ Core.Locales = {
     show_level = "Show level",
     services = "Friendly NPCs",
     show_icons = "Show role icons",
+    beta = "(Beta)",
     icon_size = "Icon size",
     icon_alpha = "Icon opacity",
     npc_plates = "Friendly NPC nameplates",
@@ -359,6 +360,7 @@ Core.Locales = {
     show_level = "Afficher le niveau",
     services = "PNJ amicaux",
     show_icons = "Afficher les icônes de rôle",
+    beta = "(Bêta)",
     icon_size = "Taille des icônes",
     icon_alpha = "Opacité des icônes",
     npc_plates = "Plaques des PNJ amicaux",
@@ -396,6 +398,7 @@ Core.Locales = {
     show_level = "Stufe anzeigen",
     services = "Freundliche NSCs",
     show_icons = "Rollensymbole anzeigen",
+    beta = "(Testversion)",
     icon_size = "Symbolgröße",
     icon_alpha = "Symboldeckkraft",
     npc_plates = "Plaketten freundlicher NSCs",
@@ -433,6 +436,7 @@ Core.Locales = {
     show_level = "Mostrar nivel",
     services = "PNJ amistosos",
     show_icons = "Mostrar iconos de función",
+    beta = "(versión beta)",
     icon_size = "Tamaño del icono",
     icon_alpha = "Opacidad del icono",
     npc_plates = "Placas de PNJ amistosos",
@@ -470,6 +474,7 @@ Core.Locales = {
     show_level = "Mostra livello",
     services = "PNG amichevoli",
     show_icons = "Mostra icone del ruolo",
+    beta = "(versione beta)",
     icon_size = "Dimensione icona",
     icon_alpha = "Opacità icona",
     npc_plates = "Targhette dei PNG amichevoli",
@@ -507,6 +512,7 @@ Core.Locales = {
     show_level = "Mostrar nível",
     services = "PNJs amistosos",
     show_icons = "Mostrar ícones de função",
+    beta = "(versão beta)",
     icon_size = "Tamanho do ícone",
     icon_alpha = "Opacidade do ícone",
     npc_plates = "Placas de PNJs amistosos",
@@ -544,6 +550,7 @@ Core.Locales = {
     show_level = "Показать уровень",
     services = "Дружественные НИП",
     show_icons = "Показать значки ролей",
+    beta = "(Бета)",
     icon_size = "Размер значка",
     icon_alpha = "Непрозрачность значка",
     npc_plates = "Индикаторы дружественных НИП",
@@ -581,6 +588,7 @@ Core.Locales = {
     show_level = "레벨 표시",
     services = "우호적 NPC",
     show_icons = "역할 아이콘 표시",
+    beta = "(베타)",
     icon_size = "아이콘 크기",
     icon_alpha = "아이콘 불투명도",
     npc_plates = "우호적 NPC 이름표",
@@ -618,6 +626,7 @@ Core.Locales = {
     show_level = "显示等级",
     services = "友方NPC",
     show_icons = "显示职能图标",
+    beta = "（测试版）",
     icon_size = "图标大小",
     icon_alpha = "图标不透明度",
     npc_plates = "友方NPC姓名板",
@@ -655,6 +664,7 @@ Core.Locales = {
     show_level = "顯示等級",
     services = "友方NPC",
     show_icons = "顯示職能圖示",
+    beta = "（測試版）",
     icon_size = "圖示大小",
     icon_alpha = "圖示不透明度",
     npc_plates = "友方NPC名條",
@@ -760,10 +770,6 @@ function Core.InitDB(db)
   if type(db.classcolor) ~= "boolean" then
     db.classcolor = Core.DEFAULT_CLASSCOLOR
   end
-  -- Saved by builds before 0.25.0 (roles learned from NPC windows, /gfsnameplates icon choices): the
-  -- client now gives the icon, so they are dropped.
-  db.npcroles = nil
-  db.roleicons = nil
   return db
 end
 
@@ -982,7 +988,7 @@ end
 -- one: the client picks the picture (an NPC with two services shows one, the game's choice).
 
 -- Skipped cursors give no icon. Generic ones: the game shows them over NPCs that offer no service
--- (seen in game while testing 0.25.0: a guard got the gauntlet, the interact cursor, from the
+-- (seen in game: a guard got the gauntlet, the interact cursor, from the
 -- low-priority call). Quest ones ("?" and "!", seen in game too): the quest giver already has the
 -- game's own quest mark, so the icon would double it. A cursor whose texture or atlas name
 -- contains one of these words (any case) gives no icon. The exact names were not seen yet:
@@ -1036,7 +1042,7 @@ function Core.AskCursor(api, tex, unit, lowPriority)
 end
 
 -- ColorCursor turns the grey "unable" cursor tex was painted with into its coloured version. Seen
--- in game (0.25.0 test): out of interaction range the game gives the unable cursor
+-- in game: out of interaction range the game gives the unable cursor
 -- ("Crosshair_UnableTaxi_64", grey), in range the coloured one, and a plate keeps the one it got
 -- when drawn. For every name GetAtlas or GetTexture returns that contains "unable" (any case),
 -- the same name without that word is tried: as an atlas when api.GetAtlasInfo knows it, else as a
@@ -1107,7 +1113,7 @@ end
 -- has none, only a generic one (GenericCursor), or it cannot be asked (missing function, error,
 -- secret value, any answer but true). It asks api.SetUnitCursorTexture(tex, unit, nil, nil, true)
 -- first, as Blizzard's nameplates do (default style, the gamepad icon), then again with
--- includeLowPriority true: seen in game (0.25.0 test), a flight master out of interaction range
+-- includeLowPriority true: seen in game, a flight master out of interaction range
 -- answers false the first way and true the second, with the "unable" taxi cursor
 -- (Crosshair_UnableTaxi_64). Blizzard never needs it: its soft target is always in range.
 function Core.CursorIcon(api, tex, unit)
