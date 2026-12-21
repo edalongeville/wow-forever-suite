@@ -4954,7 +4954,7 @@ describe("GFS Nameplates", function()
       local npcs = page(rec, "NPCs")
       local services = labelY(npcs, "Friendly NPCs")
       local plates = labelY(npcs, "Friendly NPC nameplates")
-      local icons = labelY(npcs, "Show role icons (Beta)")
+      local icons = labelY(npcs, "Show role icons")
       assert.is_true(services > plates and plates > icons)
       -- The nameplates setting shares its row with the gamepad interaction soft target only.
       assert.are.equal(plates, labelY(npcs, "Auto-target NPCs (gamepad)"))
