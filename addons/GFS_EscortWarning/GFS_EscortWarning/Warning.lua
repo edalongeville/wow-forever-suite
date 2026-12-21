@@ -36,7 +36,7 @@ function Warning.LayerCorners(f)
   end
 end
 
--- The game's portrait frame, as ForeverBags' window: border, title bar, close button, and the
+-- The game's portrait frame, as GFS Bags' window: border, title bar, close button, and the
 -- warning sign as the portrait image (the game stretches it to fill the circle).
 local function createBanner()
   local f = CreateFrame("Frame", "GFS_EscortWarningBanner", UIParent, "PortraitFrameTemplate")

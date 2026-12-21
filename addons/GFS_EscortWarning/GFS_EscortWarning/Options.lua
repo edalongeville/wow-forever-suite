@@ -1,5 +1,5 @@
 -- Options page in the game's Settings panel (Options -> AddOns -> GFS EscortWarning), also opened
--- by /gfsescortwarning. Built like WhoRolled's: a canvas category with plain widgets.
+-- by /gfsescortwarning. A canvas category with plain widgets, as in tools/templates.
 --   GFS EscortWarning <version>
 --   ----------------- <> -----------------
 --   What the addon does (in the client's language)
@@ -114,7 +114,7 @@ local function build()
     box:SetSize(360, 20)
     box:SetAutoFocus(false)
     -- the text is set again each time the box shows, with the cursor at its start: filled while
-    -- the page was hidden, the box showed empty (its text scrolled out of view) (v0.2.1)
+    -- the page was hidden, the box showed empty (its text scrolled out of view)
     local function show()
       box:SetText(Detect.FormatWords(Detect.Words(db().words, language)))
       Try(box.SetCursorPosition, box, 0)
