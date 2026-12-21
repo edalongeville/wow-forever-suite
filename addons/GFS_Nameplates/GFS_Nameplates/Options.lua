@@ -650,8 +650,7 @@ local function BuildPanel()
       end
     end
   end, 260)
-  -- Marked beta: the icon comes from the game's cursor icon, not verified in game yet.
-  local servicesBox = Checkbox(L("show_icons") .. " " .. L("beta"), NPC_Y - 72, function(v) SetFlag("npcicons", v) end)
+  local servicesBox = Checkbox(L("show_icons"), NPC_Y - 72, function(v) SetFlag("npcicons", v) end)
   local serviceCompactBox = Checkbox(L("compact"), NPC_Y - 72, function(v) SetFlag("npccompact", v) end, 260)
   sliders[#sliders + 1] = { "npcsize", Slider(L("text_size"), NPC_Y - 114, "npcsize") }
   sliders[#sliders + 1] = { "npcnamegap", Slider(L("name_gap"), NPC_Y - 154, "npcnamegap") }
