@@ -281,3 +281,24 @@ describe("Categories.Compare", function()
     assert.same({ 2, 3, 4, 5, 1 }, order)
   end)
 end)
+
+describe("priority items", function()
+  local C = load()
+  local recs = {
+    { bag = 0, slot = 1, item = { itemID = 1, quality = 4, classID = 4, name = "A" } },
+    { bag = 0, slot = 2, item = { itemID = 2901, quality = 1, classID = 2, subclassID = 14, name = "Pick" } },
+    { bag = 0, slot = 3, item = { itemID = 6256, quality = 1, classID = 2, subclassID = 20, name = "Pole" } },
+    { bag = 0, slot = 4, item = { itemID = 211527, quality = 1, classID = 15, name = "Bag" } },
+    { bag = 0, slot = 5, item = { itemID = 6948, quality = 1, classID = 15, name = "Stone" } },
+  }
+
+  it("come first in their order, whatever their quality, sorted by quality or by name", function()
+    for _, compare in ipairs({ C.Compare, C.CompareByName }) do
+      local list = { recs[1], recs[2], recs[3], recs[4], recs[5] }
+      table.sort(list, compare)
+      local order = {}
+      for i, r in ipairs(list) do order[i] = r.slot end
+      assert.same({ 5, 4, 3, 2, 1 }, order)
+    end
+  end)
+end)
