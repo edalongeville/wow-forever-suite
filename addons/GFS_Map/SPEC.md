@@ -33,7 +33,7 @@ Each point joins the first group whose first point it overlaps, in data order. A
 
 ### Button on the world map
 
-A round button in the top left corner of the world map, right of the game's map pin button, in the style of the minimap's buttons (the boat drawing, an anchor, inside the tracking border). A click hides or shows every layer's markers on the world map frame; the minimap keeps its own setting. While they are hidden its icon is greyed. The choice is saved for the account. The button is only there on maps that can have markers: not on the world map of Azeroth, nor on a kind of map unticked in the settings. Its tooltip: `GFS Map` and what a click does.
+A round button in the top left corner of the world map, right of the game's map pin button, in the style of the minimap's buttons (a gold compass rose, `Media/compass.tga`, made by `tools/make_compass.py`, inside the tracking border). A click hides or shows every layer's markers on the world map frame; the minimap keeps its own setting. While they are hidden its icon is greyed. The choice is saved for the account. The button is only there on maps that can have markers: not on the world map of Azeroth, nor on a kind of map unticked in the settings. Its tooltip: `GFS Map` and what a click does.
 
 ### Tooltip
 
@@ -119,7 +119,7 @@ Id `markers`. The character's own points, saved in `GFS_MapCharDB.markers` = `{ 
 | `MarkerEditor.lua` | adding, renaming and deleting personal markers, and the hint |
 | `Options.lua` | the settings page |
 | `Core.lua` | settings, the player's faction and race, events, `/gfsmap`, the add-on menu entry |
-| `Media/` | `bubble.tga`, the personal markers' icon (`tools/make_bubble.py`); `disc.tga`, the white disc tinted in the faction's colour (`tools/make_disc.py`); `<kind>.tga`, the transport drawings (`tools/icons/make_icons.py`); 64×64 TGA |
+| `Media/` | `compass.tga`, the map button's icon (`tools/make_compass.py`); `bubble.tga`, the personal markers' icon (`tools/make_bubble.py`); `disc.tga`, the white disc tinted in the faction's colour (`tools/make_disc.py`); `<kind>.tga`, the transport drawings (`tools/icons/make_icons.py`); 64×64 TGA |
 | `Libs/` | LibStub, CallbackHandler-1.0, HereBeDragons-2.0 and -Pins-2.0, vendored (see `Libs/README.md`) |
 
 Standalone: no other addon needed.
