@@ -302,3 +302,34 @@ describe("priority items", function()
     end
   end)
 end)
+
+describe("made by me", function()
+  local C = load()
+  local CL = C.CLASS
+
+  it("takes the unbound gear the character made, but not bound, grey or locked items", function()
+    local item = { classID = CL.Armor, quality = 2, isBound = false, craftedByMe = true }
+    assert.equal("gear_crafted", C.Classify(item))
+    item.isBound = true
+    assert.equal("gear_bound", C.Classify(item))
+    item.isBound, item.quality = false, 0
+    assert.equal("trash", C.Classify(item))
+    item.quality, item.locked = 2, true
+    assert.equal("locked", C.Classify(item))
+  end)
+
+  it("recognises the creator line of the tooltip, colours apart", function()
+    _G.GetLocale = function() return "enUS" end
+    local ns = {}
+    assert(loadfile("GFS_Bags/CraftedBy.lua"))("GFS_Bags", ns)
+    local format = "|cff00ff00<Made by %s>|r"
+    assert.is_true(ns.HasCreatorLine({ "Chain Vest", "<Made by Garzak>" }, format, "Garzak"))
+    assert.is_true(ns.HasCreatorLine({ "|cff00ff00<Made by Garzak>|r" }, format, "Garzak"))
+    assert.is_false(ns.HasCreatorLine({ "<Made by Someone>" }, format, "Garzak"))
+    assert.is_false(ns.HasCreatorLine({ "<Made by Garzakk>" }, format, "Garzak"))
+    local frFR = "<Artisan : %s>"
+    assert.is_true(ns.HasCreatorLine({ "<Artisan : Garzak Barbecuivre>" }, frFR, "Garzak"))
+    assert.is_true(ns.HasCreatorLine({ "<Artisan : Garzak Barbecuivre>" }, frFR, "Garzak Barbecuivre"))
+    assert.is_false(ns.HasCreatorLine({ "<Made by Garzak>" }, nil, "Garzak"))
+  end)
+end)

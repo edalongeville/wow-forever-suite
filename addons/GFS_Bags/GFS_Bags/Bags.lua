@@ -112,6 +112,10 @@ local function BuildItem(bag, slot, info)
     -- has a "Use:" effect (the game gives the item a spell)
     usable = Try(ItemAPI("GetItemSpell"), link or id) ~= nil,
   }
+  -- reading a tooltip is not free: only for gear that could go to "Made by me"
+  if not item.isBound and (classID == ns.Categories.CLASS.Weapon or classID == ns.Categories.CLASS.Armor) then
+    item.craftedByMe = ns.CraftedByMe(bag, slot)
+  end
   return item, name == nil
 end
 
