@@ -322,7 +322,8 @@ local function load(opts)
   setmetatable(env, { __index = _G })
 
   local ns = {}
-  for _, file in ipairs({ "GFS_Nameplates/Core.lua", "GFS_Nameplates/QuestMarks.lua", "GFS_Nameplates/Nameplates.lua" }) do
+  for _, file in ipairs({ "GFS_Nameplates/Core.lua", "GFS_Nameplates/QuestMarks.lua", "GFS_Nameplates/Nameplates.lua",
+    "GFS_Nameplates/Settings.lua", "GFS_Nameplates/Options.lua", "GFS_Nameplates/Commands.lua" }) do
     local chunk = assert(loadfile(file))
     setfenv(chunk, env)
     chunk("GFS_Nameplates", ns)
