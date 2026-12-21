@@ -54,7 +54,7 @@ function ns.BuildMapButton()
   background:SetPoint("CENTER", b, "TOPLEFT", RING_X, RING_Y)
 
   b.icon = b:CreateTexture(nil, "ARTWORK")
-  b.icon:SetTexture("Interface\\AddOns\\GFS_Map\\Media\\zeppelin")
+  b.icon:SetTexture("Interface\\AddOns\\GFS_Map\\Media\\boat")
   b.icon:SetSize(18, 18)
   b.icon:SetPoint("CENTER", b, "TOPLEFT", RING_X, RING_Y)
 

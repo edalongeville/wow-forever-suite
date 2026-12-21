@@ -33,7 +33,7 @@ Each point joins the first group whose first point it overlaps, in data order. A
 
 ### Button on the world map
 
-A round button in the top left corner of the world map, right of the game's map pin button, in the style of the minimap's buttons (the zeppelin drawing inside the tracking border). A click hides or shows every layer's markers on the world map frame; the minimap keeps its own setting. While they are hidden its icon is greyed. The choice is saved for the account. The button is only there on maps that can have markers: not on the world map of Azeroth, nor on a kind of map unticked in the settings. Its tooltip: `GFS Map` and what a click does.
+A round button in the top left corner of the world map, right of the game's map pin button, in the style of the minimap's buttons (the boat drawing, an anchor, inside the tracking border). A click hides or shows every layer's markers on the world map frame; the minimap keeps its own setting. While they are hidden its icon is greyed. The choice is saved for the account. The button is only there on maps that can have markers: not on the world map of Azeroth, nor on a kind of map unticked in the settings. Its tooltip: `GFS Map` and what a click does.
 
 ### Tooltip
 
