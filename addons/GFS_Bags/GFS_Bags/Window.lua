@@ -233,7 +233,7 @@ local function CreateContent(f)
   end
 end
 
--- The window moves only when dragged by its title bar (around the tabs) or its portrait (v0.15.5):
+-- The window moves only when dragged by its title bar (around the tabs) or its portrait:
 -- two invisible handles, raised above the template's parts and below the tabs (RaiseTabs).
 local function CreateMoveHandles(f)
   local function Handle()
@@ -330,8 +330,8 @@ end
 
 ------------------------------------------------------------------------------------------------
 -- Moving the window. Done here rather than with the game's StartMoving: after the slot size
--- changed (zoom), StartMoving made the window jump away from the cursor on the next drag
--- (v0.15.4). The window keeps the offset between its top left corner and the cursor found when
+-- changed (zoom), StartMoving made the window jump away from the cursor on the next drag.
+-- The window keeps the offset between its top left corner and the cursor found when
 -- the drag starts, follows the cursor on each frame, stays on the screen, and is anchored
 -- TOPLEFT to UIParent's BOTTOMLEFT.
 

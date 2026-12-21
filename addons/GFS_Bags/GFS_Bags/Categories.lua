@@ -109,7 +109,7 @@ function C.Compare(a, b)
   return a.slot < b.slot
 end
 
--- The materials tab is sorted by name (v0.15.7): materials are looked up by name, not by quality.
+-- The materials tab is sorted by name: materials are looked up by name, not by quality.
 C.BY_NAME = { materials = true, locked_materials = true }
 
 function C.CompareByName(a, b)
@@ -127,7 +127,7 @@ function C.CompareByName(a, b)
 end
 
 -- A quiver (family bit 1, arrows) or an ammo pouch (bit 2, bullets): its free slots are shown in
--- the Ammunition category, after the ammo, so a hunter sees how many slots to refill (v0.15.7).
+-- the Ammunition category, after the ammo, so a hunter sees how many slots to refill.
 function C.IsAmmoBag(family)
   family = family or 0
   return family > 0 and family % 4 ~= 0
