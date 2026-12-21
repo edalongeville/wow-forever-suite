@@ -3,7 +3,7 @@ local L = ns.L
 
 -- Options page in the game's Settings panel (Options -> AddOns -> GFS Roll), also opened by
 -- /gfsroll and by the add-on menu by the minimap (GFS_Roll_OnAddonCompartmentClick in Core.lua).
--- Built the same way as GroupChevron's: a canvas category with plain widgets.
+-- A canvas category with plain widgets, as in tools/templates.
 
 local category
 local controls = {} -- refreshed from the saved settings each time the page is shown
@@ -40,10 +40,7 @@ local function Refresh()
   refreshing = false
 end
 
-local function Try(fn, ...)
-  local ok, a = pcall(fn, ...)
-  if ok then return a end
-end
+local Try = ns.Try
 
 -- The suite's separator (CHARTER.md §3): a thin gold line fading out at both ends, a small gold
 -- diamond in its middle. Returns the y below it.
@@ -52,7 +49,7 @@ local WIDTH, GOLD = 560, { 0.85, 0.7, 0.4 }
 local function Fade(tex, fromAlpha, toAlpha)
   local r, g, b = GOLD[1], GOLD[2], GOLD[3]
   tex:SetColorTexture(1, 1, 1, 1)
-  local done = CreateColor and Try(function()
+  local done = type(CreateColor) == "function" and Try(function()
     tex:SetGradient("HORIZONTAL", CreateColor(r, g, b, fromAlpha), CreateColor(r, g, b, toAlpha))
     return true
   end)
@@ -76,6 +73,44 @@ local function Separator(panel, y)
   diamond:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 1)
   Try(diamond.SetRotation, diamond, math.pi / 4)
   return y - 14
+end
+
+-- OptionSlider adds, at y on panel, a label, a slider from lo to hi by step and its value (with
+-- suffix). It shows get() and calls set(v) when the player moves it to another value. Returns the
+-- slider and the function that shows get() again. Both settings pages use it.
+function ns.OptionSlider(panel, text, y, lo, hi, step, get, set, suffix)
+  suffix = suffix or ""
+  local function Text(s, x)
+    local fs = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    fs:SetPoint("TOPLEFT", panel, "TOPLEFT", x, y)
+    fs:SetJustifyH("LEFT")
+    fs:SetText(s)
+    return fs
+  end
+  Text(text, 16)
+  local slider = CreateFrame("Slider", nil, panel, "OptionsSliderTemplate")
+  slider:SetPoint("TOPLEFT", panel, "TOPLEFT", 200, y - 2)
+  slider:SetWidth(200)
+  slider:SetMinMaxValues(lo, hi)
+  slider:SetValueStep(step)
+  if slider.SetObeyStepOnDrag then slider:SetObeyStepOnDrag(true) end
+  for _, part in ipairs({ "Low", "High", "Text" }) do
+    if type(slider[part]) == "table" and slider[part].SetText then slider[part]:SetText("") end
+  end
+  local value = Text("", 412)
+  local showing = false
+  slider:SetScript("OnValueChanged", function(_, v)
+    v = math.floor(v / step + 0.5) * step
+    value:SetText(v .. suffix)
+    if not showing and v ~= get() then set(v) end
+  end)
+  local function show()
+    showing = true
+    slider:SetValue(get())
+    value:SetText(get() .. suffix)
+    showing = false
+  end
+  return slider, show
 end
 
 local function Build()
@@ -126,27 +161,9 @@ local function Build()
 
   -- A slider from lo to hi by step, showing and saving settings[key] through set.
   local function Slider(text, lo, hi, step, key, set, suffix)
-    Label(text, 16, y)
-    local slider = CreateFrame("Slider", nil, panel, "OptionsSliderTemplate")
-    slider:SetPoint("TOPLEFT", panel, "TOPLEFT", 200, y - 2)
-    slider:SetWidth(200)
-    slider:SetMinMaxValues(lo, hi)
-    slider:SetValueStep(step)
-    if slider.SetObeyStepOnDrag then slider:SetObeyStepOnDrag(true) end
-    for _, part in ipairs({ "Low", "High", "Text" }) do
-      if type(slider[part]) == "table" and slider[part].SetText then slider[part]:SetText("") end
-    end
-    local value = Label("", 412, y)
-    suffix = suffix or ""
-    slider:SetScript("OnValueChanged", function(_, v)
-      v = math.floor(v / step + 0.5) * step
-      value:SetText(v .. suffix)
-      if not refreshing and v ~= GFS_RollDB.settings[key] then set(v) end
-    end)
-    controls[#controls + 1] = function(st)
-      slider:SetValue(st[key])
-      value:SetText(st[key] .. suffix)
-    end
+    local slider, show = ns.OptionSlider(panel, text, y, lo, hi, step,
+      function() return GFS_RollDB.settings[key] end, set, suffix)
+    controls[#controls + 1] = show
     y = y - 34
     return slider
   end

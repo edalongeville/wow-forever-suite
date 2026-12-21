@@ -514,6 +514,22 @@ describe("options panel", function()
     assert.are.equal(50, #env.GFS_RollDB.history)
   end)
 
+  it("saves the recent rolls' sizes from their page's sliders", function()
+    ns.OpenOptions()
+    local sliders = H.widgets("OptionsSliderTemplate")
+    local size, visible = sliders[2], sliders[3] -- after the history slider of the main page
+    size:SetValue(23) -- snapped to 25
+    assert.are.equal(25, env.GFS_RollDB.settings.feedSize)
+    visible:SetValue(3.4) -- snapped to 3
+    assert.are.equal(3, env.GFS_RollDB.settings.feedVisible)
+    -- Showing the page again puts the saved values back without saving anything.
+    env.GFS_RollDB.settings.feedSize = 40
+    local page = H.subcategories[2]
+    page.panel._scripts.OnShow(page.panel)
+    assert.are.equal(40, size:GetValue())
+    assert.are.equal(40, env.GFS_RollDB.settings.feedSize)
+  end)
+
   it("no longer has a setting for how long the result stays", function()
     ns.OpenOptions()
     for _, slider in ipairs(H.widgets("OptionsSliderTemplate")) do
@@ -1131,7 +1147,7 @@ describe("list of recent rolls", function()
     cb:SetChecked(false)
     cb._scripts.OnClick(cb)
     assert.is_false(btn():IsShown())
-    assert.is_false(ns.FeedEnabled())
+    assert.is_false(env.GFS_RollDB.settings.feed)
     cb:SetChecked(true)
     cb._scripts.OnClick(cb)
     assert.is_true(btn():IsShown())

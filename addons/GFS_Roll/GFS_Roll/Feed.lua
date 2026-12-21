@@ -40,10 +40,6 @@ local offset = 0   -- how many of the newest rolls are scrolled past
 
 local function S() return GFS_RollDB.settings end
 
-function ns.FeedEnabled()
-  return GFS_RollDB ~= nil and S().feed and true or false
-end
-
 local function InProgress(d)
   return not ns.Finished(d) and not d.dismissed and (time() - (d.time or 0)) < STALE
 end
@@ -845,53 +841,14 @@ function ns.BuildFeedOptions(parentCategory)
   refreshers[#refreshers + 1] = function() enable:SetChecked(S().feed) end
   y = y - 36
 
-  Text(L.FEED_OPT_SIZE, 16)
-  local slider = CreateFrame("Slider", nil, panel, "OptionsSliderTemplate")
-  slider:SetPoint("TOPLEFT", panel, "TOPLEFT", 200, y - 2)
-  slider:SetWidth(200)
-  slider:SetMinMaxValues(5, 50)
-  slider:SetValueStep(5)
-  if slider.SetObeyStepOnDrag then slider:SetObeyStepOnDrag(true) end
-  for _, part in ipairs({ "Low", "High", "Text" }) do
-    if type(slider[part]) == "table" and slider[part].SetText then slider[part]:SetText("") end
-  end
-  local value = Text("", 412)
-  local refreshing = false
-  slider:SetScript("OnValueChanged", function(_, v)
-    v = math.floor(v / 5 + 0.5) * 5
-    value:SetText(v)
-    if not refreshing and v ~= S().feedSize then ns.SetFeedSize(v) end
-  end)
-  refreshers[#refreshers + 1] = function()
-    refreshing = true
-    slider:SetValue(S().feedSize)
-    value:SetText(S().feedSize)
-    refreshing = false
-  end
+  local _, showSize = ns.OptionSlider(panel, L.FEED_OPT_SIZE, y, 5, 50, 5,
+    function() return S().feedSize end, ns.SetFeedSize)
+  refreshers[#refreshers + 1] = showSize
   y = y - 40
 
-  Text(L.FEED_OPT_VISIBLE, 16)
-  local vis = CreateFrame("Slider", nil, panel, "OptionsSliderTemplate")
-  vis:SetPoint("TOPLEFT", panel, "TOPLEFT", 200, y - 2)
-  vis:SetWidth(200)
-  vis:SetMinMaxValues(1, 10)
-  vis:SetValueStep(1)
-  if vis.SetObeyStepOnDrag then vis:SetObeyStepOnDrag(true) end
-  for _, part in ipairs({ "Low", "High", "Text" }) do
-    if type(vis[part]) == "table" and vis[part].SetText then vis[part]:SetText("") end
-  end
-  local visValue = Text("", 412)
-  vis:SetScript("OnValueChanged", function(_, v)
-    v = math.floor(v + 0.5)
-    visValue:SetText(v)
-    if not refreshing and v ~= S().feedVisible then ns.SetFeedVisible(v) end
-  end)
-  refreshers[#refreshers + 1] = function()
-    refreshing = true
-    vis:SetValue(S().feedVisible)
-    visValue:SetText(S().feedVisible)
-    refreshing = false
-  end
+  local _, showVisible = ns.OptionSlider(panel, L.FEED_OPT_VISIBLE, y, 1, 10, 1,
+    function() return S().feedVisible end, ns.SetFeedVisible)
+  refreshers[#refreshers + 1] = showVisible
   y = y - 40
 
   local vButton, hButton
