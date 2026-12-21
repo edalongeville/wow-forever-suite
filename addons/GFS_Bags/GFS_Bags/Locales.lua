@@ -75,7 +75,7 @@ local frFR = {
   ["LOCK_HELP"] = "Cliquez sur le cadenas, puis sur des objets pour les verrouiller ou les déverrouiller. Un objet "
     .. "verrouillé ne peut être ni vendu, ni échangé, ni envoyé par courrier, ni mis aux enchères. "
     .. "Cliquez de nouveau sur le cadenas pour terminer.",
-  ["Lock mode: click items to lock or unlock them."] = "Mode verrouillage : cliquez sur des objets pour les verrouiller ou les déverrouiller.",
+  ["Lock mode: click items to lock or unlock them."] = "Mode verrouillage : cliquez sur les objets.",
   ["%s is locked: unlock it to sell or trade it."] = "%s est verrouillé : déverrouillez-le pour le vendre ou l'échanger.",
   ["Quest items"] = "Objets de quête",
   ["Bound gear"] = "Équipement lié",

@@ -91,8 +91,10 @@ function UI:SetLockMode(on)
   if on then self:SetOutlineColor(K.LOCK_RED[1], K.LOCK_RED[2], K.LOCK_RED[3]) else self:SetOutlineColor() end
   if not on and self.pendingRebuild and f:IsShown() then
     self:Rebuild() -- the player's own click: sort the newly locked items in at once
+  elseif self.cats then
+    self:Relayout() -- hides or brings back the empty slots; outlines, dimming, bottom bar
   else
-    self:UpdateButtons() -- red outlines, dimming, and the bottom bar message
+    self:UpdateButtons()
   end
 end
 
@@ -205,10 +207,30 @@ function UI:UpdateTabs()
   self.tabsCompact = compact
 end
 
+-- Lock mode has nothing to do with empty slots: the categories without them, and without the
+-- categories that held nothing else.
+local function WithoutEmptySlots(cats)
+  local out = {}
+  for _, cat in ipairs(cats) do
+    local slots = {}
+    for _, rec in ipairs(cat.slots) do
+      if rec.item then slots[#slots + 1] = rec end
+    end
+    if #slots > 0 then
+      out[#out + 1] = { key = cat.key, title = cat.title, special = cat.special, value = cat.value, slots = slots }
+    end
+  end
+  return out
+end
+
 -- The categories to show and their collapsed state: those of the open tab, or while searching
 -- one "Results (n)" category with only the matching items of every tab, in the usual order.
 function UI:ShownCategories()
-  if self:SearchText() == "" then return Categories.InTab(self.cats, self:Tab()), ns.collapsed end
+  if self:SearchText() == "" then
+    local cats = Categories.InTab(self.cats, self:Tab())
+    if self.lockMode then cats = WithoutEmptySlots(cats) end
+    return cats, ns.collapsed
+  end
   local results = {}
   for _, cat in ipairs(self.cats) do
     for _, rec in ipairs(cat.slots) do
@@ -362,6 +384,16 @@ end
 function UI:UpdateFooter()
   local f = self.frame
   if not f then return end
+  -- in lock mode the whole bar is the message: no money, no zoom buttons
+  local locking = self.lockMode and true or false
+  f.money:SetShown(not locking)
+  f.zoomIn:SetShown(not locking)
+  f.zoomOut:SetShown(not locking)
+  if locking then
+    f.free:SetPoint("RIGHT", f.moneyBar, "RIGHT", -8, 0)
+  else
+    f.free:SetPoint("RIGHT", f.zoomOut, "LEFT", -8, 0)
+  end
   if self.lockMode then
     f.free:SetText("|cffff3333" .. L["Lock mode: click items to lock or unlock them."] .. "|r")
   elseif ns.HoldingItem() then
