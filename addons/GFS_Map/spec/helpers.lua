@@ -36,6 +36,7 @@ local function newFrame(kind)
     local t = setmetatable({ points = {} }, { __index = function() return noop end })
     t.SetPoint = function(tex, ...) tex.points[#tex.points + 1] = { ... } end
     t.SetRotation = function(tex, r) tex.rotation = r end
+    t.SetTexture = function(tex, v) tex.texture = v end
     local textures = rawget(self, "textures") or {}
     textures[#textures + 1] = t
     rawset(self, "textures", textures)
@@ -88,7 +89,7 @@ function M.load(opts)
     RemoveAllWorldMapIcons = function() M.pins.world = {} end,
     RemoveAllMinimapIcons = function() M.pins.minimap = {} end,
     AddWorldMapIconMap = function(_, _, icon, map, x, y, flag)
-      M.pins.world[#M.pins.world + 1] = { stop = icon.group.points[1], group = icon.group, layer = icon.layer,
+      M.pins.world[#M.pins.world + 1] = { stop = icon.group.points[1], group = icon.group, layer = icon.layer, icon = icon,
         map = map, x = x, y = y, flag = flag }
     end,
     AddMinimapIconMap = function(_, _, icon, map, x, y)

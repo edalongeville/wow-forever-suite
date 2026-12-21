@@ -54,8 +54,14 @@ function layer.Remove(point)
   end
 end
 
--- The icon alone, without the ring of the other layers: our own speech bubble (tools/make_bubble.py).
-function layer.Icon() return "Interface\\AddOns\\GFS_Map\\Media\\bubble" end
+-- The icon alone, without the ring of the other layers (tools/make_bubble.py): our own speech bubble,
+-- or a small dot on a continent map. kind: the kind of world map shown, nil on the minimap. Returns
+-- the texture and its size against the marker size.
+local MEDIA = "Interface\\AddOns\\GFS_Map\\Media\\"
+function layer.Icon(_, kind)
+  if kind == "continent" then return MEDIA .. "dot", 0.4 end
+  return MEDIA .. "bubble", 0.85
+end
 
 function layer.Title(point) return point.name end
 

@@ -312,6 +312,16 @@ describe("personal markers", function()
     assert.are.equal(0, #markers(H.pins.world))
   end)
 
+  it("is a small dot on a continent map and a bubble on a regional one", function()
+    local ns, shown = setup({ charSaved = { markers = { { map = 1439, x = 10, y = 20, name = "Home" } } } })
+    shown.type = 2
+    ns.RefreshPins()
+    assert.matches("dot$", markers(H.pins.world)[1].icon.icon.texture)
+    shown.type = 3
+    ns.RefreshPins()
+    assert.matches("bubble$", markers(H.pins.world)[1].icon.icon.texture)
+  end)
+
   it("only adds with Alt, on a regional map, while markers are shown", function()
     local ns, shown = setup()
     assert.is_false(ns.MapClick("RightButton", 0.5, 0.5))

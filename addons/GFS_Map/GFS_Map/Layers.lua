@@ -10,7 +10,8 @@
 --   defaults = optional, its own settings on top of the shared ones (see SHARED_DEFAULTS),
 --   commands = optional, { [word] = function(layerSettings) return message end } for /gfsmap <id> <word>,
 --   anyFaction, noMerge = optional: not filtered by faction; icons never merged,
---   Icon(point)      = optional, a texture that is the whole icon (no ring, no disc),
+--   Icon(point, kind) = optional, a texture that is the whole icon (no ring, no disc) and its size
+--                      against the marker size; kind: the world map shown, nil on the minimap,
 --   OnClick(point, mouseButton) = optional, a click on the icon,
 --   LoadChar(charDB) = optional, takes what the layer saves per character,
 --   IsVisible(point, layerSettings, player) = optional, the layer's own filter (after the shared ones),

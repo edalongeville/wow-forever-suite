@@ -1,5 +1,5 @@
-# Draws Media/bubble.tga, the personal markers' icon: a gold speech bubble with three dots and a
-# dark outline, 64x64 TGA. Drawn large, then scaled down for smooth edges.
+# Draws the personal markers' icons, 64x64 TGA: Media/bubble.tga, a gold speech bubble with three
+# dots and a dark outline, and Media/dot.tga, a gold dot with a black outline (continent maps). Drawn large, then scaled down for smooth edges.
 #
 # Usage (needs Pillow): python3 addons/GFS_Map/tools/make_bubble.py addons/GFS_Map/GFS_Map/Media
 import os
@@ -34,3 +34,9 @@ icon.putalpha(alpha)
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
 icon.resize((64, 64), Image.LANCZOS).save(os.path.join(out, "bubble.tga"))
+
+dot = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+draw = ImageDraw.Draw(dot)
+draw.ellipse([16, 16, S - 16, S - 16], fill=(0, 0, 0, 255))
+draw.ellipse([96, 96, S - 96, S - 96], fill=(255, 204, 40, 255))
+dot.resize((64, 64), Image.LANCZOS).save(os.path.join(out, "dot.tga"))

@@ -10,7 +10,6 @@ local RING_ATLAS = { A = "TaxiNode_Continent_Alliance", H = "TaxiNode_Continent_
 local RING_FALLBACK = "Interface\\Minimap\\Tracking\\FlightMaster"
 local DISC = "Interface\\AddOns\\GFS_Map\\Media\\disc"
 local DARK = 0.35 -- how bright the disc stays under art
-local BARE = 0.85 -- an icon without ring, against the marker size
 
 -- Called each time the world map markers are placed: the button and the hint follow the map shown.
 ns.onWorldMapUpdate = {}
@@ -51,7 +50,6 @@ local function NewIcon(layer, group)
   if layer.Icon then
     f.icon = f:CreateTexture(nil, "ARTWORK")
     f.icon:SetAllPoints()
-    f.icon:SetTexture(layer.Icon(point))
     return f
   end
   f.ring = f:CreateTexture(nil, "BACKGROUND")
@@ -103,7 +101,9 @@ local function Icon(layer, group, where)
   local size = Size(where)
   f:SetAlpha(Alpha(where))
   if layer.Icon then
-    f:SetSize(size * BARE, size * BARE)
+    local texture, scale = layer.Icon(group.points[1], where == "world" and ns.ShownMapKind() or nil)
+    f.icon:SetTexture(texture)
+    f:SetSize(size * scale, size * scale)
     return f
   end
   f:SetSize(size, size)
