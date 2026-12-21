@@ -3,7 +3,7 @@
 ## Notes: Shows every boat, zeppelin, skycutter and portal on the maps and the minimap, with where each one goes. /gfsmap
 ## Notes-frFR: Affiche les bateaux, zeppelins, navires volants et portails sur les cartes et la minicarte, avec leurs destinations. /gfsmap
 ## Category: Garzak's Forever Suite
-## Version: 1.0.2
+## Version: 1.1.0
 ## Author: Garzak
 ## X-License: MIT
 ## IconTexture: Interface\Minimap\Tracking\FlightMaster
@@ -24,5 +24,6 @@ Data\Transports.lua
 Layers\Transports.lua
 
 Pins.lua
+MapButton.lua
 Options.lua
 Core.lua

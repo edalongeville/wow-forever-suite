@@ -184,7 +184,8 @@ end
 local visibleByLayer = {}
 local shownKey = { world = nil, minimap = nil }
 
--- Whether markers show there now: the minimap setting, or the setting for the kind of map shown;
+-- Whether markers show there now: the minimap setting; or, on the world map frame, its button and
+-- the setting for the kind of map shown;
 -- never on the world map of Azeroth. When the world map frame shows no map yet, they are placed,
 -- and checked again when it opens.
 local function Shown(where)
@@ -192,10 +193,11 @@ local function Shown(where)
   if where == "minimap" then return s.minimap.enabled end
   local kind = ns.ShownMapKind()
   if kind == "world" then return false, kind end
-  return kind == nil or s.map[kind], kind
+  return s.map.shown and (kind == nil or s.map[kind]), kind
 end
 
 local function Place(where, force)
+  if where == "world" and ns.UpdateMapButton then ns.UpdateMapButton() end
   local shown, kind = Shown(where)
   local grouped, keys = {}, {}
   if shown then

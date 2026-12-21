@@ -31,6 +31,10 @@ Each point joins the first group whose first point it overlaps, in data order. A
 - Only the factions ticked for this character: by default its own faction and neutral (all three for a character with no faction). The choice is saved per character.
 - Then the layer's own filters.
 
+### Button on the world map
+
+A round button in the top left corner of the world map, right of the game's map pin button, in the style of the minimap's buttons (the boat drawing, an anchor, inside the tracking border). A click hides or shows every layer's markers on the world map frame; the minimap keeps its own setting. While they are hidden its icon is greyed. The choice is saved for the account. The button is only there on maps that can have markers: not on the world map of Azeroth, nor on a kind of map unticked in the settings. Its tooltip: `GFS Map` and what a click does.
+
 ### Tooltip
 
 Short on purpose: the layer's title for the point, then the layer's own lines (for a merged icon, see above). No faction line (the icon's colour says it), no zone or coordinates, no click action.
@@ -52,7 +56,7 @@ Set on one page of the game's Settings panel (Options → AddOns → GFS Map), o
 
 Every change shows on the maps at once.
 
-Saved as `GFS_MapDB.settings` = `{ map = { size, alpha, continent, zone }, minimap = { enabled, size, alpha }, layers = { [layer id] = { enabled, <layer's own> } } }` and `GFS_MapCharDB.factions` = `{ A, H, N }`. Missing, invalid or out-of-range values are replaced by their defaults at login; settings from the test builds (`scale`, `map.world`, per-layer `minimap`, `continent`, `otherFaction`) are dropped. Settings of a layer that no longer exists are kept, unused.
+Saved as `GFS_MapDB.settings` = `{ map = { size, alpha, continent, zone, shown }, minimap = { enabled, size, alpha }, layers = { [layer id] = { enabled, <layer's own> } } }` and `GFS_MapCharDB.factions` = `{ A, H, N }`. Missing, invalid or out-of-range values are replaced by their defaults at login; settings from the test builds (`scale`, `map.world`, per-layer `minimap`, `continent`, `otherFaction`) are dropped. Settings of a layer that no longer exists are kept, unused.
 
 ### Commands
 
@@ -100,6 +104,7 @@ To check in game: stand on the dock and compare with `/run local m=C_Map.GetBest
 | `Data/<Name>.lua` | a layer's points |
 | `Layers/<Name>.lua` | a layer's own filters, art, title, tooltip lines, settings and commands |
 | `Pins.lua` | the icon frames, measuring overlaps on the world map and minimap, HereBeDragons-Pins placement, tooltip display |
+| `MapButton.lua` | the button on the world map |
 | `Options.lua` | the settings page |
 | `Core.lua` | settings, the player's faction and race, events, `/gfsmap`, the add-on menu entry |
 | `Media/` | `disc.tga`, the white disc tinted in the faction's colour (`tools/make_disc.py`); `<kind>.tga`, the transport drawings (`tools/icons/make_icons.py`); 64×64 TGA |

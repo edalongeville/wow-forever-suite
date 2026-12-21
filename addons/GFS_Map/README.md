@@ -10,6 +10,7 @@ Standalone: no dependency (the map libraries are included).
 
 - An icon on every stop: a compass ring in the faction's colour (blue Alliance, red Horde, yellow both) with a simple drawing of the transport
 - Tooltip: the place, every destination ("Boat to Auberdine") with its zone, and the next stop on the Auberdine / Menethil Harbor / Southshore circuit
+- A button on the world map to hide or show the markers there
 - Only your faction's and neutral routes by default; the other faction's and the Skyborne-only routes on request
 
 See [SPEC.md](SPEC.md) for the exact rules.
