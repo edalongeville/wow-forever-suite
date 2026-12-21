@@ -5,7 +5,7 @@ local L = ns.L
 local button
 
 local function ShowTooltip(self)
-  GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+  GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
   GameTooltip:AddLine(ns.TITLE, 1, 1, 1)
   GameTooltip:AddLine(ns.settings.map.shown and L["Click to hide the markers."] or L["Click to show the markers."])
   GameTooltip:Show()
@@ -34,14 +34,15 @@ function ns.UpdateMapButton()
   button:Show()
 end
 
--- A round button like those around the minimap, in the top right corner of the map.
+-- A round button like those around the minimap, in the top left corner of the map, right of the
+-- game's map pin button.
 function ns.BuildMapButton()
   local map = WorldMapFrame
   if button or not map then return end
   local anchor = map.ScrollContainer or map
   local b = CreateFrame("Button", nil, anchor)
   b:SetSize(32, 32)
-  b:SetPoint("TOPRIGHT", anchor, "TOPRIGHT", -6, -6)
+  b:SetPoint("TOPLEFT", anchor, "TOPLEFT", 38, 0)
   b:SetFrameLevel((ns.Try(anchor.GetFrameLevel, anchor) or 0) + 3000) -- above the map's pins
 
   local background = b:CreateTexture(nil, "BACKGROUND")
