@@ -9,6 +9,10 @@
 --   points   = list of points; every point has map (uiMapID), x, y (percent) and side ("A", "H", "N"),
 --   defaults = optional, its own settings on top of the shared ones (see SHARED_DEFAULTS),
 --   commands = optional, { [word] = function(layerSettings) return message end } for /gfsmap <id> <word>,
+--   anyFaction, noMerge = optional: not filtered by faction; icons never merged,
+--   Icon(point)      = optional, a texture that is the whole icon (no ring, no disc),
+--   OnClick(point, mouseButton) = optional, a click on the icon,
+--   LoadChar(charDB) = optional, takes what the layer saves per character,
 --   IsVisible(point, layerSettings, player) = optional, the layer's own filter (after the shared ones),
 --   Art(point)       = optional, texture (file ID or path) on a darkened disc inside the icon's ring;
 --                      without it, the disc alone, in the point's faction colour,
@@ -72,7 +76,7 @@ end
 function ns.IsVisible(layer, point, settings, player)
   local ls = settings.layers[layer.id]
   if not ls.enabled then return false end
-  if not player.factions[point.side] then return false end
+  if not layer.anyFaction and not player.factions[point.side] then return false end
   if layer.IsVisible and not layer.IsVisible(point, ls, player) then return false end
   return true
 end

@@ -18,7 +18,7 @@ describe("layer registry", function()
 
   it("gives every layer the shared settings, and keeps its own", function()
     local ns = H.load()
-    ns.RegisterLayer({ id = "vendors", order = 20, points = {}, Art = print, Title = print, Lines = print,
+    ns.RegisterLayer({ id = "vendors", order = 30, points = {}, Art = print, Title = print, Lines = print,
       defaults = { onlyMine = true } })
     local s = ns.InitDB({}).settings
     for _, id in ipairs({ "transports", "vendors" }) do
@@ -26,7 +26,7 @@ describe("layer registry", function()
     end
     assert.is_true(s.layers.vendors.onlyMine)
     assert.is_true(s.layers.transports.kinds.boat)
-    assert.are.equal("vendors", ns.layers[2].id)
+    assert.are.equal("vendors", ns.layers[3].id)
   end)
 
   it("does not share the defaults' tables between saved settings", function()

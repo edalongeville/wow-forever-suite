@@ -22,7 +22,7 @@ end
 
 -- Shown on the maps that can have markers (the kinds ticked in the settings, never Azeroth);
 -- its icon is greyed while the markers are hidden.
-function ns.UpdateMapButton()
+local function Update()
   if not button then return end
   local map = ns.settings.map
   local kind = ns.ShownMapKind()
@@ -34,6 +34,7 @@ function ns.UpdateMapButton()
   button.icon:SetAlpha(map.shown and 1 or 0.5)
   button:Show()
 end
+ns.onWorldMapUpdate[#ns.onWorldMapUpdate + 1] = Update
 
 -- A round button like those around the minimap, in the top left corner of the map, right of the
 -- game's map pin button.
@@ -69,5 +70,5 @@ function ns.BuildMapButton()
   b:SetScript("OnLeave", function() GameTooltip:Hide() end)
   button = b
   ns.mapButton = b
-  ns.UpdateMapButton()
+  Update()
 end

@@ -119,8 +119,8 @@ function M.load(opts)
   end
 
   local ns = {}
-  for _, file in ipairs({ "Locales", "Util", "Layers", "Data/Transports", "Layers/Transports", "Pins",
-    "MapButton", "Options", "Core" }) do
+  for _, file in ipairs({ "Locales", "Util", "Layers", "Data/Transports", "Layers/Transports", "Layers/Markers", "Pins",
+    "MapButton", "MarkerEditor", "Options", "Core" }) do
     local chunk = assert(loadfile("GFS_Map/" .. file .. ".lua"))
     chunk("GFS_Map", ns)
   end
