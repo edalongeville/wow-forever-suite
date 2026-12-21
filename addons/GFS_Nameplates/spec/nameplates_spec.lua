@@ -4514,18 +4514,6 @@ describe("GFS Nameplates", function()
       return overrides, rec
     end
 
-    local function widget(rec, kind, n)
-      local i = 0
-      for _, c in ipairs(rec.created) do
-        if c.kind == kind then
-          i = i + 1
-          if i == n then
-            return c.f
-          end
-        end
-      end
-    end
-
     -- page returns the content frame (the scroll child) of the options page called name.
     local function page(rec, name)
       for _, c in ipairs(rec.created) do
@@ -4545,6 +4533,86 @@ describe("GFS Nameplates", function()
       end
     end
 
+    -- The panel's widgets are found by what the player reads, not by creation order: the page, the
+    -- group (the titled frame the control sits in, nil on a page without groups) and the label next
+    -- to the control. A control sits at a fixed offset from its label: a checkbox 6 px above it (its
+    -- label 32 px to its right), a slider 4 px below it, a button (a colour swatch, the font button)
+    -- 6 px above it.
+    local GROUP_TITLES = {
+      "Group members", "Friends (", "Guildmates (", "Friendlies (", "Quest hostiles (",
+      "Party quest hostiles (", "Friendly NPCs", "Enemies (",
+    }
+    local LABEL_OFFSET = { Slider = -4, CheckButton = 6, Button = 6 }
+
+    local function isGroupTitle(label)
+      local x = label.points[1] and label.points[1][4]
+      if not label.text or x ~= 16 then
+        return false
+      end
+      for _, title in ipairs(GROUP_TITLES) do
+        if label.text:sub(1, #title) == title then
+          return true
+        end
+      end
+      return false
+    end
+
+    -- widgetByLabel returns the control of kind ("CheckButton", "Slider" or "Button") whose label
+    -- starts with `label`, in the group whose title starts with `group` of the page called pageName.
+    local function widgetByLabel(rec, kind, pageName, group, label)
+      local content = page(rec, pageName)
+      -- the group's vertical range: from its title down to the next group's title
+      local top, bottom = math.huge, -math.huge
+      if group then
+        local titleY
+        for _, l in ipairs(content.labels) do
+          if isGroupTitle(l) and l.text:sub(1, #group) == group then
+            titleY = l.points[1][5]
+          end
+        end
+        assert(titleY, "no group titled " .. group .. " on " .. pageName)
+        top = titleY
+        for _, l in ipairs(content.labels) do
+          local y = l.points[1] and l.points[1][5]
+          if isGroupTitle(l) and y < titleY and y > bottom then
+            bottom = y
+          end
+        end
+      end
+      local found
+      for _, l in ipairs(content.labels) do
+        local x, y = l.points[1][4], l.points[1][5]
+        if l.text and l.text:sub(1, #label) == label and not isGroupTitle(l) and y <= top and y > bottom then
+          assert(not found, "several labels starting with " .. label .. " in " .. tostring(group or pageName))
+          found = { x = x, y = y }
+        end
+      end
+      assert(found, "no label starting with " .. label .. " in " .. tostring(group or pageName))
+      for _, c in ipairs(rec.created) do
+        if c.kind == kind and c.parent == content then
+          local pt = c.f.points[1]
+          if pt and pt[5] == found.y + LABEL_OFFSET[kind] and (kind ~= "CheckButton" or pt[4] == found.x - 32) then
+            return c.f
+          end
+        end
+      end
+    end
+
+    local function sliderOf(...) return widgetByLabel(select(1, ...), "Slider", select(2, ...)) end
+    local function checkboxOf(...) return widgetByLabel(select(1, ...), "CheckButton", select(2, ...)) end
+    local function buttonOf(...) return widgetByLabel(select(1, ...), "Button", select(2, ...)) end
+
+    -- countOn returns how many controls of kind the page called pageName holds.
+    local function countOn(rec, kind, pageName)
+      local content, n = page(rec, pageName), 0
+      for _, c in ipairs(rec.created) do
+        if c.kind == kind and c.parent == content then
+          n = n + 1
+        end
+      end
+      return n
+    end
+
     -- labelY returns the y of the first label of content whose text starts with prefix.
     local function labelY(content, prefix)
       for _, l in ipairs(content.labels) do
@@ -4552,6 +4620,17 @@ describe("GFS Nameplates", function()
           return l.points[1][5]
         end
       end
+    end
+
+    -- countLabels returns how many labels of content start with prefix.
+    local function countLabels(content, prefix)
+      local n = 0
+      for _, l in ipairs(content.labels) do
+        if l.text and l.text:sub(1, #prefix) == prefix then
+          n = n + 1
+        end
+      end
+      return n
     end
 
     it("registers the panel and opens it with /gfsnameplates options", function()
@@ -4683,8 +4762,8 @@ describe("GFS Nameplates", function()
         end
       end
       -- Main: Enabled, the name font and Reset; the category itself only says where to go.
-      assert.are.equal(page(rec, "Main"), widget(rec, "CheckButton", 1).parent)
-      assert.are.equal(page(rec, "Main"), widget(rec, "Button", 2).parent)
+      assert.are.equal(page(rec, "Main"), checkboxOf(rec, "Main", nil, "Enabled").parent)
+      assert.are.equal(page(rec, "Main"), resetButton(rec, "Main").parent)
       assert.is_number(labelY(page(rec, "Main"), "Name font"))
       assert.is_number(labelY(page(rec, "GFS Nameplates"), "Choose a section"))
       assert.are.equal("GFS Nameplates - Quest mobs", page(rec, "Quest mobs").labels[1].text)
@@ -4876,8 +4955,8 @@ describe("GFS Nameplates", function()
       env.world.plates.nameplate1 = plate
       env.world.players.nameplate1, env.world.party.nameplate1 = true, true
       env.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
-      local enabledBox = widget(rec, "CheckButton", 1)
-      local compactBox = widget(rec, "CheckButton", 2)
+      local enabledBox = checkboxOf(rec, "Main", nil, "Enabled")
+      local compactBox = checkboxOf(rec, "Friendly players", "Friendlies (", "Compact plates")
 
       -- Panel -> saved value and plates, at once.
       enabledBox.checked = false
@@ -4902,7 +4981,7 @@ describe("GFS Nameplates", function()
     it("applies a slider on release, not on every drag step", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
-      local slider = widget(rec, "Slider", 1)
+      local slider = sliderOf(rec, "Friendly players", "Group members", "Chevron size")
       slider.scripts.OnMouseDown(slider)
       slider.scripts.OnValueChanged(slider, 1.5)
       slider.scripts.OnValueChanged(slider, 1.7000000001)
@@ -4911,24 +4990,30 @@ describe("GFS Nameplates", function()
       slider.scripts.OnMouseUp(slider)
       assert.are.equal(1.7, env.GFS_NameplatesDB.chevsize)
       -- Changed without dragging (mouse wheel): applied at once, on the other slider.
-      local text = widget(rec, "Slider", 2)
+      local text = sliderOf(rec, "Friendly players", "Group members", "Text size")
       text.scripts.OnValueChanged(text, 2.25)
       assert.are.equal(2.25, env.GFS_NameplatesDB.textsize)
       -- Values outside 1..3 are refused.
       text.scripts.OnValueChanged(text, 3.5)
       assert.are.equal(2.25, env.GFS_NameplatesDB.textsize)
-      -- The third slider is the others' text size, then bar, buffs, others' bar.
-      local other = widget(rec, "Slider", 3)
+      -- The friendlies' text size, then the members' bar and buffs sizes and the friendlies' bar size.
+      local other = sliderOf(rec, "Friendly players", "Friendlies (", "Text size")
       other.scripts.OnValueChanged(other, 1.5)
       assert.are.equal(1.5, env.GFS_NameplatesDB.othersize)
-      for i, key in ipairs({ "barsize", "buffsize", "otherbarsize" }) do
-        local sl = widget(rec, "Slider", 3 + i)
+      for _, c in ipairs({
+        { "barsize", "Group members", "Health bar size" },
+        { "buffsize", "Group members", "Buffs size" },
+        { "otherbarsize", "Friendlies (", "Health bar size" },
+      }) do
+        local key = c[1]
+        local sl = sliderOf(rec, "Friendly players", c[2], c[3])
         local v = key == "buffsize" and 2 or 1.25
         sl.scripts.OnValueChanged(sl, v)
         assert.are.equal(v, env.GFS_NameplatesDB[key])
       end
       -- Then the members' name gap and the friendlies' one: whole points, -40..40.
-      local gap, otherGap = widget(rec, "Slider", 7), widget(rec, "Slider", 8)
+      local gap = sliderOf(rec, "Friendly players", "Group members", "Name height")
+      local otherGap = sliderOf(rec, "Friendly players", "Friendlies (", "Name height")
       gap.scripts.OnValueChanged(gap, 3.6)
       assert.are.equal(4, env.GFS_NameplatesDB.namegap)
       assert.are.equal(0, env.GFS_NameplatesDB.othernamegap)
@@ -4944,8 +5029,9 @@ describe("GFS Nameplates", function()
       gap.scripts.OnMouseUp(gap)
       assert.are.equal(12, env.GFS_NameplatesDB.namegap)
       -- Then the hostiles' chevron size (1..5), text size (1..3) and name gap (-40..40).
-      local hostileChev, hostileText = widget(rec, "Slider", 12), widget(rec, "Slider", 13)
-      local hostileGap = widget(rec, "Slider", 14)
+      local hostileChev = sliderOf(rec, "Quest mobs", "Quest hostiles (", "Icon size")
+      local hostileText = sliderOf(rec, "Quest mobs", "Quest hostiles (", "Text size")
+      local hostileGap = sliderOf(rec, "Quest mobs", "Quest hostiles (", "Name height")
       hostileChev.scripts.OnValueChanged(hostileChev, 4.5)
       assert.are.equal(4.5, env.GFS_NameplatesDB.hostilechevsize)
       hostileChev.scripts.OnValueChanged(hostileChev, 5.5)
@@ -4958,9 +5044,9 @@ describe("GFS Nameplates", function()
       assert.are.equal(7, env.GFS_NameplatesDB.hostilenamegap)
       hostileGap.scripts.OnValueChanged(hostileGap, 41)
       assert.are.equal(7, env.GFS_NameplatesDB.hostilenamegap)
-      -- After the party quest hostiles' four sliders: the friendly NPCs' text size (1..3) and icon
-      -- size (1..15).
-      local npcText, iconSize = widget(rec, "Slider", 22), widget(rec, "Slider", 23)
+      -- The friendly NPCs' text size (1..3) and icon size (1..15).
+      local npcText = sliderOf(rec, "NPCs", "Friendly NPCs", "Text size")
+      local iconSize = sliderOf(rec, "NPCs", "Friendly NPCs", "Icon size")
       npcText.scripts.OnValueChanged(npcText, 2)
       assert.are.equal(2, env.GFS_NameplatesDB.npcsize)
       npcText.scripts.OnValueChanged(npcText, 3.5)
@@ -4970,29 +5056,31 @@ describe("GFS Nameplates", function()
       iconSize.scripts.OnValueChanged(iconSize, 15.5)
       assert.are.equal(12, env.GFS_NameplatesDB.npciconsize)
       -- Then the friendly NPCs' name height (-40..40).
-      local npcGap = widget(rec, "Slider", 24)
+      local npcGap = sliderOf(rec, "NPCs", "Friendly NPCs", "Name height")
       npcGap.scripts.OnValueChanged(npcGap, 8)
       assert.are.equal(8, env.GFS_NameplatesDB.npcnamegap)
       -- Then the friends' and guildmates' text sizes (1..3).
-      local friendText, guildText = widget(rec, "Slider", 25), widget(rec, "Slider", 26)
+      local friendText = sliderOf(rec, "Friendly players", "Friends (", "Text size")
+      local guildText = sliderOf(rec, "Friendly players", "Guildmates (", "Text size")
       friendText.scripts.OnValueChanged(friendText, 2.5)
       assert.are.equal(2.5, env.GFS_NameplatesDB.friendsize)
       guildText.scripts.OnValueChanged(guildText, 1.25)
       assert.are.equal(1.25, env.GFS_NameplatesDB.guildsize)
-      -- Then the role icon's opacity (0.1..1).
-      local iconAlpha = widget(rec, "Slider", 27)
+      -- The role icon's opacity (0.1..1), on the NPCs page (it was on the Main page, out of sight).
+      local iconAlpha = sliderOf(rec, "NPCs", "Friendly NPCs", "Icon opacity")
       iconAlpha.scripts.OnValueChanged(iconAlpha, 0.6)
       assert.are.equal(0.6, env.GFS_NameplatesDB.npciconalpha)
       iconAlpha.scripts.OnValueChanged(iconAlpha, 0.05)
       assert.are.equal(0.6, env.GFS_NameplatesDB.npciconalpha)
       -- Then, on the Enemies page, their text size (1..3) and name height (-40..40).
-      local enemyText, enemyGap = widget(rec, "Slider", 28), widget(rec, "Slider", 29)
+      local enemyText = sliderOf(rec, "Enemies", "Enemies (", "Text size")
+      local enemyGap = sliderOf(rec, "Enemies", "Enemies (", "Name height")
       assert.are.equal(page(rec, "Enemies"), enemyText.parent)
       enemyText.scripts.OnValueChanged(enemyText, 1.5)
       assert.are.equal(1.5, env.GFS_NameplatesDB.enemysize)
       enemyGap.scripts.OnValueChanged(enemyGap, -6)
       assert.are.equal(-6, env.GFS_NameplatesDB.enemynamegap)
-      assert.is_nil(widget(rec, "Slider", 30))
+      assert.are.equal(2, countOn(rec, "Slider", "Enemies"))
       assert.are.equal(2.25, env.GFS_NameplatesDB.textsize)
 
       -- The panel shows the saved gaps when it opens.
@@ -5006,7 +5094,7 @@ describe("GFS Nameplates", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
       env.slash("color #00ff00")
-      local swatch = widget(rec, "Button", 1)
+      local swatch = buttonOf(rec, "Friendly players", "Group members", "Name colour")
       swatch.scripts.OnClick(swatch)
       assert.is_false(rec.picker.hasOpacity)
       assert.are.equal("#00FF00", hex({ rec.picker.r, rec.picker.g, rec.picker.b }))
@@ -5078,7 +5166,7 @@ describe("GFS Nameplates", function()
     it("has a Hostiles section with a colour swatch and shows the saved values when it opens", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
-      local swatch = widget(rec, "Button", 5)
+      local swatch = buttonOf(rec, "Quest mobs", "Quest hostiles (", "Name colour")
       swatch.scripts.OnClick(swatch)
       assert.are.equal("#FFFF00", hex({ rec.picker.r, rec.picker.g, rec.picker.b }))
       rec.rgb = { 0, 1, 0 }
@@ -5094,17 +5182,17 @@ describe("GFS Nameplates", function()
       env.slash("hostilesize 2")
       env.slash("hostilenamegap 9")
       rec.frame.scripts.OnShow(rec.frame)
-      assert.are.equal(4, widget(rec, "Slider", 12).value)
-      assert.are.equal(2, widget(rec, "Slider", 13).value)
-      assert.are.equal(9, widget(rec, "Slider", 14).value)
+      assert.are.equal(4, sliderOf(rec, "Quest mobs", "Quest hostiles (", "Icon size").value)
+      assert.are.equal(2, sliderOf(rec, "Quest mobs", "Quest hostiles (", "Text size").value)
+      assert.are.equal(9, sliderOf(rec, "Quest mobs", "Quest hostiles (", "Name height").value)
     end)
 
     it("has a Friends section with a colour swatch and two checkboxes", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
-      local swatch = widget(rec, "Button", 3)
-      local chevronBox = widget(rec, "CheckButton", 3)
-      local bnetBox = widget(rec, "CheckButton", 4)
+      local swatch = buttonOf(rec, "Friendly players", "Friends (", "Name colour")
+      local chevronBox = checkboxOf(rec, "Friendly players", "Friends (", "Show chevron")
+      local bnetBox = checkboxOf(rec, "Friendly players", "Friends (", "Include Battle.net friends")
       swatch.scripts.OnClick(swatch)
       assert.are.equal("#3FA7FF", hex({ rec.picker.r, rec.picker.g, rec.picker.b }))
       rec.rgb = { 0, 1, 0 }
@@ -5139,8 +5227,8 @@ describe("GFS Nameplates", function()
     it("has a Guildmates section after Friends, covered by Reset to defaults", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
-      local swatch = widget(rec, "Button", 4)
-      local chevronBox = widget(rec, "CheckButton", 5)
+      local swatch = buttonOf(rec, "Friendly players", "Guildmates (", "Name colour")
+      local chevronBox = checkboxOf(rec, "Friendly players", "Guildmates (", "Show chevron")
       swatch.scripts.OnClick(swatch)
       assert.are.equal("#40FF40", hex({ rec.picker.r, rec.picker.g, rec.picker.b }))
       rec.rgb = { 1, 0, 0 }
@@ -5165,8 +5253,8 @@ describe("GFS Nameplates", function()
     it("has a Class colour checkbox in the Friendlies section, reset to on", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
-      local classBox = widget(rec, "CheckButton", 6)
-      assert.truthy(widget(rec, "CheckButton", 7)) -- the Show level checkbox, see below
+      local classBox = checkboxOf(rec, "Friendly players", "Friendlies (", "Class colour")
+      assert.truthy(checkboxOf(rec, "Friendly players", "Friendlies (", "Show level")) -- the Show level checkbox, see below
       local plate = newTreePlate("nameplate2")
       env.world.plates.nameplate2 = plate
       env.world.players.nameplate2, env.world.friends.nameplate2 = true, true
@@ -5222,14 +5310,14 @@ describe("GFS Nameplates", function()
       -- Thickness 2 at size 1 (these specs): 0.1875 * 2 * 1 points to the right for the first copy.
       assert.are.equal(kill, hostile[1].points[1][2])
       assert.is_true(math.abs(hostile[1].points[1][4] - 0.375) < 1e-9)
-      local slider = widget(rec, "Slider", 15)
+      local slider = sliderOf(rec, "Quest mobs", "Quest hostiles (", "Outline")
       slider.scripts.OnMouseDown(slider)
       slider.scripts.OnValueChanged(slider, 3)
       assert.is_true(math.abs(hostile[1].points[1][4] - 0.5625) < 1e-9)
       assert.are.equal(2, env.GFS_NameplatesDB.hostileoutlinesize) -- not saved before the release
       -- The icon size slider resizes the preview too (each icon 4.5 x 9 * size, in a 72 square).
       assert.are.equal(4.5, kill.w)
-      local size = widget(rec, "Slider", 12)
+      local size = sliderOf(rec, "Quest mobs", "Quest hostiles (", "Icon size")
       size.scripts.OnValueChanged(size, 5)
       assert.are.equal(22.5, kill.w)
       assert.are.equal(45, kill.h)
@@ -5259,7 +5347,7 @@ describe("GFS Nameplates", function()
       }
       local env = load({ overrides = overrides })
       rec.frame.scripts.OnShow(rec.frame)
-      local box = widget(rec, "CheckButton", 12)
+      local box = checkboxOf(rec, "Main", nil, "Stack nameplates")
       assert.is_false(box.checked == true)
       box.checked = true
       box.scripts.OnClick(box)
@@ -5273,8 +5361,8 @@ describe("GFS Nameplates", function()
     it("has a Show level checkbox in the Friendlies section, reset by Reset to defaults", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
-      local levelBox = widget(rec, "CheckButton", 7)
-      assert.is_nil(widget(rec, "CheckButton", 13))
+      local levelBox = checkboxOf(rec, "Friendly players", "Friendlies (", "Show level")
+      assert.are.equal(1, countLabels(page(rec, "Friendly players"), "Show level"))
       rec.frame.scripts.OnShow(rec.frame)
       assert.is_true(levelBox.checked)
       levelBox.checked = false
@@ -5311,7 +5399,7 @@ describe("GFS Nameplates", function()
 
       -- The options button cycles to the next font.
       rec.frame.scripts.OnShow(rec.frame)
-      local button = widget(rec, "Button", 7)
+      local button = buttonOf(rec, "Main", nil, "Name font")
       button.scripts.OnClick(button)
       assert.are.equal("chat", env.GFS_NameplatesDB.font)
       assert.are.equal(CHAT, label.fontObject)
@@ -5374,7 +5462,7 @@ describe("GFS Nameplates", function()
       overrides.UIDropDownMenu_SetText = function() end
       local env = load({ overrides = overrides })
       rec.frame.scripts.OnShow(rec.frame)
-      local button = widget(rec, "Button", 7)
+      local button = buttonOf(rec, "Main", nil, "Name font")
       button.scripts.OnClick(button)
       assert.are.equal("outline", env.GFS_NameplatesDB.font)
     end)
