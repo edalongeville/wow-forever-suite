@@ -23,7 +23,7 @@ describe("saved settings", function()
       layers = { transports = { minimap = false, kinds = { boat = false } }, gone = { enabled = false } } } })
     local s = db.settings
     assert.is_nil(s.scale) -- test-build setting dropped
-    assert.are.same({ size = 28, alpha = 75, continent = true, zone = false }, s.map) -- world map setting dropped
+    assert.are.same({ size = 28, alpha = 75, continent = true, zone = false, shown = true }, s.map) -- world map setting dropped
     assert.are.same({ enabled = true, size = 30, alpha = 75 }, s.minimap)
     assert.is_nil(s.layers.transports.minimap)
     assert.is_false(s.layers.transports.kinds.boat)
@@ -218,5 +218,54 @@ describe("/gfsmap", function()
     H.login()
     SlashCmdList.GFSMAP("transports what")
     assert.matches("/gfsmap transports boat", H.printed[#H.printed], 1, true)
+  end)
+end)
+
+describe("world map button", function()
+  local function openMap(mapType)
+    _G.C_Map.GetMapInfo = function() return { name = "x", mapType = mapType } end
+    _G.WorldMapFrame = { GetMapID = function() return 5000 end, OnMapChanged = function() end }
+  end
+
+  local function login(opts)
+    local ns = H.login(opts)
+    openMap(3)
+    ns.BuildMapButton()
+    local b = ns.mapButton
+    b.shown = true
+    b.Show = function(self) self.shown = true end
+    b.Hide = function(self) self.shown = false end
+    _G.GameTooltip = setmetatable({}, { __index = function() return function() end end })
+    return ns, b
+  end
+
+  it("hides and shows the markers of the world map only, and saves the choice", function()
+    local ns, b = login()
+    b._scripts.OnClick(b)
+    assert.is_false(ns.settings.map.shown)
+    assert.is_false(GFS_MapDB.settings.map.shown)
+    assert.are.equal(0, #H.pins.world)
+    assert.is_true(#H.pins.minimap > 0)
+    assert.is_true(b.shown)
+    b._scripts.OnClick(b)
+    assert.is_true(#H.pins.world > 0)
+  end)
+
+  it("keeps the markers hidden at the next login", function()
+    H.login({ saved = { settings = { map = { shown = false } } } })
+    assert.are.equal(0, #H.pins.world)
+  end)
+
+  it("is only there on maps that can have markers", function()
+    local ns, b = login()
+    openMap(1)
+    ns.RefreshPins()
+    assert.is_false(b.shown)
+    openMap(2)
+    ns.RefreshPins()
+    assert.is_true(b.shown)
+    ns.settings.map.continent = false
+    ns.RefreshPins()
+    assert.is_false(b.shown)
   end)
 end)
