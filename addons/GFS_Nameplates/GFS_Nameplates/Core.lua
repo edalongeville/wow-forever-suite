@@ -328,12 +328,14 @@ Core.Locales = {
     npc_plates = "Friendly NPC nameplates",
     soft_interact = "Auto-target NPCs (gamepad)",
     stacking = "Stack nameplates (no overlap)",
-    page_main = "Main",
     page_players = "Friendly players",
     page_quests = "Quest mobs",
     page_npcs = "NPCs",
     page_enemies = "Enemies",
     enemies = "Enemies (hostile and neutral units you can attack)",
+    intro =
+      "Makes your group, friends, guildmates and quest mobs easy to spot on the nameplates, "
+      .. "with whole names in one font and service icons above friendly NPCs.",
     choose_section = "Choose a section on the left.",
   },
   frFR = {
@@ -366,12 +368,15 @@ Core.Locales = {
     npc_plates = "Plaques des PNJ amicaux",
     soft_interact = "Ciblage auto. des PNJ (manette)",
     stacking = "Plaques de nom empilées (sans chevauchement)",
-    page_main = "Principal",
     page_players = "Joueurs amicaux",
     page_quests = "Monstres de quête",
     page_npcs = "PNJ",
     page_enemies = "Ennemis",
     enemies = "Ennemis (unités hostiles et neutres attaquables)",
+    intro =
+      "Repère facilement votre groupe, vos amis, votre guilde et les monstres de quête sur "
+      .. "les plaques de nom, avec des noms entiers dans une seule police et des icônes de "
+      .. "service au-dessus des PNJ amicaux.",
     choose_section = "Choisissez une section à gauche.",
   },
   deDE = {
@@ -404,12 +409,15 @@ Core.Locales = {
     npc_plates = "Plaketten freundlicher NSCs",
     soft_interact = "NSCs automatisch anvisieren (Gamepad)",
     stacking = "Namensplaketten stapeln (keine Überlappung)",
-    page_main = "Allgemein",
     page_players = "Freundliche Spieler",
     page_quests = "Quest-Gegner",
     page_npcs = "NSCs",
     page_enemies = "Feinde",
     enemies = "Feinde (angreifbare feindliche und neutrale Einheiten)",
+    intro =
+      "Hebt deine Gruppe, Freunde, Gildenmitglieder und Quest-Gegner auf den "
+      .. "Namensplaketten hervor, mit vollständigen Namen in einer Schriftart und "
+      .. "Dienstsymbolen über freundlichen NSCs.",
     choose_section = "Wähle links einen Bereich.",
   },
   esES = {
@@ -442,12 +450,15 @@ Core.Locales = {
     npc_plates = "Placas de PNJ amistosos",
     soft_interact = "Fijar PNJ automáticamente (mando)",
     stacking = "Apilar placas de nombre (sin solapamiento)",
-    page_main = "General",
     page_players = "Jugadores amistosos",
     page_quests = "Enemigos de misión",
     page_npcs = "PNJ",
     page_enemies = "Enemigos",
     enemies = "Enemigos (unidades hostiles y neutrales atacables)",
+    intro =
+      "Distingue fácilmente a tu grupo, tus amigos, tu hermandad y los enemigos de misión "
+      .. "en las placas de nombre, con nombres completos en una sola fuente e iconos de "
+      .. "servicio sobre los PNJ amistosos.",
     choose_section = "Elige una sección a la izquierda.",
   },
   itIT = {
@@ -480,12 +491,15 @@ Core.Locales = {
     npc_plates = "Targhette dei PNG amichevoli",
     soft_interact = "Bersaglio automatico PNG (controller)",
     stacking = "Impila le targhette dei nomi (senza sovrapposizione)",
-    page_main = "Generale",
     page_players = "Giocatori amichevoli",
     page_quests = "Nemici delle missioni",
     page_npcs = "PNG",
     page_enemies = "Nemici",
     enemies = "Nemici (unità ostili e neutrali attaccabili)",
+    intro =
+      "Rende facili da individuare il tuo gruppo, i tuoi amici, la tua gilda e i nemici "
+      .. "delle missioni sulle barre dei nomi, con nomi interi in un unico carattere e icone "
+      .. "di servizio sopra i PNG amichevoli.",
     choose_section = "Scegli una sezione a sinistra.",
   },
   ptBR = {
@@ -518,12 +532,15 @@ Core.Locales = {
     npc_plates = "Placas de PNJs amistosos",
     soft_interact = "Mirar PNJs automaticamente (controle)",
     stacking = "Empilhar placas de nome (sem sobreposição)",
-    page_main = "Geral",
     page_players = "Jogadores amistosos",
     page_quests = "Inimigos de missão",
     page_npcs = "PNJs",
     page_enemies = "Inimigos",
     enemies = "Inimigos (unidades hostis e neutras atacáveis)",
+    intro =
+      "Facilita encontrar seu grupo, seus amigos, sua guilda e os inimigos de missão nas "
+      .. "placas de nome, com nomes inteiros em uma única fonte e ícones de serviço sobre os "
+      .. "PNJs amistosos.",
     choose_section = "Escolha uma seção à esquerda.",
   },
   ruRU = {
@@ -556,12 +573,14 @@ Core.Locales = {
     npc_plates = "Индикаторы дружественных НИП",
     soft_interact = "Автовыбор НИП (геймпад)",
     stacking = "Размещать полосы имён стопкой (без наложения)",
-    page_main = "Основное",
     page_players = "Дружественные игроки",
     page_quests = "Цели заданий",
     page_npcs = "НИП",
     page_enemies = "Враги",
     enemies = "Враги (враждебные и нейтральные цели, которых можно атаковать)",
+    intro =
+      "Выделяет вашу группу, друзей, согильдийцев и цели заданий на именных табличках: "
+      .. "полные имена одним шрифтом и значки услуг над дружественными НИП.",
     choose_section = "Выберите раздел слева.",
   },
   koKR = {
@@ -594,12 +613,12 @@ Core.Locales = {
     npc_plates = "우호적 NPC 이름표",
     soft_interact = "NPC 자동 대상 지정 (게임패드)",
     stacking = "이름표 겹치지 않게 쌓기",
-    page_main = "일반",
     page_players = "우호적 플레이어",
     page_quests = "퀘스트 몹",
     page_npcs = "NPC",
     page_enemies = "적",
     enemies = "적 (공격할 수 있는 적대 및 중립 대상)",
+    intro = "이름표에서 파티원, 친구, 길드원, 퀘스트 몹을 쉽게 알아볼 수 있게 합니다. 이름은 한 가지 글꼴로 전부 표시하고, 우호적 NPC 위에 서비스 아이콘을 표시합니다.",
     choose_section = "왼쪽에서 항목을 선택하세요.",
   },
   zhCN = {
@@ -632,12 +651,12 @@ Core.Locales = {
     npc_plates = "友方NPC姓名板",
     soft_interact = "自动选中NPC（手柄）",
     stacking = "名牌堆叠（不重叠）",
-    page_main = "常规",
     page_players = "友方玩家",
     page_quests = "任务怪物",
     page_npcs = "NPC",
     page_enemies = "敌人",
     enemies = "敌人（可攻击的敌对和中立单位）",
+    intro = "在姓名板上轻松分辨队伍成员、好友、公会成员和任务怪物，姓名完整显示并统一字体，友方NPC头顶显示服务图标。",
     choose_section = "请在左侧选择一个分类。",
   },
   zhTW = {
@@ -670,12 +689,12 @@ Core.Locales = {
     npc_plates = "友方NPC名條",
     soft_interact = "自動選取NPC（手把）",
     stacking = "名條堆疊（不重疊）",
-    page_main = "一般",
     page_players = "友方玩家",
     page_quests = "任務怪物",
     page_npcs = "NPC",
     page_enemies = "敵人",
     enemies = "敵人（可攻擊的敵對和中立單位）",
+    intro = "在姓名板上輕鬆分辨隊伍成員、好友、公會成員和任務怪物，姓名完整顯示並統一字型，友方NPC頭頂顯示服務圖示。",
     choose_section = "請在左側選擇一個分類。",
   },
 }

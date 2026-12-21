@@ -2611,7 +2611,7 @@ end
 
 -- Stacking is the game's nameplate motion setting (CVar nameplateMotion: 0 = plates may overlap, 1 =
 -- stacking: the game pushes overlapping plates apart). Like the friendly NPC plates, a game setting the
--- addon only changes when asked (/gfsnameplates stacking, the Main page), not saved in GFS_NameplatesDB.
+-- addon only changes when asked (/gfsnameplates stacking, the category page), not saved in GFS_NameplatesDB.
 -- One table, not top-level locals: the main chunk is close to Lua 5.1's limit of 200 locals.
 local Stacking = { cvar = "nameplateMotion" }
 
@@ -2695,7 +2695,7 @@ local function BuildPanel()
   local refreshing = false -- true while the controls are set from the saved values
 
   -- The options are split into pages, like the Settings sub-categories of other addons: the
-  -- GFS Nameplates category itself (a title and a hint) and its sub-categories Main, Friendly
+  -- GFS Nameplates category itself (the header, the main settings and a hint) and its sub-categories Friendly
   -- players, Quest mobs and NPCs. Each page is a scroll frame (scroll bar on the right, 28 px
   -- margin, shown only when the page is taller than the panel) whose child frame holds its
   -- widgets; `content` is the page the widgets below are created on (the helpers read it when they
@@ -2738,8 +2738,7 @@ local function BuildPanel()
     return { panel = panel, content = child, title = title }
   end
   local pages = {
-    root = NewPage("GFS Nameplates", 120),
-    main = NewPage(L("page_main"), 190),
+    root = NewPage("GFS Nameplates", 280),
     players = NewPage(L("page_players"), 1090),
     quests = NewPage(L("page_quests"), 580),
     npcs = NewPage(L("page_npcs"), 340),
@@ -2765,12 +2764,52 @@ local function BuildPanel()
     rootTitle = rootTitle .. " " .. version
   end
   -- Page titles: "GFS Nameplates" on the category, "GFS Nameplates - <page>" on each sub-category.
-  for _, key in ipairs({ "root", "main", "players", "quests", "npcs", "enemies" }) do
+  for _, key in ipairs({ "root", "players", "quests", "npcs", "enemies" }) do
     content = pages[key].content
     Label(key == "root" and rootTitle or ("GFS Nameplates - " .. pages[key].title), 16, -16, "GameFontNormalLarge")
   end
+
+  -- The suite's header on the category's own page (CHARTER.md §3): the name and version above (the
+  -- title), then a separator, what the addon does, a separator, and the hint where the settings are.
+  -- The separator is a thin gold line fading out at both ends, with a small gold diamond in its
+  -- middle. Returns the y below it.
+  local SEPARATOR_WIDTH, GOLD = 560, { 0.85, 0.7, 0.4 }
+  local function Fade(tex, fromAlpha, toAlpha)
+    local r, g, b = GOLD[1], GOLD[2], GOLD[3]
+    tex:SetColorTexture(1, 1, 1, 1)
+    local done = type(CreateColor) == "function" and pcall(function()
+      tex:SetGradient("HORIZONTAL", CreateColor(r, g, b, fromAlpha), CreateColor(r, g, b, toAlpha))
+    end)
+    if not done then
+      tex:SetColorTexture(r, g, b, 0.6)
+    end
+  end
+  local function Separator(y)
+    y = y - 10
+    local half = SEPARATOR_WIDTH / 2 - 8
+    local left = content:CreateTexture(nil, "ARTWORK")
+    left:SetSize(half, 1)
+    left:SetPoint("TOPLEFT", content, "TOPLEFT", 16, y)
+    Fade(left, 0, 0.8)
+    local right = content:CreateTexture(nil, "ARTWORK")
+    right:SetSize(half, 1)
+    right:SetPoint("TOPLEFT", content, "TOPLEFT", 16 + SEPARATOR_WIDTH - half, y)
+    Fade(right, 0.8, 0)
+    local diamond = content:CreateTexture(nil, "ARTWORK")
+    diamond:SetSize(6, 6)
+    diamond:SetPoint("CENTER", content, "TOPLEFT", 16 + SEPARATOR_WIDTH / 2, y)
+    diamond:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 1)
+    Method(diamond, "SetRotation", math.pi / 4)
+    return y - 14
+  end
   content = pages.root.content
-  Label(L("choose_section"), 16, -52)
+  local headerY = Separator(-36)
+  local intro = Label(L("intro"), 16, headerY)
+  Method(intro, "SetJustifyH", "LEFT")
+  intro:SetWidth(SEPARATOR_WIDTH)
+  local introHeight = Method(intro, "GetStringHeight")
+  headerY = headerY - math.max(14, type(introHeight) == "number" and introHeight or 14)
+  local settingsY = Separator(headerY) -- the category page's settings start here
 
   local function Checkbox(text, y, onClick, x)
     x = x or 16
@@ -2871,7 +2910,7 @@ local function BuildPanel()
 
   -- Layout, in the order the controls are created: each page top to bottom, so a control is found
   -- by its page, group and label (the specs do), never by its creation order.
-  --   Main: Enabled, the name font, nameplate stacking, Reset.
+  --   The category page, under its header: Enabled, the name font, nameplate stacking, Reset, a hint.
   --   Friendly players: Group members, Friends (friends list, outside the group), Guildmates (in
   --   your guild, outside the group), Friendlies (friendly players outside the group, the only group
   --   without a chevron), Reset.
@@ -3055,13 +3094,14 @@ local function BuildPanel()
     previews[#previews + 1] = { thicknessKind = thicknessKind, sizeKind = sizeKind, update = Update }
   end
 
-  -- Main.
-  content = pages.main.content
-  local enabledBox = Checkbox(L("enabled"), -48, SetEnabled)
+  -- The category page's settings, below its header: Enabled, the name font beside it, the nameplate
+  -- stacking, Reset, then the hint to the other pages.
+  content = pages.root.content
+  local enabledBox = Checkbox(L("enabled"), settingsY, SetEnabled)
 
   -- Name font: a drop-down listing Core.FONTS, beside the name colour of the group members.
   -- Without the client's UIDropDownMenu API it falls back to a button that cycles through them.
-  Label(L("name_font"), 260, -54)
+  Label(L("name_font"), 260, settingsY - 6)
   local function CurrentFont()
     return Core.FindFont(type(db) == "table" and db.font) or Core.FONTS[1]
   end
@@ -3072,7 +3112,7 @@ local function BuildPanel()
       error("no drop-down API")
     end
     local drop = CreateFrame("Frame", nil, content, "UIDropDownMenuTemplate")
-    drop:SetPoint("TOPLEFT", content, "TOPLEFT", 340, -48)
+    drop:SetPoint("TOPLEFT", content, "TOPLEFT", 340, settingsY)
     if type(UIDropDownMenu_SetWidth) == "function" then
       UIDropDownMenu_SetWidth(drop, 160)
     end
@@ -3098,7 +3138,7 @@ local function BuildPanel()
   if not dropOk then
     local fontButton = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
     fontButton:SetSize(200, 24)
-    fontButton:SetPoint("TOPLEFT", content, "TOPLEFT", 360, -48)
+    fontButton:SetPoint("TOPLEFT", content, "TOPLEFT", 360, settingsY)
     ShowFont = function()
       fontButton:SetText(CurrentFont().label)
     end
@@ -3111,7 +3151,7 @@ local function BuildPanel()
   end
 
   -- The game's nameplate stacking, under Enabled.
-  local stackingBox = Checkbox(L("stacking"), -88, function(v)
+  local stackingBox = Checkbox(L("stacking"), settingsY - 40, function(v)
     local ok, why = Stacking.Set(v)
     if not ok then
       Print("nameplate stacking not changed: " .. Stacking.Refused(why))
@@ -3120,7 +3160,8 @@ local function BuildPanel()
       end
     end
   end)
-  ResetButton(-136, "main")
+  ResetButton(settingsY - 88, "main")
+  Label(L("choose_section"), 16, settingsY - 128)
 
   -- Friendly players: the groups' frames first, each right above its own controls.
   content = pages.players.content
@@ -3281,7 +3322,7 @@ local function BuildPanel()
   local cat = Settings.RegisterCanvasLayoutCategory(pages.root.panel, "GFS Nameplates")
   Settings.RegisterAddOnCategory(cat)
   category = cat
-  for _, key in ipairs({ "main", "players", "quests", "npcs", "enemies" }) do
+  for _, key in ipairs({ "players", "quests", "npcs", "enemies" }) do
     local page = pages[key]
     local sub = Settings.RegisterCanvasLayoutSubcategory
     if type(sub) ~= "function" or not pcall(sub, cat, page.panel, page.title) then
