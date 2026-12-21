@@ -34,7 +34,7 @@ A **+/-** button in the search row collapses every category of the open tab when
 
 Each category is titled `Title (<number of slots>)` (for a special bag: its total number of slots) and holds exactly the slots of the items it contains. It has a +/- toggle: clicking the title collapses or expands it. The collapsed state is saved **per character**. A horizontal line separates categories. A category is shown only when at least one slot belongs to it.
 
-Inside a category, items are sorted by quality (best first), type, item level, name, then stack size. The categories of the Materials tab (the material subcategories, Materials, its Locked) are sorted by name instead, case ignored, then stack size.
+Inside a category, the priority items come first (see [Order inside a category](#order-inside-a-category)); the others are sorted by quality (best first), type, item level, name, then stack size. The categories of the Materials tab (the material subcategories, Materials, its Locked) are sorted by name instead, case ignored, then stack size.
 
 Display order:
 
@@ -79,6 +79,10 @@ A bag whose item family is not 0 (quiver, ammo pouch, herb bag, enchanting bag, 
 - Two special bags with the same name share one category, and their sizes add up. The reagent bag is always a special bag, even when the client reports family 0 for it, because its slots only take reagents.
 
 ### Order inside a category
+
+**Priority items come first**, in every category (the Materials tab included), for every character, with no setting: the hearthstone, then the sleeping bag (item 211527), then the fishing poles (weapon subclass 20), then the profession tools (mining pick, blacksmith hammer, skinning knife, flint and tinder, arclight spanner, gyromatic micro-adjustor, the runed enchanting rods, philosopher's stone, salt shaker; the list of item IDs is in `Categories.lua`). Being a priority item does not lock it or change its category.
+
+After them:
 
 Quality (best first), then item class and subclass, then item level (highest first), then name, then stack size (biggest first). Bag and slot break ties, so the order is stable.
 

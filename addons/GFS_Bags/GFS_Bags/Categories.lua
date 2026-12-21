@@ -85,13 +85,45 @@ function C.Classify(item, ignoreLock)
   return "other"
 end
 
--- Item order inside a category: quality (best first), type (class, subclass), item level
+-- The items every player wants at the start of a category, whatever their quality: the
+-- hearthstone, the sleeping bag, the fishing poles, then the profession tools. Item IDs, except the
+-- fishing poles, known by their weapon subclass.
+local FISHING_POLE = 20 -- Enum.ItemWeaponSubclass.Fishingpole
+local RANK_BY_ID = {
+  [6948] = 1, -- Hearthstone
+  [211527] = 2, -- Cozy Sleeping Bag
+}
+for _, id in ipairs({
+  2901, -- Mining Pick
+  5956, -- Blacksmith Hammer
+  7005, -- Skinning Knife
+  4471, -- Flint and Tinder
+  6219, -- Arclight Spanner
+  10498, -- Gyromatic Micro-Adjustor
+  6218, 6339, 11130, 11145, 16207, -- runed enchanting rods
+  9149, -- Philosopher's Stone
+  15846, -- Salt Shaker
+}) do
+  RANK_BY_ID[id] = 4
+end
+
+-- 1 hearthstone, 2 sleeping bag, 3 fishing pole, 4 profession tool, 5 the rest.
+function C.Rank(item)
+  local rank = item.itemID and RANK_BY_ID[item.itemID]
+  if rank then return rank end
+  if item.classID == CLASS.Weapon and item.subclassID == FISHING_POLE then return 3 end
+  return 5
+end
+
+-- Item order inside a category: priority items (C.Rank), then quality (best first), type (class, subclass), item level
 -- (highest first), name, stack size (biggest first), then the bag and slot so the order is stable.
 function C.Compare(a, b)
   local ia, ib = a.item, b.item
   if ia and not ib then return true end -- items before empty slots (special bags)
   if ib and not ia then return false end
   if ia then
+    local ra, rb = C.Rank(ia), C.Rank(ib)
+    if ra ~= rb then return ra < rb end
     local qa, qb = ia.quality or -1, ib.quality or -1
     if qa ~= qb then return qa > qb end
     local ca, cb = ia.classID or 99, ib.classID or 99
@@ -117,6 +149,8 @@ function C.CompareByName(a, b)
   if ia and not ib then return true end
   if ib and not ia then return false end
   if ia then
+    local ra, rb = C.Rank(ia), C.Rank(ib)
+    if ra ~= rb then return ra < rb end
     local na, nb = (ia.name or ""):lower(), (ib.name or ""):lower()
     if na ~= nb then return na < nb end
     local ka, kb = ia.count or 1, ib.count or 1
