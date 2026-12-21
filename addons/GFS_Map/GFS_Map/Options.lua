@@ -1,6 +1,6 @@
 -- The settings page in the game's Settings panel (Options -> AddOns -> GFS Map), also opened
 -- by /gfsmap and by the game's add-on menu by the minimap (GFS_Map_OnAddonCompartmentClick in
--- Core.lua). One page, built like WhoRolled's: a canvas category with plain widgets.
+-- Core.lua). One page: a canvas category with plain widgets, as in tools/templates.
 local ADDON, ns = ...
 local L = ns.L
 
