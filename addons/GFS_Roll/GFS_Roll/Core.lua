@@ -37,6 +37,17 @@ local function Debug(...)
 end
 ns.Debug = Debug
 
+-- Calls a game API that Forever may block or not have: nil instead of an error, every result
+-- otherwise (CHARTER.md §2).
+local function After(ok, ...)
+  if ok then return ... end
+  return nil
+end
+function ns.Try(fn, ...)
+  if type(fn) ~= "function" then return nil end
+  return After(pcall(fn, ...))
+end
+
 local function ItemID(link)
   return link and tonumber(link:match("item:(%d+)"))
 end

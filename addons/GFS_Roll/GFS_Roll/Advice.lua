@@ -168,12 +168,7 @@ local CLASS_WEAPON, CLASS_ARMOR, CLASS_TRADEGOODS, CLASS_RECIPE = 2, 4, 7, 9
 ---------------------------------------------------------------------------
 -- Game data, protected: on Forever some functions are missing or error.
 ---------------------------------------------------------------------------
-local function Try(fn, ...)
-  if type(fn) ~= "function" then return nil end
-  local ok, a, b, c, d, e, f, g, h, i, j, k, l, m = pcall(fn, ...)
-  if not ok then return nil end
-  return a, b, c, d, e, f, g, h, i, j, k, l, m
-end
+local Try = ns.Try
 
 -- name, quality, minLevel, equipLoc, classID, subclassID (nil until the game has the item)
 local function ItemFacts(link)
