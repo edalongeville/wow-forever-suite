@@ -13,6 +13,7 @@ local layer = {
   points = {}, -- the character's saved list, set by LoadChar
   anyFaction = true, -- not hidden by the faction choice
   noMerge = true, -- each marker keeps its own icon, so each can be right-clicked
+  color = { 1, 0.82, 0 }, -- the game's gold, over the white bubble
 }
 
 local function Valid(p)
