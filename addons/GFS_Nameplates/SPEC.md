@@ -15,6 +15,7 @@ The addon achieves this by acting on the nameplates.
 - Adds a white single chevron and a white name above hostile units tied to an objective a party member still has to do (the lines the mouseover tooltip shows, no addon needed on their side), with its own settings in the **Party quest hostiles** section of the **Quest mobs** options page; your own quest hostiles keep the yellow look
 - Every chevron has a black outline (one **Outline** slider per section: group members, friends, guildmates, quest hostiles, party quest hostiles; default 2, from 0 = no outline to 5) and the options page shows a live preview of the chevron (chosen colour, size and outline), beside each colour swatch.
 - Draws the name of every nameplate itself (players and NPCs, friendly, neutral or hostile), in the place and colour Blizzard gives it: the same font everywhere (the font chosen in the options applies to every plate), and a name never cut with "…": a name too wide for the health bar is never drawn smaller nor split: it stays on one line, wider than the bar, still whole. The rest of the plate (health bar, buffs and debuffs, cast bar, threat colour, target highlight, level, elite and raid icons) stays Blizzard's
+- A friendly player's compact plate shows the level after the name while the health bar is hidden, and Blizzard's level beside the bar while it shows (player hurt)
 - Changes the nameplate font
 - Colors names by class
 - Displays friendlies' (non-grouped players') health bars only when below 100%

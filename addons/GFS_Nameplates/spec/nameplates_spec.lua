@@ -920,6 +920,26 @@ describe("GFS Nameplates", function()
       assert.are.equal(0, late.alpha)
     end)
 
+    it("shows the game's level beside the bar of a hurt friend, and only then", function()
+      local env = load()
+      local plate = newTreePlate("nameplate2")
+      local uf = plate.UnitFrame
+      uf.LevelFrame = newPart("Frame", uf)
+      uf.PlayerLevelDiffFrame = newPart("Frame", uf)
+      local function levels() return { uf.LevelFrame.alpha, uf.PlayerLevelDiffFrame.alpha } end
+      env.world.health.nameplate2 = { 40, 100 }
+      friend(env, plate)
+      assert.are.same({}, levels()) -- never faded
+
+      env.world.health.nameplate2 = { 100, 100 }
+      env.fire("UNIT_HEALTH", "nameplate2")
+      assert.are.same({ 0, 0 }, levels())
+
+      env.world.health.nameplate2 = { 99, 100 }
+      env.fire("UNIT_HEALTH", "nameplate2")
+      assert.are.same({ 1, 1 }, levels())
+    end)
+
     it("shows the health bar of a hurt friend, and fades it again once healed", function()
       local env = load()
       local plate = newTreePlate("nameplate2")
