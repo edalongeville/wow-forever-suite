@@ -1604,10 +1604,15 @@ local function FollowBar(plate, unit, curve, alpha, barDriven, hurt)
 end
 
 -- HealthBarParts returns UnitFrame's health bar parts (HealthBarsContainer, healthBar), the
--- ones compact mode shows while the unit is hurt.
-local function HealthBarParts(uf)
+-- ones compact mode shows while the unit is hurt; with levelBox, the game's level beside the
+-- bar too (LevelFrame, PlayerLevelDiffFrame), which the name's "(level)" suffix then replaces.
+local function HealthBarParts(uf, levelBox)
   local out = {}
-  for _, key in ipairs({ "HealthBarsContainer", "healthBar" }) do
+  local keys = { "HealthBarsContainer", "healthBar" }
+  if levelBox then
+    keys[3], keys[4] = "LevelFrame", "PlayerLevelDiffFrame"
+  end
+  for _, key in ipairs(keys) do
     local part = Field(uf, key)
     if type(part) == "table" then
       out[#out + 1] = part
@@ -1620,14 +1625,14 @@ end
 -- FontString up to UnitFrame, its other child frames and regions, except the health bar when
 -- showHealth (the unit is hurt). nil when there is no name, or the name is not inside
 -- UnitFrame (then nothing is hidden).
-local function CompactParts(plate, uf, showHealth)
+local function CompactParts(plate, uf, showHealth, levelBox)
   local fs = FindName(uf)
   if not fs then
     return nil
   end
   local keep = { [fs] = true }
   if showHealth then
-    for _, part in ipairs(HealthBarParts(uf)) do
+    for _, part in ipairs(HealthBarParts(uf, levelBox)) do
       keep[part] = true
     end
   end
@@ -1953,7 +1958,9 @@ local function Compact(plate, uf, unit, level, bar, subtitle)
   -- Before the parts are listed: a moved Blizzard frame and our icons are kept out of the fade. Our
   -- icons get alphas 1 / 0, and FollowBar below picks the copy shown.
   RaidIcon.Place(plate, uf, unit)
-  local parts = CompactParts(plate, uf, hurt)
+  -- Players only (no bar given): a friendly NPC's name always carries its level.
+  local levelBox = bar == nil
+  local parts = CompactParts(plate, uf, hurt, levelBox)
   if not parts then
     Uncompact(plate)
     if marked then
@@ -1973,7 +1980,7 @@ local function Compact(plate, uf, unit, level, bar, subtitle)
   -- With the curve, the health bar parts compact would hide are driven by its alpha instead.
   local drive = {}
   if curve then
-    for _, part in ipairs(HealthBarParts(uf)) do
+    for _, part in ipairs(HealthBarParts(uf, levelBox)) do
       drive[part] = true
     end
   end
