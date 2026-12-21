@@ -3,7 +3,7 @@
 ## Notes: Shows who chose Need, Greed or Pass on each loot roll, with a roll history. /gfsroll
 ## Notes-frFR: Affiche qui a choisi Besoin, Cupidité ou Passer sur chaque jet de butin, avec un historique. /gfsroll
 ## Category: Garzak's Forever Suite
-## Version: 1.0.2
+## Version: 1.0.3
 ## Author: Garzak
 ## X-License: MIT
 ## IconTexture: Interface\Buttons\UI-GroupLoot-Dice-Up
