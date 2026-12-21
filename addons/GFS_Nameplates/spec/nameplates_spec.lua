@@ -4726,6 +4726,17 @@ describe("GFS Nameplates", function()
       assert.is_nil(rec.pages["Main"])
     end)
 
+    it("creates every page hidden, so the first visit runs OnShow", function()
+      local overrides, rec = widgetClient()
+      load({ overrides = overrides })
+      local n = 0
+      for name, panel in pairs(rec.pages) do
+        n = n + 1
+        assert.is_false(panel.shown, name)
+      end
+      assert.are.equal(5, n)
+    end)
+
     it("shows a page's scroll bar only when the page is taller than the panel", function()
       local overrides, rec = widgetClient()
       load({ overrides = overrides })
