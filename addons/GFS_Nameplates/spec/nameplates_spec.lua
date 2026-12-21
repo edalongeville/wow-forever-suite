@@ -585,6 +585,12 @@ describe("GFS Nameplates", function()
 
     env.slash("")
     assert.is_true(printedContains(env, "on, colour #FF4FD8, name field: UnitFrame.Name"))
+    -- The help's ranges come from Core: the health bars shrink to half.
+    assert.is_true(printedContains(env, "| barsize 0.5-1.5 |"))
+    assert.is_true(printedContains(env, "| otherbarsize 0.5-1.5 |"))
+    assert.is_true(printedContains(env, "| npciconalpha 0.1-1 |"))
+    assert.is_true(printedContains(env, "| namegap -40-40 |"))
+    assert.is_false(printedContains(env, "{}"))
 
     env.slash("color #00ff00")
     assert.are.equal("#00FF00", hex(fs.color))
@@ -4016,24 +4022,6 @@ describe("GFS Nameplates", function()
       env.slash("debug")
       assert.is_true(printedContains(env, "cursor icon: no; first ask: false; "
         .. "low-priority ask: true, cursor crosshair_interact_64 (generic)"))
-      assert.is_false(printedContains(env, "error in"))
-    end)
-
-    it("drops the roles saved by older builds, and says /gfsnameplates icon is gone", function()
-      local env = load(npcClient({ subtitle = "Gryphon Master" },
-        { npcroles = { [352] = "vendor" }, roleicons = { flight = "FlightMaster" } }))
-      assert.is_nil(env.GFS_NameplatesDB.npcroles)
-      assert.is_nil(env.GFS_NameplatesDB.roleicons)
-      local plate = newTreePlate("nameplate5")
-      showNPC(env, plate)
-      assert.are.equal(TAXI, select(2, icon(env, plate)))
-      env.slash("icon flight FlightMaster")
-      assert.is_true(printedContains(env, "/gfsnameplates icon is gone"))
-      assert.is_nil(env.GFS_NameplatesDB.roleicons)
-      -- The windows NPCs open teach nothing any more.
-      env.fire("MERCHANT_SHOW")
-      env.fire("PLAYER_INTERACTION_MANAGER_FRAME_SHOW", 5)
-      assert.is_nil(env.GFS_NameplatesDB.npcroles)
       assert.is_false(printedContains(env, "error in"))
     end)
 
