@@ -4640,7 +4640,7 @@ describe("GFS Nameplates", function()
       assert.are.equal("GFS Nameplates", rec.name)
       assert.is_table(rec.category)
       -- Its pages are sub-categories, in this order.
-      assert.are.same({ "Main", "Friendly players", "Quest mobs", "NPCs", "Enemies" }, rec.subs)
+      assert.are.same({ "Friendly players", "Quest mobs", "NPCs", "Enemies" }, rec.subs)
       env.slash("options")
       assert.are.same({ 42 }, rec.opened)
       env.slash("")
@@ -4648,18 +4648,28 @@ describe("GFS Nameplates", function()
     end)
 
     -- CHARTER.md §3: name and version, separator, what the addon does, separator, then the settings
-    -- (here the hint to the sections, the settings being on the sub-pages).
-    it("starts the category page with the suite's header", function()
+    -- (Enabled and the others of the category page), and nothing else above them; the hint to the
+    -- other pages comes after.
+    it("starts the category page with the suite's header, then its settings", function()
       local overrides, rec = widgetClient()
       overrides.C_AddOns = { GetAddOnMetadata = function() return "9.9.9" end }
       overrides.CreateColor = function(r, g, b, a) return { r, g, b, a } end
       load({ overrides = overrides })
       local root = page(rec, "GFS Nameplates")
-      local title, intro, hint = root.labels[1], root.labels[2], root.labels[3]
+      local title, intro, enabled = root.labels[1], root.labels[2], root.labels[3]
       assert.are.equal("GFS Nameplates 9.9.9", title.text)
       assert.is_true(intro.text:find("^Makes your group, friends, guildmates and quest mobs") ~= nil)
       assert.are.equal(560, intro.w)
-      assert.are.equal("Choose a section on the left.", hint.text)
+      assert.are.equal("Enabled", enabled.text)
+      local function y(r) return r.points[1][5] end
+      local function labelOf(text)
+        for _, l in ipairs(root.labels) do
+          if l.text == text then
+            return l
+          end
+        end
+      end
+      local hint = labelOf("Choose a section on the left.")
       -- the two separators: a diamond (turned 45 degrees) in the middle of two fading lines
       local diamonds, fades = {}, 0
       for _, t in ipairs(root.textures) do
@@ -4672,12 +4682,16 @@ describe("GFS Nameplates", function()
       end
       assert.are.equal(2, #diamonds)
       assert.are.equal(4, fades)
-      -- top to bottom (y grows negative): title, diamond, intro, diamond, hint
-      local function y(r) return r.points[1][5] end
+      -- top to bottom (y grows negative): title, diamond, intro, diamond, the settings, the hint
       assert.is_true(y(title) > y(diamonds[1]))
       assert.is_true(y(diamonds[1]) > y(intro))
       assert.is_true(y(intro) > y(diamonds[2]))
-      assert.is_true(y(diamonds[2]) > y(hint))
+      assert.is_true(y(diamonds[2]) > y(enabled))
+      assert.is_true(y(enabled) > y(labelOf("Stack nameplates (no overlap)")))
+      assert.is_true(y(labelOf("Stack nameplates (no overlap)")) > y(hint))
+      assert.is_true(y(resetButton(rec, "GFS Nameplates")) > y(hint))
+      -- no page called Main any more
+      assert.is_nil(rec.pages["Main"])
     end)
 
     it("shows a page's scroll bar only when the page is taller than the panel", function()
@@ -4698,7 +4712,7 @@ describe("GFS Nameplates", function()
           scrolls[c.parent] = scroll
         end
       end
-      local panel = rec.pages["Main"]
+      local panel = rec.pages["GFS Nameplates"]
       local scroll = scrolls[panel]
       -- It fits: no bar, scrolled back to the top.
       panel.scripts.OnShow(panel)
@@ -4782,7 +4796,7 @@ describe("GFS Nameplates", function()
       local overrides, rec = widgetClient()
       load({ overrides = overrides })
       local contents = {}
-      for _, name in ipairs({ "GFS Nameplates", "Main", "Friendly players", "Quest mobs", "NPCs", "Enemies" }) do
+      for _, name in ipairs({ "GFS Nameplates", "Friendly players", "Quest mobs", "NPCs", "Enemies" }) do
         local content = page(rec, name)
         assert.is_table(content, name)
         assert.are_not.equal(rec.pages[name], content)
@@ -4795,10 +4809,10 @@ describe("GFS Nameplates", function()
           end
         end
       end
-      -- Main: Enabled, the name font and Reset; the category itself only says where to go.
-      assert.are.equal(page(rec, "Main"), checkboxOf(rec, "Main", nil, "Enabled").parent)
-      assert.are.equal(page(rec, "Main"), resetButton(rec, "Main").parent)
-      assert.is_number(labelY(page(rec, "Main"), "Name font"))
+      -- The category page: Enabled, the name font and Reset, under the header.
+      assert.are.equal(page(rec, "GFS Nameplates"), checkboxOf(rec, "GFS Nameplates", nil, "Enabled").parent)
+      assert.are.equal(page(rec, "GFS Nameplates"), resetButton(rec, "GFS Nameplates").parent)
+      assert.is_number(labelY(page(rec, "GFS Nameplates"), "Name font"))
       assert.is_number(labelY(page(rec, "GFS Nameplates"), "Choose a section"))
       assert.are.equal("GFS Nameplates - Quest mobs", page(rec, "Quest mobs").labels[1].text)
     end)
@@ -4840,7 +4854,7 @@ describe("GFS Nameplates", function()
       local overrides, rec = widgetClient({ noSubcategories = true })
       local env = load({ overrides = overrides })
       assert.are.equal("GFS Nameplates", rec.name)
-      for _, name in ipairs({ "Main", "Friendly players", "Quest mobs", "NPCs", "Enemies" }) do
+      for _, name in ipairs({ "Friendly players", "Quest mobs", "NPCs", "Enemies" }) do
         assert.is_table(rec.pages["GFS Nameplates - " .. name], name)
       end
       assert.is_false(printedContains(env, "error in"))
@@ -4855,7 +4869,7 @@ describe("GFS Nameplates", function()
       }
       load({ overrides = overrides })
       assert.are.equal("GFS Nameplates 9.8.7", page(rec, "GFS Nameplates").labels[1].text)
-      assert.are.equal("GFS Nameplates - Main", page(rec, "Main").labels[1].text)
+      assert.are.equal("GFS Nameplates - Friendly players", page(rec, "Friendly players").labels[1].text)
       -- Without the metadata API: the name alone.
       overrides, rec = widgetClient()
       load({ overrides = overrides })
@@ -4918,7 +4932,7 @@ describe("GFS Nameplates", function()
         assert.is_true(last.points[1][5] - last.h > reset.points[1][5], name)
       end
       assert.are.equal(8, total)
-      assert.is_table(resetButton(rec, "Main"))
+      assert.is_table(resetButton(rec, "GFS Nameplates"))
     end)
 
     it("uses SetBackdrop for the frame border when the client has it", function()
@@ -4989,7 +5003,7 @@ describe("GFS Nameplates", function()
       env.world.plates.nameplate1 = plate
       env.world.players.nameplate1, env.world.party.nameplate1 = true, true
       env.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
-      local enabledBox = checkboxOf(rec, "Main", nil, "Enabled")
+      local enabledBox = checkboxOf(rec, "GFS Nameplates", nil, "Enabled")
       local compactBox = checkboxOf(rec, "Friendly players", "Friendlies (", "Compact plates")
 
       -- Panel -> saved value and plates, at once.
@@ -5100,7 +5114,7 @@ describe("GFS Nameplates", function()
       assert.are.equal(2.5, env.GFS_NameplatesDB.friendsize)
       guildText.scripts.OnValueChanged(guildText, 1.25)
       assert.are.equal(1.25, env.GFS_NameplatesDB.guildsize)
-      -- The role icon's opacity (0.1..1), on the NPCs page (it was on the Main page, out of sight).
+      -- The role icon's opacity (0.1..1), on the NPCs page (it was on the category page, out of sight).
       local iconAlpha = sliderOf(rec, "NPCs", "Friendly NPCs", "Icon opacity")
       iconAlpha.scripts.OnValueChanged(iconAlpha, 0.6)
       assert.are.equal(0.6, env.GFS_NameplatesDB.npciconalpha)
@@ -5176,7 +5190,7 @@ describe("GFS Nameplates", function()
       assert.is_true(db.compact)
       button = resetButton(rec, "Quest mobs")
       button.scripts.OnClick(button)
-      button = resetButton(rec, "Main")
+      button = resetButton(rec, "GFS Nameplates")
       button.scripts.OnClick(button)
       assert.are.equal("#FF4FD8", hex(db.color))
       assert.are.equal(3, db.chevsize)
@@ -5363,7 +5377,7 @@ describe("GFS Nameplates", function()
       assert.is_true(hostile[1].shown)
     end)
 
-    it("has a nameplate stacking checkbox on the Main page that sets the game's setting", function()
+    it("has a nameplate stacking checkbox on the category page that sets the game's setting", function()
       local motion = "0"
       local overrides, rec = widgetClient()
       overrides.C_CVar = {
@@ -5381,7 +5395,7 @@ describe("GFS Nameplates", function()
       }
       local env = load({ overrides = overrides })
       rec.frame.scripts.OnShow(rec.frame)
-      local box = checkboxOf(rec, "Main", nil, "Stack nameplates")
+      local box = checkboxOf(rec, "GFS Nameplates", nil, "Stack nameplates")
       assert.is_false(box.checked == true)
       box.checked = true
       box.scripts.OnClick(box)
@@ -5433,7 +5447,7 @@ describe("GFS Nameplates", function()
 
       -- The options button cycles to the next font.
       rec.frame.scripts.OnShow(rec.frame)
-      local button = buttonOf(rec, "Main", nil, "Name font")
+      local button = buttonOf(rec, "GFS Nameplates", nil, "Name font")
       button.scripts.OnClick(button)
       assert.are.equal("chat", env.GFS_NameplatesDB.font)
       assert.are.equal(CHAT, label.fontObject)
@@ -5444,7 +5458,7 @@ describe("GFS Nameplates", function()
       env.slash("font nonsense")
       assert.are.equal("large", env.GFS_NameplatesDB.font)
 
-      local reset = resetButton(rec, "Main")
+      local reset = resetButton(rec, "GFS Nameplates")
       reset.scripts.OnClick(reset)
       assert.are.equal("outline", env.GFS_NameplatesDB.font)
       assert.are.equal(OUTLINE, label.fontObject)
@@ -5460,7 +5474,7 @@ describe("GFS Nameplates", function()
       local env = load({ overrides = overrides })
       rec.frame.scripts.OnShow(rec.frame)
       assert.are.equal(Core.FONTS[1].label, texts[#texts])
-      -- No fallback font button (Buttons 1 to 5 are the swatches and Main's Reset; the other pages'
+      -- No fallback font button (Buttons 1 to 5 are the swatches and the category page's Reset; the other pages'
       -- Reset buttons come after).
       for _, c in ipairs(rec.created) do
         if c.kind == "Button" then
@@ -5483,7 +5497,7 @@ describe("GFS Nameplates", function()
       env.slash("font outline")
       rec.frame.scripts.OnShow(rec.frame)
       assert.are.equal(Core.FONTS[2].label, texts[#texts])
-      local reset = resetButton(rec, "Main")
+      local reset = resetButton(rec, "GFS Nameplates")
       reset.scripts.OnClick(reset)
       rec.frame.scripts.OnShow(rec.frame)
       assert.are.equal(Core.FONTS[2].label, texts[#texts]) -- the default font is "outline"
@@ -5496,7 +5510,7 @@ describe("GFS Nameplates", function()
       overrides.UIDropDownMenu_SetText = function() end
       local env = load({ overrides = overrides })
       rec.frame.scripts.OnShow(rec.frame)
-      local button = buttonOf(rec, "Main", nil, "Name font")
+      local button = buttonOf(rec, "GFS Nameplates", nil, "Name font")
       button.scripts.OnClick(button)
       assert.are.equal("outline", env.GFS_NameplatesDB.font)
     end)
