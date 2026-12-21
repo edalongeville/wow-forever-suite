@@ -17,7 +17,7 @@ C.CLASS = CLASS
 -- special bags (free slots only) and the empty slots of the normal bags, always last.
 C.ORDER = {
   "locked", "locked_materials", "locked_quests", "quest_usable", "quest_start", "quest",
-  "gear_bound", "gear_tradable", "consumables", "materials", "ammo", "other", "keyring",
+  "gear_bound", "gear_crafted", "gear_tradable", "consumables", "materials", "ammo", "other", "keyring",
 }
 
 C.TITLES = {
@@ -28,6 +28,7 @@ C.TITLES = {
   quest_start = L["Quest starters"],
   quest = L["Quest items"],
   gear_bound = L["Bound gear"],
+  gear_crafted = L["Made by me"],
   gear_tradable = L["Tradable gear"],
   consumables = L["Consumables"],
   materials = L["Materials"],
@@ -44,7 +45,7 @@ C.TITLES = {
 -- items (kept on purpose), the quest items, the keyring, the special bags' free slots, nor the
 -- empty slots.
 C.VALUED = {
-  gear_bound = true, gear_tradable = true, consumables = true, materials = true, ammo = true,
+  gear_bound = true, gear_crafted = true, gear_tradable = true, consumables = true, materials = true, ammo = true,
   other = true, trash = true,
 }
 
@@ -63,7 +64,7 @@ end
 -- The category of an item, whatever bag it is in. First match wins:
 -- locked (in the Locked category of the tab its own category belongs to) > usable quest item (has
 -- a "Use:" effect) > quest starter (starts a quest not taken yet) > quest > trash (grey, gear
--- included) > ammo > gear > materials > consumables > other.
+-- included) > ammo > gear (bound, made by the character, tradable) > materials > consumables > other.
 -- ignoreLock: the category the item would have if it were not locked.
 function C.Classify(item, ignoreLock)
   local class = item.classID
@@ -78,7 +79,8 @@ function C.Classify(item, ignoreLock)
   if item.quality == 0 then return "trash" end
   if class == CLASS.Projectile then return "ammo" end
   if class == CLASS.Weapon or class == CLASS.Armor then
-    return item.isBound and "gear_bound" or "gear_tradable"
+    if item.isBound then return "gear_bound" end
+    return item.craftedByMe and "gear_crafted" or "gear_tradable"
   end
   if class == CLASS.Tradegoods or item.isCraftingReagent then return "materials" end
   if class == CLASS.Consumable or class == CLASS.Reagent then return "consumables" end
@@ -183,7 +185,7 @@ end
 --   bags:  ordered list of { bag = id, size = n, family = 0 for a normal bag, name = "..." }
 --   slots: list of { bag = id, slot = n, item = nil (empty) or {
 --            itemID, link, count, quality, classID, subclassID, subTypeName, ilvl, name, sellPrice,
---            isBound, isQuest, startsQuest, usable, locked } }
+--            isBound, craftedByMe, isQuest, startsQuest, usable, locked } }
 -- Returns the ordered list of { key, title, special, slots = { slot records }, total, value }.
 -- Every item goes to its category, whatever bag it is in. The materials are split by item subclass
 -- (see C.MaterialGroup): a subclass holding a single slot is merged into the plain Materials

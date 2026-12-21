@@ -43,18 +43,19 @@ Display order:
 3. **Quest starters** (*Débutent une quête*): items that start a quest the character has not accepted yet (`GetContainerItemQuestInfo` gives a quest ID that is not active; the "!" on the icon). Once the quest is accepted, an item that is kept moves to Quest items
 4. **Quest items** (*Objets de quête*): the Quest item class, or any item the game marks as a quest item or as one that starts a quest
 5. **Bound gear** (*Équipement lié*): weapons and armour that are soulbound
-6. **Tradable gear** (*Équipement échangeable*): weapons and armour that are not soulbound, unbound BoE included
-7. **Consumables** (*Consommables*): the Consumable and Reagent classes (potions, food, scrolls, spell reagents)
-8. **Materials** (*Matériaux*): the game's "Trade Goods" item class (*Artisanat*), i.e. crafting materials such as ore, bars, herbs, cloth and leather Also every item whose tooltip says "Crafting Reagent" (*Composant d'artisanat*, the `isCraftingReagent` return of `GetItemInfo`), even when its class is another one, e.g. the Light Feather (class Reagent).
-9. **Ammunition** (*Munitions*): the Projectile class, wherever it sits, followed by the free slots of the quivers and ammo pouches, so a hunter sees at a glance how many slots to refill; its title counts the ammo and those free slots
-10. **Other** (*Divers*): the catch-all, so every item always has a category (recipes, keys, containers, hearthstone, miscellaneous, and items not in the client cache yet)
-11. **Trash** (*Camelote*): every grey (Poor quality) item, grey gear included. The title line also shows the total vendor sell price of its contents, with stacks counted *(every category that can be sold shows it, see below)*
+6. **Made by me** (*Fabriqué par moi*): weapons and armour not yet bound that the logged-in character made, known by the `<Made by Name>` line of their tooltip (`CraftedBy.lua`). An item without that line, or made by another character, stays in Tradable gear; a locked one goes to Locked, a grey one to Trash.
+7. **Tradable gear** (*Équipement échangeable*): weapons and armour that are not soulbound, unbound BoE included
+8. **Consumables** (*Consommables*): the Consumable and Reagent classes (potions, food, scrolls, spell reagents)
+9. **Materials** (*Matériaux*): the game's "Trade Goods" item class (*Artisanat*), i.e. crafting materials such as ore, bars, herbs, cloth and leather Also every item whose tooltip says "Crafting Reagent" (*Composant d'artisanat*, the `isCraftingReagent` return of `GetItemInfo`), even when its class is another one, e.g. the Light Feather (class Reagent).
+10. **Ammunition** (*Munitions*): the Projectile class, wherever it sits, followed by the free slots of the quivers and ammo pouches, so a hunter sees at a glance how many slots to refill; its title counts the ammo and those free slots
+11. **Other** (*Divers*): the catch-all, so every item always has a category (recipes, keys, containers, hearthstone, miscellaneous, and items not in the client cache yet)
+12. **Trash** (*Camelote*): every grey (Poor quality) item, grey gear included. The title line also shows the total vendor sell price of its contents, with stacks counted *(every category that can be sold shows it, see below)*
 
-**Sell values**: the title line of gear (bound and tradable), consumables, materials, ammunition, other and trash shows the total vendor sell price of its contents, stacks counted, on the right, in coins; nothing when it is 0. Not shown for locked items (kept on purpose), quest items, the keyring, the special bags' free slots, the empty slots or the search results. It is the vendor price: auction value is another matter.
+**Sell values**: the title line of gear (bound, made by me and tradable), consumables, materials, ammunition, other and trash shows the total vendor sell price of its contents, stacks counted, on the right, in coins; nothing when it is 0. Not shown for locked items (kept on purpose), quest items, the keyring, the special bags' free slots, the empty slots or the search results. It is the vendor price: auction value is another matter.
 12. **One category per special bag**, in bag order, named after the bag: its free slots only (see below)
 13. **Empty slots** (*Emplacements libres*): every empty slot of the normal bags, always last
 
-When an item matches several rules, the first match wins: Locked > Usable quest item > Quest starter > Quest > Trash > Ammunition > Gear > Materials > Consumables > Other.
+When an item matches several rules, the first match wins: Locked > Usable quest item > Quest starter > Quest > Trash > Ammunition > Gear (bound, made by me, tradable) > Materials > Consumables > Other.
 
 ### Materials subcategories
 
