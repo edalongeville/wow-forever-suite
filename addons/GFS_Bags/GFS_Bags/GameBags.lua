@@ -45,7 +45,7 @@ end
 
 -- A concealed window is invisible but still shown, so it must also stay off screen and ignore the
 -- mouse: when the game anchored it back on screen (its own layout code), its invisible item
--- buttons sat over our window and caught clicks and drags, which picked items up (v0.15.6). Any
+-- buttons sat over our window and caught clicks and drags, which picked items up. Any
 -- later SetPoint by the game sends it off screen again.
 local concealed, placing = {}, false
 local function Conceal(cf)
