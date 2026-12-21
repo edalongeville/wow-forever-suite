@@ -2609,31 +2609,59 @@ function SoftInteract.Refused(why)
   return NPC_PLATES_REFUSED[why] or tostring(why)
 end
 
--- Stacking is the game's nameplate motion setting (CVar nameplateMotion: 0 = plates may overlap, 1 =
--- stacking: the game pushes overlapping plates apart). Like the friendly NPC plates, a game setting the
--- addon only changes when asked (/gfsnameplates stacking, the category page), not saved in GFS_NameplatesDB.
--- One table, not top-level locals: the main chunk is close to Lua 5.1's limit of 200 locals.
-local Stacking = { cvar = "nameplateMotion" }
+-- Stacking is the game's nameplate stacking setting (CVar nameplateStackingTypes, a bitfield: one bit
+-- for enemy units, one for friendly units, the game's "stack nameplates" drop-down; it replaced
+-- nameplateMotion). The addon sets both at once. Like the friendly NPC plates, a game setting the
+-- addon only changes when asked (/gfsnameplates stacking, the category page), not saved in
+-- GFS_NameplatesDB. One table, not top-level locals: the main chunk is close to Lua 5.1's limit of
+-- 200 locals.
+local Stacking = { cvar = "nameplateStackingTypes" }
 
--- Stacking.Get returns true (stacking), false (overlapping) or nil (no such setting, or unreadable).
-function Stacking.Get()
-  local value
-  if type(C_CVar) == "table" then
-    value = Try(C_CVar.GetCVar, Stacking.cvar)
-  end
-  if value == nil then
-    value = Try(GetCVar, Stacking.cvar)
-  end
-  if value == "1" then
-    return true
-  elseif value == "0" then
-    return false
-  end
-  return nil
+-- Stacking.Bits returns the bit indexes of enemy and friendly units (Enum.NamePlateStackType).
+function Stacking.Bits()
+  local types = Field(Enum, "NamePlateStackType")
+  return Field(types, "Enemy") or 1, Field(types, "Friendly") or 2
 end
 
--- Stacking.Set turns stacking on or off (true/false or "on"/"off"). It returns true, or false and why
--- (as SetNpcPlates: "invalid", "combat", "missing" or "failed").
+-- Stacking.Read returns whether enemy and friendly units stack (two booleans), or nil on a client
+-- without the setting, or where it cannot be read.
+function Stacking.Read()
+  local read = Field(C_CVar, "GetCVarBitfield")
+  if type(read) ~= "function" or Try(Field(C_CVar, "GetCVar"), Stacking.cvar) == nil then
+    return nil
+  end
+  local enemy, friendly = Stacking.Bits()
+  return Try(read, Stacking.cvar, enemy) == true, Try(read, Stacking.cvar, friendly) == true
+end
+
+-- Stacking.Get returns true (both stack), false (one or none does) or nil (no such setting).
+function Stacking.Get()
+  local enemies, friends = Stacking.Read()
+  if enemies == nil then
+    return nil
+  end
+  return enemies and friends
+end
+
+-- Stacking.State names the setting for the chat: "on", "off", "enemies only", "friendly units only"
+-- or "unknown".
+function Stacking.State()
+  local enemies, friends = Stacking.Read()
+  if enemies == nil then
+    return "unknown"
+  elseif enemies and friends then
+    return "on"
+  elseif enemies then
+    return "enemies only"
+  elseif friends then
+    return "friendly units only"
+  end
+  return "off"
+end
+
+-- Stacking.Set turns stacking on or off (true/false or "on"/"off") for both enemy and friendly
+-- units. It returns true, or false and why (as SetNpcPlates: "invalid", "combat", "missing" or
+-- "failed").
 function Stacking.Set(value)
   if type(value) == "string" then
     value = Core.ParseOnOff(value)
@@ -2644,14 +2672,18 @@ function Stacking.Set(value)
   if Try(InCombatLockdown) == true then
     return false, "combat"
   end
-  if Stacking.Get() == nil then
+  if Stacking.Read() == nil then
     return false, "missing"
   end
-  local set = Field(C_CVar, "SetCVar")
+  local set = Field(C_CVar, "SetCVarBitfield")
   if type(set) ~= "function" then
-    set = SetCVar
+    return false, "failed"
   end
-  if type(set) ~= "function" or not pcall(set, Stacking.cvar, value and "1" or "0") or Stacking.Get() ~= value then
+  for _, bit in ipairs({ Stacking.Bits() }) do
+    pcall(set, Stacking.cvar, bit, value)
+  end
+  local enemies, friends = Stacking.Read()
+  if enemies ~= value or friends ~= value then
     return false, "failed"
   end
   return true
@@ -3790,8 +3822,7 @@ local function SlashStatus()
     SoftInteract.Get() == nil and "unknown" or (SoftInteract.Get() and "on" or "off"), services,
     ServiceText("target", "target")))
   Print(string.format("enemies: enemysize %s, enemynamegap %d", tostring(Factor("enemysize")), Gap("enemynamegap")))
-  Print(string.format("nameplate stacking %s (the game's setting)",
-    Stacking.Get() == nil and "unknown" or (Stacking.Get() and "on" or "off")))
+  Print(string.format("nameplate stacking %s (the game's setting)", Stacking.State()))
   Print(string.format("name font: %s", tostring(db.font)))
   local c = 0
   for _ in pairs(hidden) do
@@ -4297,9 +4328,7 @@ local function Slash(msg)
     Print("softinteract " .. (SoftInteract.Get() and "on" or "off"))
   elseif cmd == "stacking" then
     if arg == "" then
-      local on = Stacking.Get()
-      Print(string.format("stacking %s (the game's nameplate motion setting, %s)",
-        on == nil and "unknown" or (on and "on" or "off"), Stacking.cvar))
+      Print(string.format("stacking %s (the game's nameplate stacking setting, %s)", Stacking.State(), Stacking.cvar))
       return
     end
     local ok, why = Stacking.Set(arg)
@@ -4307,7 +4336,7 @@ local function Slash(msg)
       Print(string.format("stacking %q: %s; nothing changed", arg, Stacking.Refused(why)))
       return
     end
-    Print("stacking " .. (Stacking.Get() and "on" or "off"))
+    Print("stacking " .. Stacking.State())
   elseif cmd == "reset" then
     ResetColor()
     Print("colour reset to " .. Core.FormatColor(Color()))

@@ -3897,8 +3897,8 @@ describe("GFS Nameplates", function()
             if name == "SoftTargetInteract" then
               return npc.soft
             end
-            if name == "nameplateMotion" then
-              return npc.motion
+            if name == "nameplateStackingTypes" then
+              return npc.stacking and "bits" or nil
             end
             return name == "nameplateShowFriends" and "1" or nil
           end,
@@ -3909,8 +3909,15 @@ describe("GFS Nameplates", function()
             if name == "SoftTargetInteract" and npc.soft ~= nil and not npc.refuse then
               npc.soft = v
             end
-            if name == "nameplateMotion" and npc.motion ~= nil and not npc.refuse then
-              npc.motion = v
+          end,
+          GetCVarBitfield = function(name, index)
+            if name == "nameplateStackingTypes" and npc.stacking then
+              return npc.stacking[index] == true
+            end
+          end,
+          SetCVarBitfield = function(name, index, v)
+            if name == "nameplateStackingTypes" and npc.stacking and not npc.refuse then
+              npc.stacking[index] = v
             end
           end,
         },
@@ -4359,27 +4366,36 @@ describe("GFS Nameplates", function()
       assert.is_false(printedContains(env, "error in"))
     end)
 
-    it("turns the game's nameplate stacking on and off only when asked", function()
-      local npc = { motion = "0" }
+    it("turns the game's nameplate stacking on and off, enemies and friendly units together", function()
+      local npc = { stacking = { false, false } }
       local env = load(npcClient(npc))
       env.fire("PLAYER_ENTERING_WORLD")
-      assert.are.equal("0", npc.motion) -- never changed by itself
+      assert.are.same({ false, false }, npc.stacking) -- never changed by itself
       env.slash("stacking")
-      assert.is_true(printedContains(env, "stacking off (the game's nameplate motion setting, nameplateMotion)"))
+      assert.is_true(printedContains(env,
+        "stacking off (the game's nameplate stacking setting, nameplateStackingTypes)"))
       env.slash("stacking on")
-      assert.are.equal("1", npc.motion)
+      assert.are.same({ true, true }, npc.stacking)
       assert.is_true(printedContains(env, "stacking on"))
       env.slash("stacking off")
-      assert.are.equal("0", npc.motion)
+      assert.are.same({ false, false }, npc.stacking)
+      -- set for one kind only in the game's options
+      npc.stacking = { true, false }
+      env.slash("stacking")
+      assert.is_true(printedContains(env, "stacking enemies only"))
+      npc.stacking = { false, true }
+      env.slash("stacking")
+      assert.is_true(printedContains(env, "stacking friendly units only"))
       env.slash("stacking on")
+      assert.are.same({ true, true }, npc.stacking)
       npc.combat = true
       env.slash("stacking off")
-      assert.are.equal("1", npc.motion)
+      assert.are.same({ true, true }, npc.stacking)
       assert.is_true(printedContains(env, "not allow it in combat"))
       npc.combat = false
       env.slash("stacking maybe")
       assert.is_true(printedContains(env, "use /gfsnameplates stacking on or /gfsnameplates stacking off"))
-      assert.are.equal("1", npc.motion)
+      assert.are.same({ true, true }, npc.stacking)
       npc.refuse = true
       env.slash("stacking off")
       assert.is_true(printedContains(env, "refused the change"))
@@ -4388,7 +4404,7 @@ describe("GFS Nameplates", function()
       -- A client without the setting.
       env = load(npcClient({}))
       env.slash("stacking on")
-      assert.is_true(printedContains(env, "no nameplate stacking setting (nameplateMotion)"))
+      assert.is_true(printedContains(env, "no nameplate stacking setting (nameplateStackingTypes)"))
       assert.is_false(printedContains(env, "error in"))
     end)
 
@@ -5377,33 +5393,31 @@ describe("GFS Nameplates", function()
       assert.is_true(hostile[1].shown)
     end)
 
-    it("has a nameplate stacking checkbox on the category page that sets the game's setting", function()
-      local motion = "0"
+    it("has a nameplate stacking checkbox that stacks enemy and friendly plates", function()
+      local bits = { true, false }
       local overrides, rec = widgetClient()
       overrides.C_CVar = {
         GetCVar = function(name)
-          if name == "nameplateMotion" then
-            return motion
-          end
-          return nil
+          return name == "nameplateStackingTypes" and "bits" or nil
         end,
-        SetCVar = function(name, v)
-          if name == "nameplateMotion" then
-            motion = v
-          end
+        GetCVarBitfield = function(_, index)
+          return bits[index] == true
+        end,
+        SetCVarBitfield = function(_, index, v)
+          bits[index] = v
         end,
       }
       local env = load({ overrides = overrides })
       rec.frame.scripts.OnShow(rec.frame)
       local box = checkboxOf(rec, "GFS Nameplates", nil, "Stack nameplates")
-      assert.is_false(box.checked == true)
+      assert.is_false(box.checked == true) -- enemies only: not checked
       box.checked = true
       box.scripts.OnClick(box)
-      assert.are.equal("1", motion)
+      assert.are.same({ true, true }, bits)
       assert.is_nil(env.GFS_NameplatesDB.stacking) -- a game setting, not saved by the addon
       box.checked = false
       box.scripts.OnClick(box)
-      assert.are.equal("0", motion)
+      assert.are.same({ false, false }, bits)
     end)
 
     it("has a Show level checkbox in the Friendlies section, reset by Reset to defaults", function()
