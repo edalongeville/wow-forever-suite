@@ -209,6 +209,34 @@ describe("GFS Bags", function()
     assert.is_false(sword.lockBadge:IsShown())
   end)
 
+  it("gives the bottom bar to the message and hides the empty slots in lock mode", function()
+    local ns = setup()
+    ToggleAllBags(); H.runTimers()
+    local function emptyShown()
+      local n = 0
+      for _, cat in ipairs(ns.UI:ShownCategories()) do
+        for _, rec in ipairs(cat.slots) do
+          if not rec.item then n = n + 1 end
+        end
+      end
+      return n
+    end
+    local before = emptyShown()
+    assert.is_true(before > 0)
+    local f = ns.UI.frame
+    ns.UI:SetLockMode(true)
+    assert.matches("INV_Misc_Key_01$", f._portrait)
+    assert.are.equal(0, emptyShown())
+    assert.is_false(f.money:IsShown())
+    assert.is_false(f.zoomIn:IsShown())
+    assert.is_false(f.zoomOut:IsShown())
+    ns.UI:SetLockMode(false)
+    assert.matches("ui%-hud%-actionbar%-bag$", f._portrait)
+    assert.are.equal(before, emptyShown())
+    assert.is_true(f.money:IsShown())
+    assert.is_true(f.zoomIn:IsShown())
+  end)
+
   it("blocks locked items while a vendor is open", function()
     setup({ charDB = { locked = { [2] = true } } })
     ToggleAllBags(); H.runTimers()

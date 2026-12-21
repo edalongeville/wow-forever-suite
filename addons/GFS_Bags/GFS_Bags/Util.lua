@@ -81,6 +81,7 @@ ns.TEX = {
   PLUS_DOWN = "Interface\\Buttons\\UI-PlusButton-Down",
   MINUS_DOWN = "Interface\\Buttons\\UI-MinusButton-Down",
   BACKPACK = "Interface\\Icons\\ui-hud-actionbar-bag", -- the game's own backpack icon (ContainerFrame.lua)
+  LOCK_PORTRAIT = "Interface\\Icons\\INV_Misc_Key_01", -- the portrait in lock mode
   EMPTY_SLOT = "Interface\\PaperDoll\\UI-Backpack-EmptySlot",
   QUEST_BANG = "Interface\\ContainerFrame\\UI-Icon-QuestBang",
   QUEST_BORDER = "Interface\\ContainerFrame\\UI-Icon-QuestBorder",
