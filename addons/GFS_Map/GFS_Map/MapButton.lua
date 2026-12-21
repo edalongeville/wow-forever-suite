@@ -3,6 +3,7 @@ local _, ns = ...
 local L = ns.L
 
 local button
+local RING_X, RING_Y = 17, -16.5 -- the centre of the ring drawn by the border texture
 
 local function ShowTooltip(self)
   GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -46,14 +47,16 @@ function ns.BuildMapButton()
   b:SetFrameLevel((ns.Try(anchor.GetFrameLevel, anchor) or 0) + 3000) -- above the map's pins
 
   local background = b:CreateTexture(nil, "BACKGROUND")
-  background:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
-  background:SetSize(20, 20)
-  background:SetPoint("TOPLEFT", 7, -5)
+  -- fills the whole inside of the ring, like the map pin button next to it
+  background:SetTexture("Interface\\AddOns\\GFS_Map\\Media\\disc")
+  background:SetVertexColor(0.04, 0.04, 0.04)
+  background:SetSize(25, 25)
+  background:SetPoint("CENTER", b, "TOPLEFT", RING_X, RING_Y)
 
   b.icon = b:CreateTexture(nil, "ARTWORK")
   b.icon:SetTexture("Interface\\AddOns\\GFS_Map\\Media\\zeppelin")
   b.icon:SetSize(18, 18)
-  b.icon:SetPoint("TOPLEFT", 7, -6)
+  b.icon:SetPoint("CENTER", b, "TOPLEFT", RING_X, RING_Y)
 
   local border = b:CreateTexture(nil, "OVERLAY")
   border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
