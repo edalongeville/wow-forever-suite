@@ -2124,8 +2124,9 @@ end
 -- NameWithLevel returns "<name> (<level>)" for a level of 1 or more, "<name> (??)" for -1 or
 -- less (unknown to the client), and name alone for anything else (nil, non-number, NaN, 0,
 -- fraction: not readable). A name that is not a non-empty string is returned as it is.
-function Core.NameWithLevel(name, level)
-  if type(name) ~= "string" or name == "" or not finite(level) or level ~= math.floor(level) then
+-- secret: name is a secret value, which may be formatted but not compared.
+function Core.NameWithLevel(name, level, secret)
+  if type(name) ~= "string" or (not secret and name == "") or not finite(level) or level ~= math.floor(level) then
     return name
   end
   if level >= 1 then

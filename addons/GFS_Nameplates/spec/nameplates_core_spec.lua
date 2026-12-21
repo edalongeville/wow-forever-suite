@@ -1716,6 +1716,7 @@ describe("GFS Nameplates Core", function()
         assert.are.equal(c[3], Core.NameWithLevel(c[1], c[2]), tostring(c[1]) .. " " .. tostring(c[2]))
       end
       assert.is_nil(Core.NameWithLevel(nil, 19))
+      assert.are.equal("Kharns (19)", Core.NameWithLevel("Kharns", 19, true))
       assert.are.equal(5, Core.NameWithLevel(5, 19))
     end)
   end)
