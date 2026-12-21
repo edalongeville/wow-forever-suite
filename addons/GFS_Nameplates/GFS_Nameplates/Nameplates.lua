@@ -2609,6 +2609,64 @@ function SoftInteract.Refused(why)
   return NPC_PLATES_REFUSED[why] or tostring(why)
 end
 
+-- Stacking is the game's nameplate motion setting (CVar nameplateMotion: 0 = plates may overlap, 1 =
+-- stacking: the game pushes overlapping plates apart). Like the friendly NPC plates, a game setting the
+-- addon only changes when asked (/gfsnameplates stacking, the Main page), not saved in GFS_NameplatesDB.
+-- One table, not top-level locals: the main chunk is close to Lua 5.1's limit of 200 locals.
+local Stacking = { cvar = "nameplateMotion" }
+
+-- Stacking.Get returns true (stacking), false (overlapping) or nil (no such setting, or unreadable).
+function Stacking.Get()
+  local value
+  if type(C_CVar) == "table" then
+    value = Try(C_CVar.GetCVar, Stacking.cvar)
+  end
+  if value == nil then
+    value = Try(GetCVar, Stacking.cvar)
+  end
+  if value == "1" then
+    return true
+  elseif value == "0" then
+    return false
+  end
+  return nil
+end
+
+-- Stacking.Set turns stacking on or off (true/false or "on"/"off"). It returns true, or false and why
+-- (as SetNpcPlates: "invalid", "combat", "missing" or "failed").
+function Stacking.Set(value)
+  if type(value) == "string" then
+    value = Core.ParseOnOff(value)
+  end
+  if type(value) ~= "boolean" then
+    return false, "invalid"
+  end
+  if Try(InCombatLockdown) == true then
+    return false, "combat"
+  end
+  if Stacking.Get() == nil then
+    return false, "missing"
+  end
+  local set = Field(C_CVar, "SetCVar")
+  if type(set) ~= "function" then
+    set = SetCVar
+  end
+  if type(set) ~= "function" or not pcall(set, Stacking.cvar, value and "1" or "0") or Stacking.Get() ~= value then
+    return false, "failed"
+  end
+  return true
+end
+
+-- Stacking.Refused gives the message of a Set refusal.
+function Stacking.Refused(why)
+  if why == "invalid" then
+    return "use /gfsnameplates stacking on or /gfsnameplates stacking off"
+  elseif why == "missing" then
+    return "this client has no nameplate stacking setting (" .. Stacking.cvar .. ")"
+  end
+  return NPC_PLATES_REFUSED[why] or tostring(why)
+end
+
 -- ---------------------------------------------------------------------------------------
 -- Options panel (Options -> AddOns -> GFS Nameplates). Plain widgets on our own canvas, shown
 -- only when the client has the Settings canvas API; otherwise the slash commands are all there
@@ -2681,7 +2739,7 @@ local function BuildPanel()
   end
   local pages = {
     root = NewPage("GFS Nameplates", 120),
-    main = NewPage(L("page_main"), 140),
+    main = NewPage(L("page_main"), 190),
     players = NewPage(L("page_players"), 1090),
     quests = NewPage(L("page_quests"), 580),
     npcs = NewPage(L("page_npcs"), 340),
@@ -2925,7 +2983,7 @@ local function BuildPanel()
     return button
   end
   content = pages.main.content
-  ResetButton(-96, "main")
+  ResetButton(-136, "main")
 
   -- Friends (on your friends list, outside your group).
   content = pages.players.content
@@ -3171,6 +3229,18 @@ local function BuildPanel()
       end
     end
   end, 260)
+  -- The game's nameplate stacking, under Enabled on the Main page (created last: the specs find
+  -- widgets by creation order).
+  content = pages.main.content
+  local stackingBox = Checkbox(L("stacking"), -88, function(v)
+    local ok, why = Stacking.Set(v)
+    if not ok then
+      Print("nameplate stacking not changed: " .. Stacking.Refused(why))
+      if RefreshPanel then
+        RefreshPanel()
+      end
+    end
+  end)
   -- The service icon's opacity, below the icon size (created last: the specs find sliders by creation
   -- order; the Friendly NPCs group is 270 high for it).
   sliders[#sliders + 1] = { "npciconalpha", Slider(L("icon_alpha"), NPC_Y - 234, "npciconalpha") }
@@ -3199,6 +3269,7 @@ local function BuildPanel()
       serviceCompactBox:SetChecked(Flag("npccompact"))
       npcPlatesBox:SetChecked(NpcPlates() == true)
       softInteractBox:SetChecked(SoftInteract.Get() == true)
+      stackingBox:SetChecked(Stacking.Get() == true)
       for _, sl in ipairs(sliders) do
         local v = Core.GAP_KINDS[sl[1]] and Gap(sl[1]) or Factor(sl[1])
         sl[2]:SetValue(v)
@@ -3699,6 +3770,8 @@ local function SlashStatus()
     SoftInteract.Get() == nil and "unknown" or (SoftInteract.Get() and "on" or "off"), services,
     ServiceText("target", "target")))
   Print(string.format("enemies: enemysize %s, enemynamegap %d", tostring(Factor("enemysize")), Gap("enemynamegap")))
+  Print(string.format("nameplate stacking %s (the game's setting)",
+    Stacking.Get() == nil and "unknown" or (Stacking.Get() and "on" or "off")))
   Print(string.format("name font: %s", tostring(db.font)))
   local c = 0
   for _ in pairs(hidden) do
@@ -3718,7 +3791,7 @@ local function SlashStatus()
     .. " | memberoutlinesize|friendoutlinesize|guildoutlinesize|hostileoutlinesize|partyquestoutlinesize 0-5"
     .. " | othersize 1-3 | otherbarsize 1-3 | othernamegap -40-40 | level on|off | compact on|off | classcolor on|off"
     .. " | font default|outline|chat|large|game13"
-    .. " | npcplates on|off | softinteract on|off | npcicons on|off | npccompact on|off | npcsize 1-3"
+    .. " | npcplates on|off | softinteract on|off | stacking on|off | npcicons on|off | npccompact on|off | npcsize 1-3"
     .. " | npcnamegap -40-40 | npciconsize 1-15 | npciconalpha 0.1-1 | enemysize 1-3 | enemynamegap -40-40"
     .. " | reset | options | debug [all]")
 end
@@ -4196,6 +4269,19 @@ local function Slash(msg)
       return
     end
     Print("softinteract " .. (SoftInteract.Get() and "on" or "off"))
+  elseif cmd == "stacking" then
+    if arg == "" then
+      local on = Stacking.Get()
+      Print(string.format("stacking %s (the game's nameplate motion setting, %s)",
+        on == nil and "unknown" or (on and "on" or "off"), Stacking.cvar))
+      return
+    end
+    local ok, why = Stacking.Set(arg)
+    if not ok then
+      Print(string.format("stacking %q: %s; nothing changed", arg, Stacking.Refused(why)))
+      return
+    end
+    Print("stacking " .. (Stacking.Get() and "on" or "off"))
   elseif cmd == "reset" then
     ResetColor()
     Print("colour reset to " .. Core.FormatColor(Color()))

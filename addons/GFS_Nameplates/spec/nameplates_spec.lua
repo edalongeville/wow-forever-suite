@@ -3890,6 +3890,9 @@ describe("GFS Nameplates", function()
             if name == "SoftTargetInteract" then
               return npc.soft
             end
+            if name == "nameplateMotion" then
+              return npc.motion
+            end
             return name == "nameplateShowFriends" and "1" or nil
           end,
           SetCVar = function(name, v)
@@ -3898,6 +3901,9 @@ describe("GFS Nameplates", function()
             end
             if name == "SoftTargetInteract" and npc.soft ~= nil and not npc.refuse then
               npc.soft = v
+            end
+            if name == "nameplateMotion" and npc.motion ~= nil and not npc.refuse then
+              npc.motion = v
             end
           end,
         },
@@ -4361,6 +4367,39 @@ describe("GFS Nameplates", function()
       env = load(npcClient({}))
       env.slash("npcplates on")
       assert.is_true(printedContains(env, "no friendly NPC nameplates setting"))
+      assert.is_false(printedContains(env, "error in"))
+    end)
+
+    it("turns the game's nameplate stacking on and off only when asked", function()
+      local npc = { motion = "0" }
+      local env = load(npcClient(npc))
+      env.fire("PLAYER_ENTERING_WORLD")
+      assert.are.equal("0", npc.motion) -- never changed by itself
+      env.slash("stacking")
+      assert.is_true(printedContains(env, "stacking off (the game's nameplate motion setting, nameplateMotion)"))
+      env.slash("stacking on")
+      assert.are.equal("1", npc.motion)
+      assert.is_true(printedContains(env, "stacking on"))
+      env.slash("stacking off")
+      assert.are.equal("0", npc.motion)
+      env.slash("stacking on")
+      npc.combat = true
+      env.slash("stacking off")
+      assert.are.equal("1", npc.motion)
+      assert.is_true(printedContains(env, "not allow it in combat"))
+      npc.combat = false
+      env.slash("stacking maybe")
+      assert.is_true(printedContains(env, "use /gfsnameplates stacking on or /gfsnameplates stacking off"))
+      assert.are.equal("1", npc.motion)
+      npc.refuse = true
+      env.slash("stacking off")
+      assert.is_true(printedContains(env, "refused the change"))
+      assert.is_nil(env.GFS_NameplatesDB.stacking) -- a game setting, not saved by the addon
+
+      -- A client without the setting.
+      env = load(npcClient({}))
+      env.slash("stacking on")
+      assert.is_true(printedContains(env, "no nameplate stacking setting (nameplateMotion)"))
       assert.is_false(printedContains(env, "error in"))
     end)
 
@@ -5214,11 +5253,40 @@ describe("GFS Nameplates", function()
       assert.is_true(hostile[1].shown)
     end)
 
+    it("has a nameplate stacking checkbox on the Main page that sets the game's setting", function()
+      local motion = "0"
+      local overrides, rec = widgetClient()
+      overrides.C_CVar = {
+        GetCVar = function(name)
+          if name == "nameplateMotion" then
+            return motion
+          end
+          return nil
+        end,
+        SetCVar = function(name, v)
+          if name == "nameplateMotion" then
+            motion = v
+          end
+        end,
+      }
+      local env = load({ overrides = overrides })
+      rec.frame.scripts.OnShow(rec.frame)
+      local box = widget(rec, "CheckButton", 12)
+      assert.is_false(box.checked == true)
+      box.checked = true
+      box.scripts.OnClick(box)
+      assert.are.equal("1", motion)
+      assert.is_nil(env.GFS_NameplatesDB.stacking) -- a game setting, not saved by the addon
+      box.checked = false
+      box.scripts.OnClick(box)
+      assert.are.equal("0", motion)
+    end)
+
     it("has a Show level checkbox in the Friendlies section, reset by Reset to defaults", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
       local levelBox = widget(rec, "CheckButton", 7)
-      assert.is_nil(widget(rec, "CheckButton", 12))
+      assert.is_nil(widget(rec, "CheckButton", 13))
       rec.frame.scripts.OnShow(rec.frame)
       assert.is_true(levelBox.checked)
       levelBox.checked = false
