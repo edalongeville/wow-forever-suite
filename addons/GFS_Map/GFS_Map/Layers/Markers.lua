@@ -13,7 +13,6 @@ local layer = {
   points = {}, -- the character's saved list, set by LoadChar
   anyFaction = true, -- not hidden by the faction choice
   noMerge = true, -- each marker keeps its own icon, so each can be right-clicked
-  color = { 1, 0.82, 0 }, -- the game's gold, over the white bubble
 }
 
 local function Valid(p)
@@ -55,8 +54,8 @@ function layer.Remove(point)
   end
 end
 
--- The icon alone, without the ring of the other layers: the bubble of the game's NPC dialogues.
-function layer.Icon() return "Interface\\GossipFrame\\GossipGossipIcon" end
+-- The icon alone, without the ring of the other layers: our own speech bubble (tools/make_bubble.py).
+function layer.Icon() return "Interface\\AddOns\\GFS_Map\\Media\\bubble" end
 
 function layer.Title(point) return point.name end
 

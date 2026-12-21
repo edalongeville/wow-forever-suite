@@ -92,7 +92,7 @@ Id `markers`. The character's own points, saved in `GFS_MapCharDB.markers` = `{ 
 
 - Add: Alt+left click on a regional map (not a continent or the world map: such a point would have no minimap position), then type a name in the game's popup (60 letters; `Marker` when empty). Not offered while the world map's markers are hidden or regional maps are unticked.
 - Hint: `Alt+click: add a marker`, right of the map button, on the maps where adding works.
-- Icon: the speech bubble of the game's NPC dialogues (`Interface\GossipFrame\GossipGossipIcon`), without ring or disc, tinted in the game's gold with a black outline, at 85% of the marker size. Never merged with another icon.
+- Icon: a gold speech bubble with three dots and a dark outline (`Media/bubble.tga`, made by `tools/make_bubble.py`; the game's own bubble is 16 pixels wide and blurs when enlarged), without ring or disc, at 85% of the marker size. Never merged with another icon.
 - Tooltip: the name, then `Right-click to edit`.
 - Right-click (on the map or the minimap): a popup to rename it, with a Delete button that asks for confirmation.
 - Shown to any faction choice; hidden by `/gfsmap markers` (adding one shows them again). `/gfsmap reset` keeps the markers.
@@ -119,7 +119,7 @@ Id `markers`. The character's own points, saved in `GFS_MapCharDB.markers` = `{ 
 | `MarkerEditor.lua` | adding, renaming and deleting personal markers, and the hint |
 | `Options.lua` | the settings page |
 | `Core.lua` | settings, the player's faction and race, events, `/gfsmap`, the add-on menu entry |
-| `Media/` | `disc.tga`, the white disc tinted in the faction's colour (`tools/make_disc.py`); `<kind>.tga`, the transport drawings (`tools/icons/make_icons.py`); 64×64 TGA |
+| `Media/` | `bubble.tga`, the personal markers' icon (`tools/make_bubble.py`); `disc.tga`, the white disc tinted in the faction's colour (`tools/make_disc.py`); `<kind>.tga`, the transport drawings (`tools/icons/make_icons.py`); 64×64 TGA |
 | `Libs/` | LibStub, CallbackHandler-1.0, HereBeDragons-2.0 and -Pins-2.0, vendored (see `Libs/README.md`) |
 
 Standalone: no other addon needed.
