@@ -2750,6 +2750,9 @@ local function BuildPanel()
   local function NewPage(title, height)
     local panel = CreateFrame("Frame", nil, nil)
     panel.name = title
+    -- A new frame counts as shown: the game's Show() on the first visit would then fire no OnShow,
+    -- leaving the controls empty until the page is opened again.
+    panel:Hide()
     local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, -4)
     scroll:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -28, 4)
