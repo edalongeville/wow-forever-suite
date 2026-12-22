@@ -2019,11 +2019,22 @@ local function ShowOtherName(uf, size, gap, subtitle)
   local fs = FindName(uf)
   local c = fs and ReadColor(fs)
   if c then
-    ShowFullName(uf, uf, fs, size, c[1], c[2], c[3], 0, gap, nil, subtitle)
-  else
-    HideFullName(uf)
-    nameFails[uf] = fs and "name colour unreadable" or "Blizzard's name not found"
+    return ShowFullName(uf, uf, fs, size, c[1], c[2], c[3], 0, gap, nil, subtitle) or fs
   end
+  HideFullName(uf)
+  nameFails[uf] = fs and "name colour unreadable" or "Blizzard's name not found"
+  return fs
+end
+
+-- RaidAbove puts unit's raid target icon above name, ours or Blizzard's, on a plate this addon
+-- draws no mark on; without a name, Blizzard's icon stays where it is.
+local function RaidAbove(uf, unit, name)
+  if not name then
+    RaidIcon.Hide(uf)
+    return
+  end
+  RaidIcon.anchors[uf] = { high = name }
+  RaidIcon.Place(uf, uf, unit)
 end
 
 -- DefaultFullPlate draws every unmarked full plate's name with our own FontString (ShowOtherName):
@@ -2036,28 +2047,33 @@ end
 -- at enemysize and enemynamegap (by default 1 and 0: Blizzard's size and place).
 -- subtitle (a friendly player's "<guild>") is drawn below the name; the other plates get none, as
 -- Blizzard's. With the addon off, the plate is Blizzard's, name included.
-local function DefaultFullPlate(uf, info, subtitle)
+local function DefaultFullPlate(uf, unit, info, subtitle)
   if not Enabled() then
+    RaidIcon.Hide(uf)
     RestoreScales(uf)
     HideFullName(uf)
     return
   end
   if not Core.OtherSizes(info, ModeSettings()) then
     RestoreScales(uf)
+    local name
     if Core.Enemy(info, ModeSettings()) then
-      ShowOtherName(uf, Factor("enemysize"), Gap("enemynamegap"), nil)
+      name = ShowOtherName(uf, Factor("enemysize"), Gap("enemynamegap"), nil)
     else
-      ShowOtherName(uf, Core.DEFAULT_FACTOR, Core.NO_GAP, nil)
+      name = ShowOtherName(uf, Core.DEFAULT_FACTOR, Core.NO_GAP, nil)
     end
+    RaidAbove(uf, unit, name)
     return
   end
   local bar = OtherFactor("otherbarsize")
-  ShowOtherName(uf, OtherFactor("othersize"), Gap("othernamegap"), subtitle)
+  local name = ShowOtherName(uf, OtherFactor("othersize"), Gap("othernamegap"), subtitle)
   if bar ~= Core.DEFAULT_FACTOR then
     ScaleBar(uf, uf, BarPart(uf), bar)
   else
     RestoreScales(uf)
   end
+  -- After the bar is sized: the icon sits above the name wherever it ended up.
+  RaidAbove(uf, unit, name)
 end
 
 -- GuildLine returns "<guild>", the second line of a player's name (Core.GuildName), or nil (not
@@ -2133,7 +2149,7 @@ local function Apply(uf, unit, restore)
     Uncompact(uf)
     -- A friendly non-member's full plate (compact off, or the target): our name for othersize
     -- and othernamegap, otherbarsize on the health bar, never the level.
-    DefaultFullPlate(uf, info, guild)
+    DefaultFullPlate(uf, unit, info, guild)
   end
 end
 
@@ -2166,6 +2182,7 @@ local function Forget(uf)
   local ok, err = pcall(function()
     Unmark(uf, true)
     Uncompact(uf)
+    RaidIcon.Hide(uf)
     RestoreScales(uf)
   end)
   SyncName(uf)

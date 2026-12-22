@@ -6153,7 +6153,7 @@ describe("GFS Nameplates nameplate pooling model", function()
       assert.is_false(printedContains(env, "error in"))
     end)
 
-    it("leaves plates the addon does not draw to Blizzard", function()
+    it("puts the icon above the name on enemy plates too, and gives it back", function()
       local env = loadRaid({ nameplate2 = 8 })
       local enemy = raidPlate("nameplate2")
       local blizzard = enemy.UnitFrame.RaidTargetFrame
@@ -6161,10 +6161,14 @@ describe("GFS Nameplates nameplate pooling model", function()
       env.world.plates.nameplate2 = enemy
       env.world.attackable.nameplate2 = true
       env.fire("NAME_PLATE_UNIT_ADDED", "nameplate2")
-      assert.are.equal(0, #raidFrames(env, enemy))
-      assert.is_nil(blizzard.alpha)
-      assert.are.equal("RIGHT", blizzard.points[1][1])
-      assert.are.same({ { "CENTER", blizzard, "CENTER", 0, 0 } }, blizzard.RaidTargetIcon.points)
+      local frames = raidFrames(env, enemy)
+      assert.are.equal(1, #frames)
+      assert.is_true(frames[1].shown)
+      assert.are.equal(0, blizzard.alpha)
+      assert.are.equal("RIGHT", blizzard.points[1][1]) -- the frame itself does not move
+      env.fire("NAME_PLATE_UNIT_REMOVED", "nameplate2")
+      assert.is_false(frames[1].shown)
+      assert.are.equal(1, blizzard.alpha)
       assert.is_false(printedContains(env, "error in"))
     end)
 
@@ -6184,9 +6188,12 @@ describe("GFS Nameplates nameplate pooling model", function()
       assert.are.same({ { "BOTTOM", env.chevron(member), "TOP", 0, 2 } }, icon.points)
       assert.are.same({ 22, 22 }, { icon.w, icon.h })
       assert.are.equal(1, blizzard.alpha)
-      -- Leaving the group: the icon goes back into its frame.
+      -- Leaving the group: still above the name, now that of a plate without a chevron.
       env.world.party.nameplate1 = false
       env.fire("GROUP_ROSTER_UPDATE")
+      assert.are.equal("BOTTOM", icon.points[1][1])
+      -- The plate goes: the icon goes back into its frame.
+      env.fire("NAME_PLATE_UNIT_REMOVED", "nameplate1")
       assert.are.same({ { "CENTER", blizzard, "CENTER", 0, 0 } }, icon.points)
       assert.is_false(printedContains(env, "error in"))
     end)
