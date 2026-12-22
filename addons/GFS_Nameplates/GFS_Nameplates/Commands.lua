@@ -42,6 +42,7 @@ local SetNameFont = P.SetNameFont
 local SetNpcPlates = P.SetNpcPlates
 local SoftInteract = P.SoftInteract
 local Stacking = P.Stacking
+local GameBits = P.GameBits
 local TextWidth = P.TextWidth
 local Try = P.Try
 local UnitFrameOf = P.UnitFrameOf
@@ -260,6 +261,12 @@ local function SlashStatus()
     ServiceText("target", "target")))
   Print(string.format("enemies: enemysize %s, enemynamegap %d", tostring(Factor("enemysize")), Gap("enemynamegap")))
   Print(string.format("nameplate stacking %s (the game's setting)", Stacking.State()))
+  local states = {}
+  for _, setting in ipairs(GameBits.list) do
+    local on = GameBits.Get(setting.key)
+    states[#states + 1] = setting.key .. " " .. (on == nil and "unknown" or (on and "on" or "off"))
+  end
+  Print(table.concat(states, ", ") .. " (the game's settings)")
   Print(string.format("name font: %s", tostring(db.font)))
   local c = 0
   for _ in pairs(hidden) do
@@ -281,7 +288,8 @@ local function SlashStatus()
     .. " | memberoutlinesize|friendoutlinesize|guildoutlinesize|hostileoutlinesize|partyquestoutlinesize {}"
     .. " | othersize {} | otherbarsize {} | othernamegap {} | level on|off | compact on|off | classcolor on|off"
     .. " | font default|outline|chat|large|game13"
-    .. " | npcplates on|off | softinteract on|off | stacking on|off | npcicons on|off | npccompact on|off | npcsize {}"
+    .. " | npcplates on|off | softinteract on|off | stacking on|off | healthpercent on|off"
+    .. " | casttarget on|off | threatcolor on|off | npcicons on|off | npccompact on|off | npcsize {}"
     .. " | npcnamegap {} | npciconsize {} | npciconalpha {} | enemysize {} | enemynamegap {}"
     .. " | reset | options | debug [all]")
   help = help:gsub("(%a+) {}", function(kind)
@@ -726,6 +734,19 @@ local function Slash(msg)
       return
     end
     Print("softinteract " .. (SoftInteract.Get() and "on" or "off"))
+  elseif GameBits.byKey[cmd] then
+    if arg == "" then
+      local on = GameBits.Get(cmd)
+      Print(string.format("%s %s (the game's setting, %s)", cmd, on == nil and "unknown" or (on and "on" or "off"),
+        GameBits.byKey[cmd].cvar))
+      return
+    end
+    local ok, why = GameBits.Set(cmd, arg)
+    if not ok then
+      Print(string.format("%s %q: %s; nothing changed", cmd, arg, GameBits.Refused(cmd, why)))
+      return
+    end
+    Print(cmd .. " " .. (GameBits.Get(cmd) and "on" or "off"))
   elseif cmd == "stacking" then
     if arg == "" then
       Print(string.format("stacking %s (the game's nameplate stacking setting, %s)", Stacking.State(), Stacking.cvar))
