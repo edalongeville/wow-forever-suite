@@ -250,13 +250,9 @@ local function CreateMoveHandles(f)
   title:SetPoint("TOPRIGHT", f, "TOPRIGHT", -K.TAB_CLOSE, 0) -- the close button stays clickable
   title:SetHeight(K.TAB_H + 6)
   local portrait = Handle()
-  local pc = f.PortraitContainer
-  if type(pc) == "table" and pc.GetWidth then
-    portrait:SetAllPoints(pc)
-  else
-    portrait:SetPoint("TOPLEFT", f, "TOPLEFT", -5, 7)
-    portrait:SetSize(K.PORTRAIT_W + 4, K.PORTRAIT_W + 4)
-  end
+  -- sized here: the template's PortraitContainer is only 1x1, the picture overflows it
+  portrait:SetPoint("TOPLEFT", f, "TOPLEFT", -5, 7)
+  portrait:SetSize(K.PORTRAIT_W + 4, K.PORTRAIT_W + 4)
   f.moveHandles = { title, portrait }
 end
 

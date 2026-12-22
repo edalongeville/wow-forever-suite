@@ -627,6 +627,9 @@ describe("GFS Bags", function()
     assert.is_nil(ns.UI.child:GetScript("OnDragStart"))
     assert.equal(2, #f.moveHandles)
     for _, h in ipairs(f.moveHandles) do assert.is_truthy(h:GetScript("OnDragStart")) end
+    local portrait = f.moveHandles[2] -- covers the whole picture, not the 1x1 container
+    assert.equal(ns.K.PORTRAIT_W + 4, portrait:GetWidth())
+    assert.equal(ns.K.PORTRAIT_W + 4, portrait:GetHeight())
   end)
 
   it("moves the window with the cursor, keeping the grab offset, after a zoom too", function()
