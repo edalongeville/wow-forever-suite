@@ -4789,6 +4789,17 @@ describe("GFS Nameplates", function()
       assert.is_true(printedContains(env, "does not have this setting (nameplateCastBarDisplay)"))
     end)
 
+    it("does not call the protected settings panel in combat", function()
+      local overrides = widgetClient()
+      local opened = 0
+      overrides.Settings.OpenToCategory = function() opened = opened + 1 end
+      overrides.InCombatLockdown = function() return true end
+      local env = load({ overrides = overrides })
+      env.GFS_Nameplates_OnAddonCompartmentClick()
+      assert.are.equal(0, opened)
+      assert.is_true(printedContains(env, "try again out of combat"))
+    end)
+
     it("shows a page's scroll bar only when the page is taller than the panel", function()
       local overrides, rec = widgetClient()
       load({ overrides = overrides })

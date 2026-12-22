@@ -747,7 +747,9 @@ local function OpenOptions()
     return
   end
   local id = Method(category, "GetID")
-  if id == nil or not pcall(Settings.OpenToCategory, id) then
+  -- The game protects opening its settings panel in combat: a call would be blocked with an error
+  -- popup (ADDON_ACTION_BLOCKED), which pcall does not catch.
+  if id == nil or Try(InCombatLockdown) == true or not pcall(Settings.OpenToCategory, id) then
     Print("could not open the options panel (in combat?): try again out of combat")
   end
 end
