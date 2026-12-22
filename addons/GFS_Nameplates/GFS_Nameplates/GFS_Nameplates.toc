@@ -12,7 +12,7 @@
 ## Notes-zhCN: 在姓名板上显示V形标记和彩色名字：队友为粉色，好友为蓝色，公会成员为绿色，与你的任务相关的敌人为黄色。需要开启友方玩家姓名板（V）。/gfsnameplates
 ## Notes-zhTW: 在名條上顯示V形標記和彩色名字：隊友為粉紅色，好友為藍色，公會成員為綠色，與你的任務相關的敵人為黃色。需要開啟友方玩家名條（V）。/gfsnameplates
 ## Category: Garzak's Forever Suite
-## Version: 1.2.5
+## Version: 1.2.6
 ## Author: Garzak
 ## X-License: MIT
 ## IconTexture: Interface\AddOns\GFS_Nameplates\icon

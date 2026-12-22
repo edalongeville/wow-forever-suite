@@ -60,6 +60,7 @@ local function newRegion()
   end
   function r:SetVertexColor(cr, cg, cb, ca) self.vertex = { cr, cg, cb, ca } end
   function r:SetTexCoord(...) self.texcoord = { ... } end
+  function r:SetSpriteSheetCell(...) self.cell = { ... } end
   function r:SetAtlas(name) self.atlas, self.texture = name, nil end
   function r:GetTexture() return self.texture end
   return r
@@ -6104,115 +6105,54 @@ describe("GFS Nameplates nameplate pooling model", function()
       env.world.friends.nameplate5 = true
       env.fire("NAME_PLATE_UNIT_ADDED", "nameplate5")
       local frames = raidFrames(env, plate)
-      assert.are.equal(2, #frames)
-      local high, low = frames[1], frames[2]
-      assert.is_true(high.shown)
-      assert.is_true(low.shown)
-      assert.are.same({ 0.75, 1, 0.25, 0.5 }, high.tex.texcoord) -- the skull
-      -- Centred above our own name (and its low copy, in the faded bar's place).
-      assert.are.equal("BOTTOM", high.points[1][1])
-      assert.are.equal(env.label(plate), high.points[1][2])
-      assert.are.equal("TOP", high.points[1][3])
-      assert.are.equal(0, high.points[1][4])
-      -- Full health: the low copy shows, like the name; Blizzard's icon stays faded.
-      assert.are.equal(0, high.alpha)
-      assert.are.equal(1, low.alpha)
-      assert.are.equal(0, plate.UnitFrame.RaidTargetFrame.alpha)
-      assert.is_false(printedContains(env, "error in"))
-    end)
-
-    it("stacks the icon on a group member's chevron and hides Blizzard's until the mark is cleared", function()
-      local marks = { nameplate1 = 1 }
-      local env = loadRaid(marks)
-      local plate = raidPlate("nameplate1")
-      env.world.plates.nameplate1 = plate
-      env.world.players.nameplate1, env.world.party.nameplate1 = true, true
-      env.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
-      local frame = raidFrames(env, plate)[1]
+      assert.are.equal(1, #frames)
+      local frame = frames[1]
       assert.is_true(frame.shown)
+      assert.are.same({ 0.75, 1, 0.25, 0.5 }, frame.tex.texcoord) -- the skull
+      -- Centred above the low copy of the name, which shows without the bar.
+      assert.are.equal("BOTTOM", frame.points[1][1])
+      assert.are_not.equal(env.label(plate), frame.points[1][2])
+      assert.are.equal("TOP", frame.points[1][3])
       assert.are.equal(1, frame.alpha)
-      assert.are.same({ 0, 0.25, 0, 0.25 }, frame.tex.texcoord) -- the star
-      assert.are.equal(env.chevron(plate), frame.points[1][2])
+      -- Blizzard's icon goes with the bar.
       assert.are.equal(0, plate.UnitFrame.RaidTargetFrame.alpha)
-      -- Mark cleared: the coalesced refresh hides ours and gives Blizzard's frame back.
-      marks.nameplate1 = nil
-      env.fire("RAID_TARGET_UPDATE")
-      env.runTimers()
-      assert.is_false(frame.shown)
-      assert.are.equal(1, plate.UnitFrame.RaidTargetFrame.alpha)
-      -- Set again: back above the chevron.
-      marks.nameplate1 = 3
-      env.fire("RAID_TARGET_UPDATE")
-      env.runTimers()
-      assert.is_true(frame.shown)
-      assert.are.same({ 0.5, 0.75, 0, 0.25 }, frame.tex.texcoord)
-      -- The plate leaves: Blizzard's frame is given back.
-      env.fire("NAME_PLATE_UNIT_REMOVED", "nameplate1")
-      assert.is_false(frame.shown)
-      assert.are.equal(1, plate.UnitFrame.RaidTargetFrame.alpha)
       assert.is_false(printedContains(env, "error in"))
     end)
 
-    it("leaves the icon of an enemy plate where Blizzard puts it", function()
-      local env = loadRaid({ nameplate2 = 8 })
-      local enemy = raidPlate("nameplate2")
-      local blizzard = enemy.UnitFrame.RaidTargetFrame
-      env.world.plates.nameplate2 = enemy
-      env.world.attackable.nameplate2 = true
-      env.fire("NAME_PLATE_UNIT_ADDED", "nameplate2")
-      assert.are.equal(0, #raidFrames(env, enemy))
-      assert.is_nil(blizzard.alpha)
-      assert.are.same({ { "CENTER", blizzard, "CENTER", 0, 0 } }, blizzard.RaidTargetIcon.points)
-      assert.is_false(printedContains(env, "error in"))
+    it("leaves Blizzard's icon where it is on plates with a health bar", function()
+      for _, kind in ipairs({ "party", "attackable" }) do
+        local env = loadRaid({ nameplate1 = 1 })
+        local plate = raidPlate("nameplate1")
+        local blizzard = plate.UnitFrame.RaidTargetFrame
+        env.world.plates.nameplate1 = plate
+        if kind == "party" then
+          env.world.players.nameplate1, env.world.party.nameplate1 = true, true
+        else
+          env.world.attackable.nameplate1 = true
+        end
+        env.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+        assert.are.equal(0, #raidFrames(env, plate), kind)
+        assert.is_nil(blizzard.alpha, kind)
+        assert.are.same({ { "CENTER", blizzard, "CENTER", 0, 0 } }, blizzard.RaidTargetIcon.points)
+        assert.is_false(printedContains(env, "error in"))
+      end
     end)
 
-    it("moves Blizzard's own icon above the name when the mark is secret, and gives it back", function()
-      local marks = { nameplate1 = "secret" }
-      local env = loadRaid(marks, nil, { issecretvalue = function(v) return v == "secret" end })
-      local member = raidPlate("nameplate1")
-      local blizzard = member.UnitFrame.RaidTargetFrame
-      blizzard:SetPoint("RIGHT", member.UnitFrame.HealthBarsContainer, "LEFT", -4, 0)
-      env.world.plates.nameplate1 = member
-      env.world.players.nameplate1, env.world.party.nameplate1 = true, true
-      env.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
-      local icon = blizzard.RaidTargetIcon
-      assert.are.equal(0, #raidFrames(env, member))
-      -- Only the icon texture moves: the frame (the auras are chained to it) stays put.
-      assert.are.same({ { "RIGHT", member.UnitFrame.HealthBarsContainer, "LEFT", -4, 0 } }, blizzard.points)
-      assert.are.same({ { "BOTTOM", env.chevron(member), "TOP", 0, 2 } }, icon.points)
-      assert.are.same({ 22, 22 }, { icon.w, icon.h })
-      assert.are.equal(1, blizzard.alpha)
-      -- Leaving the group: still above the name, now that of a plate without a chevron.
-      env.world.party.nameplate1 = false
-      env.fire("GROUP_ROSTER_UPDATE")
-      assert.are.equal("BOTTOM", icon.points[1][1])
-      -- The plate goes: the icon goes back into its frame.
-      env.fire("NAME_PLATE_UNIT_REMOVED", "nameplate1")
-      assert.are.same({ { "CENTER", blizzard, "CENTER", 0, 0 } }, icon.points)
-      assert.is_false(printedContains(env, "error in"))
-    end)
-
-    it("keeps a moved Blizzard icon visible on a compact NPC plate", function()
-      local marks = { nameplate5 = "secret" }
-      local env = loadRaid(marks, { npccompact = true }, { issecretvalue = function(v) return v == "secret" end })
+    it("draws a secret mark on a bar-less plate, and gives Blizzard's frame back after", function()
+      local env = loadRaid({ nameplate5 = "secret" }, { npccompact = true },
+        { issecretvalue = function(v) return v == "secret" end })
       local plate = raidPlate("nameplate5")
-      local uf = plate.UnitFrame
+      local blizzard = plate.UnitFrame.RaidTargetFrame
       env.world.plates.nameplate5 = plate
       env.world.friends.nameplate5 = true
       env.fire("NAME_PLATE_UNIT_ADDED", "nameplate5")
-      -- Above the low copy of the name (the bar's place), not faded with the bar.
-      local icon = uf.RaidTargetFrame.RaidTargetIcon
-      assert.are.equal("BOTTOM", icon.points[1][1])
-      assert.are.equal("TOP", icon.points[1][3])
-      assert.are_not.equal(env.label(plate), icon.points[1][2])
-      assert.are.equal(1, uf.RaidTargetFrame.alpha)
-      assert.are.equal(0, uf.castBar.alpha)
-      -- The game shows it again (a new mark): it stays visible.
-      show(uf.RaidTargetFrame)
-      assert.are.equal(1, uf.RaidTargetFrame.alpha)
-      env.fire("RAID_TARGET_UPDATE")
-      env.runTimers()
-      assert.are.equal(1, uf.RaidTargetFrame.alpha)
+      local frame = raidFrames(env, plate)[1]
+      assert.is_true(frame.shown)
+      assert.are.same({ "secret", 4, 4 }, frame.tex.cell)
+      assert.are.equal(0, blizzard.alpha)
+      env.fire("NAME_PLATE_UNIT_REMOVED", "nameplate5")
+      assert.is_false(frame.shown)
+      assert.are.equal(1, blizzard.alpha)
       assert.is_false(printedContains(env, "error in"))
     end)
   end)
