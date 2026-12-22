@@ -170,6 +170,8 @@ function M.load(opts)
       f.NineSlice._regions = { newFrame("Texture", nil, f.NineSlice), newFrame("Texture", nil, f.NineSlice) }
       for _, piece in ipairs(f.NineSlice._regions) do piece._color = { 0.8, 0.7, 0.5 } end
       f.Bg = newFrame("Texture", nil, f)
+      f.PortraitContainer = newFrame("Frame", nil, f) -- 1x1 in the game, the picture overflows it
+      f.PortraitContainer._width, f.PortraitContainer._height = 1, 1
       f.SetTitle = function(frame, t) frame._title = t end
       f.SetPortraitToAsset = function(frame, t) frame._portrait = t end
     end
