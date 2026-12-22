@@ -349,6 +349,74 @@ function Stacking.Refused(why)
   return NPC_PLATES_REFUSED[why] or tostring(why)
 end
 
+-- ---------------------------------------------------------------------------------------
+-- Other nameplate settings of the game mirrored in the addon, so that everything is set in one
+-- place: each is one bit of a bitfield CVar, indexed by an Enum (Blizzard_SettingsDefinitions_Frame/
+-- Nameplates.lua). Not saved by the addon.
+
+local GameBits = {
+  -- In the order of the category page.
+  list = {
+    { key = "healthpercent", cvar = "nameplateInfoDisplay", enum = "NamePlateInfoDisplay",
+      member = "CurrentHealthPercent" },
+    { key = "casttarget", cvar = "nameplateCastBarDisplay", enum = "NamePlateCastBarDisplay", member = "SpellTarget" },
+    { key = "threatcolor", cvar = "nameplateThreatDisplay", enum = "NamePlateThreatDisplay", member = "HealthBarColor" },
+  },
+  byKey = {},
+}
+for _, setting in ipairs(GameBits.list) do
+  GameBits.byKey[setting.key] = setting
+end
+
+-- GameBits.Get returns true or false, or nil on a client without the setting, or where it cannot be
+-- read.
+function GameBits.Get(key)
+  local setting = GameBits.byKey[key]
+  local bit = Field(Field(Enum, setting.enum), setting.member)
+  local read = Field(C_CVar, "GetCVarBitfield")
+  if bit == nil or type(read) ~= "function" or Try(Field(C_CVar, "GetCVar"), setting.cvar) == nil then
+    return nil
+  end
+  return Try(read, setting.cvar, bit) == true
+end
+
+-- GameBits.Set turns the setting on or off (true/false or "on"/"off"). It returns true, or false and
+-- why (as SetNpcPlates: "invalid", "combat", "missing" or "failed").
+function GameBits.Set(key, value)
+  if type(value) == "string" then
+    value = Core.ParseOnOff(value)
+  end
+  if type(value) ~= "boolean" then
+    return false, "invalid"
+  end
+  if Try(InCombatLockdown) == true then
+    return false, "combat"
+  end
+  if GameBits.Get(key) == nil then
+    return false, "missing"
+  end
+  local setting = GameBits.byKey[key]
+  local set = Field(C_CVar, "SetCVarBitfield")
+  if type(set) == "function" then
+    pcall(set, setting.cvar, Field(Field(Enum, setting.enum), setting.member), value)
+  end
+  if GameBits.Get(key) ~= value then
+    return false, "failed"
+  end
+  return true
+end
+
+-- GameBits.Refused gives the message of a Set refusal.
+function GameBits.Refused(key, why)
+  if why == "invalid" then
+    return string.format("use /gfsnameplates %s on or /gfsnameplates %s off", key, key)
+  elseif why == "missing" then
+    return "this client does not have this setting (" .. GameBits.byKey[key].cvar .. ")"
+  end
+  return NPC_PLATES_REFUSED[why] or tostring(why)
+end
+
+P.GameBits = GameBits
 P.NPC_PLATES_REFUSED = NPC_PLATES_REFUSED
 P.NpcPlates = NpcPlates
 P.ResetColor = ResetColor

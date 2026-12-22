@@ -33,6 +33,7 @@ local SetNameFont = P.SetNameFont
 local SetNpcPlates = P.SetNpcPlates
 local SoftInteract = P.SoftInteract
 local Stacking = P.Stacking
+local GameBits = P.GameBits
 local Try = P.Try
 local V_HEIGHT = P.V_HEIGHT
 local V_WIDTH = P.V_WIDTH
@@ -299,7 +300,8 @@ local function BuildPanel()
 
   -- Layout, in the order the controls are created: each page top to bottom, so a control is found
   -- by its page, group and label (the specs do), never by its creation order.
-  --   The category page, under its header: Enabled, the name font, nameplate stacking, Reset, a hint.
+  --   The category page, under its header: Enabled, the name font, the game's settings
+  --   (nameplate stacking, GameBits), Reset, a hint.
   --   Friendly players: Group members, Friends (friends list, outside the group), Guildmates (in
   --   your guild, outside the group), Friendlies (friendly players outside the group, the only group
   --   without a chevron), Reset.
@@ -484,7 +486,7 @@ local function BuildPanel()
   end
 
   -- The category page's settings, below its header: Enabled, the name font beside it, the nameplate
-  -- stacking, Reset, then the hint to the other pages.
+  -- stacking and the other game settings, Reset, then the hint to the other pages.
   content = pages.root.content
   local enabledBox = Checkbox(L("enabled"), settingsY, function(v) SetFlag("enabled", v) end)
 
@@ -549,8 +551,22 @@ local function BuildPanel()
       end
     end
   end)
-  ResetButton(settingsY - 88, "main")
-  Label(L("choose_section"), 16, settingsY - 128)
+  -- The game's other nameplate settings, under the stacking.
+  local gameBoxes = {}
+  for i, setting in ipairs(GameBits.list) do
+    local key = setting.key
+    gameBoxes[key] = Checkbox(L(key), settingsY - 40 - 30 * i, function(v)
+      local ok, why = GameBits.Set(key, v)
+      if not ok then
+        Print(key .. " not changed: " .. GameBits.Refused(key, why))
+        if RefreshPanel then
+          RefreshPanel()
+        end
+      end
+    end)
+  end
+  ResetButton(settingsY - 178, "main")
+  Label(L("choose_section"), 16, settingsY - 218)
 
   -- Friendly players: the groups' frames first, each right above its own controls.
   content = pages.players.content
@@ -693,6 +709,9 @@ local function BuildPanel()
       npcPlatesBox:SetChecked(NpcPlates() == true)
       softInteractBox:SetChecked(SoftInteract.Get() == true)
       stackingBox:SetChecked(Stacking.Get() == true)
+      for key, box in pairs(gameBoxes) do
+        box:SetChecked(GameBits.Get(key) == true)
+      end
       for _, sl in ipairs(sliders) do
         local v = Core.GAP_KINDS[sl[1]] and Gap(sl[1]) or Factor(sl[1])
         sl[2]:SetValue(v)

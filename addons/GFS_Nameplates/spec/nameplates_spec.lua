@@ -4758,6 +4758,37 @@ describe("GFS Nameplates", function()
       assert.are.equal(5, n)
     end)
 
+    it("mirrors the game's health percentage, cast target and threat colour settings", function()
+      local overrides, rec = widgetClient()
+      local bits = {}
+      overrides.Enum = { NamePlateInfoDisplay = { CurrentHealthPercent = 1 },
+        NamePlateCastBarDisplay = { SpellTarget = 3 }, NamePlateThreatDisplay = { HealthBarColor = 3 } }
+      overrides.C_CVar = {
+        GetCVar = function() return "" end,
+        GetCVarBitfield = function(name, bit) return bits[name .. bit] == true end,
+        SetCVarBitfield = function(name, bit, value) bits[name .. bit] = value end,
+      }
+      local env = load({ overrides = overrides })
+      env.slash("healthpercent on")
+      env.slash("casttarget on")
+      env.slash("threatcolor on")
+      assert.is_true(bits.nameplateInfoDisplay1)
+      assert.is_true(bits.nameplateCastBarDisplay3)
+      assert.is_true(bits.nameplateThreatDisplay3)
+      local box = checkboxOf(rec, "GFS Nameplates", nil, "Health percentage on the health bar")
+      rec.frame.scripts.OnShow(rec.frame)
+      assert.is_true(box.checked)
+      box.checked = false
+      box.scripts.OnClick(box)
+      assert.is_false(bits.nameplateInfoDisplay1)
+    end)
+
+    it("says when the client lacks one of the game's settings", function()
+      local env = load()
+      env.slash("casttarget on")
+      assert.is_true(printedContains(env, "does not have this setting (nameplateCastBarDisplay)"))
+    end)
+
     it("shows a page's scroll bar only when the page is taller than the panel", function()
       local overrides, rec = widgetClient()
       load({ overrides = overrides })
