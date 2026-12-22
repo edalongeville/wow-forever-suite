@@ -1724,26 +1724,13 @@ function RaidIcon.BlizzardIcon(uf)
   return nil
 end
 
--- RaidIcon.Point returns the SetPoint arguments of an icon on anchor: centred above it, lift units
--- higher than usual (enemies, to clear their debuffs).
-function RaidIcon.Point(anchor, lift)
-  return "BOTTOM", anchor, "TOP", 0, GAP + (lift or 0)
-end
-
--- RaidIcon.DebuffLift returns the height of the game's debuff row above an enemy's name: its aura
--- icons (25 units, Blizzard_NamePlateConstants.AURA_ITEM_HEIGHT) at the plate's aura scale.
-function RaidIcon.DebuffLift(uf)
-  local scale = Field(Field(uf, "AurasFrame"), "auraItemScale")
-  return 25 * (type(scale) == "number" and scale > 0 and scale or 1) + GAP
-end
-
 -- RaidIcon.Move anchors the icon texture of Blizzard's RaidTargetFrame centred GAP above anchor, at
 -- its own size. Only the texture moves: the frame stays where it is, since other parts are
 -- chained to it (seen in game: the auras, which followed it above the name when the whole frame moved). The frame
 -- is kept at alpha 1, out of compact mode's fade (CompactParts), so the icon shows; it shows and
 -- hides itself with the mark. The texture's points and size are recorded the first time, to be
 -- given back by RaidIcon.Unmove. False when the plate has no such texture or it cannot be moved.
-function RaidIcon.Move(plate, uf, anchor, lift)
+function RaidIcon.Move(plate, uf, anchor)
   local icon, frame = RaidIcon.BlizzardIcon(uf)
   if not icon or not anchor or type(Field(icon, "SetPoint")) ~= "function" then
     return false
@@ -1768,7 +1755,7 @@ function RaidIcon.Move(plate, uf, anchor, lift)
     RaidIcon.moved[plate] = rec
   end
   Method(icon, "ClearAllPoints")
-  if not Results(icon, "SetPoint", RaidIcon.Point(anchor, lift)) then
+  if not Results(icon, "SetPoint", "BOTTOM", anchor, "TOP", 0, GAP) then
     RaidIcon.Unmove(plate)
     return false
   end
@@ -1825,7 +1812,7 @@ end
 
 -- RaidIcon.Show shows the icon index of cache on the plate, its bottom GAP above anchor; false
 -- when it cannot.
-function RaidIcon.Show(plate, uf, cache, anchor, index, lift)
+function RaidIcon.Show(plate, uf, cache, anchor, index)
   local frame = anchor and RaidIcon.Get(plate, uf, cache)
   local left, right, top, bottom = Core.RaidTargetCoords(index)
   if not frame or not left then
@@ -1834,7 +1821,7 @@ function RaidIcon.Show(plate, uf, cache, anchor, index, lift)
   Method(frame.tex, "SetTexCoord", left, right, top, bottom)
   frame:SetSize(RaidIcon.SIZE, RaidIcon.SIZE)
   frame:ClearAllPoints()
-  frame:SetPoint(RaidIcon.Point(anchor, lift))
+  frame:SetPoint("BOTTOM", anchor, "TOP", 0, GAP)
   frame:Show()
   return true
 end
@@ -1855,11 +1842,11 @@ function RaidIcon.Place(plate, uf, unit)
       end
     end
     RaidIcon.faded[plate] = nil
-    if RaidIcon.Move(plate, uf, anchors.low or anchors.high, anchors.lift) then
+    if RaidIcon.Move(plate, uf, anchors.low or anchors.high) then
       return
     end
   end
-  if not index or not RaidIcon.Show(plate, uf, RaidIcon.high, anchors.high, index, anchors.lift) then
+  if not index or not RaidIcon.Show(plate, uf, RaidIcon.high, anchors.high, index) then
     RaidIcon.Hide(plate)
     RaidIcon.anchors[plate] = anchors
     return
@@ -2039,15 +2026,15 @@ local function ShowOtherName(uf, size, gap, subtitle)
   return fs
 end
 
--- RaidByName puts unit's raid target icon on name, ours or Blizzard's, of a plate this addon draws
--- no mark on: above it, lift units higher than usual; without a name, Blizzard's icon stays where
+-- RaidByName puts unit's raid target icon on name, ours or Blizzard's, of a friendly plate this
+-- addon draws no mark on, above it; without a name, Blizzard's icon stays where
 -- it is.
-local function RaidByName(uf, unit, name, lift)
+local function RaidByName(uf, unit, name)
   if not name then
     RaidIcon.Hide(uf)
     return
   end
-  RaidIcon.anchors[uf] = { high = name, lift = lift }
+  RaidIcon.anchors[uf] = { high = name }
   RaidIcon.Place(uf, uf, unit)
 end
 
@@ -2077,7 +2064,12 @@ local function DefaultFullPlate(uf, unit, info, subtitle)
     else
       name = ShowOtherName(uf, Core.DEFAULT_FACTOR, Core.NO_GAP, nil)
     end
-    RaidByName(uf, unit, name, enemy and RaidIcon.DebuffLift(uf) or nil)
+    -- An enemy keeps Blizzard's icon beside its health bar: above the name are its debuffs.
+    if enemy then
+      RaidIcon.Hide(uf)
+    else
+      RaidByName(uf, unit, name)
+    end
     return
   end
   local bar = OtherFactor("otherbarsize")

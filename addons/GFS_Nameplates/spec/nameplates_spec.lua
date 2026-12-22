@@ -6153,24 +6153,16 @@ describe("GFS Nameplates nameplate pooling model", function()
       assert.is_false(printedContains(env, "error in"))
     end)
 
-    it("puts the icon above the debuff row on enemy plates, and gives it back", function()
+    it("leaves the icon of an enemy plate where Blizzard puts it", function()
       local env = loadRaid({ nameplate2 = 8 })
       local enemy = raidPlate("nameplate2")
       local blizzard = enemy.UnitFrame.RaidTargetFrame
-      blizzard:SetPoint("RIGHT", enemy.UnitFrame.HealthBarsContainer, "LEFT", -4, 0)
       env.world.plates.nameplate2 = enemy
       env.world.attackable.nameplate2 = true
       env.fire("NAME_PLATE_UNIT_ADDED", "nameplate2")
-      local frames = raidFrames(env, enemy)
-      assert.are.equal(1, #frames)
-      assert.is_true(frames[1].shown)
-      assert.are.equal("BOTTOM", frames[1].points[1][1])
-      assert.are.equal(2 + 25 + 2, frames[1].points[1][5]) -- GAP, the debuff row, GAP
-      assert.are.equal(0, blizzard.alpha)
-      assert.are.equal("RIGHT", blizzard.points[1][1]) -- the frame itself does not move
-      env.fire("NAME_PLATE_UNIT_REMOVED", "nameplate2")
-      assert.is_false(frames[1].shown)
-      assert.are.equal(1, blizzard.alpha)
+      assert.are.equal(0, #raidFrames(env, enemy))
+      assert.is_nil(blizzard.alpha)
+      assert.are.same({ { "CENTER", blizzard, "CENTER", 0, 0 } }, blizzard.RaidTargetIcon.points)
       assert.is_false(printedContains(env, "error in"))
     end)
 
