@@ -291,6 +291,7 @@ local function SlashStatus()
     .. " | npcplates on|off | softinteract on|off | stacking on|off | healthpercent on|off"
     .. " | casttarget on|off | threatcolor on|off | npcicons on|off | npccompact on|off | npcsize {}"
     .. " | npcnamegap {} | npciconsize {} | npciconalpha {} | enemysize {} | enemynamegap {}"
+    .. " | focus on|off | focuscolor #RRGGBB | focuschevsize {} | focusoutlinesize {}"
     .. " | reset | options | debug [all]")
   help = help:gsub("(%a+) {}", function(kind)
     if kind:sub(-3) == "gap" then
@@ -542,6 +543,7 @@ local function SlashDebug(arg)
   Print(string.format("debug: raid target %s, ours %s, Blizzard's frame %s", raidIndex,
     RaidIcon.high[uf] and Method(RaidIcon.high[uf], "IsShown") and "shown" or "not shown",
     type(Field(uf, "RaidTargetFrame")) == "table" and "found" or "not found"))
+  Print(string.format("debug: focus's target %s", Raw(UnitIsUnit, unit, "focustarget")))
   -- Blizzard's name on this plate, and whether ours covers it (enemies without a name: Blizzard's
   -- alpha 0 and "covered: no" would be a fade we failed to give back).
   if fs0 then

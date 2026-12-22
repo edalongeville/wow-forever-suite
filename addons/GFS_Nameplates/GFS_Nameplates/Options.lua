@@ -681,7 +681,17 @@ local function BuildPanel()
   Group(L("enemies"), -48, 120)
   sliders[#sliders + 1] = { "enemysize", Slider(L("text_size"), -88, "enemysize") }
   sliders[#sliders + 1] = { "enemynamegap", Slider(L("name_gap"), -128, "enemynamegap") }
-  ResetButton(-184, "enemies")
+  -- The marker of the focus's target.
+  Group(L("focus_title"), -184, 188)
+  local focusBox = Checkbox(L("focus"), -212, function(v) SetFlag("focus", v) end)
+  Label(L("name_colour"), 16, -254)
+  local focusFill = Swatch(-248, "focuscolor")
+  Preview(-248, true, ColorOf("focuscolor"), "focusoutlinesize", "focuschevsize")
+  sliders[#sliders + 1] = {
+    "focusoutlinesize", Slider(L("outline_size"), -294, "focusoutlinesize", OUTLINE_GEOMETRY),
+  }
+  sliders[#sliders + 1] = { "focuschevsize", Slider(L("chevron_size"), -334, "focuschevsize") }
+  ResetButton(-386, "enemies")
 
 
   -- Reads the saved settings into the controls.
@@ -698,6 +708,8 @@ local function BuildPanel()
       guildFill:SetColorTexture(Color("guildcolor"))
       guildChevronBox:SetChecked(Flag("guildchevron"))
       hostileFill:SetColorTexture(Color("hostilecolor"))
+      focusBox:SetChecked(Flag("focus"))
+      focusFill:SetColorTexture(Color("focuscolor"))
       partyQuestFill:SetColorTexture(Color("partyquestcolor"))
       for _, preview in ipairs(previews) do
         preview.update()
