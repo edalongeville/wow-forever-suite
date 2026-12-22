@@ -632,21 +632,6 @@ describe("GFS Bags", function()
     assert.equal(ns.K.PORTRAIT_W + 4, portrait:GetHeight())
   end)
 
-  it("shows the move sign in the free part of the title bar, only when it fits", function()
-    local ns = setup()
-    ToggleAllBags(); H.runTimers()
-    local f = ns.UI.frame
-    f:SetSize(600, 400)
-    assert.is_true(f.moveIcon:IsShown())
-    for _, b in ipairs(f.tabs) do b.GetTextWidth = function() return 1000 end end
-    f:SetSize(ns.K.MIN_W, 400) -- icon tabs: room is left
-    assert.is_true(f.moveIcon:IsShown())
-    local room = ns.K.MIN_W - ns.K.PORTRAIT_W - 4 - ns.K.TAB_CLOSE
-    ns.K.TAB_ICON_W = math.floor(room / 3) -- tabs filling the bar
-    ns.UI:Relayout()
-    assert.is_false(f.moveIcon:IsShown())
-  end)
-
   it("moves the window with the cursor, keeping the grab offset, after a zoom too", function()
     local ns = setup()
     ToggleAllBags(); H.runTimers()

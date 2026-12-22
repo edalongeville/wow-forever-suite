@@ -85,7 +85,6 @@ ns.TEX = {
   EMPTY_SLOT = "Interface\\PaperDoll\\UI-Backpack-EmptySlot",
   QUEST_BANG = "Interface\\ContainerFrame\\UI-Icon-QuestBang",
   QUEST_BORDER = "Interface\\ContainerFrame\\UI-Icon-QuestBorder",
-  MOVE = "Interface\\CURSOR\\UI-Cursor-Move", -- four arrows: where to drag the window
   BROOM = "Interface\\Icons\\INV_Pet_Broom",
 }
 
@@ -101,7 +100,6 @@ ns.K = {
   BASE = 37,          -- an item button's natural size; other sizes are made by scaling
   MIN_W = 260, MIN_H = 160, -- 260: the four icon tabs, the search row and the close button fit
   TAB_ICON_W = 30,    -- a tab shown as an icon
-  MOVE_ICON = 16,     -- the four-arrow sign in the title bar
   TAB_CLOSE = 36,     -- room kept free at the right of the tabs for the close button
   SIZE_STEP = 0.15,   -- seconds between two layouts while the corner is dragged
   -- the lock texture has wide transparent margins: these sizes give a clearly visible padlock

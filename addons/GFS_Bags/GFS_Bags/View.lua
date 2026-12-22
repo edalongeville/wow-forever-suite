@@ -206,15 +206,6 @@ function UI:UpdateTabs()
     end
   end
   self.tabsCompact = compact
-  -- the move sign sits in the middle of what the tabs leave free, when it fits there
-  local used = 2 * math.max(shown - 1, 0)
-  for _, b in ipairs(f.tabs) do
-    if b.visible then used = used + b:GetWidth() end
-  end
-  local free = room - used
-  f.moveIcon:ClearAllPoints()
-  f.moveIcon:SetPoint("CENTER", f, "TOPLEFT", K.PORTRAIT_W + 4 + used + free / 2, -3 - K.TAB_H / 2)
-  f.moveIcon:SetShown(free >= K.MOVE_ICON)
 end
 
 -- Lock mode has nothing to do with empty slots: the categories without them, and without the
