@@ -258,6 +258,11 @@ local function CreateMoveHandles(f)
     portrait:SetSize(K.PORTRAIT_W + 4, K.PORTRAIT_W + 4)
   end
   f.moveHandles = { title, portrait }
+  -- a four-arrow sign in the free part of the title bar, placed by UI:UpdateTabs
+  f.moveIcon = title:CreateTexture(nil, "OVERLAY")
+  f.moveIcon:SetSize(K.MOVE_ICON, K.MOVE_ICON)
+  f.moveIcon:SetTexture(TEX.MOVE)
+  ns.Tooltip(title, L["Drag to move"])
 end
 
 -- Money bar at the bottom, in its own inset like the default bags: free slots (or the lock-mode

@@ -6,6 +6,7 @@ ns.L = L
 
 local base = {
   ["Bags"] = "Bags",
+  ["Drag to move"] = "Drag to move",
   ["Locked"] = "Locked",
   ["Bigger slots"] = "Bigger slots",
   ["Smaller slots"] = "Smaller slots",
@@ -54,6 +55,7 @@ local base = {
 
 local frFR = {
   ["Bags"] = "Sacs",
+  ["Drag to move"] = "Glissez pour déplacer",
   ["Locked"] = "Verrouillés",
   ["Bigger slots"] = "Emplacements plus grands",
   ["Smaller slots"] = "Emplacements plus petits",
