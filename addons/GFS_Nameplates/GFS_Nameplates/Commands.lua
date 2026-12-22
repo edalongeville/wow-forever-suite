@@ -541,9 +541,7 @@ local function SlashDebug(arg)
   local raidIndex = Raw(GetRaidTargetIndex, unit)
   Print(string.format("debug: raid target %s, ours %s, Blizzard's frame %s", raidIndex,
     RaidIcon.high[uf] and Method(RaidIcon.high[uf], "IsShown") and "shown" or "not shown",
-    type(Field(uf, "RaidTargetFrame")) == "table"
-      and (RaidIcon.moved[uf] and "found, its icon moved above the name"
-        or RaidIcon.BlizzardIcon(uf) and "found, in place" or "found, no icon texture") or "not found"))
+    type(Field(uf, "RaidTargetFrame")) == "table" and "found" or "not found"))
   -- Blizzard's name on this plate, and whether ours covers it (enemies without a name: Blizzard's
   -- alpha 0 and "covered: no" would be a fade we failed to give back).
   if fs0 then
