@@ -22,6 +22,8 @@ Core.DEFAULT_GUILD_COLOR = { 64 / 255, 255 / 255, 64 / 255 }
 Core.DEFAULT_HOSTILE_COLOR = { 255 / 255, 255 / 255, 0 / 255 }
 -- DEFAULT_PARTYQUEST_COLOR is #FFFFFF (white): hostile units tied to a party member's quest.
 Core.DEFAULT_PARTYQUEST_COLOR = { 1, 1, 1 }
+-- DEFAULT_FOCUS_COLOR is #FF8000 (orange): the marker of the focus's target.
+Core.DEFAULT_FOCUS_COLOR = { 1, 128 / 255, 0 }
 
 local function finite(v)
   return type(v) == "number" and v == v and v ~= math.huge and v ~= -math.huge
@@ -296,6 +298,8 @@ Core.Locales = {
     page_quests = "Quest mobs",
     page_npcs = "NPCs",
     page_enemies = "Enemies",
+    focus_title = "Focus target",
+    focus = "Mark my focus's target",
     enemies = "Enemies (hostile and neutral units you can attack)",
     intro =
       "Makes your group, friends, guildmates and quest mobs easy to spot on the nameplates, "
@@ -338,6 +342,8 @@ Core.Locales = {
     page_quests = "Monstres de quête",
     page_npcs = "PNJ",
     page_enemies = "Ennemis",
+    focus_title = "Cible de la focalisation",
+    focus = "Marquer la cible de ma focalisation",
     enemies = "Ennemis (unités hostiles et neutres attaquables)",
     intro =
       "Repère facilement votre groupe, vos amis, votre guilde et les monstres de quête sur "
@@ -381,6 +387,8 @@ Core.Locales = {
     page_quests = "Quest-Gegner",
     page_npcs = "NSCs",
     page_enemies = "Feinde",
+    focus_title = "Ziel des Fokus",
+    focus = "Ziel meines Fokus markieren",
     enemies = "Feinde (angreifbare feindliche und neutrale Einheiten)",
     intro =
       "Hebt deine Gruppe, Freunde, Gildenmitglieder und Quest-Gegner auf den "
@@ -424,6 +432,8 @@ Core.Locales = {
     page_quests = "Enemigos de misión",
     page_npcs = "PNJ",
     page_enemies = "Enemigos",
+    focus_title = "Objetivo del foco",
+    focus = "Marcar el objetivo de mi foco",
     enemies = "Enemigos (unidades hostiles y neutrales atacables)",
     intro =
       "Distingue fácilmente a tu grupo, tus amigos, tu hermandad y los enemigos de misión "
@@ -467,6 +477,8 @@ Core.Locales = {
     page_quests = "Nemici delle missioni",
     page_npcs = "PNG",
     page_enemies = "Nemici",
+    focus_title = "Bersaglio del focus",
+    focus = "Segna il bersaglio del mio focus",
     enemies = "Nemici (unità ostili e neutrali attaccabili)",
     intro =
       "Rende facili da individuare il tuo gruppo, i tuoi amici, la tua gilda e i nemici "
@@ -510,6 +522,8 @@ Core.Locales = {
     page_quests = "Inimigos de missão",
     page_npcs = "PNJs",
     page_enemies = "Inimigos",
+    focus_title = "Alvo do foco",
+    focus = "Marcar o alvo do meu foco",
     enemies = "Inimigos (unidades hostis e neutras atacáveis)",
     intro =
       "Facilita encontrar seu grupo, seus amigos, sua guilda e os inimigos de missão nas "
@@ -553,6 +567,8 @@ Core.Locales = {
     page_quests = "Цели заданий",
     page_npcs = "НИП",
     page_enemies = "Враги",
+    focus_title = "Цель фокуса",
+    focus = "Отмечать цель моего фокуса",
     enemies = "Враги (враждебные и нейтральные цели, которых можно атаковать)",
     intro =
       "Выделяет вашу группу, друзей, согильдийцев и цели заданий на именных табличках: "
@@ -595,6 +611,8 @@ Core.Locales = {
     page_quests = "퀘스트 몹",
     page_npcs = "NPC",
     page_enemies = "적",
+    focus_title = "주시 대상의 대상",
+    focus = "내 주시 대상의 대상 표시",
     enemies = "적 (공격할 수 있는 적대 및 중립 대상)",
     intro = "이름표에서 파티원, 친구, 길드원, 퀘스트 몹을 쉽게 알아볼 수 있게 합니다. 이름은 한 가지 글꼴로 전부 표시하고, 우호적 NPC 위에 서비스 아이콘을 표시합니다.",
     choose_section = "왼쪽에서 항목을 선택하세요.",
@@ -635,6 +653,8 @@ Core.Locales = {
     page_quests = "任务怪物",
     page_npcs = "NPC",
     page_enemies = "敌人",
+    focus_title = "焦点目标的目标",
+    focus = "标记我的焦点的目标",
     enemies = "敌人（可攻击的敌对和中立单位）",
     intro = "在姓名板上轻松分辨队伍成员、好友、公会成员和任务怪物，姓名完整显示并统一字体，友方NPC头顶显示服务图标。",
     choose_section = "请在左侧选择一个分类。",
@@ -675,6 +695,8 @@ Core.Locales = {
     page_quests = "任務怪物",
     page_npcs = "NPC",
     page_enemies = "敵人",
+    focus_title = "專注目標的目標",
+    focus = "標記我的專注目標的目標",
     enemies = "敵人（可攻擊的敵對和中立單位）",
     intro = "在姓名板上輕鬆分辨隊伍成員、好友、公會成員和任務怪物，姓名完整顯示並統一字型，友方NPC頭頂顯示服務圖示。",
     choose_section = "請在左側選擇一個分類。",
@@ -776,6 +798,11 @@ Core.SETTINGS = {
 
   factorSetting("enemysize", "enemies", 1),
   gapSetting("enemynamegap", "enemies", Core.NO_GAP),
+  -- The marker of the focus's target (Focus.lua).
+  flagSetting("focus", "enemies", false),
+  colorSetting("focuscolor", "enemies", Core.DEFAULT_FOCUS_COLOR),
+  factorSetting("focuschevsize", "enemies", 3, nil, 5),
+  factorSetting("focusoutlinesize", "enemies", 2, 0, 5),
 }
 
 -- BY_KEY: key -> its SETTINGS entry. PAGE_KEYS: page -> its setting keys. GAP_KINDS: the gap

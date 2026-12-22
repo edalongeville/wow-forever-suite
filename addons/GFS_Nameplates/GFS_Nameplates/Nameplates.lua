@@ -105,7 +105,8 @@ local singles = setmetatable({}, { __mode = "k" })
 -- iconCaches.high: UnitFrame -> the service NPC icon frame (its child, created once,
 -- lazily); iconCaches.low: the same for the low copy of a compact NPC plate (see FollowBar).
 -- One table for both: the main chunk is at Lua's limit of 200 locals.
-local iconCaches = { high = setmetatable({}, { __mode = "k" }), low = setmetatable({}, { __mode = "k" }) }
+local iconCaches = { high = setmetatable({}, { __mode = "k" }), low = setmetatable({}, { __mode = "k" }),
+  focus = setmetatable({}, { __mode = "k" }) } -- focus: the focus target's marker (Focus.lua)
 -- RaidIcon: the raid target icon of the plates whose health bar compact mode hides (see
 -- RaidIcon.Place, below the compact mode). high: UnitFrame -> our frame above the name; anchors:
 -- UnitFrame -> { high = region, low = region or nil } the icon sits on (set by Mark and Compact).
@@ -528,19 +529,14 @@ local function ColorChevron(frame, r, g, b)
   end
 end
 
--- GetChevron returns the plate's chevron frame, creating it on first use: the double chevron
+-- NewChevron creates a chevron frame and GetChevron returns the plate's, creating it on first use: the double chevron
 -- of members, friends and guildmates, or with single the hostiles' single "V". It is a child of
 -- the plate's UnitFrame, so it fades and hides with the plate.
-local function GetChevron(plate, uf, single)
-  local cache = single and singles or chevrons
-  local frame = cache[plate]
-  if frame then
-    return frame
-  end
+local function NewChevron(uf, single)
   if type(CreateFrame) ~= "function" then
     return nil
   end
-  frame = CreateFrame("Frame", nil, uf)
+  local frame = CreateFrame("Frame", nil, uf)
   frame.vs, frame.arms, frame.outlines = {}, {}, {}
   frame.single = single and true or false
   local drawn
@@ -567,8 +563,15 @@ local function GetChevron(plate, uf, single)
   end
   LayoutChevron(frame)
   frame:Hide()
-  cache[plate] = frame
   return frame
+end
+
+local function GetChevron(plate, uf, single)
+  local cache = single and singles or chevrons
+  if not cache[plate] then
+    cache[plate] = NewChevron(uf, single)
+  end
+  return cache[plate]
 end
 
 -- HideChevrons hides the plate's chevrons, except keep (the one a style shows, or nil).
@@ -1610,7 +1613,8 @@ local function CompactParts(plate, uf, showHealth, levelBox, raid)
   if chain[#chain] ~= uf then
     return nil
   end
-  for _, cache in ipairs({ chevrons, singles, iconCaches.high, iconCaches.low, QuestMarks.frames, RaidIcon.high }) do
+  for _, cache in ipairs({ chevrons, singles, iconCaches.high, iconCaches.low, QuestMarks.frames, RaidIcon.high,
+    iconCaches.focus }) do
     if cache[plate] then
       keep[cache[plate]] = true
     end
@@ -2050,6 +2054,7 @@ end
 local function ApplyAndSync(uf, unit, restore)
   local ok, err = pcall(Apply, uf, unit, restore)
   SyncName(uf)
+  SafeCall("focus marker", ns.Plate.AfterPlate, uf, unit)
   if not ok then
     error(err, 0)
   end
@@ -2073,6 +2078,7 @@ local function Forget(uf)
     RestoreScales(uf)
   end)
   SyncName(uf)
+  SafeCall("focus marker", ns.Plate.AfterPlate, uf)
   if not ok then
     error(err, 0)
   end
@@ -2389,6 +2395,14 @@ end
 -- A raid target icon set or cleared on any unit: same coalesced refresh (RaidIcon.Place).
 handlers.RAID_TARGET_UPDATE = ScheduleFriendRefresh
 
+-- The focus or its target changed: the focus marker moves (Focus.lua).
+handlers.PLAYER_FOCUS_CHANGED = ScheduleFriendRefresh
+function handlers.UNIT_TARGET(unit)
+  if Readable(unit) == "focus" and Flag("focus") then
+    ScheduleFriendRefresh()
+  end
+end
+
 function handlers.NAME_PLATE_UNIT_REMOVED(unit)
   local plate = PlateForUnit(Readable(unit))
   local uf = type(plate) == "table" and UnitFrameOf(plate)
@@ -2428,6 +2442,12 @@ ns.Plate.Field = Field
 ns.Plate.FindName = FindName
 ns.Plate.Flag = Flag
 ns.Plate.Gap = Gap
+ns.Plate.iconCaches = iconCaches
+ns.Plate.SetOutline = SetOutline
+ns.Plate.NewChevron = NewChevron
+ns.Plate.LayoutChevron = LayoutChevron
+ns.Plate.GAP = GAP
+ns.Plate.ColorChevron = ColorChevron
 ns.Plate.HealthAlpha = HealthAlpha
 ns.Plate.HealthBarParts = HealthBarParts
 ns.Plate.Info = Info

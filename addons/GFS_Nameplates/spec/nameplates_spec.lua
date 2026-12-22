@@ -61,6 +61,7 @@ local function newRegion()
   function r:SetVertexColor(cr, cg, cb, ca) self.vertex = { cr, cg, cb, ca } end
   function r:SetTexCoord(...) self.texcoord = { ... } end
   function r:SetSpriteSheetCell(...) self.cell = { ... } end
+  function r:SetAlphaFromBoolean(...) self.fromBoolean = { ... } end
   function r:SetAtlas(name) self.atlas, self.texture = name, nil end
   function r:GetTexture() return self.texture end
   return r
@@ -324,6 +325,7 @@ local function load(opts)
 
   local ns = {}
   for _, file in ipairs({ "GFS_Nameplates/Core.lua", "GFS_Nameplates/QuestMarks.lua", "GFS_Nameplates/Nameplates.lua",
+    "GFS_Nameplates/Focus.lua",
     "GFS_Nameplates/Settings.lua", "GFS_Nameplates/Options.lua", "GFS_Nameplates/Commands.lua" }) do
     local chunk = assert(loadfile(file))
     setfenv(chunk, env)
@@ -5014,7 +5016,7 @@ describe("GFS Nameplates", function()
       local overrides, rec = widgetClient()
       load({ overrides = overrides })
       local total = 0
-      for name, count in pairs({ ["Friendly players"] = 4, ["Quest mobs"] = 2, NPCs = 1, Enemies = 1 }) do
+      for name, count in pairs({ ["Friendly players"] = 4, ["Quest mobs"] = 2, NPCs = 1, Enemies = 2 }) do
         local content = page(rec, name)
         local boxes = {}
         for _, c in ipairs(rec.created) do
@@ -5038,7 +5040,7 @@ describe("GFS Nameplates", function()
         local last, reset = boxes[#boxes], resetButton(rec, name)
         assert.is_true(last.points[1][5] - last.h > reset.points[1][5], name)
       end
-      assert.are.equal(8, total)
+      assert.are.equal(9, total)
       assert.is_table(resetButton(rec, "GFS Nameplates"))
     end)
 
@@ -5054,7 +5056,7 @@ describe("GFS Nameplates", function()
         return decorate(f, kind, parent, template)
       end
       load({ overrides = overrides })
-      assert.are.equal(8, #seen)
+      assert.are.equal(9, #seen)
       assert.are.equal(1, seen[1].edgeSize)
       assert.is_not_nil(rec.created)
     end)
@@ -5235,7 +5237,7 @@ describe("GFS Nameplates", function()
       assert.are.equal(1.5, env.GFS_NameplatesDB.enemysize)
       enemyGap.scripts.OnValueChanged(enemyGap, -6)
       assert.are.equal(-6, env.GFS_NameplatesDB.enemynamegap)
-      assert.are.equal(2, countOn(rec, "Slider", "Enemies"))
+      assert.are.equal(4, countOn(rec, "Slider", "Enemies"))
       assert.are.equal(2.25, env.GFS_NameplatesDB.textsize)
 
       -- The panel shows the saved gaps when it opens.
@@ -5447,7 +5449,7 @@ describe("GFS Nameplates", function()
       end
       -- Members, friends and guildmates: two "V"s of eight copies each. The quest mobs' previews
       -- show the kill and loot icons instead (below).
-      assert.are.equal(3 * 16, #owned)
+      assert.are.equal(3 * 16 + 8, #owned) -- and the focus marker's single "V"
       local content = page(rec, "Quest mobs")
       local hostile, kill = {}, nil
       for _, t in ipairs(content.textures) do
@@ -6063,6 +6065,73 @@ describe("GFS Nameplates nameplate pooling model", function()
       end)
     end
   end
+
+  describe("focus target marker", function()
+    -- load with "focustarget" answered by world.focused (a unit, or a secret for every unit).
+    local function loadFocus(saved, secret)
+      local focused = {}
+      local env
+      env = load({ saved = saved, overrides = {
+        UnitIsUnit = function(a, b)
+          if b == "focustarget" then
+            return secret or a == focused.unit
+          end
+          return a == b
+        end,
+        issecretvalue = function(v) return secret ~= nil and v == secret end,
+      } })
+      return env, focused
+    end
+
+    local function enemyPlate(env)
+      local plate = newTreePlate("nameplate1")
+      env.world.plates.nameplate1 = plate
+      env.world.attackable.nameplate1 = true
+      env.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+      return plate
+    end
+
+    local function orange(env, plate)
+      for _, f in ipairs(env.frames) do
+        local v = f.parent == plate.UnitFrame and f.vs and f.vs[1]
+        if v and v.vertex and v.vertex[1] == 1 and math.abs(v.vertex[2] - 128 / 255) < 1e-6 then
+          return f
+        end
+      end
+    end
+
+    it("is off by default", function()
+      local env, focused = loadFocus()
+      focused.unit = "nameplate1"
+      assert.is_nil(orange(env, enemyPlate(env)))
+    end)
+
+    it("marks the plate of the focus's target and follows it", function()
+      local env, focused = loadFocus({ focus = true })
+      local plate = enemyPlate(env)
+      assert.is_nil(orange(env, plate))
+      focused.unit = "nameplate1"
+      env.fire("UNIT_TARGET", "focus")
+      env.runTimers()
+      local marker = orange(env, plate)
+      assert.is_true(marker.shown)
+      assert.are.equal("BOTTOM", marker.points[1][1])
+      focused.unit = nil
+      env.fire("PLAYER_FOCUS_CHANGED")
+      env.runTimers()
+      assert.is_false(marker.shown)
+      assert.is_false(printedContains(env, "error in"))
+    end)
+
+    it("hands a secret answer to the client, never comparing it", function()
+      local env = loadFocus({ focus = true }, "secret")
+      local plate = enemyPlate(env)
+      local marker = orange(env, plate)
+      assert.are.same({ "secret", 1, 0 }, marker.fromBoolean)
+      assert.is_true(marker.shown)
+      assert.is_false(printedContains(env, "error in"))
+    end)
+  end)
 
   describe("raid target icons", function()
     local SHEET = "Interface\\TargetingFrame\\UI-RaidTargetingIcons"
