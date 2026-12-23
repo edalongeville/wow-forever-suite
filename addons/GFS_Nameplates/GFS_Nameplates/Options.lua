@@ -118,7 +118,7 @@ local function BuildPanel()
   end
   local pages = {
     root = NewPage("GFS Nameplates", 590),
-    players = NewPage(L("page_players"), 1090),
+    players = NewPage(L("page_players"), 1000),
     npcs = NewPage(L("page_npcs"), 340),
     units = NewPage(L("page_units"), 910),
   }
@@ -214,14 +214,14 @@ local function BuildPanel()
       return Color(key)
     end
   end
-  local function Swatch(y, key)
+  local function Swatch(y, key, x)
     local get = ColorOf(key)
     local function set(r, g, b)
       return SetColor(key, r, g, b)
     end
     local swatch = CreateFrame("Button", nil, content)
     swatch:SetSize(24, 24)
-    swatch:SetPoint("TOPLEFT", content, "TOPLEFT", 160, y)
+    swatch:SetPoint("TOPLEFT", content, "TOPLEFT", x or 160, y)
     local border = swatch:CreateTexture(nil, "BACKGROUND")
     border:SetAllPoints(swatch)
     border:SetColorTexture(1, 1, 1, 1)
@@ -301,7 +301,7 @@ local function BuildPanel()
   -- by its page, group and label (the specs do), never by its creation order.
   --   The category page, under its header: Enabled, the name font, the game's settings
   --   (GameBits), the Overlap group (nameplate stacking), Reset.
-  --   Friendly players: Group members, Friends (friends list, outside the group), Guildmates (in
+  --   Friendly players: Chevrons, Group members, Friends (friends list, outside the group), Guildmates (in
   --   your guild, outside the group), Friendlies (friendly players outside the group, the only group
   --   without a chevron), Reset.
   --   Friendly NPCs: the NPCs' group, Reset.
@@ -588,51 +588,51 @@ local function BuildPanel()
   }
   ResetButton(settingsY - 396, "main")
 
-  -- Friendly players: the groups' frames first, each right above its own controls.
+  -- Friendly players: the chevron first (one size and outline for group members, friends and
+  -- guildmates, a colour each; the preview stays yellow), then each group's own settings.
   content = pages.players.content
-  Group(L("group_members"), -48, 312)
-  -- Group members: name colour (a swatch that opens the colour picker, live apply, Cancel restores).
-  Label(L("name_colour"), 16, -88)
-  local fill = Swatch(-82, "color")
-  Preview(-82, false, ColorOf("color"), "memberoutlinesize", "chevsize")
-  sliders[#sliders + 1] = { "memberoutlinesize", Slider(L("outline_size"), -128, "memberoutlinesize", OUTLINE_GEOMETRY) }
+  Group(L("chevrons"), -48, 260)
+  local function PreviewColour()
+    return 1, 1, 0
+  end
+  Preview(-82, false, PreviewColour, "memberoutlinesize", "chevsize")
+  sliders[#sliders + 1] = { "memberoutlinesize", Slider(L("outline_size"), -96, "memberoutlinesize", OUTLINE_GEOMETRY) }
   sliders[#sliders + 1] = { "chevsize", Slider(L("chevron_size"), -168, "chevsize") }
-  sliders[#sliders + 1] = { "textsize", Slider(L("text_size"), -208, "textsize") }
-  sliders[#sliders + 1] = { "barsize", Slider(L("bar_size"), -248, "barsize") }
-  sliders[#sliders + 1] = { "buffsize", Slider(L("buffs_size"), -288, "buffsize") }
-  sliders[#sliders + 1] = { "namegap", Slider(L("name_gap"), -328, "namegap") }
+  Label(L("colour_members"), 16, -208)
+  local fill = Swatch(-202, "color", 260)
+  Label(L("colour_friends"), 16, -240)
+  local friendFill = Swatch(-234, "friendcolor", 260)
+  Label(L("colour_guild"), 16, -272)
+  local guildFill = Swatch(-266, "guildcolor", 260)
+
+  -- Group members.
+  Group(L("group_members"), -318, 194)
+  sliders[#sliders + 1] = { "textsize", Slider(L("text_size"), -358, "textsize") }
+  sliders[#sliders + 1] = { "barsize", Slider(L("bar_size"), -398, "barsize") }
+  sliders[#sliders + 1] = { "buffsize", Slider(L("buffs_size"), -438, "buffsize") }
+  sliders[#sliders + 1] = { "namegap", Slider(L("name_gap"), -478, "namegap") }
 
   -- Friends (on your friends list, outside your group).
-  Group(L("friends"), -370, 222)
-  Label(L("name_colour"), 16, -410)
-  local friendFill = Swatch(-404, "friendcolor")
-  Preview(-404, false, ColorOf("friendcolor"), "friendoutlinesize", "friendchevsize")
-  sliders[#sliders + 1] = { "friendoutlinesize", Slider(L("outline_size"), -450, "friendoutlinesize", OUTLINE_GEOMETRY) }
-  sliders[#sliders + 1] = { "friendchevsize", Slider(L("chevron_size"), -490, "friendchevsize") }
-  sliders[#sliders + 1] = { "friendsize", Slider(L("text_size"), -530, "friendsize") }
-  local friendChevronBox = Checkbox(L("show_chevron"), -552, function(v) SetFlag("friendchevron", v) end)
-  local bnetBox = Checkbox(L("bnet_friends"), -552, function(v) SetFlag("bnetfriends", v) end, 200)
+  Group(L("friends"), -522, 102)
+  sliders[#sliders + 1] = { "friendsize", Slider(L("text_size"), -562, "friendsize") }
+  local friendChevronBox = Checkbox(L("show_chevron"), -584, function(v) SetFlag("friendchevron", v) end)
+  local bnetBox = Checkbox(L("bnet_friends"), -584, function(v) SetFlag("bnetfriends", v) end, 200)
 
   -- Guildmates (in your guild, outside your group, not on your friends list).
-  Group(L("guildmates"), -602, 222)
-  Label(L("name_colour"), 16, -642)
-  local guildFill = Swatch(-636, "guildcolor")
-  Preview(-636, false, ColorOf("guildcolor"), "guildoutlinesize", "guildchevsize")
-  sliders[#sliders + 1] = { "guildoutlinesize", Slider(L("outline_size"), -682, "guildoutlinesize", OUTLINE_GEOMETRY) }
-  sliders[#sliders + 1] = { "guildchevsize", Slider(L("chevron_size"), -722, "guildchevsize") }
-  sliders[#sliders + 1] = { "guildsize", Slider(L("text_size"), -762, "guildsize") }
-  local guildChevronBox = Checkbox(L("show_chevron"), -784, function(v) SetFlag("guildchevron", v) end)
+  Group(L("guildmates"), -634, 102)
+  sliders[#sliders + 1] = { "guildsize", Slider(L("text_size"), -674, "guildsize") }
+  local guildChevronBox = Checkbox(L("show_chevron"), -696, function(v) SetFlag("guildchevron", v) end)
 
   -- Friendlies (friendly players outside your group): compact plates, class colour and level on
   -- the first row, then their text size, health bar size and name height.
-  Group(L("friendlies"), -840, 190)
-  local compactBox = Checkbox(L("compact"), -872, function(v) SetFlag("compact", v) end)
-  local classBox = Checkbox(L("class_colour"), -872, function(v) SetFlag("classcolor", v) end, 260)
-  local levelBox = Checkbox(L("show_level"), -872, function(v) SetFlag("showlevel", v) end, 440)
-  sliders[#sliders + 1] = { "othersize", Slider(L("text_size"), -914, "othersize") }
-  sliders[#sliders + 1] = { "otherbarsize", Slider(L("bar_size"), -954, "otherbarsize") }
-  sliders[#sliders + 1] = { "othernamegap", Slider(L("name_gap"), -994, "othernamegap") }
-  ResetButton(-1046, "players")
+  Group(L("friendlies"), -746, 190)
+  local compactBox = Checkbox(L("compact"), -778, function(v) SetFlag("compact", v) end)
+  local classBox = Checkbox(L("class_colour"), -778, function(v) SetFlag("classcolor", v) end, 260)
+  local levelBox = Checkbox(L("show_level"), -778, function(v) SetFlag("showlevel", v) end, 440)
+  sliders[#sliders + 1] = { "othersize", Slider(L("text_size"), -820, "othersize") }
+  sliders[#sliders + 1] = { "otherbarsize", Slider(L("bar_size"), -860, "otherbarsize") }
+  sliders[#sliders + 1] = { "othernamegap", Slider(L("name_gap"), -900, "othernamegap") }
+  ResetButton(-952, "players")
 
   -- NPCs. Friendly NPCs: the game's friendly NPC nameplates setting and the interaction soft target
   -- (gamepad) on the first row, then role icons and name only, then the name's text size and height,

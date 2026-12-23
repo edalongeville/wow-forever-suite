@@ -171,7 +171,7 @@ end
 -- NEUTRAL_SETTINGS are the settings the specs run with unless they say otherwise (see load).
 local NEUTRAL_SETTINGS = {
   chevsize = 1, textsize = 1, buffsize = 1, namegap = 0, othernamegap = 0, font = "default", classcolor = false,
-  hostilechevsize = 1, friendchevsize = 1, guildchevsize = 1, hostilesize = 1, hostilenamegap = 0, othersize = 1,
+  hostilechevsize = 1, hostilesize = 1, hostilenamegap = 0, othersize = 1,
   friendsize = 1, guildsize = 1, partyquestchevsize = 1, partyquestsize = 1, partyquestnamegap = 0,
   -- Friendly NPCs are left as Blizzard draws them unless a spec turns their options on.
   npccompact = false,
@@ -3758,19 +3758,14 @@ describe("GFS Nameplates", function()
       assert.is_true(outlines(env.chevron(plate))[1].shown)
     end)
 
-    it("sizes the chevron of a friend and of a guildmate by their own settings, not by chevsize", function()
+    it("sizes the chevron of a friend with chevsize, like a member's", function()
       local env = load()
       local plate = newPlate("nameplate1", "Friend", BLUE)
       env.world.plates.nameplate1 = plate
       env.world.players.nameplate1, env.world.friends.nameplate1, env.world.flist.nameplate1 = true, true, true
       env.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
-      assert.are.equal(10, env.chevron(plate).w) -- friendchevsize is 1 in these specs
-      env.slash("chevsize 4")
-      assert.are.equal(10, env.chevron(plate).w)
-      env.slash("friendchevsize 2.5")
-      assert.are.equal(25, env.chevron(plate).w)
-      env.slash("guildchevsize 4")
-      assert.are.equal(4, env.GFS_NameplatesDB.guildchevsize)
+      assert.are.equal(10, env.chevron(plate).w) -- chevsize is 1 in these specs
+      env.slash("chevsize 2.5")
       assert.are.equal(25, env.chevron(plate).w)
     end)
 
@@ -4686,7 +4681,7 @@ describe("GFS Nameplates", function()
     -- label 32 px to its right), a slider 4 px below it, a button (a colour swatch, the font button)
     -- 6 px above it.
     local GROUP_TITLES = {
-      "Group members", "Friends (", "Guildmates (", "Friendlies (", "Quest hostiles (",
+      "Group members", "Chevrons", "Friends (", "Guildmates (", "Friendlies (", "Quest hostiles (",
       "Party quest hostiles (", "Friendly NPCs", "Enemies (",
     }
     local LABEL_OFFSET = { Slider = -4, CheckButton = 6, Button = 6 }
@@ -4987,7 +4982,7 @@ describe("GFS Nameplates", function()
         overrides.GetLocale = getLocale
         load({ overrides = overrides })
         local texts = panelTexts(rec)
-        for _, s in ipairs({ "GFS Nameplates", "Enabled", "Group members", "Name colour",
+        for _, s in ipairs({ "GFS Nameplates", "Enabled", "Group members", "Colour: group members",
           "Chevron size", "Reset to defaults", "Show level" }) do
           assert.is_true(has(texts, s), s)
         end
@@ -5022,7 +5017,7 @@ describe("GFS Nameplates", function()
       local overrides, rec = widgetClient()
       load({ overrides = overrides })
       rec.frame.scripts.OnShow(rec.frame)
-      for name, count in pairs({ ["Friendly players"] = 6, ["Attackable units"] = 1 }) do
+      for name, count in pairs({ ["Friendly players"] = 2, ["Attackable units"] = 1 }) do
         local content = page(rec, name)
         local vs = 0
         for _, t in ipairs(content.textures) do
@@ -5031,7 +5026,7 @@ describe("GFS Nameplates", function()
             assert.are.equal(content, t.points[1][2], name)
           end
         end
-        -- A double chevron per section on the players' page; on the attackable units page only the
+        -- One double chevron on the players' page; on the attackable units page only the
         -- focus marker's single one (the quest sections preview their kill and loot icons).
         assert.are.equal(count, vs, name)
       end
@@ -5112,7 +5107,7 @@ describe("GFS Nameplates", function()
       local overrides, rec = widgetClient()
       load({ overrides = overrides })
       local total = 0
-      for name, count in pairs({ ["Friendly players"] = 4, ["Friendly NPCs"] = 1, ["Attackable units"] = 4 }) do
+      for name, count in pairs({ ["Friendly players"] = 5, ["Friendly NPCs"] = 1, ["Attackable units"] = 4 }) do
         local content = page(rec, name)
         local boxes = {}
         for _, c in ipairs(rec.created) do
@@ -5136,7 +5131,7 @@ describe("GFS Nameplates", function()
         local last, reset = boxes[#boxes], resetButton(rec, name)
         assert.is_true(last.points[1][5] - last.h > reset.points[1][5], name)
       end
-      assert.are.equal(9, total)
+      assert.are.equal(10, total)
       assert.is_table(resetButton(rec, "GFS Nameplates"))
     end)
 
@@ -5152,7 +5147,7 @@ describe("GFS Nameplates", function()
         return decorate(f, kind, parent, template)
       end
       load({ overrides = overrides })
-      assert.are.equal(11, #seen)
+      assert.are.equal(12, #seen)
       assert.are.equal(1, seen[1].edgeSize)
       assert.is_not_nil(rec.created)
     end)
@@ -5234,7 +5229,7 @@ describe("GFS Nameplates", function()
     it("applies a slider on release, not on every drag step", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
-      local slider = sliderOf(rec, "Friendly players", "Group members", "Chevron size")
+      local slider = sliderOf(rec, "Friendly players", "Chevrons", "Chevron size")
       slider.scripts.OnMouseDown(slider)
       slider.scripts.OnValueChanged(slider, 1.5)
       slider.scripts.OnValueChanged(slider, 1.7000000001)
@@ -5347,7 +5342,7 @@ describe("GFS Nameplates", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
       env.slash("color #00ff00")
-      local swatch = buttonOf(rec, "Friendly players", "Group members", "Name colour")
+      local swatch = buttonOf(rec, "Friendly players", "Chevrons", "Colour: group members")
       swatch.scripts.OnClick(swatch)
       assert.is_false(rec.picker.hasOpacity)
       assert.are.equal("#00FF00", hex({ rec.picker.r, rec.picker.g, rec.picker.b }))
@@ -5443,7 +5438,7 @@ describe("GFS Nameplates", function()
     it("has a Friends section with a colour swatch and two checkboxes", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
-      local swatch = buttonOf(rec, "Friendly players", "Friends (", "Name colour")
+      local swatch = buttonOf(rec, "Friendly players", "Chevrons", "Colour: friends")
       local chevronBox = checkboxOf(rec, "Friendly players", "Friends (", "Show chevron")
       local bnetBox = checkboxOf(rec, "Friendly players", "Friends (", "Include Battle.net friends")
       swatch.scripts.OnClick(swatch)
@@ -5480,7 +5475,7 @@ describe("GFS Nameplates", function()
     it("has a Guildmates section after Friends, covered by Reset to defaults", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
-      local swatch = buttonOf(rec, "Friendly players", "Guildmates (", "Name colour")
+      local swatch = buttonOf(rec, "Friendly players", "Chevrons", "Colour: guildmates")
       local chevronBox = checkboxOf(rec, "Friendly players", "Guildmates (", "Show chevron")
       swatch.scripts.OnClick(swatch)
       assert.are.equal("#40FF40", hex({ rec.picker.r, rec.picker.g, rec.picker.b }))
@@ -5543,9 +5538,9 @@ describe("GFS Nameplates", function()
           end
         end
       end
-      -- Members, friends and guildmates: two "V"s of eight copies each. The quest mobs' previews
+      -- The players' one double chevron: two "V"s of eight copies each. The quest mobs' previews
       -- show the kill and loot icons instead (below).
-      assert.are.equal(3 * 16 + 8, #owned) -- and the focus marker's single "V"
+      assert.are.equal(16 + 8, #owned) -- and the focus marker's single "V"
       local content = page(rec, "Attackable units")
       local hostile, kill = {}, nil
       for _, t in ipairs(content.textures) do

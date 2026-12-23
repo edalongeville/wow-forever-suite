@@ -276,7 +276,10 @@ describe("GFS Nameplates Core", function()
     it("translates every key in each non-English locale", function()
       for _, locale in ipairs({ "frFR", "deDE", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }) do
         for key, english in pairs(Core.Locales.enUS) do
-          assert.are_not.equal(english, Core.Translate(locale, key), locale .. " " .. key)
+          -- "Chevrons" is the same word in French and German.
+          if not ((locale == "frFR" or locale == "deDE") and key == "chevrons") then
+            assert.are_not.equal(english, Core.Translate(locale, key), locale .. " " .. key)
+          end
         end
       end
     end)
@@ -1156,20 +1159,13 @@ describe("GFS Nameplates Core", function()
       assert.is_true(db.bnetfriends)
     end)
 
-    it("defaults the chevron size of the friends and of the guildmates to 3 (1 to 5)", function()
-      local db = Core.InitDB({ friendchevsize = 4.5, guildchevsize = 9 })
-      assert.are.equal(4.5, db.friendchevsize)
-      assert.are.equal(3, db.guildchevsize)
-    end)
-
     it("defaults the outline thickness to 2 (0 to 5) for every kind, 0 meaning no outline", function()
-      local db = Core.InitDB({ guildoutlinesize = 4, hostileoutlinesize = 9, friendoutlinesize = 0 })
-      assert.are.equal(0, db.friendoutlinesize)
-      assert.is_nil(Core.ParseFactor("-1", "friendoutlinesize"))
-      assert.are.equal(0, Core.ParseFactor("0", "friendoutlinesize"))
+      local db = Core.InitDB({ hostileoutlinesize = 9, partyquestoutlinesize = 0 })
+      assert.are.equal(0, db.partyquestoutlinesize)
+      assert.is_nil(Core.ParseFactor("-1", "memberoutlinesize"))
+      assert.are.equal(0, Core.ParseFactor("0", "memberoutlinesize"))
       assert.is_nil(Core.ParseFactor("0", "chevsize"))
       assert.are.equal(2, db.memberoutlinesize)
-      assert.are.equal(4, db.guildoutlinesize)
       assert.are.equal(2, db.hostileoutlinesize)
     end)
 

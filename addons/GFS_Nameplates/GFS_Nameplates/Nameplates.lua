@@ -58,8 +58,8 @@ local CHEVRON_TEXTURE = "Interface\\AddOns\\GFS_Nameplates\\chevron.tga"
 local BACKDROP_TEXTURE = "Interface\\AddOns\\GFS_Nameplates\\backdrop.tga"
 -- The black outline: OUTLINE_DIRS black copies of each "V" (same texture), each moved by the thickness in
 -- one of eight directions (the diagonals scaled to the same distance), drawn below the "V". The
--- thickness is OUTLINE_UNIT * the section's factor (memberoutlinesize, friendoutlinesize,
--- guildoutlinesize, hostileoutlinesize: 1 to 5, default 2) * the chevron size, so the outline
+-- thickness is OUTLINE_UNIT * the section's factor (memberoutlinesize for members, friends and
+-- guildmates, hostileoutlinesize: 1 to 5, default 2) * the chevron size, so the outline
 -- grows with the chevron. The fallback rectangles (texture not found) have no outline.
 local OUTLINE_UNIT = 0.1875
 local OUTLINE_DIRS = {
@@ -440,8 +440,8 @@ local function LayoutArm(frame, tex, f)
   end
 end
 
--- LayoutChevron (re)sizes the whole chevron for the saved size factor sizeKind (chevsize, friendchevsize,
--- guildchevsize or hostilechevsize) and outline thickness; a no-op when unchanged.
+-- LayoutChevron (re)sizes the whole chevron for the saved size factor sizeKind (chevsize or
+-- hostilechevsize) and outline thickness; a no-op when unchanged.
 -- The GAP above the name is not scaled (it is the frame's anchor offset).
 local function LayoutChevron(frame, thickness, sizeKind)
   local f = Factor(sizeKind or (frame.single and "hostilechevsize" or "chevsize"))
@@ -1160,8 +1160,8 @@ end
 --             (with compact mode), "quest" (a hostile unit tied to a quest);
 --   r, g, b : the name and chevron colour;
 --   chevron : whether the chevron is shown (single: the hostiles' single "V", not the double one);
---   outlinesize : the thickness of the chevron's black outline (memberoutlinesize, friendoutlinesize,
---             guildoutlinesize, hostileoutlinesize; 0 = none);
+--   outlinesize : the thickness of the chevron's black outline (memberoutlinesize,
+--             hostileoutlinesize; 0 = none);
 --   size    : the scale of our name frame;
 --   scales  : whether the member sizes (barsize, buffsize, and the name lift) apply;
 --   bar     : the health bar scale (otherbarsize) of another friendly player's full plate, or nil
@@ -1196,7 +1196,7 @@ local function FriendStyle(compact, level)
     kind = compact and "friendcompact" or "friend",
     r = r, g = g, b = b,
     chevron = Flag("friendchevron"),
-    outlinesize = Factor("friendoutlinesize"), chevsize = "friendchevsize",
+    outlinesize = Factor("memberoutlinesize"), chevsize = "chevsize",
     size = Factor("friendsize"),
     bar = not compact and OtherFactor("otherbarsize") or nil,
     scales = false,
@@ -1211,7 +1211,7 @@ local function GuildStyle(compact, level)
   return {
     kind = compact and "guildcompact" or "guild",
     r = r, g = g, b = b,
-    chevron = Flag("guildchevron"), outlinesize = Factor("guildoutlinesize"), chevsize = "guildchevsize",
+    chevron = Flag("guildchevron"), outlinesize = Factor("memberoutlinesize"), chevsize = "chevsize",
     size = Factor("guildsize"),
     bar = not compact and OtherFactor("otherbarsize") or nil,
     scales = false,
