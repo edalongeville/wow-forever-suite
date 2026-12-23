@@ -137,10 +137,6 @@ describe("GFS Nameplates Core", function()
       end
       assert.are.equal(0.75, Core.ParseFactor("0.75", "npciconalpha"))
       assert.is_nil(Core.ParseFactor("2", "npciconalpha"))
-      assert.are.equal(-20, Core.DefaultGap("npcnamegap"))
-      assert.are.equal(-20, Core.InitDB({}).npcnamegap)
-      assert.are.equal(-20, Core.InitDB({ npcnamegap = 41 }).npcnamegap)
-      assert.are.equal(3, Core.InitDB({ npcnamegap = 3 }).npcnamegap)
       assert.is_true(Core.GAP_KINDS.hostilenamegap)
       assert.is_true(Core.GAP_KINDS.enemynamegap)
       for _, v in ipairs({ -40, -10, -1, 0, 4, 40 }) do

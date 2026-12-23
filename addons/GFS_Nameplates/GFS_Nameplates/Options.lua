@@ -119,7 +119,7 @@ local function BuildPanel()
   local pages = {
     root = NewPage("GFS Nameplates", 450),
     players = NewPage(L("page_players"), 994),
-    npcs = NewPage(L("page_npcs"), 340),
+    npcs = NewPage(L("page_npcs"), 420),
     units = NewPage(L("page_units"), 910),
   }
 
@@ -642,11 +642,11 @@ local function BuildPanel()
   ResetButton(-946, "players")
 
   -- NPCs. Friendly NPCs: the game's friendly NPC nameplates setting and the interaction soft target
-  -- (gamepad) on the first row, then role icons and name only, then the name's text size and height,
-  -- the icon size and its opacity.
+  -- (gamepad) on the first row, then name only and the name's text size. Role icons: on or off,
+  -- their size and opacity.
   content = pages.npcs.content
   local NPC_Y = -48
-  Group(L("services"), NPC_Y, 270)
+  Group(L("services"), NPC_Y, 144)
 
   local npcPlatesBox = Checkbox(L("npc_plates"), NPC_Y - 32, function(v)
     local ok, why = SetNpcPlates(v)
@@ -666,13 +666,14 @@ local function BuildPanel()
       end
     end
   end, 260)
-  local servicesBox = Checkbox(L("show_icons"), NPC_Y - 72, function(v) SetFlag("npcicons", v) end)
-  local serviceCompactBox = Checkbox(L("compact"), NPC_Y - 72, function(v) SetFlag("npccompact", v) end, 260)
+  local serviceCompactBox = Checkbox(L("compact"), NPC_Y - 72, function(v) SetFlag("npccompact", v) end)
   sliders[#sliders + 1] = { "npcsize", Slider(L("text_size"), NPC_Y - 114, "npcsize") }
-  sliders[#sliders + 1] = { "npcnamegap", Slider(L("name_gap"), NPC_Y - 154, "npcnamegap") }
-  sliders[#sliders + 1] = { "npciconsize", Slider(L("icon_size"), NPC_Y - 194, "npciconsize") }
-  sliders[#sliders + 1] = { "npciconalpha", Slider(L("icon_alpha"), NPC_Y - 234, "npciconalpha") }
-  ResetButton(-334, "npcs")
+
+  Group(L("role_icons"), -202, 154)
+  local servicesBox = Checkbox(L("show_icons"), -234, function(v) SetFlag("npcicons", v) end)
+  sliders[#sliders + 1] = { "npciconsize", Slider(L("icon_size"), -276, "npciconsize") }
+  sliders[#sliders + 1] = { "npciconalpha", Slider(L("icon_alpha"), -316, "npciconalpha") }
+  ResetButton(-372, "npcs")
 
   -- Attackable units. First the enemies (quest hostiles aside): their name's text size and height.
   content = pages.units.content

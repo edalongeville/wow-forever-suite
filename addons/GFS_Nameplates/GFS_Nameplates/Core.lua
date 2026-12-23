@@ -139,9 +139,10 @@ end
 -- text size): "namegap" for group members, "othernamegap" for other friendly players (compact
 -- or not, the target included, like othersize), "hostilenamegap" for the hostiles tied to a
 -- quest, "partyquestnamegap" for the hostiles tied to a party member's quest. 0 is the layout
--- without a gap (NO_GAP); the default of every kind is DEFAULT_GAP, but npcnamegap's is
--- DEFAULT_NPC_GAP (the name sits in the faded health bar's place, and the plate is placed
--- well above the model), and enemynamegap's (enemies not tied to a quest) DEFAULT_ENEMY_GAP.
+-- without a gap (NO_GAP); the default of every kind is DEFAULT_GAP, but enemynamegap's (enemies
+-- not tied to a quest) is DEFAULT_ENEMY_GAP. A friendly NPC's name height is not a setting:
+-- DEFAULT_NPC_GAP on compact plates (the name sits in the faded health bar's place, and the plate
+-- is placed well above the model), DEFAULT_GAP on full ones.
 Core.MIN_GAP = -40
 Core.MAX_GAP = 40
 Core.NO_GAP = 0
@@ -289,6 +290,7 @@ Core.Locales = {
     class_colour = "Class colour",
     show_level = "Show level",
     services = "Friendly NPCs",
+    role_icons = "Role icons",
     show_icons = "Show role icons",
     icon_size = "Icon size",
     icon_alpha = "Icon opacity",
@@ -338,6 +340,7 @@ Core.Locales = {
     class_colour = "Couleur de classe",
     show_level = "Afficher le niveau",
     services = "PNJ amicaux",
+    role_icons = "Icônes de rôle",
     show_icons = "Afficher les icônes de rôle",
     icon_size = "Taille des icônes",
     icon_alpha = "Opacité des icônes",
@@ -388,6 +391,7 @@ Core.Locales = {
     class_colour = "Klassenfarbe",
     show_level = "Stufe anzeigen",
     services = "Freundliche NSCs",
+    role_icons = "Rollensymbole",
     show_icons = "Rollensymbole anzeigen",
     icon_size = "Symbolgröße",
     icon_alpha = "Symboldeckkraft",
@@ -438,6 +442,7 @@ Core.Locales = {
     class_colour = "Color de clase",
     show_level = "Mostrar nivel",
     services = "PNJ amistosos",
+    role_icons = "Iconos de función",
     show_icons = "Mostrar iconos de función",
     icon_size = "Tamaño del icono",
     icon_alpha = "Opacidad del icono",
@@ -488,6 +493,7 @@ Core.Locales = {
     class_colour = "Colore classe",
     show_level = "Mostra livello",
     services = "PNG amichevoli",
+    role_icons = "Icone di ruolo",
     show_icons = "Mostra icone del ruolo",
     icon_size = "Dimensione icona",
     icon_alpha = "Opacità icona",
@@ -538,6 +544,7 @@ Core.Locales = {
     class_colour = "Cor da classe",
     show_level = "Mostrar nível",
     services = "PNJs amistosos",
+    role_icons = "Ícones de função",
     show_icons = "Mostrar ícones de função",
     icon_size = "Tamanho do ícone",
     icon_alpha = "Opacidade do ícone",
@@ -588,6 +595,7 @@ Core.Locales = {
     class_colour = "Цвет класса",
     show_level = "Показать уровень",
     services = "Дружественные НИП",
+    role_icons = "Значки ролей",
     show_icons = "Показать значки ролей",
     icon_size = "Размер значка",
     icon_alpha = "Непрозрачность значка",
@@ -637,6 +645,7 @@ Core.Locales = {
     class_colour = "직업 색상",
     show_level = "레벨 표시",
     services = "우호적 NPC",
+    role_icons = "역할 아이콘",
     show_icons = "역할 아이콘 표시",
     icon_size = "아이콘 크기",
     icon_alpha = "아이콘 불투명도",
@@ -684,6 +693,7 @@ Core.Locales = {
     class_colour = "职业颜色",
     show_level = "显示等级",
     services = "友方NPC",
+    role_icons = "职责图标",
     show_icons = "显示职能图标",
     icon_size = "图标大小",
     icon_alpha = "图标不透明度",
@@ -731,6 +741,7 @@ Core.Locales = {
     class_colour = "職業顏色",
     show_level = "顯示等級",
     services = "友方NPC",
+    role_icons = "職責圖示",
     show_icons = "顯示職能圖示",
     icon_size = "圖示大小",
     icon_alpha = "圖示不透明度",
@@ -841,7 +852,6 @@ Core.SETTINGS = {
   flagSetting("npccompact", "npcs"),
   factorSetting("npcsize", "npcs", 1),
   factorSetting("npciconsize", "npcs", 5, nil, 15),
-  gapSetting("npcnamegap", "npcs", Core.DEFAULT_NPC_GAP),
   factorSetting("npciconalpha", "npcs", 0.8, 0.1, 1),
 
   factorSetting("enemysize", "units", 1),

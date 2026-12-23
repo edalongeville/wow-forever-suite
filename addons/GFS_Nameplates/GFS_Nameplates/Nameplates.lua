@@ -1211,14 +1211,15 @@ local function HostileStyle(party, info)
 end
 
 -- NpcStyle is the look of a friendly NPC: "<name> (<level>)" in the colour c ({ r, g, b }: the
--- game's reaction colour, Core.ReactionColor), at npcsize and npcnamegap, the level always shown
+-- game's reaction colour, Core.ReactionColor), at npcsize (its height fixed: compact or not), the level always shown
 -- (keeplevel; level nil: not readable, the name alone), its subtitle on a line below the name, in
 -- angle brackets like the game's own ("<Maître des gryphons>"; nil: none), and, when icon is its
 -- unit token (nil: no icon), the game's cursor icon for it above the name (npciconsize).
 local function NpcStyle(icon, compact, level, subtitle, c)
   return {
     kind = compact and "npccompact" or "npc", r = c[1], g = c[2], b = c[3], chevron = false, icon = icon,
-    size = Factor("npcsize"), scales = false, gap = Gap("npcnamegap"), level = level, keeplevel = true,
+    size = Factor("npcsize"), scales = false, gap = compact and Core.DEFAULT_NPC_GAP or Core.DEFAULT_GAP,
+    level = level, keeplevel = true,
     subtitle = subtitle and ("<" .. subtitle .. ">") or nil, low = compact,
   }
 end

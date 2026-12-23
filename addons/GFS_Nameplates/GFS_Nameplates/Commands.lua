@@ -249,10 +249,10 @@ local function SlashStatus()
     tostring(Factor("partyquestchevsize")), tostring(Factor("partyquestsize")), Gap("partyquestnamegap"),
     partyQuests, PartyQuest.Text("target", "target")))
   local plates = NpcPlates()
-  Print(string.format("friendly NPCs: icons %s, compact %s, npcsize %s, npcnamegap %d, npciconsize %s, "
+  Print(string.format("friendly NPCs: icons %s, compact %s, npcsize %s, npciconsize %s, "
     .. "npciconalpha %s, friendly NPC nameplates %s, interaction soft target %s, %d plate(s) marked; %s",
     Flag("npcicons") and "on" or "off",
-    Flag("npccompact") and "on" or "off", tostring(Factor("npcsize")), Gap("npcnamegap"),
+    Flag("npccompact") and "on" or "off", tostring(Factor("npcsize")),
     tostring(Factor("npciconsize")), tostring(Factor("npciconalpha")),
     plates == nil and "unknown" or (plates and "on" or "off"),
     SoftInteract.Get() == nil and "unknown" or (SoftInteract.Get() and "on" or "off"), services,
@@ -294,7 +294,7 @@ local function SlashStatus()
     .. " | npcplates on|off | softinteract on|off | stacking [enemy|friendly] on|off | capitallight on|off |"
     .. " capitalhidden on|off | capitalalpha {} | healthpercent on|off"
     .. " | casttarget on|off | threatcolor on|off | npcicons on|off | npccompact on|off | npcsize {}"
-    .. " | npcnamegap {} | npciconsize {} | npciconalpha {} | enemysize {} | enemynamegap {}"
+    .. " | npciconsize {} | npciconalpha {} | enemysize {} | enemynamegap {}"
     .. " | focus on|off | focuscolor #RRGGBB | focuschevsize {} | focusoutlinesize {}"
     .. " | reset | options | debug [all]")
   help = help:gsub("(%a+) {}", function(kind)

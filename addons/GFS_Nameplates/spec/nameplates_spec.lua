@@ -4094,14 +4094,14 @@ describe("GFS Nameplates", function()
     end)
 
     it("shows \"<name> (<level>)\" with the subtitle below it, the level even while hurt", function()
-      local env = load(npcClient({ subtitle = "Maître des gryphons", locale = "frFR" }, { npcnamegap = 3 }))
+      local env = load(npcClient({ subtitle = "Maître des gryphons", locale = "frFR" }))
       local plate = newTreePlate("nameplate5")
       env.world.levels.nameplate5 = 55
       showNPC(env, plate)
       local uf = plate.UnitFrame
       local label, holder = env.label(plate)
       assert.are.equal("Farbatosz Marokbar (55)", label.text)
-      -- The subtitle: the FontString of our frame where Blizzard's name was (+ npcnamegap), our
+      -- The subtitle: the FontString of our frame where Blizzard's name was (- 20: compact), our
       -- name right above it, the icon above our name (the copy above the bar; see the low copy's
       -- spec below).
       local sub
@@ -4113,7 +4113,7 @@ describe("GFS Nameplates", function()
       assert.are.equal("<Maître des gryphons>", sub.text)
       assert.is_true(sub.shown)
       assert.are.equal(uf.name, sub.points[1][2])
-      assert.are.equal(3, sub.points[1][5])
+      assert.are.equal(-20, sub.points[1][5])
       assert.are.equal(sub, label.points[1][2])
       assert.are.equal("TOP", label.points[1][3])
       assert.are.equal(label, icon(env, plate).points[1][2])
@@ -4123,6 +4123,20 @@ describe("GFS Nameplates", function()
       env.fire("UNIT_HEALTH", "nameplate5")
       assert.are.equal("Farbatosz Marokbar (55)", label.text)
       assert.are.equal(1, label.alpha)
+    end)
+
+    it("puts a full NPC plate's name 5 above Blizzard's place (compact off)", function()
+      local env = load(npcClient({ subtitle = "Gryphon Master" }, { npccompact = false }))
+      local plate = newTreePlate("nameplate5")
+      showNPC(env, plate)
+      local _, holder = env.label(plate)
+      local sub
+      for _, l in ipairs(holder.labels) do
+        if l.points[1] and l.points[1][2] == plate.UnitFrame.name then
+          sub = l
+        end
+      end
+      assert.are.equal(5, sub.points[1][5])
     end)
 
     -- lowCopy returns the low copy of a compact NPC plate's name and subtitle (the FontStrings
@@ -4155,18 +4169,18 @@ describe("GFS Nameplates", function()
     end
 
     it("puts a compact NPC's name in the faded health bar's place, and above the bar while hurt", function()
-      local env = load(npcClient({ subtitle = "Gryphon Master" }, { npcnamegap = -4 }))
+      local env = load(npcClient({ subtitle = "Gryphon Master" }))
       local plate = newTreePlate("nameplate5")
       env.world.levels.nameplate5 = 30
       showNPC(env, plate)
       local high = env.label(plate)
       local highIcon = icon(env, plate)
       local name, sub, lowIcon = lowCopy(env, plate)
-      -- The low copy: same texts and colour, the subtitle's bottom on the bar's (+ npcnamegap).
+      -- The low copy: same texts and colour, the subtitle's bottom on the bar's (- 20: compact).
       assert.are.equal("Farbatosz Marokbar (30)", name.text)
       assert.are.equal("<Gryphon Master>", sub.text)
       assert.are.equal("BOTTOM", sub.points[1][3])
-      assert.are.equal(-4, sub.points[1][5])
+      assert.are.equal(-20, sub.points[1][5])
       assert.are.equal("TOP", name.points[1][3])
       assert.are.equal(hex(high.color), hex(name.color))
       assert.are.equal(TAXI, lowIcon.tex.texture)
@@ -4516,7 +4530,7 @@ describe("GFS Nameplates", function()
       showNPC(env, plate)
       env.slash("")
       assert.is_true(printedContains(env,
-        "friendly NPCs: icons on, compact on, npcsize 1, npcnamegap -20, npciconsize 5, npciconalpha 0.8, "
+        "friendly NPCs: icons on, compact on, npcsize 1, npciconsize 5, npciconalpha 0.8, "
         .. "friendly NPC nameplates on"))
       assert.is_true(printedContains(env, "1 plate(s) marked"))
       env.world.target = "nameplate5"
@@ -4620,7 +4634,7 @@ describe("GFS Nameplates", function()
     -- 6 px above it.
     local GROUP_TITLES = {
       "Group members", "Friends (", "Guildmates (", "Friendlies (", "Quest hostiles (",
-      "Party quest hostiles (", "Friendly NPCs", "Enemies (",
+      "Party quest hostiles (", "Friendly NPCs", "Role icons", "Enemies (",
     }
     local LABEL_OFFSET = { Slider = -4, CheckButton = 6, Button = 6 }
 
@@ -5035,7 +5049,8 @@ describe("GFS Nameplates", function()
       local services = labelY(npcs, "Friendly NPCs")
       local plates = labelY(npcs, "Friendly NPC nameplates")
       local icons = labelY(npcs, "Show role icons")
-      assert.is_true(services > plates and plates > icons)
+      assert.is_true(services > plates and plates > labelY(npcs, "Role icons"))
+      assert.is_true(labelY(npcs, "Role icons") > icons)
       -- The nameplates setting shares its row with the gamepad interaction soft target only.
       assert.are.equal(plates, labelY(npcs, "Auto-target NPCs (gamepad)"))
       local onRow = 0
@@ -5051,7 +5066,7 @@ describe("GFS Nameplates", function()
       local overrides, rec = widgetClient()
       load({ overrides = overrides })
       local total = 0
-      for name, count in pairs({ ["Friendly players"] = 5, ["Friendly NPCs"] = 1, ["Attackable units"] = 4 }) do
+      for name, count in pairs({ ["Friendly players"] = 5, ["Friendly NPCs"] = 2, ["Attackable units"] = 4 }) do
         local content = page(rec, name)
         local boxes = {}
         for _, c in ipairs(rec.created) do
@@ -5075,7 +5090,7 @@ describe("GFS Nameplates", function()
         local last, reset = boxes[#boxes], resetButton(rec, name)
         assert.is_true(last.points[1][5] - last.h > reset.points[1][5], name)
       end
-      assert.are.equal(10, total)
+      assert.are.equal(11, total)
       assert.is_table(resetButton(rec, "GFS Nameplates"))
     end)
 
@@ -5091,7 +5106,7 @@ describe("GFS Nameplates", function()
         return decorate(f, kind, parent, template)
       end
       load({ overrides = overrides })
-      assert.are.equal(11, #seen)
+      assert.are.equal(12, #seen)
       assert.are.equal(1, seen[1].edgeSize)
       assert.is_not_nil(rec.created)
     end)
@@ -5220,7 +5235,7 @@ describe("GFS Nameplates", function()
       assert.are.equal(7, env.GFS_NameplatesDB.hostilenamegap)
       -- The friendly NPCs' text size (1..3) and icon size (1..15).
       local npcText = sliderOf(rec, "Friendly NPCs", "Friendly NPCs", "Text size")
-      local iconSize = sliderOf(rec, "Friendly NPCs", "Friendly NPCs", "Icon size")
+      local iconSize = sliderOf(rec, "Friendly NPCs", "Role icons", "Icon size")
       npcText.scripts.OnValueChanged(npcText, 2)
       assert.are.equal(2, env.GFS_NameplatesDB.npcsize)
       npcText.scripts.OnValueChanged(npcText, 3.5)
@@ -5229,10 +5244,6 @@ describe("GFS Nameplates", function()
       assert.are.equal(12, env.GFS_NameplatesDB.npciconsize)
       iconSize.scripts.OnValueChanged(iconSize, 15.5)
       assert.are.equal(12, env.GFS_NameplatesDB.npciconsize)
-      -- Then the friendly NPCs' name height (-40..40).
-      local npcGap = sliderOf(rec, "Friendly NPCs", "Friendly NPCs", "Name height")
-      npcGap.scripts.OnValueChanged(npcGap, 8)
-      assert.are.equal(8, env.GFS_NameplatesDB.npcnamegap)
       -- Then the friends' and guildmates' text sizes (1..3).
       local friendText = sliderOf(rec, "Friendly players", "Friends (", "Text size")
       local guildText = sliderOf(rec, "Friendly players", "Guildmates (", "Text size")
@@ -5241,7 +5252,7 @@ describe("GFS Nameplates", function()
       guildText.scripts.OnValueChanged(guildText, 1.25)
       assert.are.equal(1.25, env.GFS_NameplatesDB.guildsize)
       -- The role icon's opacity (0.1..1), on the NPCs page (it was on the category page, out of sight).
-      local iconAlpha = sliderOf(rec, "Friendly NPCs", "Friendly NPCs", "Icon opacity")
+      local iconAlpha = sliderOf(rec, "Friendly NPCs", "Role icons", "Icon opacity")
       iconAlpha.scripts.OnValueChanged(iconAlpha, 0.6)
       assert.are.equal(0.6, env.GFS_NameplatesDB.npciconalpha)
       iconAlpha.scripts.OnValueChanged(iconAlpha, 0.05)
