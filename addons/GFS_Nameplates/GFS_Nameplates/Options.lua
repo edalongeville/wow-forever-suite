@@ -72,7 +72,7 @@ local function BuildPanel()
 
   -- The options are split into pages, like the Settings sub-categories of other addons: the
   -- GFS Nameplates category itself (the header and the main settings) and its sub-categories Friendly
-  -- players, Quest mobs and NPCs. Each page is a scroll frame (scroll bar on the right, 28 px
+  -- players, Friendly NPCs and Attackable units. Each page is a scroll frame (scroll bar on the right, 28 px
   -- margin, shown only when the page is taller than the panel) whose child frame holds its
   -- widgets; `content` is the page the widgets below are created on (the helpers read it when they
   -- are called), switched before each section. Every page refreshes all the controls when it is
@@ -119,9 +119,8 @@ local function BuildPanel()
   local pages = {
     root = NewPage("GFS Nameplates", 590),
     players = NewPage(L("page_players"), 1090),
-    quests = NewPage(L("page_quests"), 580),
     npcs = NewPage(L("page_npcs"), 340),
-    enemies = NewPage(L("page_enemies"), 220),
+    units = NewPage(L("page_units"), 910),
   }
 
   local function Label(text, x, y, template)
@@ -143,7 +142,7 @@ local function BuildPanel()
     rootTitle = rootTitle .. " " .. version
   end
   -- Page titles: "GFS Nameplates" on the category, "GFS Nameplates - <page>" on each sub-category.
-  for _, key in ipairs({ "root", "players", "quests", "npcs", "enemies" }) do
+  for _, key in ipairs({ "root", "players", "npcs", "units" }) do
     content = pages[key].content
     Label(key == "root" and rootTitle or ("GFS Nameplates - " .. pages[key].title), 16, -16, "GameFontNormalLarge")
   end
@@ -305,8 +304,9 @@ local function BuildPanel()
   --   Friendly players: Group members, Friends (friends list, outside the group), Guildmates (in
   --   your guild, outside the group), Friendlies (friendly players outside the group, the only group
   --   without a chevron), Reset.
-  --   Quest mobs: Quest hostiles (enemies tied to a quest), Party quest hostiles, Reset.
-  --   NPCs: Friendly NPCs, Reset.  Enemies: the enemies' name, Reset.
+  --   Friendly NPCs: the NPCs' group, Reset.
+  --   Attackable units: the enemies' name, Quest hostiles (enemies tied to a quest), Party quest
+  --   hostiles, the focus's target, Reset.
 
   -- Sliders: the value label follows the drag, the setting is applied on release (or at once
   -- when changed without dragging, e.g. the mouse wheel), so a drag does not spam RefreshAll.
@@ -634,35 +634,6 @@ local function BuildPanel()
   sliders[#sliders + 1] = { "othernamegap", Slider(L("name_gap"), -994, "othernamegap") }
   ResetButton(-1046, "players")
 
-  -- Quest mobs. Hostiles (enemies tied to one of your quests): name colour (name and chevron), the
-  -- outline, then the icon size (the kill / loot icons take the chevron's size), text size and name
-  -- height sliders.
-  content = pages.quests.content
-  Group(L("hostiles"), -48, 232)
-  Label(L("name_colour"), 16, -88)
-  local hostileFill = Swatch(-82, "hostilecolor")
-  Preview(-82, true, ColorOf("hostilecolor"), "hostileoutlinesize", "hostilechevsize", true)
-  sliders[#sliders + 1] = {
-    "hostileoutlinesize", Slider(L("outline_size"), -128, "hostileoutlinesize", OUTLINE_GEOMETRY),
-  }
-  sliders[#sliders + 1] = { "hostilechevsize", Slider(L("icon_size"), -168, "hostilechevsize") }
-  sliders[#sliders + 1] = { "hostilesize", Slider(L("text_size"), -208, "hostilesize") }
-  sliders[#sliders + 1] = { "hostilenamegap", Slider(L("name_gap"), -248, "hostilenamegap") }
-
-  -- Party quest hostiles (enemies tied to a party member's quest): the same controls, in their own
-  -- group right below the hostiles'.
-  Group(L("party_hostiles"), -290, 232)
-  Label(L("name_colour"), 16, -330)
-  local partyQuestFill = Swatch(-324, "partyquestcolor")
-  Preview(-324, true, ColorOf("partyquestcolor"), "partyquestoutlinesize", "partyquestchevsize", true)
-  sliders[#sliders + 1] = {
-    "partyquestoutlinesize", Slider(L("outline_size"), -370, "partyquestoutlinesize", OUTLINE_GEOMETRY),
-  }
-  sliders[#sliders + 1] = { "partyquestchevsize", Slider(L("icon_size"), -410, "partyquestchevsize") }
-  sliders[#sliders + 1] = { "partyquestsize", Slider(L("text_size"), -450, "partyquestsize") }
-  sliders[#sliders + 1] = { "partyquestnamegap", Slider(L("name_gap"), -490, "partyquestnamegap") }
-  ResetButton(-538, "quests")
-
   -- NPCs. Friendly NPCs: the game's friendly NPC nameplates setting and the interaction soft target
   -- (gamepad) on the first row, then role icons and name only, then the name's text size and height,
   -- the icon size and its opacity.
@@ -696,23 +667,49 @@ local function BuildPanel()
   sliders[#sliders + 1] = { "npciconalpha", Slider(L("icon_alpha"), NPC_Y - 234, "npciconalpha") }
   ResetButton(-334, "npcs")
 
-  -- Enemies (units you can attack, quest hostiles aside): their name's text size and height.
-  content = pages.enemies.content
+  -- Attackable units. First the enemies (quest hostiles aside): their name's text size and height.
+  content = pages.units.content
   Group(L("enemies"), -48, 120)
   sliders[#sliders + 1] = { "enemysize", Slider(L("text_size"), -88, "enemysize") }
   sliders[#sliders + 1] = { "enemynamegap", Slider(L("name_gap"), -128, "enemynamegap") }
-  -- The marker of the focus's target.
-  Group(L("focus_title"), -184, 188)
-  local focusBox = Checkbox(L("focus"), -212, function(v) SetFlag("focus", v) end)
-  Label(L("name_colour"), 16, -254)
-  local focusFill = Swatch(-248, "focuscolor")
-  Preview(-248, true, ColorOf("focuscolor"), "focusoutlinesize", "focuschevsize")
+  -- Quest mobs. Hostiles (enemies tied to one of your quests): name colour (name and chevron), the
+  -- outline, then the icon size (the kill / loot icons take the chevron's size), text size and name
+  -- height sliders.
+  Group(L("hostiles"), -178, 232)
+  Label(L("name_colour"), 16, -218)
+  local hostileFill = Swatch(-212, "hostilecolor")
+  Preview(-212, true, ColorOf("hostilecolor"), "hostileoutlinesize", "hostilechevsize", true)
   sliders[#sliders + 1] = {
-    "focusoutlinesize", Slider(L("outline_size"), -294, "focusoutlinesize", OUTLINE_GEOMETRY),
+    "hostileoutlinesize", Slider(L("outline_size"), -258, "hostileoutlinesize", OUTLINE_GEOMETRY),
   }
-  sliders[#sliders + 1] = { "focuschevsize", Slider(L("chevron_size"), -334, "focuschevsize") }
-  ResetButton(-386, "enemies")
+  sliders[#sliders + 1] = { "hostilechevsize", Slider(L("icon_size"), -298, "hostilechevsize") }
+  sliders[#sliders + 1] = { "hostilesize", Slider(L("text_size"), -338, "hostilesize") }
+  sliders[#sliders + 1] = { "hostilenamegap", Slider(L("name_gap"), -378, "hostilenamegap") }
 
+  -- Party quest hostiles (enemies tied to a party member's quest): the same controls, in their own
+  -- group right below the hostiles'.
+  Group(L("party_hostiles"), -420, 232)
+  Label(L("name_colour"), 16, -460)
+  local partyQuestFill = Swatch(-454, "partyquestcolor")
+  Preview(-454, true, ColorOf("partyquestcolor"), "partyquestoutlinesize", "partyquestchevsize", true)
+  sliders[#sliders + 1] = {
+    "partyquestoutlinesize", Slider(L("outline_size"), -500, "partyquestoutlinesize", OUTLINE_GEOMETRY),
+  }
+  sliders[#sliders + 1] = { "partyquestchevsize", Slider(L("icon_size"), -540, "partyquestchevsize") }
+  sliders[#sliders + 1] = { "partyquestsize", Slider(L("text_size"), -580, "partyquestsize") }
+  sliders[#sliders + 1] = { "partyquestnamegap", Slider(L("name_gap"), -620, "partyquestnamegap") }
+
+  -- The marker of the focus's target.
+  Group(L("focus_title"), -662, 188)
+  local focusBox = Checkbox(L("focus"), -690, function(v) SetFlag("focus", v) end)
+  Label(L("name_colour"), 16, -732)
+  local focusFill = Swatch(-726, "focuscolor")
+  Preview(-726, true, ColorOf("focuscolor"), "focusoutlinesize", "focuschevsize")
+  sliders[#sliders + 1] = {
+    "focusoutlinesize", Slider(L("outline_size"), -772, "focusoutlinesize", OUTLINE_GEOMETRY),
+  }
+  sliders[#sliders + 1] = { "focuschevsize", Slider(L("chevron_size"), -812, "focuschevsize") }
+  ResetButton(-864, "units")
 
   -- Reads the saved settings into the controls.
   RefreshPanel = function()
@@ -767,7 +764,7 @@ local function BuildPanel()
   local cat = Settings.RegisterCanvasLayoutCategory(pages.root.panel, "GFS Nameplates")
   Settings.RegisterAddOnCategory(cat)
   category = cat
-  for _, key in ipairs({ "players", "quests", "npcs", "enemies" }) do
+  for _, key in ipairs({ "players", "npcs", "units" }) do
     local page = pages[key]
     local sub = Settings.RegisterCanvasLayoutSubcategory
     if type(sub) ~= "function" or not pcall(sub, cat, page.panel, page.title) then

@@ -455,14 +455,14 @@ describe("GFS Nameplates", function()
     assert.are.equal("#FF4FD8", hex(db.color))
     assert.are.equal("outline", db.font)
     assert.are.equal(3, db.chevsize)
-    assert.are.equal(1.75, db.textsize)
+    assert.are.equal(1.1, db.textsize)
     assert.are.equal(1, db.barsize)
     assert.are.equal(1.1, db.buffsize)
     assert.are.equal(5, db.namegap)
     assert.is_true(db.compact)
     assert.is_true(db.classcolor)
     assert.is_true(db.showlevel)
-    assert.are.equal(1.5, db.othersize)
+    assert.are.equal(1.1, db.othersize)
     assert.are.equal(1, db.otherbarsize)
     assert.are.equal(5, db.othernamegap)
     assert.are.equal("#3FA7FF", hex(db.friendcolor))
@@ -470,13 +470,13 @@ describe("GFS Nameplates", function()
     assert.is_true(db.bnetfriends)
     assert.are.equal("#40FF40", hex(db.guildcolor))
     assert.is_true(db.guildchevron)
-    -- The hostiles start like the friendlies: chevron at the friends' chevron size, text size 1.5,
-    -- name height 5; the colour is yellow. Friends and guildmates: text size 1.75.
+    -- The hostiles start like the friendlies: chevron at the friends' chevron size, text size 1,
+    -- name height 5; the colour is yellow. Friends and guildmates: text size 1.1.
     assert.are.equal("#FFFF00", hex(db.hostilecolor))
     assert.are.equal(3, db.hostilechevsize)
-    assert.are.equal(1.5, db.hostilesize)
-    assert.are.equal(1.75, db.friendsize)
-    assert.are.equal(1.75, db.guildsize)
+    assert.are.equal(1, db.hostilesize)
+    assert.are.equal(1.1, db.friendsize)
+    assert.are.equal(1.1, db.guildsize)
     assert.are.equal(5, db.hostilenamegap)
   end)
 
@@ -1434,7 +1434,7 @@ describe("GFS Nameplates", function()
       assert.are.equal(1, holder.scale)
 
       env.slash("othersize")
-      assert.is_true(printedContains(env, "othersize 1 (1 to 3, default 1.5)"))
+      assert.is_true(printedContains(env, "othersize 1 (1 to 3, default 1.1)"))
       env.slash("othersize 1.75")
       assert.are.equal(1.75, env.GFS_NameplatesDB.othersize)
       assert.are.equal(1.75, holder.scale)
@@ -4786,7 +4786,7 @@ describe("GFS Nameplates", function()
       assert.are.equal("GFS Nameplates", rec.name)
       assert.is_table(rec.category)
       -- Its pages are sub-categories, in this order.
-      assert.are.same({ "Friendly players", "Quest mobs", "NPCs", "Enemies" }, rec.subs)
+      assert.are.same({ "Friendly players", "Friendly NPCs", "Attackable units" }, rec.subs)
       env.slash("options")
       assert.are.same({ 42 }, rec.opened)
       env.slash("")
@@ -4851,7 +4851,7 @@ describe("GFS Nameplates", function()
         n = n + 1
         assert.is_false(panel.shown, name)
       end
-      assert.are.equal(5, n)
+      assert.are.equal(4, n)
     end)
 
     it("mirrors the game's health percentage, cast target and threat colour settings", function()
@@ -4998,7 +4998,7 @@ describe("GFS Nameplates", function()
       local overrides, rec = widgetClient()
       load({ overrides = overrides })
       local contents = {}
-      for _, name in ipairs({ "GFS Nameplates", "Friendly players", "Quest mobs", "NPCs", "Enemies" }) do
+      for _, name in ipairs({ "GFS Nameplates", "Friendly players", "Friendly NPCs", "Attackable units" }) do
         local content = page(rec, name)
         assert.is_table(content, name)
         assert.are_not.equal(rec.pages[name], content)
@@ -5015,14 +5015,14 @@ describe("GFS Nameplates", function()
       assert.are.equal(page(rec, "GFS Nameplates"), checkboxOf(rec, "GFS Nameplates", nil, "Enabled").parent)
       assert.are.equal(page(rec, "GFS Nameplates"), resetButton(rec, "GFS Nameplates").parent)
       assert.is_number(labelY(page(rec, "GFS Nameplates"), "Name font"))
-      assert.are.equal("GFS Nameplates - Quest mobs", page(rec, "Quest mobs").labels[1].text)
+      assert.are.equal("GFS Nameplates - Attackable units", page(rec, "Attackable units").labels[1].text)
     end)
 
     it("anchors each chevron preview on its own page, even once the panel is built", function()
       local overrides, rec = widgetClient()
       load({ overrides = overrides })
       rec.frame.scripts.OnShow(rec.frame)
-      for name, count in pairs({ ["Friendly players"] = 3, ["Quest mobs"] = 2 }) do
+      for name, count in pairs({ ["Friendly players"] = 6, ["Attackable units"] = 1 }) do
         local content = page(rec, name)
         local vs = 0
         for _, t in ipairs(content.textures) do
@@ -5031,11 +5031,11 @@ describe("GFS Nameplates", function()
             assert.are.equal(content, t.points[1][2], name)
           end
         end
-        -- A double chevron per section on the players' page; none on the quest mobs page, whose
-        -- two sections preview their kill and loot icons.
-        assert.are.equal(name == "Quest mobs" and 0 or 2 * count, vs, name)
+        -- A double chevron per section on the players' page; on the attackable units page only the
+        -- focus marker's single one (the quest sections preview their kill and loot icons).
+        assert.are.equal(count, vs, name)
       end
-      local content = page(rec, "Quest mobs")
+      local content = page(rec, "Attackable units")
       local icons = {}
       for _, t in ipairs(content.textures) do
         if t.vertex and t.vertex[1] ~= 0 and (t.texture == "Interface\\AddOns\\GFS_Nameplates\\quest_kill.tga"
@@ -5055,7 +5055,7 @@ describe("GFS Nameplates", function()
       local overrides, rec = widgetClient({ noSubcategories = true })
       local env = load({ overrides = overrides })
       assert.are.equal("GFS Nameplates", rec.name)
-      for _, name in ipairs({ "Friendly players", "Quest mobs", "NPCs", "Enemies" }) do
+      for _, name in ipairs({ "Friendly players", "Friendly NPCs", "Attackable units" }) do
         assert.is_table(rec.pages["GFS Nameplates - " .. name], name)
       end
       assert.is_false(printedContains(env, "error in"))
@@ -5086,9 +5086,13 @@ describe("GFS Nameplates", function()
       local guild, friendlies = labelY(players, "Guildmates"), labelY(players, "Friendlies")
       assert.is_number(members)
       assert.is_true(members > friends and friends > guild and guild > friendlies)
-      assert.is_number(labelY(page(rec, "Quest mobs"), "Quest hostiles"))
+      -- Attackable units: enemies, quest hostiles, party quest hostiles, the focus's target.
+      local units = page(rec, "Attackable units")
+      local enemies, hostiles = labelY(units, "Enemies ("), labelY(units, "Quest hostiles")
+      local party, focus = labelY(units, "Party quest hostiles"), labelY(units, "Focus target")
+      assert.is_true(enemies > hostiles and hostiles > party and party > focus)
       -- NPCs: the nameplates setting first, alone on its row.
-      local npcs = page(rec, "NPCs")
+      local npcs = page(rec, "Friendly NPCs")
       local services = labelY(npcs, "Friendly NPCs")
       local plates = labelY(npcs, "Friendly NPC nameplates")
       local icons = labelY(npcs, "Show role icons")
@@ -5108,7 +5112,7 @@ describe("GFS Nameplates", function()
       local overrides, rec = widgetClient()
       load({ overrides = overrides })
       local total = 0
-      for name, count in pairs({ ["Friendly players"] = 4, ["Quest mobs"] = 2, NPCs = 1, Enemies = 2 }) do
+      for name, count in pairs({ ["Friendly players"] = 4, ["Friendly NPCs"] = 1, ["Attackable units"] = 4 }) do
         local content = page(rec, name)
         local boxes = {}
         for _, c in ipairs(rec.created) do
@@ -5278,9 +5282,9 @@ describe("GFS Nameplates", function()
       gap.scripts.OnMouseUp(gap)
       assert.are.equal(12, env.GFS_NameplatesDB.namegap)
       -- Then the hostiles' chevron size (1..5), text size (1..3) and name gap (-40..40).
-      local hostileChev = sliderOf(rec, "Quest mobs", "Quest hostiles (", "Icon size")
-      local hostileText = sliderOf(rec, "Quest mobs", "Quest hostiles (", "Text size")
-      local hostileGap = sliderOf(rec, "Quest mobs", "Quest hostiles (", "Name height")
+      local hostileChev = sliderOf(rec, "Attackable units", "Quest hostiles (", "Icon size")
+      local hostileText = sliderOf(rec, "Attackable units", "Quest hostiles (", "Text size")
+      local hostileGap = sliderOf(rec, "Attackable units", "Quest hostiles (", "Name height")
       hostileChev.scripts.OnValueChanged(hostileChev, 4.5)
       assert.are.equal(4.5, env.GFS_NameplatesDB.hostilechevsize)
       hostileChev.scripts.OnValueChanged(hostileChev, 5.5)
@@ -5294,8 +5298,8 @@ describe("GFS Nameplates", function()
       hostileGap.scripts.OnValueChanged(hostileGap, 41)
       assert.are.equal(7, env.GFS_NameplatesDB.hostilenamegap)
       -- The friendly NPCs' text size (1..3) and icon size (1..15).
-      local npcText = sliderOf(rec, "NPCs", "Friendly NPCs", "Text size")
-      local iconSize = sliderOf(rec, "NPCs", "Friendly NPCs", "Icon size")
+      local npcText = sliderOf(rec, "Friendly NPCs", "Friendly NPCs", "Text size")
+      local iconSize = sliderOf(rec, "Friendly NPCs", "Friendly NPCs", "Icon size")
       npcText.scripts.OnValueChanged(npcText, 2)
       assert.are.equal(2, env.GFS_NameplatesDB.npcsize)
       npcText.scripts.OnValueChanged(npcText, 3.5)
@@ -5305,7 +5309,7 @@ describe("GFS Nameplates", function()
       iconSize.scripts.OnValueChanged(iconSize, 15.5)
       assert.are.equal(12, env.GFS_NameplatesDB.npciconsize)
       -- Then the friendly NPCs' name height (-40..40).
-      local npcGap = sliderOf(rec, "NPCs", "Friendly NPCs", "Name height")
+      local npcGap = sliderOf(rec, "Friendly NPCs", "Friendly NPCs", "Name height")
       npcGap.scripts.OnValueChanged(npcGap, 8)
       assert.are.equal(8, env.GFS_NameplatesDB.npcnamegap)
       -- Then the friends' and guildmates' text sizes (1..3).
@@ -5316,20 +5320,20 @@ describe("GFS Nameplates", function()
       guildText.scripts.OnValueChanged(guildText, 1.25)
       assert.are.equal(1.25, env.GFS_NameplatesDB.guildsize)
       -- The role icon's opacity (0.1..1), on the NPCs page (it was on the category page, out of sight).
-      local iconAlpha = sliderOf(rec, "NPCs", "Friendly NPCs", "Icon opacity")
+      local iconAlpha = sliderOf(rec, "Friendly NPCs", "Friendly NPCs", "Icon opacity")
       iconAlpha.scripts.OnValueChanged(iconAlpha, 0.6)
       assert.are.equal(0.6, env.GFS_NameplatesDB.npciconalpha)
       iconAlpha.scripts.OnValueChanged(iconAlpha, 0.05)
       assert.are.equal(0.6, env.GFS_NameplatesDB.npciconalpha)
-      -- Then, on the Enemies page, their text size (1..3) and name height (-40..40).
-      local enemyText = sliderOf(rec, "Enemies", "Enemies (", "Text size")
-      local enemyGap = sliderOf(rec, "Enemies", "Enemies (", "Name height")
-      assert.are.equal(page(rec, "Enemies"), enemyText.parent)
+      -- Then, on the attackable units page, their text size (1..3) and name height (-40..40).
+      local enemyText = sliderOf(rec, "Attackable units", "Enemies (", "Text size")
+      local enemyGap = sliderOf(rec, "Attackable units", "Enemies (", "Name height")
+      assert.are.equal(page(rec, "Attackable units"), enemyText.parent)
       enemyText.scripts.OnValueChanged(enemyText, 1.5)
       assert.are.equal(1.5, env.GFS_NameplatesDB.enemysize)
       enemyGap.scripts.OnValueChanged(enemyGap, -6)
       assert.are.equal(-6, env.GFS_NameplatesDB.enemynamegap)
-      assert.are.equal(4, countOn(rec, "Slider", "Enemies"))
+      assert.are.equal(12, countOn(rec, "Slider", "Attackable units"))
       assert.are.equal(2.25, env.GFS_NameplatesDB.textsize)
 
       -- The panel shows the saved gaps when it opens.
@@ -5389,14 +5393,14 @@ describe("GFS Nameplates", function()
       assert.are.equal("chat", db.font)
       assert.is_false(db.enabled)
       assert.is_true(db.compact)
-      button = resetButton(rec, "Quest mobs")
+      button = resetButton(rec, "Attackable units")
       button.scripts.OnClick(button)
       button = resetButton(rec, "GFS Nameplates")
       button.scripts.OnClick(button)
       assert.are.equal("#FF4FD8", hex(db.color))
       assert.are.equal(3, db.chevsize)
-      assert.are.equal(1.75, db.textsize)
-      assert.are.equal(1.5, db.othersize)
+      assert.are.equal(1.1, db.textsize)
+      assert.are.equal(1.1, db.othersize)
       assert.are.equal(1, db.barsize)
       assert.are.equal(1.1, db.buffsize)
       assert.are.equal(1, db.otherbarsize)
@@ -5404,7 +5408,7 @@ describe("GFS Nameplates", function()
       assert.are.equal(5, db.othernamegap)
       assert.are.equal("#FFFF00", hex(db.hostilecolor))
       assert.are.equal(3, db.hostilechevsize)
-      assert.are.equal(1.5, db.hostilesize)
+      assert.are.equal(1, db.hostilesize)
       assert.are.equal(5, db.hostilenamegap)
       assert.are.equal("outline", db.font)
       assert.is_true(db.classcolor)
@@ -5415,7 +5419,7 @@ describe("GFS Nameplates", function()
     it("has a Hostiles section with a colour swatch and shows the saved values when it opens", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
-      local swatch = buttonOf(rec, "Quest mobs", "Quest hostiles (", "Name colour")
+      local swatch = buttonOf(rec, "Attackable units", "Quest hostiles (", "Name colour")
       swatch.scripts.OnClick(swatch)
       assert.are.equal("#FFFF00", hex({ rec.picker.r, rec.picker.g, rec.picker.b }))
       rec.rgb = { 0, 1, 0 }
@@ -5431,9 +5435,9 @@ describe("GFS Nameplates", function()
       env.slash("hostilesize 2")
       env.slash("hostilenamegap 9")
       rec.frame.scripts.OnShow(rec.frame)
-      assert.are.equal(4, sliderOf(rec, "Quest mobs", "Quest hostiles (", "Icon size").value)
-      assert.are.equal(2, sliderOf(rec, "Quest mobs", "Quest hostiles (", "Text size").value)
-      assert.are.equal(9, sliderOf(rec, "Quest mobs", "Quest hostiles (", "Name height").value)
+      assert.are.equal(4, sliderOf(rec, "Attackable units", "Quest hostiles (", "Icon size").value)
+      assert.are.equal(2, sliderOf(rec, "Attackable units", "Quest hostiles (", "Text size").value)
+      assert.are.equal(9, sliderOf(rec, "Attackable units", "Quest hostiles (", "Name height").value)
     end)
 
     it("has a Friends section with a colour swatch and two checkboxes", function()
@@ -5542,7 +5546,7 @@ describe("GFS Nameplates", function()
       -- Members, friends and guildmates: two "V"s of eight copies each. The quest mobs' previews
       -- show the kill and loot icons instead (below).
       assert.are.equal(3 * 16 + 8, #owned) -- and the focus marker's single "V"
-      local content = page(rec, "Quest mobs")
+      local content = page(rec, "Attackable units")
       local hostile, kill = {}, nil
       for _, t in ipairs(content.textures) do
         if t.texture == "Interface\\AddOns\\GFS_Nameplates\\quest_kill.tga" then
@@ -5559,14 +5563,14 @@ describe("GFS Nameplates", function()
       -- Thickness 2 at size 1 (these specs): 0.1875 * 2 * 1 points to the right for the first copy.
       assert.are.equal(kill, hostile[1].points[1][2])
       assert.is_true(math.abs(hostile[1].points[1][4] - 0.375) < 1e-9)
-      local slider = sliderOf(rec, "Quest mobs", "Quest hostiles (", "Outline")
+      local slider = sliderOf(rec, "Attackable units", "Quest hostiles (", "Outline")
       slider.scripts.OnMouseDown(slider)
       slider.scripts.OnValueChanged(slider, 3)
       assert.is_true(math.abs(hostile[1].points[1][4] - 0.5625) < 1e-9)
       assert.are.equal(2, env.GFS_NameplatesDB.hostileoutlinesize) -- not saved before the release
       -- The icon size slider resizes the preview too (each icon 4.5 x 9 * size, in a 72 square).
       assert.are.equal(4.5, kill.w)
-      local size = sliderOf(rec, "Quest mobs", "Quest hostiles (", "Icon size")
+      local size = sliderOf(rec, "Attackable units", "Quest hostiles (", "Icon size")
       size.scripts.OnValueChanged(size, 5)
       assert.are.equal(22.5, kill.w)
       assert.are.equal(45, kill.h)
@@ -6028,7 +6032,7 @@ describe("GFS Nameplates every plate's name", function()
     assert.are.equal("Kobold Vermin", label.text)
     assert.are.equal(NAMEPLATE_FONT, label.fontObject)
     assert.are.equal(1, holder.scale) -- 65 wide: fits at Blizzard's size
-    assert.are.same({ "BOTTOM", plate.UnitFrame.name, "BOTTOM", 0, 0 }, label.points[1])
+    assert.are.same({ "BOTTOM", plate.UnitFrame.name, "BOTTOM", 0, 4 }, label.points[1])
     -- The rest of the plate is Blizzard's: nothing faded or scaled.
     assert.is_nil(plate.UnitFrame.HealthBarsContainer.alpha)
     assert.is_nil(plate.UnitFrame.HealthBarsContainer.scale)
@@ -6218,10 +6222,14 @@ describe("GFS Nameplates nameplate pooling model", function()
       end
     end
 
-    it("is off by default", function()
+    it("is on by default, and can be turned off", function()
       local env, focused = loadFocus()
       focused.unit = "nameplate1"
-      assert.is_nil(orange(env, enemyPlate(env)))
+      local plate = enemyPlate(env)
+      assert.is_true(orange(env, plate).shown)
+      env.slash("focus off")
+      env.runTimers()
+      assert.is_false(orange(env, plate).shown)
     end)
 
     it("marks the plate of the focus's target and follows it", function()
