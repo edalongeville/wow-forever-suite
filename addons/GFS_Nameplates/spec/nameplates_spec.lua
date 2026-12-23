@@ -4428,13 +4428,22 @@ describe("GFS Nameplates", function()
       assert.is_true(printedContains(env, "stacking friendly units only"))
       env.slash("stacking on")
       assert.are.same({ true, true }, npc.stacking)
+      -- one kind at a time, the other left as it is
+      env.slash("stacking friendly off")
+      assert.are.same({ true, false }, npc.stacking)
+      env.slash("stacking enemy off")
+      assert.are.same({ false, false }, npc.stacking)
+      env.slash("stacking friendly on")
+      assert.are.same({ false, true }, npc.stacking)
+      env.slash("stacking enemy on")
+      assert.are.same({ true, true }, npc.stacking)
       npc.combat = true
       env.slash("stacking off")
       assert.are.same({ true, true }, npc.stacking)
       assert.is_true(printedContains(env, "not allow it in combat"))
       npc.combat = false
       env.slash("stacking maybe")
-      assert.is_true(printedContains(env, "use /gfsnameplates stacking on or /gfsnameplates stacking off"))
+      assert.is_true(printedContains(env, "use /gfsnameplates stacking [enemy|friendly] on|off"))
       assert.are.same({ true, true }, npc.stacking)
       npc.refuse = true
       env.slash("stacking off")
@@ -4743,8 +4752,10 @@ describe("GFS Nameplates", function()
       assert.is_true(y(diamonds[1]) > y(intro))
       assert.is_true(y(intro) > y(diamonds[2]))
       assert.is_true(y(diamonds[2]) > y(enabled))
-      assert.is_true(y(enabled) > y(labelOf("Stack nameplates (no overlap)")))
-      assert.is_true(y(labelOf("Stack nameplates (no overlap)")) > y(hint))
+      local stack = labelOf("Stack enemy nameplates")
+      assert.is_true(y(enabled) > y(stack))
+      assert.are.equal(y(stack), y(labelOf("Stack friendly nameplates")))
+      assert.is_true(y(stack) > y(hint))
       assert.is_true(y(resetButton(rec, "GFS Nameplates")) > y(hint))
       -- no page called Main any more
       assert.is_nil(rec.pages["Main"])
@@ -5486,7 +5497,7 @@ describe("GFS Nameplates", function()
       assert.is_true(hostile[1].shown)
     end)
 
-    it("has a nameplate stacking checkbox that stacks enemy and friendly plates", function()
+    it("has one nameplate stacking checkbox for enemies and one for friendly units", function()
       local bits = { true, false }
       local overrides, rec = widgetClient()
       overrides.C_CVar = {
@@ -5502,15 +5513,17 @@ describe("GFS Nameplates", function()
       }
       local env = load({ overrides = overrides })
       rec.frame.scripts.OnShow(rec.frame)
-      local box = checkboxOf(rec, "GFS Nameplates", nil, "Stack nameplates")
-      assert.is_false(box.checked == true) -- enemies only: not checked
-      box.checked = true
-      box.scripts.OnClick(box)
+      local enemy = checkboxOf(rec, "GFS Nameplates", nil, "Stack enemy nameplates")
+      local friendly = checkboxOf(rec, "GFS Nameplates", nil, "Stack friendly nameplates")
+      assert.is_true(enemy.checked == true)
+      assert.is_false(friendly.checked == true)
+      friendly.checked = true
+      friendly.scripts.OnClick(friendly)
       assert.are.same({ true, true }, bits)
+      enemy.checked = false
+      enemy.scripts.OnClick(enemy)
+      assert.are.same({ false, true }, bits)
       assert.is_nil(env.GFS_NameplatesDB.stacking) -- a game setting, not saved by the addon
-      box.checked = false
-      box.scripts.OnClick(box)
-      assert.are.same({ false, false }, bits)
     end)
 
     it("has a Show level checkbox in the Friendlies section, reset by Reset to defaults", function()

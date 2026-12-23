@@ -261,7 +261,7 @@ end
 
 -- Stacking is the game's nameplate stacking setting (CVar nameplateStackingTypes, a bitfield: one bit
 -- for enemy units, one for friendly units, the game's "stack nameplates" drop-down; it replaced
--- nameplateMotion). The addon sets both at once. Like the friendly NPC plates, a game setting the
+-- nameplateMotion). The addon sets each kind on its own. Like the friendly NPC plates, a game setting the
 -- addon only changes when asked (/gfsnameplates stacking, the category page), not saved in
 -- GFS_NameplatesDB. One table, not top-level locals: the main chunk is close to Lua 5.1's limit of
 -- 200 locals.
@@ -284,13 +284,16 @@ function Stacking.Read()
   return Try(read, Stacking.cvar, enemy) == true, Try(read, Stacking.cvar, friendly) == true
 end
 
--- Stacking.Get returns true (both stack), false (one or none does) or nil (no such setting).
-function Stacking.Get()
+-- Stacking.Get returns whether one kind ("enemy" or "friendly") stacks, or nil (no such setting).
+function Stacking.Get(kind)
   local enemies, friends = Stacking.Read()
   if enemies == nil then
     return nil
   end
-  return enemies and friends
+  if kind == "enemy" then
+    return enemies
+  end
+  return friends
 end
 
 -- Stacking.State names the setting for the chat: "on", "off", "enemies only", "friendly units only"
@@ -309,10 +312,10 @@ function Stacking.State()
   return "off"
 end
 
--- Stacking.Set turns stacking on or off (true/false or "on"/"off") for both enemy and friendly
--- units. It returns true, or false and why (as SetNpcPlates: "invalid", "combat", "missing" or
--- "failed").
-function Stacking.Set(value)
+-- Stacking.Set turns stacking on or off (true/false or "on"/"off") for one kind ("enemy" or
+-- "friendly"), leaving the other as it is, or for both when no kind is given. It returns true, or
+-- false and why (as SetNpcPlates: "invalid", "combat", "missing" or "failed").
+function Stacking.Set(value, kind)
   if type(value) == "string" then
     value = Core.ParseOnOff(value)
   end
@@ -329,11 +332,15 @@ function Stacking.Set(value)
   if type(set) ~= "function" then
     return false, "failed"
   end
-  for _, bit in ipairs({ Stacking.Bits() }) do
-    pcall(set, Stacking.cvar, bit, value)
+  local enemy, friendly = Stacking.Bits()
+  if kind ~= "friendly" then
+    pcall(set, Stacking.cvar, enemy, value)
+  end
+  if kind ~= "enemy" then
+    pcall(set, Stacking.cvar, friendly, value)
   end
   local enemies, friends = Stacking.Read()
-  if enemies ~= value or friends ~= value then
+  if (kind ~= "friendly" and enemies ~= value) or (kind ~= "enemy" and friends ~= value) then
     return false, "failed"
   end
   return true
@@ -342,7 +349,7 @@ end
 -- Stacking.Refused gives the message of a Set refusal.
 function Stacking.Refused(why)
   if why == "invalid" then
-    return "use /gfsnameplates stacking on or /gfsnameplates stacking off"
+    return "use /gfsnameplates stacking [enemy|friendly] on|off"
   elseif why == "missing" then
     return "this client has no nameplate stacking setting (" .. Stacking.cvar .. ")"
   end

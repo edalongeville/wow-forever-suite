@@ -541,16 +541,19 @@ local function BuildPanel()
     end)
   end
 
-  -- The game's nameplate stacking, under Enabled.
-  local stackingBox = Checkbox(L("stacking"), settingsY - 40, function(v)
-    local ok, why = Stacking.Set(v)
-    if not ok then
-      Print("nameplate stacking not changed: " .. Stacking.Refused(why))
-      if RefreshPanel then
-        RefreshPanel()
+  -- The game's nameplate stacking, under Enabled: enemies and friendly units side by side.
+  local stackingBoxes = {}
+  for i, kind in ipairs({ "enemy", "friendly" }) do
+    stackingBoxes[kind] = Checkbox(L("stacking_" .. kind), settingsY - 40, function(v)
+      local ok, why = Stacking.Set(v, kind)
+      if not ok then
+        Print("nameplate stacking not changed: " .. Stacking.Refused(why))
+        if RefreshPanel then
+          RefreshPanel()
+        end
       end
-    end
-  end)
+    end, i == 1 and 16 or 320)
+  end
   -- The game's other nameplate settings, under the stacking.
   local gameBoxes = {}
   for i, setting in ipairs(GameBits.list) do
@@ -720,7 +723,9 @@ local function BuildPanel()
       serviceCompactBox:SetChecked(Flag("npccompact"))
       npcPlatesBox:SetChecked(NpcPlates() == true)
       softInteractBox:SetChecked(SoftInteract.Get() == true)
-      stackingBox:SetChecked(Stacking.Get() == true)
+      for kind, box in pairs(stackingBoxes) do
+        box:SetChecked(Stacking.Get(kind) == true)
+      end
       for key, box in pairs(gameBoxes) do
         box:SetChecked(GameBits.Get(key) == true)
       end
