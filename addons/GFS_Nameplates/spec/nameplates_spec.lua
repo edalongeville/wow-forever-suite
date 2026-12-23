@@ -924,6 +924,30 @@ describe("GFS Nameplates", function()
       assert.are.equal(0, late.alpha)
     end)
 
+    it("lightens another player's plate in a capital only, hurt or not", function()
+      local map = 1453
+      local env = load({ overrides = { C_Map = { GetBestMapForUnit = function() return map end } } })
+      local plate = newTreePlate("nameplate2")
+      local uf = plate.UnitFrame
+      env.world.health.nameplate2 = { 40, 100 }
+      friend(env, plate)
+      assert.are.equal(0.5, uf.alpha)
+      assert.are.same({ 0, 0, 0 }, alphas(plate)) -- no health bar, even hurt
+      env.fire("UNIT_HEALTH", "nameplate2")
+      assert.are.same({ 0, 0, 0 }, alphas(plate))
+
+      map = 1429 -- out of the city: the hurt player's bar is back, at full opacity
+      env.fire("ZONE_CHANGED_NEW_AREA")
+      assert.are.equal(1, uf.alpha)
+      assert.are.equal(1, uf.HealthBarsContainer.alpha)
+
+      map = 1453
+      env.fire("ZONE_CHANGED_NEW_AREA")
+      env.world.party.nameplate2 = true -- a group member is never lightened
+      env.fire("GROUP_ROSTER_UPDATE")
+      assert.are.equal(1, uf.alpha)
+    end)
+
     it("shows the game's level beside the bar of a hurt friend, and only then", function()
       local env = load()
       local plate = newTreePlate("nameplate2")
@@ -5509,6 +5533,17 @@ describe("GFS Nameplates", function()
       assert.is_false(hostile[1].shown)
       slider.scripts.OnValueChanged(slider, 4)
       assert.is_true(hostile[1].shown)
+    end)
+
+    it("has a lighter capital plates checkbox, on by default", function()
+      local overrides, rec = widgetClient()
+      local env = load({ overrides = overrides })
+      rec.frame.scripts.OnShow(rec.frame)
+      local box = checkboxOf(rec, "GFS Nameplates", nil, "Lighter player plates")
+      assert.is_true(box.checked == true)
+      box.checked = false
+      box.scripts.OnClick(box)
+      assert.is_false(env.GFS_NameplatesDB.capitallight)
     end)
 
     it("has one nameplate stacking checkbox for enemies and one for friendly units", function()

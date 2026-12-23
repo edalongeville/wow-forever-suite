@@ -2372,3 +2372,38 @@ describe("Core.BuffLift", function()
     assert.are.equal(0, Core.BuffLift(25, "x", 1, 2))
   end)
 end)
+
+describe("Core capital plates", function()
+  local other = { member = false, player = true, self = false, friend = true, listed = false, guild = false }
+  local on = { enabled = true, capitallight = true }
+
+  local function with(key, value)
+    local t = {}
+    for k, v in pairs(other) do
+      t[k] = v
+    end
+    t[key] = value
+    return t
+  end
+
+  it("knows the six capitals from the player's map", function()
+    for map = 1453, 1458 do
+      assert.is_true(Core.InCapital({ GetBestMapForUnit = function() return map end }))
+    end
+    assert.is_false(Core.InCapital({ GetBestMapForUnit = function() return 1429 end }))
+    assert.is_false(Core.InCapital({ GetBestMapForUnit = function() end }))
+    assert.is_false(Core.InCapital({ GetBestMapForUnit = function() error("no") end }))
+    assert.is_false(Core.InCapital({}))
+  end)
+
+  it("lightens only other friendly players", function()
+    assert.is_true(Core.CapitalLight(other, on))
+    assert.is_false(Core.CapitalLight(other, { enabled = true, capitallight = false }))
+    assert.is_false(Core.CapitalLight(other, { enabled = false, capitallight = true }))
+    assert.is_false(Core.CapitalLight(with("member", true), on))
+    assert.is_false(Core.CapitalLight(with("listed", true), on))
+    assert.is_false(Core.CapitalLight(with("guild", true), on))
+    assert.is_false(Core.CapitalLight(with("friend", false), on))
+    assert.is_false(Core.CapitalLight(with("player", false), on))
+  end)
+end)

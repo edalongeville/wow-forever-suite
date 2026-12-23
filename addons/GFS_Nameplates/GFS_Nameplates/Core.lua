@@ -290,6 +290,7 @@ Core.Locales = {
     icon_alpha = "Icon opacity",
     npc_plates = "Friendly NPC nameplates",
     soft_interact = "Auto-target NPCs (gamepad)",
+    capitallight = "Lighter player plates in capital cities",
     overlap = "Overlap",
     stacking_enemy = "Prevent enemy nameplates from overlapping",
     stacking_friendly = "Prevent friendly nameplates from overlapping",
@@ -335,6 +336,7 @@ Core.Locales = {
     icon_alpha = "Opacité des icônes",
     npc_plates = "Plaques des PNJ amicaux",
     soft_interact = "Ciblage auto. des PNJ (manette)",
+    capitallight = "Alléger les joueurs en capitale",
     overlap = "Chevauchement",
     stacking_enemy = "Éviter le chevauchement des plaques ennemies",
     stacking_friendly = "Éviter le chevauchement des plaques alliées",
@@ -381,6 +383,7 @@ Core.Locales = {
     icon_alpha = "Symboldeckkraft",
     npc_plates = "Plaketten freundlicher NSCs",
     soft_interact = "NSCs automatisch anvisieren (Gamepad)",
+    capitallight = "Spielerplaketten in Hauptstädten dezenter",
     overlap = "Überlappung",
     stacking_enemy = "Überlappung gegnerischer Plaketten verhindern",
     stacking_friendly = "Überlappung freundlicher Plaketten verhindern",
@@ -427,6 +430,7 @@ Core.Locales = {
     icon_alpha = "Opacidad del icono",
     npc_plates = "Placas de PNJ amistosos",
     soft_interact = "Fijar PNJ automáticamente (mando)",
+    capitallight = "Placas de jugadores ligeras en capitales",
     overlap = "Solapamiento",
     stacking_enemy = "Evitar que se solapen las placas enemigas",
     stacking_friendly = "Evitar que se solapen las placas aliadas",
@@ -473,6 +477,7 @@ Core.Locales = {
     icon_alpha = "Opacità icona",
     npc_plates = "Targhette dei PNG amichevoli",
     soft_interact = "Bersaglio automatico PNG (controller)",
+    capitallight = "Targhette dei giocatori leggere nelle capitali",
     overlap = "Sovrapposizione",
     stacking_enemy = "Evita sovrapposizioni tra targhette nemiche",
     stacking_friendly = "Evita sovrapposizioni tra targhette alleate",
@@ -519,6 +524,7 @@ Core.Locales = {
     icon_alpha = "Opacidade do ícone",
     npc_plates = "Placas de PNJs amistosos",
     soft_interact = "Mirar PNJs automaticamente (controle)",
+    capitallight = "Placas de jogadores leves nas capitais",
     overlap = "Sobreposição",
     stacking_enemy = "Evitar sobreposição de placas inimigas",
     stacking_friendly = "Evitar sobreposição de placas aliadas",
@@ -565,6 +571,7 @@ Core.Locales = {
     icon_alpha = "Непрозрачность значка",
     npc_plates = "Индикаторы дружественных НИП",
     soft_interact = "Автовыбор НИП (геймпад)",
+    capitallight = "Облегчить полосы игроков в столицах",
     overlap = "Наложение",
     stacking_enemy = "Не накладывать полосы врагов",
     stacking_friendly = "Не накладывать полосы союзников",
@@ -610,6 +617,7 @@ Core.Locales = {
     icon_alpha = "아이콘 불투명도",
     npc_plates = "우호적 NPC 이름표",
     soft_interact = "NPC 자동 대상 지정 (게임패드)",
+    capitallight = "대도시에서 플레이어 이름표 간소화",
     overlap = "겹침",
     stacking_enemy = "적 이름표 겹침 방지",
     stacking_friendly = "아군 이름표 겹침 방지",
@@ -653,6 +661,7 @@ Core.Locales = {
     icon_alpha = "图标不透明度",
     npc_plates = "友方NPC姓名板",
     soft_interact = "自动选中NPC（手柄）",
+    capitallight = "主城中简化玩家名牌",
     overlap = "重叠",
     stacking_enemy = "防止敌方名牌重叠",
     stacking_friendly = "防止友方名牌重叠",
@@ -696,6 +705,7 @@ Core.Locales = {
     icon_alpha = "圖示不透明度",
     npc_plates = "友方NPC名條",
     soft_interact = "自動選取NPC（手把）",
+    capitallight = "主城中簡化玩家名條",
     overlap = "重疊",
     stacking_enemy = "防止敵方名條重疊",
     stacking_friendly = "防止友方名條重疊",
@@ -813,6 +823,8 @@ Core.SETTINGS = {
   colorSetting("focuscolor", "enemies", Core.DEFAULT_FOCUS_COLOR),
   factorSetting("focuschevsize", "enemies", 3, nil, 5),
   factorSetting("focusoutlinesize", "enemies", 2, 0, 5),
+  -- Lighter plates for the other friendly players in the capital cities.
+  flagSetting("capitallight", "main"),
 }
 
 -- BY_KEY: key -> its SETTINGS entry. PAGE_KEYS: page -> its setting keys. GAP_KINDS: the gap
@@ -2138,6 +2150,33 @@ function Core.OtherSizes(info, settings)
     return false
   end
   return friendly(info)
+end
+
+-- The capital cities' uiMapID: Stormwind, Orgrimmar, Ironforge, Thunder Bluff, Darnassus and
+-- Undercity (Forever keeps the Classic IDs, as in GFS_Map's data).
+Core.CAPITAL_MAPS = { [1453] = true, [1454] = true, [1455] = true, [1456] = true, [1457] = true, [1458] = true }
+-- A lightened plate: its opacity and its name's size.
+Core.CAPITAL_ALPHA = 0.5
+Core.CAPITAL_NAME_SIZE = 1
+
+-- InCapital is true when the player's map (api.GetBestMapForUnit) is a capital city's. A missing
+-- function, an error or a secret value counts as "no".
+function Core.InCapital(api)
+  if type(api) ~= "table" then
+    return false
+  end
+  local map = call(api, "GetBestMapForUnit", "player")
+  return map ~= nil and Core.CAPITAL_MAPS[map] == true
+end
+
+-- CapitalLight is true when the plate described by info (see UnitInfo) is lightened in a capital:
+-- the addon and capitallight are on, and the unit is a friendly player who is not a group member,
+-- a friend or a guildmate (see Relation). The caller checks InCapital.
+function Core.CapitalLight(info, settings)
+  if not Core.OtherSizes(info, settings) or settings.capitallight ~= true then
+    return false
+  end
+  return Core.Relation(info, settings) == nil
 end
 
 -- UnitLevel returns api.UnitLevel(unit) when it is a readable integer number other than 0, else
