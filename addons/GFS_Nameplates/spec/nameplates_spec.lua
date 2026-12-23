@@ -4634,7 +4634,7 @@ describe("GFS Nameplates", function()
     -- 6 px above it.
     local GROUP_TITLES = {
       "Group members", "Friends (", "Guildmates (", "Friendlies (", "Quest hostiles (",
-      "Party quest hostiles (", "Friendly NPCs", "Role icons", "Enemies (",
+      "Party quest hostiles (", "Role icons", "Enemies (",
     }
     local LABEL_OFFSET = { Slider = -4, CheckButton = 6, Button = 6 }
 
@@ -5046,10 +5046,9 @@ describe("GFS Nameplates", function()
       assert.is_true(enemies > hostiles and hostiles > party and party > focus)
       -- NPCs: the nameplates setting first, alone on its row.
       local npcs = page(rec, "Friendly NPCs")
-      local services = labelY(npcs, "Friendly NPCs")
       local plates = labelY(npcs, "Friendly NPC nameplates")
       local icons = labelY(npcs, "Show role icons")
-      assert.is_true(services > plates and plates > labelY(npcs, "Role icons"))
+      assert.is_true(plates > labelY(npcs, "Role icons"))
       assert.is_true(labelY(npcs, "Role icons") > icons)
       -- The nameplates setting shares its row with the gamepad interaction soft target only.
       assert.are.equal(plates, labelY(npcs, "Auto-target NPCs (gamepad)"))
@@ -5066,7 +5065,7 @@ describe("GFS Nameplates", function()
       local overrides, rec = widgetClient()
       load({ overrides = overrides })
       local total = 0
-      for name, count in pairs({ ["Friendly players"] = 5, ["Friendly NPCs"] = 2, ["Attackable units"] = 4 }) do
+      for name, count in pairs({ ["Friendly players"] = 5, ["Friendly NPCs"] = 1, ["Attackable units"] = 4 }) do
         local content = page(rec, name)
         local boxes = {}
         for _, c in ipairs(rec.created) do
@@ -5090,7 +5089,7 @@ describe("GFS Nameplates", function()
         local last, reset = boxes[#boxes], resetButton(rec, name)
         assert.is_true(last.points[1][5] - last.h > reset.points[1][5], name)
       end
-      assert.are.equal(11, total)
+      assert.are.equal(10, total)
       assert.is_table(resetButton(rec, "GFS Nameplates"))
     end)
 
@@ -5106,7 +5105,7 @@ describe("GFS Nameplates", function()
         return decorate(f, kind, parent, template)
       end
       load({ overrides = overrides })
-      assert.are.equal(12, #seen)
+      assert.are.equal(11, #seen)
       assert.are.equal(1, seen[1].edgeSize)
       assert.is_not_nil(rec.created)
     end)
@@ -5234,7 +5233,7 @@ describe("GFS Nameplates", function()
       hostileGap.scripts.OnValueChanged(hostileGap, 41)
       assert.are.equal(7, env.GFS_NameplatesDB.hostilenamegap)
       -- The friendly NPCs' text size (1..3) and icon size (1..15).
-      local npcText = sliderOf(rec, "Friendly NPCs", "Friendly NPCs", "Text size")
+      local npcText = sliderOf(rec, "Friendly NPCs", nil, "Text size")
       local iconSize = sliderOf(rec, "Friendly NPCs", "Role icons", "Icon size")
       npcText.scripts.OnValueChanged(npcText, 2)
       assert.are.equal(2, env.GFS_NameplatesDB.npcsize)

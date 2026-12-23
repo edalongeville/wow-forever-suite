@@ -119,7 +119,7 @@ local function BuildPanel()
   local pages = {
     root = NewPage("GFS Nameplates", 450),
     players = NewPage(L("page_players"), 994),
-    npcs = NewPage(L("page_npcs"), 420),
+    npcs = NewPage(L("page_npcs"), 396),
     units = NewPage(L("page_units"), 910),
   }
 
@@ -641,12 +641,11 @@ local function BuildPanel()
   }
   ResetButton(-946, "players")
 
-  -- NPCs. Friendly NPCs: the game's friendly NPC nameplates setting and the interaction soft target
-  -- (gamepad) on the first row, then name only and the name's text size. Role icons: on or off,
-  -- their size and opacity.
+  -- NPCs. First, with no frame (the page's title says enough): the game's friendly NPC nameplates
+  -- setting and the interaction soft target (gamepad) on the first row, then name only and the name's
+  -- text size. Role icons: on or off, their size and opacity.
   content = pages.npcs.content
-  local NPC_Y = -48
-  Group(L("services"), NPC_Y, 144)
+  local NPC_Y = -24
 
   local npcPlatesBox = Checkbox(L("npc_plates"), NPC_Y - 32, function(v)
     local ok, why = SetNpcPlates(v)
@@ -669,11 +668,11 @@ local function BuildPanel()
   local serviceCompactBox = Checkbox(L("compact"), NPC_Y - 72, function(v) SetFlag("npccompact", v) end)
   sliders[#sliders + 1] = { "npcsize", Slider(L("text_size"), NPC_Y - 114, "npcsize") }
 
-  Group(L("role_icons"), -202, 154)
-  local servicesBox = Checkbox(L("show_icons"), -234, function(v) SetFlag("npcicons", v) end)
-  sliders[#sliders + 1] = { "npciconsize", Slider(L("icon_size"), -276, "npciconsize") }
-  sliders[#sliders + 1] = { "npciconalpha", Slider(L("icon_alpha"), -316, "npciconalpha") }
-  ResetButton(-372, "npcs")
+  Group(L("role_icons"), -178, 154)
+  local servicesBox = Checkbox(L("show_icons"), -210, function(v) SetFlag("npcicons", v) end)
+  sliders[#sliders + 1] = { "npciconsize", Slider(L("icon_size"), -252, "npciconsize") }
+  sliders[#sliders + 1] = { "npciconalpha", Slider(L("icon_alpha"), -292, "npciconalpha") }
+  ResetButton(-348, "npcs")
 
   -- Attackable units. First the enemies (quest hostiles aside): their name's text size and height.
   content = pages.units.content
