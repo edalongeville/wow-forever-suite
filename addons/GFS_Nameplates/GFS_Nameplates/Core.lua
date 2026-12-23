@@ -306,7 +306,6 @@ Core.Locales = {
     intro =
       "Makes your group, friends, guildmates and quest mobs easy to spot on the nameplates, "
       .. "with whole names in one font and service icons above friendly NPCs.",
-    choose_section = "Choose a section on the left.",
   },
   frFR = {
     enabled = "Activé",
@@ -353,7 +352,6 @@ Core.Locales = {
       "Repère facilement votre groupe, vos amis, votre guilde et les monstres de quête sur "
       .. "les plaques de nom, avec des noms entiers dans une seule police et des icônes de "
       .. "service au-dessus des PNJ amicaux.",
-    choose_section = "Choisissez une section à gauche.",
   },
   deDE = {
     enabled = "Aktiviert",
@@ -400,7 +398,6 @@ Core.Locales = {
       "Hebt deine Gruppe, Freunde, Gildenmitglieder und Quest-Gegner auf den "
       .. "Namensplaketten hervor, mit vollständigen Namen in einer Schriftart und "
       .. "Dienstsymbolen über freundlichen NSCs.",
-    choose_section = "Wähle links einen Bereich.",
   },
   esES = {
     enabled = "Activado",
@@ -447,7 +444,6 @@ Core.Locales = {
       "Distingue fácilmente a tu grupo, tus amigos, tu hermandad y los enemigos de misión "
       .. "en las placas de nombre, con nombres completos en una sola fuente e iconos de "
       .. "servicio sobre los PNJ amistosos.",
-    choose_section = "Elige una sección a la izquierda.",
   },
   itIT = {
     enabled = "Attivo",
@@ -494,7 +490,6 @@ Core.Locales = {
       "Rende facili da individuare il tuo gruppo, i tuoi amici, la tua gilda e i nemici "
       .. "delle missioni sulle barre dei nomi, con nomi interi in un unico carattere e icone "
       .. "di servizio sopra i PNG amichevoli.",
-    choose_section = "Scegli una sezione a sinistra.",
   },
   ptBR = {
     enabled = "Ativado",
@@ -541,7 +536,6 @@ Core.Locales = {
       "Facilita encontrar seu grupo, seus amigos, sua guilda e os inimigos de missão nas "
       .. "placas de nome, com nomes inteiros em uma única fonte e ícones de serviço sobre os "
       .. "PNJs amistosos.",
-    choose_section = "Escolha uma seção à esquerda.",
   },
   ruRU = {
     enabled = "Включено",
@@ -587,7 +581,6 @@ Core.Locales = {
     intro =
       "Выделяет вашу группу, друзей, согильдийцев и цели заданий на именных табличках: "
       .. "полные имена одним шрифтом и значки услуг над дружественными НИП.",
-    choose_section = "Выберите раздел слева.",
   },
   koKR = {
     enabled = "사용",
@@ -631,7 +624,6 @@ Core.Locales = {
     focus = "내 주시 대상의 대상 표시",
     enemies = "적 (공격할 수 있는 적대 및 중립 대상)",
     intro = "이름표에서 파티원, 친구, 길드원, 퀘스트 몹을 쉽게 알아볼 수 있게 합니다. 이름은 한 가지 글꼴로 전부 표시하고, 우호적 NPC 위에 서비스 아이콘을 표시합니다.",
-    choose_section = "왼쪽에서 항목을 선택하세요.",
   },
   zhCN = {
     enabled = "启用",
@@ -675,7 +667,6 @@ Core.Locales = {
     focus = "标记我的焦点的目标",
     enemies = "敌人（可攻击的敌对和中立单位）",
     intro = "在姓名板上轻松分辨队伍成员、好友、公会成员和任务怪物，姓名完整显示并统一字体，友方NPC头顶显示服务图标。",
-    choose_section = "请在左侧选择一个分类。",
   },
   zhTW = {
     enabled = "啟用",
@@ -719,7 +710,6 @@ Core.Locales = {
     focus = "標記我的專注目標的目標",
     enemies = "敵人（可攻擊的敵對和中立單位）",
     intro = "在姓名板上輕鬆分辨隊伍成員、好友、公會成員和任務怪物，姓名完整顯示並統一字型，友方NPC頭頂顯示服務圖示。",
-    choose_section = "請在左側選擇一個分類。",
   },
 }
 -- Locales of the client that share another one's texts: enGB is English, esMX (Latin American
