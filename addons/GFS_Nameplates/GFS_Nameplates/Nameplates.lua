@@ -2142,7 +2142,51 @@ local function RestoreFadedNames()
 end
 
 -- RefreshAll refreshes every visible plate, and resets the plates no longer visible.
+-- With capitalhidden, players without a plate (a crowd) still had the game's floating name: the
+-- game setting for friendly players' names is turned off in capitals and given back outside. The
+-- previous value is saved (floatingnames) so that it survives a reload, and given back on logout.
+local FloatingNames = { cvar = "UnitNameFriendlyPlayerName" }
+
+-- FloatingNames.Sync turns the names off (want true) or gives the saved value back. A change the
+-- client refuses (combat) is tried again on the next refresh. A value the player changed while the
+-- names were off is left as it is.
+function FloatingNames.Sync(want)
+  if type(db) ~= "table" or (not want and db.floatingnames == nil) or (want and db.floatingnames ~= nil)
+    or Try(InCombatLockdown) == true then
+    return
+  end
+  local get, set = Field(C_CVar, "GetCVar"), Field(C_CVar, "SetCVar")
+  local value = Try(get, FloatingNames.cvar)
+  if value == nil then
+    return
+  end
+  if want then
+    if value ~= "0" then
+      Try(set, FloatingNames.cvar, "0")
+      if Try(get, FloatingNames.cvar) == "0" then
+        db.floatingnames = value
+      end
+    end
+    return
+  end
+  if value == "0" then
+    Try(set, FloatingNames.cvar, db.floatingnames)
+    if Try(get, FloatingNames.cvar) == "0" then
+      return
+    end
+  end
+  db.floatingnames = nil
+end
+
+-- FloatingNames.Wanted is true in a capital with the addon and capitalhidden on.
+function FloatingNames.Wanted()
+  return Enabled() and Flag("capitalhidden") and Core.InCapital(unitAPI)
+end
+
 local function RefreshAll()
+  SafeCall("floating names", function()
+    FloatingNames.Sync(FloatingNames.Wanted())
+  end)
   local seen = {}
   if type(C_NamePlate) == "table" then
     local plates = Try(C_NamePlate.GetNamePlates)
@@ -2303,6 +2347,11 @@ function handlers.ZONE_CHANGED_NEW_AREA()
 end
 handlers.ZONE_CHANGED = handlers.ZONE_CHANGED_NEW_AREA
 handlers.ZONE_CHANGED_INDOORS = handlers.ZONE_CHANGED_NEW_AREA
+
+-- The setting is the player's: never left off once logged out.
+function handlers.PLAYER_LOGOUT()
+  FloatingNames.Sync(false)
+end
 
 function handlers.GROUP_ROSTER_UPDATE()
   RefreshAll()

@@ -953,6 +953,44 @@ describe("GFS Nameplates", function()
       assert.are.equal(1, uf.alpha)
     end)
 
+    it("turns the game's floating player names off in capitals while plates are hidden", function()
+      local map, combat = 1453, false
+      local cvars = { UnitNameFriendlyPlayerName = "1" }
+      local env = load({ overrides = {
+        InCombatLockdown = function() return combat end,
+        C_Map = { GetBestMapForUnit = function() return map end },
+        C_CVar = {
+          GetCVar = function(name) return cvars[name] end,
+          SetCVar = function(name, v) cvars[name] = v end,
+        },
+      } })
+      local function names() return cvars.UnitNameFriendlyPlayerName end
+      env.fire("PLAYER_ENTERING_WORLD")
+      assert.are.equal("1", names()) -- discreet plates: untouched
+      env.slash("capitalhidden on")
+      assert.are.equal("0", names())
+      env.fire("ZONE_CHANGED")
+      map = 1429
+      env.fire("ZONE_CHANGED_NEW_AREA")
+      assert.are.equal("1", names())
+      assert.is_nil(env.GFS_NameplatesDB.floatingnames)
+
+      map, combat = 1453, true
+      env.fire("ZONE_CHANGED_NEW_AREA")
+      assert.are.equal("1", names())
+      combat = false
+      env.fire("PLAYER_REGEN_ENABLED")
+      assert.are.equal("0", names())
+      env.fire("PLAYER_LOGOUT")
+      assert.are.equal("1", names())
+
+      -- off already by the player's choice: never turned on by the addon
+      cvars.UnitNameFriendlyPlayerName = "0"
+      env.fire("PLAYER_ENTERING_WORLD")
+      env.slash("capitalhidden off")
+      assert.are.equal("0", names())
+    end)
+
     it("shows the game's level beside the bar of a hurt friend, and only then", function()
       local env = load()
       local plate = newTreePlate("nameplate2")
