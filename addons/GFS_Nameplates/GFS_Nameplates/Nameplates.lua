@@ -1185,7 +1185,7 @@ end
 local function MemberStyle()
   local r, g, b = Color("color")
   return {
-    kind = "member", r = r, g = g, b = b, chevron = true, size = Factor("textsize"), scales = true,
+    kind = "member", r = r, g = g, b = b, chevron = Flag("memberchevron"), size = Factor("textsize"), scales = true,
     gap = Gap("namegap"), outlinesize = Factor("memberoutlinesize"), chevsize = "chevsize",
   }
 end

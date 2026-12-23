@@ -284,7 +284,7 @@ local function SlashStatus()
   -- "{}" stands for the setting's range, read from Core (MinFactor and MaxFactor, MIN_GAP and MAX_GAP
   -- for the name heights), so the help never drifts from what the commands accept.
   local help = ("/gfsnameplates on | off | color #RRGGBB | chevsize {} | textsize {} | barsize {} | buffsize {}"
-    .. " | namegap {} | friendcolor #RRGGBB | friendchevron on|off | bnetfriends on|off"
+    .. " | namegap {} | memberchevron on|off | friendcolor #RRGGBB | friendchevron on|off | bnetfriends on|off"
     .. " | guildcolor #RRGGBB | guildchevron on|off"
     .. " | friendsize {} | guildsize {} | hostilecolor #RRGGBB"
     .. " | hostilechevsize {}"
