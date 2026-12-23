@@ -584,7 +584,7 @@ local function BuildPanel()
     capitalBoxes[key] = Checkbox(L(key), settingsY - 246 - 40 * i, function(v) SetFlag(key, v) end)
   end
   sliders[#sliders + 1] = {
-    "capitalalpha", Slider(L("opacity"), settingsY - 292, "capitalalpha", { 350, 420, 540, 110 }),
+    "capitalalpha", Slider(L("opacity"), settingsY - 292, "capitalalpha", { 350, 420, 110, 540 }),
   }
   ResetButton(settingsY - 396, "main")
 

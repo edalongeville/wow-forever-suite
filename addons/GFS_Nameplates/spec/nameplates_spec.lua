@@ -5600,6 +5600,18 @@ describe("GFS Nameplates", function()
       assert.is_false(env.GFS_NameplatesDB.capitalhidden)
       env.slash("capitalalpha 0.3")
       assert.are.equal(0.3, env.GFS_NameplatesDB.capitalalpha)
+      -- A short slider beside the label, its value right of it, inside the group's frame (x 592).
+      local slider = sliderOf(rec, "GFS Nameplates", nil, "Opacity")
+      assert.are.equal(110, slider.w)
+      assert.are.equal(420, slider.points[1][4])
+      local value
+      rec.frame.scripts.OnShow(rec.frame)
+      for _, l in ipairs(page(rec, "GFS Nameplates").labels) do
+        if l.text == "30 %" then
+          value = l
+        end
+      end
+      assert.are.equal(540, value.points[1][4])
       -- neither is a valid choice
       env.slash("capitallight off")
       assert.is_false(env.GFS_NameplatesDB.capitallight)
