@@ -117,7 +117,7 @@ local function BuildPanel()
     return { panel = panel, content = child, title = title }
   end
   local pages = {
-    root = NewPage("GFS Nameplates", 470),
+    root = NewPage("GFS Nameplates", 560),
     players = NewPage(L("page_players"), 1090),
     quests = NewPage(L("page_quests"), 580),
     npcs = NewPage(L("page_npcs"), 340),
@@ -556,14 +556,12 @@ local function BuildPanel()
     end)
   end
 
-  local capitalBox = Checkbox(L("capitallight"), settingsY - 130, function(v) SetFlag("capitallight", v) end)
-
   -- Overlap, after the other settings: the game's nameplate stacking setting, friendly units then
   -- enemies, one per line.
-  Group(L("overlap"), settingsY - 174, 100)
+  Group(L("overlap"), settingsY - 144, 100)
   local stackingBoxes = {}
   for i, kind in ipairs({ "friendly", "enemy" }) do
-    stackingBoxes[kind] = Checkbox(L("stacking_" .. kind), settingsY - 174 - 30 * i, function(v)
+    stackingBoxes[kind] = Checkbox(L("stacking_" .. kind), settingsY - 144 - 30 * i, function(v)
       local ok, why = Stacking.Set(v, kind)
       if not ok then
         Print("nameplate stacking not changed: " .. Stacking.Refused(why))
@@ -573,7 +571,14 @@ local function BuildPanel()
       end
     end)
   end
-  ResetButton(settingsY - 290, "main")
+
+  -- Major cities: what becomes of the other players' plates there, one choice or none.
+  Group(L("capital_group"), settingsY - 256, 100)
+  local capitalBoxes = {}
+  for i, key in ipairs({ "capitallight", "capitalhidden" }) do
+    capitalBoxes[key] = Checkbox(L(key), settingsY - 256 - 30 * i, function(v) SetFlag(key, v) end)
+  end
+  ResetButton(settingsY - 372, "main")
 
   -- Friendly players: the groups' frames first, each right above its own controls.
   content = pages.players.content
@@ -707,7 +712,9 @@ local function BuildPanel()
     local ok, err = pcall(function()
       ShowFont()
       enabledBox:SetChecked(Enabled())
-      capitalBox:SetChecked(Flag("capitallight"))
+      for key, box in pairs(capitalBoxes) do
+        box:SetChecked(Flag(key))
+      end
       compactBox:SetChecked(type(db) == "table" and db.compact == true)
       fill:SetColorTexture(Color("color"))
       friendFill:SetColorTexture(Color("friendcolor"))

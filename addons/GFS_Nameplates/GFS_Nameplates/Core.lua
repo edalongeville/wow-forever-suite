@@ -290,7 +290,9 @@ Core.Locales = {
     icon_alpha = "Icon opacity",
     npc_plates = "Friendly NPC nameplates",
     soft_interact = "Auto-target NPCs (gamepad)",
-    capitallight = "Lighter player plates in capital cities",
+    capital_group = "Major cities (capitals)",
+    capitallight = "Discreet nameplates in major cities",
+    capitalhidden = "Hidden nameplates in major cities",
     overlap = "Overlap",
     stacking_enemy = "Prevent enemy nameplates from overlapping",
     stacking_friendly = "Prevent friendly nameplates from overlapping",
@@ -336,7 +338,9 @@ Core.Locales = {
     icon_alpha = "Opacité des icônes",
     npc_plates = "Plaques des PNJ amicaux",
     soft_interact = "Ciblage auto. des PNJ (manette)",
-    capitallight = "Alléger les joueurs en capitale",
+    capital_group = "Grandes Villes (Capitales)",
+    capitallight = "Nameplates discrètes dans les grandes villes",
+    capitalhidden = "Nameplates masquées dans les grandes villes",
     overlap = "Chevauchement",
     stacking_enemy = "Éviter le chevauchement des plaques ennemies",
     stacking_friendly = "Éviter le chevauchement des plaques alliées",
@@ -383,7 +387,9 @@ Core.Locales = {
     icon_alpha = "Symboldeckkraft",
     npc_plates = "Plaketten freundlicher NSCs",
     soft_interact = "NSCs automatisch anvisieren (Gamepad)",
-    capitallight = "Spielerplaketten in Hauptstädten dezenter",
+    capital_group = "Großstädte (Hauptstädte)",
+    capitallight = "Dezente Plaketten in Großstädten",
+    capitalhidden = "Plaketten in Großstädten ausblenden",
     overlap = "Überlappung",
     stacking_enemy = "Überlappung gegnerischer Plaketten verhindern",
     stacking_friendly = "Überlappung freundlicher Plaketten verhindern",
@@ -430,7 +436,9 @@ Core.Locales = {
     icon_alpha = "Opacidad del icono",
     npc_plates = "Placas de PNJ amistosos",
     soft_interact = "Fijar PNJ automáticamente (mando)",
-    capitallight = "Placas de jugadores ligeras en capitales",
+    capital_group = "Grandes ciudades (capitales)",
+    capitallight = "Placas discretas en las grandes ciudades",
+    capitalhidden = "Placas ocultas en las grandes ciudades",
     overlap = "Solapamiento",
     stacking_enemy = "Evitar que se solapen las placas enemigas",
     stacking_friendly = "Evitar que se solapen las placas aliadas",
@@ -477,7 +485,9 @@ Core.Locales = {
     icon_alpha = "Opacità icona",
     npc_plates = "Targhette dei PNG amichevoli",
     soft_interact = "Bersaglio automatico PNG (controller)",
-    capitallight = "Targhette dei giocatori leggere nelle capitali",
+    capital_group = "Grandi città (capitali)",
+    capitallight = "Targhette discrete nelle grandi città",
+    capitalhidden = "Targhette nascoste nelle grandi città",
     overlap = "Sovrapposizione",
     stacking_enemy = "Evita sovrapposizioni tra targhette nemiche",
     stacking_friendly = "Evita sovrapposizioni tra targhette alleate",
@@ -524,7 +534,9 @@ Core.Locales = {
     icon_alpha = "Opacidade do ícone",
     npc_plates = "Placas de PNJs amistosos",
     soft_interact = "Mirar PNJs automaticamente (controle)",
-    capitallight = "Placas de jogadores leves nas capitais",
+    capital_group = "Grandes cidades (capitais)",
+    capitallight = "Placas discretas nas grandes cidades",
+    capitalhidden = "Placas ocultas nas grandes cidades",
     overlap = "Sobreposição",
     stacking_enemy = "Evitar sobreposição de placas inimigas",
     stacking_friendly = "Evitar sobreposição de placas aliadas",
@@ -571,7 +583,9 @@ Core.Locales = {
     icon_alpha = "Непрозрачность значка",
     npc_plates = "Индикаторы дружественных НИП",
     soft_interact = "Автовыбор НИП (геймпад)",
-    capitallight = "Облегчить полосы игроков в столицах",
+    capital_group = "Крупные города (столицы)",
+    capitallight = "Неброские полосы в крупных городах",
+    capitalhidden = "Скрытые полосы в крупных городах",
     overlap = "Наложение",
     stacking_enemy = "Не накладывать полосы врагов",
     stacking_friendly = "Не накладывать полосы союзников",
@@ -617,7 +631,9 @@ Core.Locales = {
     icon_alpha = "아이콘 불투명도",
     npc_plates = "우호적 NPC 이름표",
     soft_interact = "NPC 자동 대상 지정 (게임패드)",
-    capitallight = "대도시에서 플레이어 이름표 간소화",
+    capital_group = "대도시 (수도)",
+    capitallight = "대도시에서 이름표 흐리게",
+    capitalhidden = "대도시에서 이름표 숨기기",
     overlap = "겹침",
     stacking_enemy = "적 이름표 겹침 방지",
     stacking_friendly = "아군 이름표 겹침 방지",
@@ -661,7 +677,9 @@ Core.Locales = {
     icon_alpha = "图标不透明度",
     npc_plates = "友方NPC姓名板",
     soft_interact = "自动选中NPC（手柄）",
-    capitallight = "主城中简化玩家名牌",
+    capital_group = "主城",
+    capitallight = "主城中淡化名牌",
+    capitalhidden = "主城中隐藏名牌",
     overlap = "重叠",
     stacking_enemy = "防止敌方名牌重叠",
     stacking_friendly = "防止友方名牌重叠",
@@ -705,7 +723,9 @@ Core.Locales = {
     icon_alpha = "圖示不透明度",
     npc_plates = "友方NPC名條",
     soft_interact = "自動選取NPC（手把）",
-    capitallight = "主城中簡化玩家名條",
+    capital_group = "主城",
+    capitallight = "主城中淡化名條",
+    capitalhidden = "主城中隱藏名條",
     overlap = "重疊",
     stacking_enemy = "防止敵方名條重疊",
     stacking_friendly = "防止友方名條重疊",
@@ -825,6 +845,8 @@ Core.SETTINGS = {
   factorSetting("focusoutlinesize", "enemies", 2, 0, 5),
   -- Lighter plates for the other friendly players in the capital cities.
   flagSetting("capitallight", "main"),
+  -- Or those plates hidden altogether: never on together with capitallight (EXCLUSIVE_FLAGS).
+  flagSetting("capitalhidden", "main", false),
 }
 
 -- BY_KEY: key -> its SETTINGS entry. PAGE_KEYS: page -> its setting keys. GAP_KINDS: the gap
@@ -2157,6 +2179,8 @@ end
 Core.CAPITAL_MAPS = { [1453] = true, [1454] = true, [1455] = true, [1456] = true, [1457] = true, [1458] = true }
 -- A lightened plate: its opacity and its name's size.
 Core.CAPITAL_ALPHA = 0.3
+-- Turning one of these flags on turns the other off.
+Core.EXCLUSIVE_FLAGS = { capitallight = "capitalhidden", capitalhidden = "capitallight" }
 Core.CAPITAL_NAME_SIZE = 1
 
 -- InCapital is true when the player's map (api.GetBestMapForUnit) is a capital city's. A missing
@@ -2169,14 +2193,21 @@ function Core.InCapital(api)
   return map ~= nil and Core.CAPITAL_MAPS[map] == true
 end
 
--- CapitalLight is true when the plate described by info (see UnitInfo) is lightened in a capital:
--- the addon and capitallight are on, and the unit is a friendly player who is not a group member,
--- a friend or a guildmate (see Relation). The caller checks InCapital.
-function Core.CapitalLight(info, settings)
-  if not Core.OtherSizes(info, settings) or settings.capitallight ~= true then
-    return false
+-- CapitalAlpha returns the opacity of the plate described by info (see UnitInfo) in a capital: 0
+-- with capitalhidden, else CAPITAL_ALPHA with capitallight, or nil when the plate is left alone:
+-- both off, the addon off, or a unit that is not a friendly player outside the group, the friends
+-- list and the guild (see Relation). The caller checks InCapital.
+function Core.CapitalAlpha(info, settings)
+  if not Core.OtherSizes(info, settings) or Core.Relation(info, settings) ~= nil then
+    return nil
   end
-  return Core.Relation(info, settings) == nil
+  if settings.capitalhidden == true then
+    return 0
+  end
+  if settings.capitallight == true then
+    return Core.CAPITAL_ALPHA
+  end
+  return nil
 end
 
 -- UnitLevel returns api.UnitLevel(unit) when it is a readable integer number other than 0, else

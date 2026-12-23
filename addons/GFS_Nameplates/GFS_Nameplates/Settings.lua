@@ -55,6 +55,10 @@ local function SetFlag(kind, value)
     return false
   end
   db[kind] = value
+  local other = Core.EXCLUSIVE_FLAGS[kind]
+  if value and other then
+    db[other] = false
+  end
   Changed()
   return true
 end

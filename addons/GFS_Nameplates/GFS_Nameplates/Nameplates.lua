@@ -1808,8 +1808,8 @@ end
 -- any compact plate, FollowBar then drops the suffix while the health bar is shown. bar is the
 -- health bar's size (default otherbarsize, the friendlies'; service NPCs keep Blizzard's).
 -- subtitle is the second line of an unmarked plate's name (a player's "<guild>"), or nil. light
--- (Core.CapitalLight) never shows the health bar, draws the name at CAPITAL_NAME_SIZE and fades
--- the whole UnitFrame to CAPITAL_ALPHA.
+-- (the opacity of Core.CapitalAlpha, or nil) never shows the health bar, draws the name at
+-- CAPITAL_NAME_SIZE and gives the whole UnitFrame that opacity (0: hidden).
 local function Compact(plate, uf, unit, level, bar, subtitle, light)
   local curve, alpha, hurt = false, nil, false
   if not light then
@@ -1853,7 +1853,7 @@ local function Compact(plate, uf, unit, level, bar, subtitle, light)
   end
   rec.hurt, rec.curve, rec.unit = hurt, curve, unit
   if light then
-    Method(uf, "SetAlpha", Core.CAPITAL_ALPHA)
+    Method(uf, "SetAlpha", light)
   elseif rec.light then
     Method(uf, "SetAlpha", 1)
   end
@@ -2009,16 +2009,17 @@ local function Apply(uf, unit, restore)
   local level = Level(unit, info)
   -- Players get their guild on a second line, whatever their look.
   local guild = GuildLine(unit, info)
-  if Core.CapitalLight(info, ModeSettings()) and Core.InCapital(unitAPI) then
-    -- Another player in a capital: the name (and level) alone, smaller and faded, no guild.
+  local light = Core.CapitalAlpha(info, ModeSettings())
+  if light and Core.InCapital(unitAPI) then
+    -- Another player in a capital: the name (and level) alone, smaller, no guild, faded or hidden.
     if class then
       local style = ClassStyle(info.classColor, true, level)
       style.size = Core.CAPITAL_NAME_SIZE
       Mark(uf, uf, style)
-      Compact(uf, uf, unit, nil, nil, nil, true)
+      Compact(uf, uf, unit, nil, nil, nil, light)
     else
       Unmark(uf, restore)
-      Compact(uf, uf, unit, level, nil, nil, true)
+      Compact(uf, uf, unit, level, nil, nil, light)
     end
   elseif mode == "member" then
     Uncompact(uf)

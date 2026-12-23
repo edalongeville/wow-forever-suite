@@ -263,7 +263,8 @@ local function SlashStatus()
   Print(string.format("nameplate stacking %s (the game's setting)", Stacking.State()))
   local best = P.unitAPI.GetBestMapForUnit
   local okMap, map = pcall(best, "player")
-  Print(string.format("capitallight %s, map %s, in a capital: %s", Flag("capitallight") and "on" or "off",
+  Print(string.format("capitallight %s, capitalhidden %s, map %s, in a capital: %s",
+    Flag("capitallight") and "on" or "off", Flag("capitalhidden") and "on" or "off",
     okMap and tostring(map) or "unknown", Core.InCapital(P.unitAPI) and "yes" or "no"))
   local states = {}
   for _, setting in ipairs(GameBits.list) do
@@ -292,7 +293,8 @@ local function SlashStatus()
     .. " | memberoutlinesize|friendoutlinesize|guildoutlinesize|hostileoutlinesize|partyquestoutlinesize {}"
     .. " | othersize {} | otherbarsize {} | othernamegap {} | level on|off | compact on|off | classcolor on|off"
     .. " | font default|outline|chat|large|game13"
-    .. " | npcplates on|off | softinteract on|off | stacking [enemy|friendly] on|off | capitallight on|off | healthpercent on|off"
+    .. " | npcplates on|off | softinteract on|off | stacking [enemy|friendly] on|off | capitallight on|off |"
+    .. " capitalhidden on|off | healthpercent on|off"
     .. " | casttarget on|off | threatcolor on|off | npcicons on|off | npccompact on|off | npcsize {}"
     .. " | npcnamegap {} | npciconsize {} | npciconalpha {} | enemysize {} | enemynamegap {}"
     .. " | focus on|off | focuscolor #RRGGBB | focuschevsize {} | focusoutlinesize {}"

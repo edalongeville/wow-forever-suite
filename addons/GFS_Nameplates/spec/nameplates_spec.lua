@@ -943,6 +943,11 @@ describe("GFS Nameplates", function()
 
       map = 1453
       env.fire("ZONE_CHANGED_NEW_AREA")
+      env.slash("capitalhidden on")
+      assert.are.equal(0, uf.alpha)
+      env.slash("capitalhidden off") -- neither choice: the plate is left alone
+      assert.are.equal(1, uf.alpha)
+      env.slash("capitallight on")
       env.world.party.nameplate2 = true -- a group member is never lightened
       env.fire("GROUP_ROSTER_UPDATE")
       assert.are.equal(1, uf.alpha)
@@ -5105,7 +5110,7 @@ describe("GFS Nameplates", function()
         return decorate(f, kind, parent, template)
       end
       load({ overrides = overrides })
-      assert.are.equal(10, #seen)
+      assert.are.equal(11, #seen)
       assert.are.equal(1, seen[1].edgeSize)
       assert.is_not_nil(rec.created)
     end)
@@ -5535,15 +5540,26 @@ describe("GFS Nameplates", function()
       assert.is_true(hostile[1].shown)
     end)
 
-    it("has a lighter capital plates checkbox, on by default", function()
+    it("has two exclusive capital checkboxes, discreet on by default", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
       rec.frame.scripts.OnShow(rec.frame)
-      local box = checkboxOf(rec, "GFS Nameplates", nil, "Lighter player plates")
-      assert.is_true(box.checked == true)
-      box.checked = false
-      box.scripts.OnClick(box)
+      local discreet = checkboxOf(rec, "GFS Nameplates", nil, "Discreet nameplates")
+      local hidden = checkboxOf(rec, "GFS Nameplates", nil, "Hidden nameplates")
+      assert.is_true(discreet.checked == true)
+      assert.is_false(hidden.checked == true)
+      hidden.checked = true
+      hidden.scripts.OnClick(hidden)
+      assert.is_true(env.GFS_NameplatesDB.capitalhidden)
       assert.is_false(env.GFS_NameplatesDB.capitallight)
+      assert.is_false(discreet.checked == true)
+      env.slash("capitallight on")
+      assert.is_true(env.GFS_NameplatesDB.capitallight)
+      assert.is_false(env.GFS_NameplatesDB.capitalhidden)
+      -- neither is a valid choice
+      env.slash("capitallight off")
+      assert.is_false(env.GFS_NameplatesDB.capitallight)
+      assert.is_false(env.GFS_NameplatesDB.capitalhidden)
     end)
 
     it("has one nameplate stacking checkbox for enemies and one for friendly units", function()
