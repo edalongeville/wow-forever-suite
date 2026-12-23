@@ -33,6 +33,13 @@ describe("Categories.Classify", function()
     assert.equal("quest_start", C.Classify({ classID = CL.Weapon, isQuest = true, startsQuest = true, quality = 2 }))
   end)
 
+  it("treats anything worn in an equipment slot as gear, whatever its item class", function()
+    local ring = { classID = CL.Questitem, equipLoc = "INVTYPE_TRINKET", isQuest = true, usable = true, isBound = true, quality = 2 }
+    assert.equal("gear_bound", C.Classify(ring))
+    assert.equal("quest_usable", C.Classify({ classID = CL.Questitem, equipLoc = "INVTYPE_NON_EQUIP_IGNORE", usable = true, quality = 1 }))
+    assert.equal("quest", C.Classify({ classID = CL.Questitem, equipLoc = "", quality = 1 }))
+  end)
+
   it("puts quest items first, even grey ones", function()
     assert.equal("quest", C.Classify({ classID = CL.Questitem, quality = 1 }))
     assert.equal("quest", C.Classify({ classID = CL.Miscellaneous, isQuest = true, quality = 0 }))

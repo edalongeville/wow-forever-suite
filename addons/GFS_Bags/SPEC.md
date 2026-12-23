@@ -39,7 +39,7 @@ Inside a category, the priority items come first (see [Order inside a category](
 Display order:
 
 1. **Locked** (*Verrouillés*): the locked items of the tab (see [Locked items](#locked-items) and the tabs above)
-2. **Usable quest items** (*Objets de quête utilisables*): quest items (Quest item class, or marked as a quest item by the game) that have a "Use:" effect (`GetItemSpell` gives a spell). Weapons and armour are never here, nor in Quest items: a trinket with a "Use:" effect is gear, even when the game marks it as a quest item
+2. **Usable quest items** (*Objets de quête utilisables*): quest items (Quest item class, or marked as a quest item by the game) that have a "Use:" effect (`GetItemSpell` gives a spell). Gear (weapons, armour, and anything worn in an equipment slot, whatever its item class; bags, quivers and ammunition excepted) is never here, nor in Quest items: a trinket with a "Use:" effect is gear, even when the game marks it as a quest item
 3. **Quest starters** (*Débutent une quête*): items that start a quest the character has not accepted yet (`GetContainerItemQuestInfo` gives a quest ID that is not active; the "!" on the icon). Once the quest is accepted, an item that is kept moves to Quest items
 4. **Quest items** (*Objets de quête*): the Quest item class, or any item the game marks as a quest item or as one that starts a quest, weapons and armour excepted (they stay gear, unless they start a quest not taken yet)
 5. **Bound gear** (*Équipement lié*): weapons and armour that are soulbound

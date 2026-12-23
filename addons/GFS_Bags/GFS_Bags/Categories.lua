@@ -61,6 +61,19 @@ function C.TabOf(cat)
   return TAB_OF[cat.key] or "bags"
 end
 
+-- Equip locations that do not make an item gear.
+local NOT_WORN = {
+  [""] = true, INVTYPE_NON_EQUIP = true, INVTYPE_NON_EQUIP_IGNORE = true,
+  INVTYPE_BAG = true, INVTYPE_QUIVER = true, INVTYPE_AMMO = true,
+}
+
+-- Gear: a weapon or armour, or anything worn in an equipment slot. The second test matters: the
+-- game does not give every trinket the Armor class.
+function C.IsGear(item)
+  if item.classID == CLASS.Weapon or item.classID == CLASS.Armor then return true end
+  return item.equipLoc ~= nil and not NOT_WORN[item.equipLoc]
+end
+
 -- The category of an item, whatever bag it is in. First match wins:
 -- locked (in the Locked category of the tab its own category belongs to) > usable quest item (has
 -- a "Use:" effect, never gear) > quest starter (starts a quest not taken yet) > quest > trash (grey, gear
@@ -75,7 +88,7 @@ function C.Classify(item, ignoreLock)
   end
   -- Weapons and armour stay gear even with a "Use:" effect or the game's quest mark; only one
   -- that starts a quest not taken yet goes with the quest starters.
-  local gear = class == CLASS.Weapon or class == CLASS.Armor
+  local gear = C.IsGear(item)
   local questItem = not gear and (item.isQuest or class == CLASS.Questitem)
   if questItem and item.usable then return "quest_usable" end
   if item.startsQuest then return "quest_start" end
