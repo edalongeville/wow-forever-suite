@@ -924,6 +924,73 @@ describe("GFS Nameplates", function()
       assert.are.equal(0, late.alpha)
     end)
 
+    it("lightens another player's plate in a capital only, hurt or not", function()
+      local map = 1453
+      local env = load({ overrides = { C_Map = { GetBestMapForUnit = function() return map end } } })
+      local plate = newTreePlate("nameplate2")
+      local uf = plate.UnitFrame
+      env.world.health.nameplate2 = { 40, 100 }
+      friend(env, plate)
+      assert.are.equal(0.5, uf.alpha)
+      assert.are.same({ 0, 0, 0 }, alphas(plate)) -- no health bar, even hurt
+      env.fire("UNIT_HEALTH", "nameplate2")
+      assert.are.same({ 0, 0, 0 }, alphas(plate))
+
+      map = 1429 -- out of the city: the hurt player's bar is back, at full opacity
+      env.fire("ZONE_CHANGED_NEW_AREA")
+      assert.are.equal(1, uf.alpha)
+      assert.are.equal(1, uf.HealthBarsContainer.alpha)
+
+      map = 1453
+      env.fire("ZONE_CHANGED_NEW_AREA")
+      env.slash("capitalhidden on")
+      assert.are.equal(0, uf.alpha)
+      env.slash("capitalhidden off") -- neither choice: the plate is left alone
+      assert.are.equal(1, uf.alpha)
+      env.slash("capitallight on")
+      env.world.party.nameplate2 = true -- a group member is never lightened
+      env.fire("GROUP_ROSTER_UPDATE")
+      assert.are.equal(1, uf.alpha)
+    end)
+
+    it("turns the game's floating player names off in capitals while plates are hidden", function()
+      local map, combat = 1453, false
+      local cvars = { UnitNameFriendlyPlayerName = "1" }
+      local env = load({ overrides = {
+        InCombatLockdown = function() return combat end,
+        C_Map = { GetBestMapForUnit = function() return map end },
+        C_CVar = {
+          GetCVar = function(name) return cvars[name] end,
+          SetCVar = function(name, v) cvars[name] = v end,
+        },
+      } })
+      local function names() return cvars.UnitNameFriendlyPlayerName end
+      env.fire("PLAYER_ENTERING_WORLD")
+      assert.are.equal("1", names()) -- discreet plates: untouched
+      env.slash("capitalhidden on")
+      assert.are.equal("0", names())
+      env.fire("ZONE_CHANGED")
+      map = 1429
+      env.fire("ZONE_CHANGED_NEW_AREA")
+      assert.are.equal("1", names())
+      assert.is_nil(env.GFS_NameplatesDB.floatingnames)
+
+      map, combat = 1453, true
+      env.fire("ZONE_CHANGED_NEW_AREA")
+      assert.are.equal("1", names())
+      combat = false
+      env.fire("PLAYER_REGEN_ENABLED")
+      assert.are.equal("0", names())
+      env.fire("PLAYER_LOGOUT")
+      assert.are.equal("1", names())
+
+      -- off already by the player's choice: never turned on by the addon
+      cvars.UnitNameFriendlyPlayerName = "0"
+      env.fire("PLAYER_ENTERING_WORLD")
+      env.slash("capitalhidden off")
+      assert.are.equal("0", names())
+    end)
+
     it("shows the game's level beside the bar of a hurt friend, and only then", function()
       local env = load()
       local plate = newTreePlate("nameplate2")
@@ -5081,7 +5148,7 @@ describe("GFS Nameplates", function()
         return decorate(f, kind, parent, template)
       end
       load({ overrides = overrides })
-      assert.are.equal(10, #seen)
+      assert.are.equal(11, #seen)
       assert.are.equal(1, seen[1].edgeSize)
       assert.is_not_nil(rec.created)
     end)
@@ -5509,6 +5576,30 @@ describe("GFS Nameplates", function()
       assert.is_false(hostile[1].shown)
       slider.scripts.OnValueChanged(slider, 4)
       assert.is_true(hostile[1].shown)
+    end)
+
+    it("has two exclusive capital checkboxes, discreet on by default", function()
+      local overrides, rec = widgetClient()
+      local env = load({ overrides = overrides })
+      rec.frame.scripts.OnShow(rec.frame)
+      local discreet = checkboxOf(rec, "GFS Nameplates", nil, "Discreet nameplates")
+      local hidden = checkboxOf(rec, "GFS Nameplates", nil, "Hidden nameplates")
+      assert.is_true(discreet.checked == true)
+      assert.is_false(hidden.checked == true)
+      hidden.checked = true
+      hidden.scripts.OnClick(hidden)
+      assert.is_true(env.GFS_NameplatesDB.capitalhidden)
+      assert.is_false(env.GFS_NameplatesDB.capitallight)
+      assert.is_false(discreet.checked == true)
+      env.slash("capitallight on")
+      assert.is_true(env.GFS_NameplatesDB.capitallight)
+      assert.is_false(env.GFS_NameplatesDB.capitalhidden)
+      env.slash("capitalalpha 0.3")
+      assert.are.equal(0.3, env.GFS_NameplatesDB.capitalalpha)
+      -- neither is a valid choice
+      env.slash("capitallight off")
+      assert.is_false(env.GFS_NameplatesDB.capitallight)
+      assert.is_false(env.GFS_NameplatesDB.capitalhidden)
     end)
 
     it("has one nameplate stacking checkbox for enemies and one for friendly units", function()

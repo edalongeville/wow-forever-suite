@@ -225,6 +225,8 @@ local unitAPI = {
   -- Hostiles: UnitCanAttack("player", unit), then C_QuestLog.UnitIsRelatedToActiveQuest(unit)
   -- (a boolean, documented for the Forever client 1.60.1); missing = no hostile is ever marked.
   UnitCanAttack = UnitCanAttack,
+  -- The player's map, for the lighter plates in capitals (Core.InCapital).
+  GetBestMapForUnit = Field(C_Map, "GetBestMapForUnit"),
   IsRelatedToActiveQuest = Field(C_QuestLog, "UnitIsRelatedToActiveQuest"),
   -- Party members' quests: the unit's tooltip data (GetTooltipUnit, below with the service NPCs)
   -- and its line types (Enum.TooltipDataLineType: QuestTitle, QuestPlayer, QuestObjective), read
@@ -1783,6 +1785,9 @@ local function Uncompact(plate)
     RestoreScales(plate)
   end
   RaidIcon.Hide(plate)
+  if rec.light then
+    Method(plate, "SetAlpha", 1)
+  end
   hidden[plate] = nil
   for _, part in ipairs(rec.list) do
     owners[part] = nil
@@ -1802,10 +1807,15 @@ end
 -- apply. level is the level shown after the name of an unmarked plate (see Level), or nil; on
 -- any compact plate, FollowBar then drops the suffix while the health bar is shown. bar is the
 -- health bar's size (default otherbarsize, the friendlies'; service NPCs keep Blizzard's).
--- subtitle is the second line of an unmarked plate's name (a player's "<guild>"), or nil.
-local function Compact(plate, uf, unit, level, bar, subtitle)
-  local curve, alpha = HealthAlpha(unit)
-  local hurt = not curve and Core.HealthMissing(unitAPI, unit)
+-- subtitle is the second line of an unmarked plate's name (a player's "<guild>"), or nil. light
+-- (the opacity of Core.CapitalAlpha, or nil) never shows the health bar, draws the name at
+-- CAPITAL_NAME_SIZE and gives the whole UnitFrame that opacity (0: hidden).
+local function Compact(plate, uf, unit, level, bar, subtitle, light)
+  local curve, alpha, hurt = false, nil, false
+  if not light then
+    curve, alpha = HealthAlpha(unit)
+    hurt = not curve and Core.HealthMissing(unitAPI, unit)
+  end
   local marked = marks[plate] ~= nil
   -- The full name first, so its frame exists when the parts to fade are listed (it is kept).
   local fs = FindName(uf)
@@ -1813,8 +1823,8 @@ local function Compact(plate, uf, unit, level, bar, subtitle)
     local c = ReadColor(fs)
     local shown
     if c then
-      shown = ShowFullName(plate, uf, fs, Factor("othersize"), c[1], c[2], c[3], 0, Gap("othernamegap"), level,
-        subtitle)
+      local size = light and Core.CAPITAL_NAME_SIZE or Factor("othersize")
+      shown = ShowFullName(plate, uf, fs, size, c[1], c[2], c[3], 0, Gap("othernamegap"), level, subtitle)
     else
       HideFullName(plate)
     end
@@ -1842,6 +1852,12 @@ local function Compact(plate, uf, unit, level, bar, subtitle)
     hidden[plate] = rec
   end
   rec.hurt, rec.curve, rec.unit = hurt, curve, unit
+  if light then
+    Method(uf, "SetAlpha", light)
+  elseif rec.light then
+    Method(uf, "SetAlpha", 1)
+  end
+  rec.light = light or nil
   -- With the curve, the health bar parts compact would hide are driven by its alpha instead.
   local drive = {}
   if curve then
@@ -1993,7 +2009,19 @@ local function Apply(uf, unit, restore)
   local level = Level(unit, info)
   -- Players get their guild on a second line, whatever their look.
   local guild = GuildLine(unit, info)
-  if mode == "member" then
+  local light = Core.CapitalAlpha(info, ModeSettings())
+  if light and Core.InCapital(unitAPI) then
+    -- Another player in a capital: the name (and level) alone, smaller, no guild, faded or hidden.
+    if class then
+      local style = ClassStyle(info.classColor, true, level)
+      style.size = Core.CAPITAL_NAME_SIZE
+      Mark(uf, uf, style)
+      Compact(uf, uf, unit, nil, nil, nil, light)
+    else
+      Unmark(uf, restore)
+      Compact(uf, uf, unit, level, nil, nil, light)
+    end
+  elseif mode == "member" then
     Uncompact(uf)
     Mark(uf, uf, WithGuild(MemberStyle(), guild))
   elseif mode == "quest" then
@@ -2114,7 +2142,51 @@ local function RestoreFadedNames()
 end
 
 -- RefreshAll refreshes every visible plate, and resets the plates no longer visible.
+-- With capitalhidden, players without a plate (a crowd) still had the game's floating name: the
+-- game setting for friendly players' names is turned off in capitals and given back outside. The
+-- previous value is saved (floatingnames) so that it survives a reload, and given back on logout.
+local FloatingNames = { cvar = "UnitNameFriendlyPlayerName" }
+
+-- FloatingNames.Sync turns the names off (want true) or gives the saved value back. A change the
+-- client refuses (combat) is tried again on the next refresh. A value the player changed while the
+-- names were off is left as it is.
+function FloatingNames.Sync(want)
+  if type(db) ~= "table" or (not want and db.floatingnames == nil) or (want and db.floatingnames ~= nil)
+    or Try(InCombatLockdown) == true then
+    return
+  end
+  local get, set = Field(C_CVar, "GetCVar"), Field(C_CVar, "SetCVar")
+  local value = Try(get, FloatingNames.cvar)
+  if value == nil then
+    return
+  end
+  if want then
+    if value ~= "0" then
+      Try(set, FloatingNames.cvar, "0")
+      if Try(get, FloatingNames.cvar) == "0" then
+        db.floatingnames = value
+      end
+    end
+    return
+  end
+  if value == "0" then
+    Try(set, FloatingNames.cvar, db.floatingnames)
+    if Try(get, FloatingNames.cvar) == "0" then
+      return
+    end
+  end
+  db.floatingnames = nil
+end
+
+-- FloatingNames.Wanted is true in a capital with the addon and capitalhidden on.
+function FloatingNames.Wanted()
+  return Enabled() and Flag("capitalhidden") and Core.InCapital(unitAPI)
+end
+
 local function RefreshAll()
+  SafeCall("floating names", function()
+    FloatingNames.Sync(FloatingNames.Wanted())
+  end)
   local seen = {}
   if type(C_NamePlate) == "table" then
     local plates = Try(C_NamePlate.GetNamePlates)
@@ -2269,6 +2341,18 @@ function handlers.PLAYER_ENTERING_WORLD()
   RefreshAll()
 end
 
+-- Entering or leaving a capital changes the other players' plates.
+function handlers.ZONE_CHANGED_NEW_AREA()
+  RefreshAll()
+end
+handlers.ZONE_CHANGED = handlers.ZONE_CHANGED_NEW_AREA
+handlers.ZONE_CHANGED_INDOORS = handlers.ZONE_CHANGED_NEW_AREA
+
+-- The setting is the player's: never left off once logged out.
+function handlers.PLAYER_LOGOUT()
+  FloatingNames.Sync(false)
+end
+
 function handlers.GROUP_ROSTER_UPDATE()
   RefreshAll()
 end
@@ -2305,7 +2389,7 @@ local function OnHealth(unit)
   local plate = PlateForUnit(unit)
   local uf = type(plate) == "table" and UnitFrameOf(plate)
   local rec = uf and hidden[uf]
-  if not rec then
+  if not rec or rec.light then
     return
   end
   if rec.curve then
