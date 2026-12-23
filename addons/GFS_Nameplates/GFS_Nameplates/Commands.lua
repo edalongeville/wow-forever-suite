@@ -13,7 +13,6 @@ local Factor = P.Factor
 local Field = P.Field
 local FindName = P.FindName
 local Flag = P.Flag
-local Gap = P.Gap
 local HealthAlpha = P.HealthAlpha
 local HealthBarParts = P.HealthBarParts
 local Info = P.Info
@@ -37,7 +36,6 @@ local SafeCall = P.SafeCall
 local SetColor = P.SetColor
 local SetFactor = P.SetFactor
 local SetFlag = P.SetFlag
-local SetGap = P.SetGap
 local SetNameFont = P.SetNameFont
 local SetNpcPlates = P.SetNpcPlates
 local SoftInteract = P.SoftInteract
@@ -237,29 +235,27 @@ local function SlashStatus()
     Core.FormatColor(Color("guildcolor")), tostring(Factor("guildsize")), Flag("guildchevron") and "on" or "off",
     guildmates,
     GuildText("target", "target")))
-  Print(string.format("group members: chevsize %s, textsize %s, barsize %s, buffsize %s, namegap %d",
-    tostring(Factor("chevsize")), tostring(Factor("textsize")), tostring(Factor("barsize")),
-    tostring(Factor("buffsize")), Gap("namegap")))
-  Print(string.format("friendlies: level %s; othersize %s, otherbarsize %s, othernamegap %d",
-    Flag("showlevel") and "on" or "off", tostring(Factor("othersize")), tostring(Factor("otherbarsize")),
-    Gap("othernamegap")))
-  Print(string.format("hostiles (quest): colour %s, hostilechevsize %s, hostilesize %s, hostilenamegap %d, "
+  Print(string.format("group members: chevsize %s, textsize %s, barsize %s",
+    tostring(Factor("chevsize")), tostring(Factor("textsize")), tostring(Factor("barsize"))))
+  Print(string.format("friendlies: level %s; othersize %s, otherbarsize %s",
+    Flag("showlevel") and "on" or "off", tostring(Factor("othersize")), tostring(Factor("otherbarsize"))))
+  Print(string.format("hostiles (quest): colour %s, hostilechevsize %s, hostilesize %s, "
     .. "%d plate(s) marked; %s", Core.FormatColor(Color("hostilecolor")), tostring(Factor("hostilechevsize")),
-    tostring(Factor("hostilesize")), Gap("hostilenamegap"), quests, QuestText("target", "target")))
+    tostring(Factor("hostilesize")), quests, QuestText("target", "target")))
   Print(string.format("party quest hostiles: colour %s, partyquestchevsize %s, partyquestsize %s, "
-    .. "partyquestnamegap %d, %d plate(s) marked; %s", Core.FormatColor(Color("partyquestcolor")),
-    tostring(Factor("partyquestchevsize")), tostring(Factor("partyquestsize")), Gap("partyquestnamegap"),
+    .. "%d plate(s) marked; %s", Core.FormatColor(Color("partyquestcolor")),
+    tostring(Factor("partyquestchevsize")), tostring(Factor("partyquestsize")),
     partyQuests, PartyQuest.Text("target", "target")))
   local plates = NpcPlates()
-  Print(string.format("friendly NPCs: icons %s, compact %s, npcsize %s, npcnamegap %d, npciconsize %s, "
+  Print(string.format("friendly NPCs: icons %s, compact %s, npcsize %s, npciconsize %s, "
     .. "npciconalpha %s, friendly NPC nameplates %s, interaction soft target %s, %d plate(s) marked; %s",
     Flag("npcicons") and "on" or "off",
-    Flag("npccompact") and "on" or "off", tostring(Factor("npcsize")), Gap("npcnamegap"),
+    Flag("npccompact") and "on" or "off", tostring(Factor("npcsize")),
     tostring(Factor("npciconsize")), tostring(Factor("npciconalpha")),
     plates == nil and "unknown" or (plates and "on" or "off"),
     SoftInteract.Get() == nil and "unknown" or (SoftInteract.Get() and "on" or "off"), services,
     ServiceText("target", "target")))
-  Print(string.format("enemies: enemysize %s, enemynamegap %d", tostring(Factor("enemysize")), Gap("enemynamegap")))
+  Print(string.format("enemies: enemysize %s", tostring(Factor("enemysize"))))
   Print(string.format("nameplate stacking %s (the game's setting)", Stacking.State()))
   local best = P.unitAPI.GetBestMapForUnit
   local okMap, map = pcall(best, "player")
@@ -281,28 +277,26 @@ local function SlashStatus()
     db.compact and "on" or "off", c))
   Print(string.format("class colour %s (other friendly players' names), %d plate(s) coloured",
     Flag("classcolor") and "on" or "off", classes))
-  -- "{}" stands for the setting's range, read from Core (MinFactor and MaxFactor, MIN_GAP and MAX_GAP
-  -- for the name heights), so the help never drifts from what the commands accept.
-  local help = ("/gfsnameplates on | off | color #RRGGBB | chevsize {} | textsize {} | barsize {} | buffsize {}"
-    .. " | namegap {} | friendcolor #RRGGBB | friendchevron on|off | bnetfriends on|off"
+  -- "{}" stands for the setting's range, read from Core (MinFactor and MaxFactor), so the help never
+  -- drifts from what the commands accept.
+  local help = ("/gfsnameplates on | off | color #RRGGBB | chevsize {} | textsize {} | barsize {}"
+    .. " | memberchevron on|off | friendcolor #RRGGBB | friendchevron on|off | bnetfriends on|off"
     .. " | guildcolor #RRGGBB | guildchevron on|off"
-    .. " | friendchevsize {} | guildchevsize {} | friendsize {} | guildsize {} | hostilecolor #RRGGBB"
+    .. " | friendsize {} | guildsize {} | hostilecolor #RRGGBB"
     .. " | hostilechevsize {}"
-    .. " | hostilesize {} | hostilenamegap {}"
-    .. " | partyquestcolor #RRGGBB | partyquestchevsize {} | partyquestsize {} | partyquestnamegap {}"
-    .. " | memberoutlinesize|friendoutlinesize|guildoutlinesize|hostileoutlinesize|partyquestoutlinesize {}"
-    .. " | othersize {} | otherbarsize {} | othernamegap {} | level on|off | compact on|off | classcolor on|off"
+    .. " | hostilesize {}"
+    .. " | partyquestcolor #RRGGBB | partyquestchevsize {} | partyquestsize {}"
+    .. " | memberoutlinesize|hostileoutlinesize|partyquestoutlinesize {}"
+    .. " | friendbarsize {} | guildbarsize {} | othersize {} | otherbarsize {} | level on|off"
+    .. " | compact on|off | classcolor on|off"
     .. " | font default|outline|chat|large|game13"
     .. " | npcplates on|off | softinteract on|off | stacking [enemy|friendly] on|off | capitallight on|off |"
     .. " capitalhidden on|off | capitalalpha {} | healthpercent on|off"
     .. " | casttarget on|off | threatcolor on|off | npcicons on|off | npccompact on|off | npcsize {}"
-    .. " | npcnamegap {} | npciconsize {} | npciconalpha {} | enemysize {} | enemynamegap {}"
+    .. " | npciconsize {} | npciconalpha {} | enemysize {}"
     .. " | focus on|off | focuscolor #RRGGBB | focuschevsize {} | focusoutlinesize {}"
     .. " | reset | options | debug [all]")
   help = help:gsub("(%a+) {}", function(kind)
-    if kind:sub(-3) == "gap" then
-      return kind .. " " .. Core.MIN_GAP .. "-" .. Core.MAX_GAP
-    end
     return kind .. " " .. tostring(Core.MinFactor(kind)) .. "-" .. tostring(Core.MaxFactor(kind))
   end)
   Print(help)
@@ -643,18 +637,6 @@ local function Slash(msg)
       return
     end
     Print(string.format("%s %s", cmd, tostring(Factor(cmd))))
-  elseif Core.GAP_KINDS[cmd] then
-    if arg == "" then
-      Print(string.format("%s %d (%d to %d, default %d)", cmd, Gap(cmd), Core.MIN_GAP, Core.MAX_GAP,
-        Core.DefaultGap(cmd)))
-      return
-    end
-    if not SetGap(cmd, arg) then
-      Print(string.format("invalid %s %q: use a whole number from %d to %d, e.g. /gfsnameplates %s 4; nothing changed", cmd,
-        arg, Core.MIN_GAP, Core.MAX_GAP, cmd))
-      return
-    end
-    Print(string.format("%s %d", cmd, Gap(cmd)))
   elseif cmd == "font" then
     local keys = {}
     for _, f in ipairs(Core.FONTS) do

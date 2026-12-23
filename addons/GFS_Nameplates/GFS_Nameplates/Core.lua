@@ -72,7 +72,7 @@ end
 
 -- Size factors of the chevron and of the name text: 1 (default) to 3, except the chevron sizes
 -- (chevsize, and hostilechevsize / partyquestchevsize for the single chevron of the hostiles),
--- which go up to 5, and the health bars (barsize, otherbarsize), which go from 0.5 to 1.5.
+-- which go up to 5, and the health bars (barsize, friendbarsize, guildbarsize, otherbarsize), which go from 0.5 to 1.5.
 Core.MIN_FACTOR = 1
 -- The outline thicknesses start at 0: no outline. npciconalpha is the service NPC icon's opacity:
 -- 0.1 (faint, never invisible) to 1 (opaque). A kind's own limits and default are in Core.SETTINGS;
@@ -136,60 +136,13 @@ end
 
 -- Name gaps: how far up (positive) or down (negative) our name label sits from where Blizzard
 -- puts its name above the health bar, in whole UI points (the parent's units, not scaled by the
--- text size): "namegap" for group members, "othernamegap" for other friendly players (compact
--- or not, the target included, like othersize), "hostilenamegap" for the hostiles tied to a
--- quest, "partyquestnamegap" for the hostiles tied to a party member's quest. 0 is the layout
--- without a gap (NO_GAP); the default of every kind is DEFAULT_GAP, but npcnamegap's is
--- DEFAULT_NPC_GAP (the name sits in the faded health bar's place, and the plate is placed
--- well above the model), and enemynamegap's (enemies not tied to a quest) NO_GAP: their
--- name starts where Blizzard puts it.
-Core.MIN_GAP = -40
-Core.MAX_GAP = 40
+-- text size). None is a setting: NAME_GAP for players and attackable units; for friendly NPCs,
+-- DEFAULT_NPC_GAP on compact plates (the name sits in the faded health bar's place, and the plate
+-- is placed well above the model), NPC_FULL_GAP on full ones. NO_GAP is the layout without a gap.
 Core.NO_GAP = 0
-Core.DEFAULT_GAP = 5
+Core.NAME_GAP = 5
+Core.NPC_FULL_GAP = 5
 Core.DEFAULT_NPC_GAP = -20
-
--- DefaultGap is the default of a gap kind.
-function Core.DefaultGap(kind)
-  local s = setting(kind)
-  if s.kind == "gap" then
-    return s.default
-  end
-  return Core.DEFAULT_GAP
-end
-
--- ValidGap is true for a whole number from MIN_GAP to MAX_GAP.
-function Core.ValidGap(v)
-  return type(v) == "number" and v == v and v == math.floor(v) and v >= Core.MIN_GAP and v <= Core.MAX_GAP
-end
-
--- ParseGap parses a whole number such as "4", "-3" or "+2" (surrounding spaces ignored) and
--- returns it when it is within MIN_GAP..MAX_GAP. Anything else (decimals, text, empty, out of
--- range) returns nil: there is no clamping.
-function Core.ParseGap(s)
-  if type(s) ~= "string" then
-    return nil
-  end
-  local text = s:match("^%s*([+-]?%d+)%s*$")
-  local n = text and tonumber((text:gsub("^%+", "")))
-  if Core.ValidGap(n) then
-    return n
-  end
-  return nil
-end
-
--- SnapGap rounds a slider value to the nearest whole point and returns it when it is a valid
--- gap, else nil.
-function Core.SnapGap(v)
-  if type(v) ~= "number" or v ~= v or v == math.huge or v == -math.huge then
-    return nil
-  end
-  local snapped = math.floor(v + 0.5)
-  if Core.ValidGap(snapped) then
-    return snapped
-  end
-  return nil
-end
 
 -- NameOffset returns the y offset of our name label's anchor, in its own frame's units (the
 -- frame is scaled by size): (lift + gap) / size, lift and gap in the parent's units. A lift or
@@ -264,6 +217,10 @@ end
 Core.Locales = {
   enUS = {
     enabled = "Enabled",
+    chevrons = "Chevron",
+    size = "Size",
+    chevron_label = "Chevron:",
+    colour_label = "Colour:",
     group_members = "Group members",
     friendlies = "Friendlies (friendly players outside your group)",
     friends = "Friends (on your friends list, outside your group)",
@@ -277,20 +234,16 @@ Core.Locales = {
     chevron_size = "Chevron size",
     text_size = "Text size",
     bar_size = "Health bar size",
-    buffs_size = "Buffs size",
-    name_gap = "Name height",
     reset = "Reset to defaults",
-    show_chevron = "Show chevron",
     bnet_friends = "Include Battle.net friends",
     class_colour = "Class colour",
     show_level = "Show level",
-    services = "Friendly NPCs",
+    role_icons = "Role icons",
     show_icons = "Show role icons",
     icon_size = "Icon size",
     icon_alpha = "Icon opacity",
     npc_plates = "Friendly NPC nameplates",
     soft_interact = "Auto-target NPCs (gamepad)",
-    capital_group = "Major cities (capitals)",
     capitallight = "Discreet nameplates in major cities",
     capitalhidden = "Hidden nameplates in major cities",
     opacity = "Opacity",
@@ -301,9 +254,8 @@ Core.Locales = {
     casttarget = "Cast bar: name of the spell's target",
     threatcolor = "Threat colour on the health bar",
     page_players = "Friendly players",
-    page_quests = "Quest mobs",
-    page_npcs = "NPCs",
-    page_enemies = "Enemies",
+    page_npcs = "Friendly NPCs",
+    page_units = "Attackable units",
     focus_title = "Focus target",
     focus = "Mark my focus's target",
     enemies = "Enemies (hostile and neutral units you can attack)",
@@ -313,6 +265,10 @@ Core.Locales = {
   },
   frFR = {
     enabled = "Activé",
+    chevrons = "Chevron",
+    size = "Taille",
+    chevron_label = "Chevron :",
+    colour_label = "Couleur :",
     group_members = "Membres du groupe",
     friendlies = "Joueurs amicaux (hors de votre groupe)",
     friends = "Amis (sur votre liste d'amis, hors de votre groupe)",
@@ -326,20 +282,16 @@ Core.Locales = {
     chevron_size = "Taille du chevron",
     text_size = "Taille du texte",
     bar_size = "Taille barre de vie",
-    buffs_size = "Taille des effets",
-    name_gap = "Hauteur du nom",
     reset = "Réinitialiser",
-    show_chevron = "Afficher chevron",
     bnet_friends = "Inclure les amis Battle.net",
     class_colour = "Couleur de classe",
     show_level = "Afficher le niveau",
-    services = "PNJ amicaux",
+    role_icons = "Icônes de rôle",
     show_icons = "Afficher les icônes de rôle",
     icon_size = "Taille des icônes",
     icon_alpha = "Opacité des icônes",
     npc_plates = "Plaques des PNJ amicaux",
     soft_interact = "Ciblage auto. des PNJ (manette)",
-    capital_group = "Grandes Villes (Capitales)",
     capitallight = "Nameplates discrètes dans les grandes villes",
     capitalhidden = "Nameplates masquées dans les grandes villes",
     opacity = "Opacité",
@@ -349,10 +301,9 @@ Core.Locales = {
     healthpercent = "Pourcentage de vie sur la barre de vie",
     casttarget = "Barre d'incantation : nom de la cible du sort",
     threatcolor = "Couleur de menace sur la barre de vie",
-    page_players = "Joueurs amicaux",
-    page_quests = "Monstres de quête",
-    page_npcs = "PNJ",
-    page_enemies = "Ennemis",
+    page_players = "Joueurs alliés",
+    page_npcs = "PNJ alliés",
+    page_units = "Unités attaquables",
     focus_title = "Cible de la focalisation",
     focus = "Marquer la cible de ma focalisation",
     enemies = "Ennemis (unités hostiles et neutres attaquables)",
@@ -363,6 +314,10 @@ Core.Locales = {
   },
   deDE = {
     enabled = "Aktiviert",
+    chevrons = "Chevron",
+    size = "Größe",
+    chevron_label = "Chevron:",
+    colour_label = "Farbe:",
     group_members = "Gruppenmitglieder",
     friendlies = "Freundliche Spieler (außerhalb der Gruppe)",
     friends = "Freunde (auf der Freundesliste, außerhalb der Gruppe)",
@@ -376,20 +331,16 @@ Core.Locales = {
     chevron_size = "Chevrongröße",
     text_size = "Textgröße",
     bar_size = "Lebensbalken",
-    buffs_size = "Buffgröße",
-    name_gap = "Namenshöhe",
     reset = "Zurücksetzen",
-    show_chevron = "Chevron anzeigen",
     bnet_friends = "Battle.net-Freunde einbeziehen",
     class_colour = "Klassenfarbe",
     show_level = "Stufe anzeigen",
-    services = "Freundliche NSCs",
+    role_icons = "Rollensymbole",
     show_icons = "Rollensymbole anzeigen",
     icon_size = "Symbolgröße",
     icon_alpha = "Symboldeckkraft",
     npc_plates = "Plaketten freundlicher NSCs",
     soft_interact = "NSCs automatisch anvisieren (Gamepad)",
-    capital_group = "Großstädte (Hauptstädte)",
     capitallight = "Dezente Plaketten in Großstädten",
     capitalhidden = "Plaketten in Großstädten ausblenden",
     opacity = "Deckkraft",
@@ -400,9 +351,8 @@ Core.Locales = {
     casttarget = "Zauberleiste: Name des Zauberziels",
     threatcolor = "Bedrohungsfarbe auf dem Lebensbalken",
     page_players = "Freundliche Spieler",
-    page_quests = "Quest-Gegner",
-    page_npcs = "NSCs",
-    page_enemies = "Feinde",
+    page_npcs = "Freundliche NSCs",
+    page_units = "Angreifbare Einheiten",
     focus_title = "Ziel des Fokus",
     focus = "Ziel meines Fokus markieren",
     enemies = "Feinde (angreifbare feindliche und neutrale Einheiten)",
@@ -413,6 +363,10 @@ Core.Locales = {
   },
   esES = {
     enabled = "Activado",
+    chevrons = "Chevrón",
+    size = "Tamaño",
+    chevron_label = "Chevrón:",
+    colour_label = "Color:",
     group_members = "Miembros del grupo",
     friendlies = "Jugadores amistosos (fuera de tu grupo)",
     friends = "Amigos (en tu lista de amigos, fuera de tu grupo)",
@@ -426,20 +380,16 @@ Core.Locales = {
     chevron_size = "Tamaño del chevrón",
     text_size = "Tamaño del texto",
     bar_size = "Barra de salud",
-    buffs_size = "Tamaño de efectos",
-    name_gap = "Altura del nombre",
     reset = "Restablecer",
-    show_chevron = "Mostrar chevrón",
     bnet_friends = "Incluir amigos de Battle.net",
     class_colour = "Color de clase",
     show_level = "Mostrar nivel",
-    services = "PNJ amistosos",
+    role_icons = "Iconos de función",
     show_icons = "Mostrar iconos de función",
     icon_size = "Tamaño del icono",
     icon_alpha = "Opacidad del icono",
     npc_plates = "Placas de PNJ amistosos",
     soft_interact = "Fijar PNJ automáticamente (mando)",
-    capital_group = "Grandes ciudades (capitales)",
     capitallight = "Placas discretas en las grandes ciudades",
     capitalhidden = "Placas ocultas en las grandes ciudades",
     opacity = "Opacidad",
@@ -449,10 +399,9 @@ Core.Locales = {
     healthpercent = "Porcentaje de salud en la barra de salud",
     casttarget = "Barra de lanzamiento: nombre del objetivo",
     threatcolor = "Color de amenaza en la barra de salud",
-    page_players = "Jugadores amistosos",
-    page_quests = "Enemigos de misión",
-    page_npcs = "PNJ",
-    page_enemies = "Enemigos",
+    page_players = "Jugadores aliados",
+    page_npcs = "PNJ aliados",
+    page_units = "Unidades atacables",
     focus_title = "Objetivo del foco",
     focus = "Marcar el objetivo de mi foco",
     enemies = "Enemigos (unidades hostiles y neutrales atacables)",
@@ -463,6 +412,10 @@ Core.Locales = {
   },
   itIT = {
     enabled = "Attivo",
+    chevrons = "Chevron",
+    size = "Dimensione",
+    chevron_label = "Chevron:",
+    colour_label = "Colore:",
     group_members = "Membri del gruppo",
     friendlies = "Giocatori amichevoli (fuori dal tuo gruppo)",
     friends = "Amici (nella tua lista amici, fuori dal gruppo)",
@@ -476,20 +429,16 @@ Core.Locales = {
     chevron_size = "Dimensione chevron",
     text_size = "Dimensione testo",
     bar_size = "Barra della salute",
-    buffs_size = "Dimensione effetti",
-    name_gap = "Altezza nome",
     reset = "Ripristina",
-    show_chevron = "Mostra chevron",
     bnet_friends = "Includi amici Battle.net",
     class_colour = "Colore classe",
     show_level = "Mostra livello",
-    services = "PNG amichevoli",
+    role_icons = "Icone di ruolo",
     show_icons = "Mostra icone del ruolo",
     icon_size = "Dimensione icona",
     icon_alpha = "Opacità icona",
     npc_plates = "Targhette dei PNG amichevoli",
     soft_interact = "Bersaglio automatico PNG (controller)",
-    capital_group = "Grandi città (capitali)",
     capitallight = "Targhette discrete nelle grandi città",
     capitalhidden = "Targhette nascoste nelle grandi città",
     opacity = "Opacità",
@@ -499,10 +448,9 @@ Core.Locales = {
     healthpercent = "Percentuale di salute sulla barra della salute",
     casttarget = "Barra di lancio: nome del bersaglio",
     threatcolor = "Colore della minaccia sulla barra della salute",
-    page_players = "Giocatori amichevoli",
-    page_quests = "Nemici delle missioni",
-    page_npcs = "PNG",
-    page_enemies = "Nemici",
+    page_players = "Giocatori alleati",
+    page_npcs = "PNG alleati",
+    page_units = "Unità attaccabili",
     focus_title = "Bersaglio del focus",
     focus = "Segna il bersaglio del mio focus",
     enemies = "Nemici (unità ostili e neutrali attaccabili)",
@@ -513,6 +461,10 @@ Core.Locales = {
   },
   ptBR = {
     enabled = "Ativado",
+    chevrons = "Divisa",
+    size = "Tamanho",
+    chevron_label = "Divisa:",
+    colour_label = "Cor:",
     group_members = "Membros do grupo",
     friendlies = "Jogadores amistosos (fora do seu grupo)",
     friends = "Amigos (na sua lista de amigos, fora do grupo)",
@@ -526,20 +478,16 @@ Core.Locales = {
     chevron_size = "Tamanho do chevron",
     text_size = "Tamanho do texto",
     bar_size = "Barra de vida",
-    buffs_size = "Tamanho dos efeitos",
-    name_gap = "Altura do nome",
     reset = "Redefinir",
-    show_chevron = "Mostrar chevron",
     bnet_friends = "Incluir amigos do Battle.net",
     class_colour = "Cor da classe",
     show_level = "Mostrar nível",
-    services = "PNJs amistosos",
+    role_icons = "Ícones de função",
     show_icons = "Mostrar ícones de função",
     icon_size = "Tamanho do ícone",
     icon_alpha = "Opacidade do ícone",
     npc_plates = "Placas de PNJs amistosos",
     soft_interact = "Mirar PNJs automaticamente (controle)",
-    capital_group = "Grandes cidades (capitais)",
     capitallight = "Placas discretas nas grandes cidades",
     capitalhidden = "Placas ocultas nas grandes cidades",
     opacity = "Opacidade",
@@ -549,10 +497,9 @@ Core.Locales = {
     healthpercent = "Porcentagem de vida na barra de vida",
     casttarget = "Barra de lançamento: nome do alvo",
     threatcolor = "Cor de ameaça na barra de vida",
-    page_players = "Jogadores amistosos",
-    page_quests = "Inimigos de missão",
-    page_npcs = "PNJs",
-    page_enemies = "Inimigos",
+    page_players = "Jogadores aliados",
+    page_npcs = "PNJs aliados",
+    page_units = "Unidades atacáveis",
     focus_title = "Alvo do foco",
     focus = "Marcar o alvo do meu foco",
     enemies = "Inimigos (unidades hostis e neutras atacáveis)",
@@ -563,6 +510,10 @@ Core.Locales = {
   },
   ruRU = {
     enabled = "Включено",
+    chevrons = "Шеврон",
+    size = "Размер",
+    chevron_label = "Шеврон:",
+    colour_label = "Цвет:",
     group_members = "Участники группы",
     friendlies = "Дружественные игроки (вне группы)",
     friends = "Друзья (в списке друзей, вне группы)",
@@ -576,20 +527,16 @@ Core.Locales = {
     chevron_size = "Размер шеврона",
     text_size = "Размер текста",
     bar_size = "Полоса здоровья",
-    buffs_size = "Размер эффектов",
-    name_gap = "Высота имени",
     reset = "Сбросить",
-    show_chevron = "Показать шеврон",
     bnet_friends = "Учитывать друзей Battle.net",
     class_colour = "Цвет класса",
     show_level = "Показать уровень",
-    services = "Дружественные НИП",
+    role_icons = "Значки ролей",
     show_icons = "Показать значки ролей",
     icon_size = "Размер значка",
     icon_alpha = "Непрозрачность значка",
     npc_plates = "Индикаторы дружественных НИП",
     soft_interact = "Автовыбор НИП (геймпад)",
-    capital_group = "Крупные города (столицы)",
     capitallight = "Неброские полосы в крупных городах",
     capitalhidden = "Скрытые полосы в крупных городах",
     opacity = "Непрозрачность",
@@ -599,10 +546,9 @@ Core.Locales = {
     healthpercent = "Процент здоровья на полосе здоровья",
     casttarget = "Полоса заклинания: имя цели",
     threatcolor = "Цвет угрозы на полосе здоровья",
-    page_players = "Дружественные игроки",
-    page_quests = "Цели заданий",
-    page_npcs = "НИП",
-    page_enemies = "Враги",
+    page_players = "Союзные игроки",
+    page_npcs = "Союзные НИП",
+    page_units = "Атакуемые цели",
     focus_title = "Цель фокуса",
     focus = "Отмечать цель моего фокуса",
     enemies = "Враги (враждебные и нейтральные цели, которых можно атаковать)",
@@ -612,6 +558,10 @@ Core.Locales = {
   },
   koKR = {
     enabled = "사용",
+    chevrons = "표식",
+    size = "크기",
+    chevron_label = "표식:",
+    colour_label = "색상:",
     group_members = "파티원",
     friendlies = "우호적 플레이어 (파티 외)",
     friends = "친구 (친구 목록, 파티 외)",
@@ -625,20 +575,16 @@ Core.Locales = {
     chevron_size = "표식 크기",
     text_size = "글자 크기",
     bar_size = "생명력 바 크기",
-    buffs_size = "강화 효과 크기",
-    name_gap = "이름 높이",
     reset = "초기화",
-    show_chevron = "표식 표시",
     bnet_friends = "Battle.net 친구 포함",
     class_colour = "직업 색상",
     show_level = "레벨 표시",
-    services = "우호적 NPC",
+    role_icons = "역할 아이콘",
     show_icons = "역할 아이콘 표시",
     icon_size = "아이콘 크기",
     icon_alpha = "아이콘 불투명도",
     npc_plates = "우호적 NPC 이름표",
     soft_interact = "NPC 자동 대상 지정 (게임패드)",
-    capital_group = "대도시 (수도)",
     capitallight = "대도시에서 이름표 흐리게",
     capitalhidden = "대도시에서 이름표 숨기기",
     opacity = "불투명도",
@@ -648,10 +594,9 @@ Core.Locales = {
     healthpercent = "생명력 바에 생명력 백분율 표시",
     casttarget = "시전바: 주문 대상 이름",
     threatcolor = "생명력 바에 위협 수준 색상",
-    page_players = "우호적 플레이어",
-    page_quests = "퀘스트 몹",
-    page_npcs = "NPC",
-    page_enemies = "적",
+    page_players = "아군 플레이어",
+    page_npcs = "아군 NPC",
+    page_units = "공격 가능한 대상",
     focus_title = "주시 대상의 대상",
     focus = "내 주시 대상의 대상 표시",
     enemies = "적 (공격할 수 있는 적대 및 중립 대상)",
@@ -659,6 +604,10 @@ Core.Locales = {
   },
   zhCN = {
     enabled = "启用",
+    chevrons = "V形标记",
+    size = "大小",
+    chevron_label = "V形标记：",
+    colour_label = "颜色：",
     group_members = "队伍成员",
     friendlies = "友方玩家（队伍外）",
     friends = "好友（好友名单中，队伍外）",
@@ -672,20 +621,16 @@ Core.Locales = {
     chevron_size = "V形标记大小",
     text_size = "文字大小",
     bar_size = "血条大小",
-    buffs_size = "增益效果大小",
-    name_gap = "名字高度",
     reset = "恢复默认",
-    show_chevron = "显示V形标记",
     bnet_friends = "包括战网好友",
     class_colour = "职业颜色",
     show_level = "显示等级",
-    services = "友方NPC",
+    role_icons = "职责图标",
     show_icons = "显示职能图标",
     icon_size = "图标大小",
     icon_alpha = "图标不透明度",
     npc_plates = "友方NPC姓名板",
     soft_interact = "自动选中NPC（手柄）",
-    capital_group = "主城",
     capitallight = "主城中淡化名牌",
     capitalhidden = "主城中隐藏名牌",
     opacity = "不透明度",
@@ -696,9 +641,8 @@ Core.Locales = {
     casttarget = "施法条：法术目标名称",
     threatcolor = "生命条显示仇恨颜色",
     page_players = "友方玩家",
-    page_quests = "任务怪物",
-    page_npcs = "NPC",
-    page_enemies = "敌人",
+    page_npcs = "友方NPC",
+    page_units = "可攻击单位",
     focus_title = "焦点目标的目标",
     focus = "标记我的焦点的目标",
     enemies = "敌人（可攻击的敌对和中立单位）",
@@ -706,6 +650,10 @@ Core.Locales = {
   },
   zhTW = {
     enabled = "啟用",
+    chevrons = "V形標記",
+    size = "大小",
+    chevron_label = "V形標記：",
+    colour_label = "顏色：",
     group_members = "隊伍成員",
     friendlies = "友方玩家（隊伍外）",
     friends = "好友（好友名單中，隊伍外）",
@@ -719,20 +667,16 @@ Core.Locales = {
     chevron_size = "V形標記大小",
     text_size = "文字大小",
     bar_size = "血條大小",
-    buffs_size = "增益效果大小",
-    name_gap = "名字高度",
     reset = "恢復預設",
-    show_chevron = "顯示V形標記",
     bnet_friends = "包含Battle.net好友",
     class_colour = "職業顏色",
     show_level = "顯示等級",
-    services = "友方NPC",
+    role_icons = "職責圖示",
     show_icons = "顯示職能圖示",
     icon_size = "圖示大小",
     icon_alpha = "圖示不透明度",
     npc_plates = "友方NPC名條",
     soft_interact = "自動選取NPC（手把）",
-    capital_group = "主城",
     capitallight = "主城中淡化名條",
     capitalhidden = "主城中隱藏名條",
     opacity = "不透明度",
@@ -743,9 +687,8 @@ Core.Locales = {
     casttarget = "施法條：法術目標名稱",
     threatcolor = "生命條顯示仇恨顏色",
     page_players = "友方玩家",
-    page_quests = "任務怪物",
-    page_npcs = "NPC",
-    page_enemies = "敵人",
+    page_npcs = "友方NPC",
+    page_units = "可攻擊單位",
     focus_title = "專注目標的目標",
     focus = "標記我的專注目標的目標",
     enemies = "敵人（可攻擊的敵對和中立單位）",
@@ -795,9 +738,6 @@ end
 local function factorSetting(key, page, default, min, max)
   return { key = key, kind = "factor", page = page, default = default, min = min, max = max }
 end
-local function gapSetting(key, page, default)
-  return { key = key, kind = "gap", page = page, default = default or Core.DEFAULT_GAP }
-end
 
 Core.SETTINGS = {
   flagSetting("enabled", "main"),
@@ -806,6 +746,7 @@ Core.SETTINGS = {
   flagSetting("compact", "players"),
   colorSetting("color", "players", Core.DEFAULT_COLOR),
   colorSetting("friendcolor", "players", Core.DEFAULT_FRIEND_COLOR),
+  flagSetting("memberchevron", "players"),
   flagSetting("friendchevron", "players"),
   flagSetting("bnetfriends", "players"),
   colorSetting("guildcolor", "players", Core.DEFAULT_GUILD_COLOR),
@@ -813,65 +754,54 @@ Core.SETTINGS = {
   flagSetting("classcolor", "players", Core.DEFAULT_CLASSCOLOR),
   flagSetting("showlevel", "players"),
   factorSetting("chevsize", "players", 3, nil, 5),
-  factorSetting("textsize", "players", 1.75),
-  factorSetting("othersize", "players", 1.5),
+  factorSetting("textsize", "players", 1.1),
+  factorSetting("othersize", "players", 1.1),
   factorSetting("barsize", "players", 1, 0.5, 1.5),
-  factorSetting("buffsize", "players", 1.1),
   factorSetting("otherbarsize", "players", 1, 0.5, 1.5),
-  factorSetting("friendchevsize", "players", 3, nil, 5),
-  factorSetting("guildchevsize", "players", 3, nil, 5),
+  factorSetting("friendbarsize", "players", 1, 0.5, 1.5),
+  factorSetting("guildbarsize", "players", 1, 0.5, 1.5),
   factorSetting("memberoutlinesize", "players", 2, 0, 5),
-  factorSetting("friendoutlinesize", "players", 2, 0, 5),
-  factorSetting("guildoutlinesize", "players", 2, 0, 5),
-  gapSetting("namegap", "players"),
-  gapSetting("othernamegap", "players"),
-  factorSetting("friendsize", "players", 1.75),
-  factorSetting("guildsize", "players", 1.75),
+  factorSetting("friendsize", "players", 1.1),
+  factorSetting("guildsize", "players", 1.1),
 
-  colorSetting("hostilecolor", "quests", Core.DEFAULT_HOSTILE_COLOR),
-  factorSetting("hostilechevsize", "quests", 3, nil, 5),
-  factorSetting("hostilesize", "quests", 1.5),
-  factorSetting("hostileoutlinesize", "quests", 2, 0, 5),
-  gapSetting("hostilenamegap", "quests"),
-  colorSetting("partyquestcolor", "quests", Core.DEFAULT_PARTYQUEST_COLOR),
-  factorSetting("partyquestchevsize", "quests", 3, nil, 5),
-  factorSetting("partyquestsize", "quests", 1.5),
-  factorSetting("partyquestoutlinesize", "quests", 2, 0, 5),
-  gapSetting("partyquestnamegap", "quests"),
+  colorSetting("hostilecolor", "units", Core.DEFAULT_HOSTILE_COLOR),
+  factorSetting("hostilechevsize", "units", 3, nil, 5),
+  factorSetting("hostilesize", "units", 1),
+  factorSetting("hostileoutlinesize", "units", 2, 0, 5),
+  colorSetting("partyquestcolor", "units", Core.DEFAULT_PARTYQUEST_COLOR),
+  factorSetting("partyquestchevsize", "units", 3, nil, 5),
+  factorSetting("partyquestsize", "units", 1),
+  factorSetting("partyquestoutlinesize", "units", 2, 0, 5),
 
   flagSetting("npcicons", "npcs"),
   flagSetting("npccompact", "npcs"),
   factorSetting("npcsize", "npcs", 1),
   factorSetting("npciconsize", "npcs", 5, nil, 15),
-  gapSetting("npcnamegap", "npcs", Core.DEFAULT_NPC_GAP),
   factorSetting("npciconalpha", "npcs", 0.8, 0.1, 1),
 
-  factorSetting("enemysize", "enemies", 1),
-  gapSetting("enemynamegap", "enemies", Core.NO_GAP),
+  factorSetting("enemysize", "units", 1),
   -- The marker of the focus's target (Focus.lua).
-  flagSetting("focus", "enemies", false),
-  colorSetting("focuscolor", "enemies", Core.DEFAULT_FOCUS_COLOR),
-  factorSetting("focuschevsize", "enemies", 3, nil, 5),
-  factorSetting("focusoutlinesize", "enemies", 2, 0, 5),
+  flagSetting("focus", "units"),
+  colorSetting("focuscolor", "units", Core.DEFAULT_FOCUS_COLOR),
+  factorSetting("focuschevsize", "units", 3, nil, 5),
+  factorSetting("focusoutlinesize", "units", 2, 0, 5),
   -- Lighter plates for the other friendly players in the capital cities.
-  flagSetting("capitallight", "main"),
+  flagSetting("capitallight", "players"),
   -- Or those plates hidden altogether: never on together with capitallight (EXCLUSIVE_FLAGS).
-  flagSetting("capitalhidden", "main", false),
+  flagSetting("capitalhidden", "players", false),
   -- The opacity of the discreet plates (capitallight).
-  factorSetting("capitalalpha", "main", 0.5, 0.1, 1),
+  factorSetting("capitalalpha", "players", 0.5, 0.1, 1),
 }
 
--- BY_KEY: key -> its SETTINGS entry. PAGE_KEYS: page -> its setting keys. GAP_KINDS: the gap
--- settings. FLAG_DEFAULTS: the on/off settings /gfsnameplates takes by their key -> default
+-- BY_KEY: key -> its SETTINGS entry. PAGE_KEYS: page -> its setting keys.
+-- FLAG_DEFAULTS: the on/off settings /gfsnameplates takes by their key -> default
 -- ("enabled" is /gfsnameplates on|off, "compact" has its own message).
-Core.BY_KEY, Core.PAGE_KEYS, Core.GAP_KINDS, Core.FLAG_DEFAULTS = {}, {}, {}, {}
+Core.BY_KEY, Core.PAGE_KEYS, Core.FLAG_DEFAULTS = {}, {}, {}
 for _, s in ipairs(Core.SETTINGS) do
   Core.BY_KEY[s.key] = s
   Core.PAGE_KEYS[s.page] = Core.PAGE_KEYS[s.page] or {}
   table.insert(Core.PAGE_KEYS[s.page], s.key)
-  if s.kind == "gap" then
-    Core.GAP_KINDS[s.key] = true
-  elseif s.kind == "flag" and s.key ~= "enabled" and s.key ~= "compact" then
+  if s.kind == "flag" and s.key ~= "enabled" and s.key ~= "compact" then
     Core.FLAG_DEFAULTS[s.key] = s.default
   end
 end
@@ -890,8 +820,6 @@ local function validSetting(s, v)
     return Core.ValidColor(v)
   elseif s.kind == "factor" then
     return Core.ValidFactor(v, s.key)
-  elseif s.kind == "gap" then
-    return Core.ValidGap(v)
   end
   return Core.ValidFont(v)
 end
@@ -2397,18 +2325,6 @@ function Core.BarOffsets(width, spacing, scale, f)
   local s = scale * f
   local dx = width * (f - 1) / 2
   return -dx / s, dx / s, spacing / f
-end
-
--- BuffLift returns how far up (the parent's units) the name must move so the buffs, grown f
--- times about their middle on the left of the bar, do not reach it: half of what one icon
--- gains (itemHeight x itemScale x baseScale is its height before). 0 when f <= 1 or the input
--- is invalid.
-function Core.BuffLift(itemHeight, itemScale, baseScale, f)
-  if not finite(itemHeight) or itemHeight <= 0 or not finite(itemScale) or itemScale <= 0
-    or not finite(baseScale) or baseScale <= 0 or not finite(f) or f <= 1 then
-    return 0
-  end
-  return itemHeight * itemScale * baseScale * (f - 1) / 2
 end
 
 return Core

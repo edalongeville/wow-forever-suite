@@ -58,8 +58,8 @@ local CHEVRON_TEXTURE = "Interface\\AddOns\\GFS_Nameplates\\chevron.tga"
 local BACKDROP_TEXTURE = "Interface\\AddOns\\GFS_Nameplates\\backdrop.tga"
 -- The black outline: OUTLINE_DIRS black copies of each "V" (same texture), each moved by the thickness in
 -- one of eight directions (the diagonals scaled to the same distance), drawn below the "V". The
--- thickness is OUTLINE_UNIT * the section's factor (memberoutlinesize, friendoutlinesize,
--- guildoutlinesize, hostileoutlinesize: 1 to 5, default 2) * the chevron size, so the outline
+-- thickness is OUTLINE_UNIT * the section's factor (memberoutlinesize for members, friends and
+-- guildmates, hostileoutlinesize: 1 to 5, default 2) * the chevron size, so the outline
 -- grows with the chevron. The fallback rectangles (texture not found) have no outline.
 local OUTLINE_UNIT = 0.1875
 local OUTLINE_DIRS = {
@@ -321,17 +321,6 @@ local function Factor(key)
   return Core.DefaultFactor(key)
 end
 
--- Gap returns a saved name gap (Core.DefaultGap when missing or invalid, see Core.ValidGap):
--- "namegap" for group members, "othernamegap" for other friendly players (wherever othersize applies),
--- "hostilenamegap" for the hostiles tied to a quest, "partyquestnamegap" for those tied to a party
--- member's quest.
-local function Gap(key)
-  if type(db) == "table" and Core.ValidGap(db[key]) then
-    return db[key]
-  end
-  return Core.DefaultGap(key)
-end
-
 -- ChosenFontObject returns the client's font object the player chose for our own name labels
 -- (db.font), or nil for "default" and when the global is missing or not a table (the caller
 -- then keeps Blizzard's name font).
@@ -440,8 +429,8 @@ local function LayoutArm(frame, tex, f)
   end
 end
 
--- LayoutChevron (re)sizes the whole chevron for the saved size factor sizeKind (chevsize, friendchevsize,
--- guildchevsize or hostilechevsize) and outline thickness; a no-op when unchanged.
+-- LayoutChevron (re)sizes the whole chevron for the saved size factor sizeKind (chevsize or
+-- hostilechevsize) and outline thickness; a no-op when unchanged.
 -- The GAP above the name is not scaled (it is the frame's anchor offset).
 local function LayoutChevron(frame, thickness, sizeKind)
   local f = Factor(sizeKind or (frame.single and "hostilechevsize" or "chevsize"))
@@ -897,7 +886,7 @@ local function ShowFullName(plate, uf, fs, size, r, g, b, lift, gap, level, subt
   -- when wider.
   local scale = (type(size) == "number" and size > 0) and size or 1
   Method(rec.frame, "SetScale", scale)
-  -- lift (buffs) and gap (namegap / othernamegap) are in the parent's units; our frame is scaled.
+  -- lift and gap are in the parent's units; our frame is scaled.
   local y = Core.NameOffset(lift, gap, scale)
   if subtitle then
     local sub = rec.sub
@@ -959,11 +948,8 @@ local function ShowFullName(plate, uf, fs, size, r, g, b, lift, gap, level, subt
 end
 
 -- ---------------------------------------------------------------------------------------
--- Bar and buff sizes: SetScale on Blizzard's health bar container and aura frame, the original
+-- Bar size: SetScale on Blizzard's health bar container, the original
 -- scale recorded per plate and given back when the plate leaves the mode that scaled it.
-
--- scaled: plate -> { [part] = its scale before we changed it }.
-local scaled = setmetatable({}, { __mode = "k" })
 
 -- BarPart returns the plate's health bar part to scale (HealthBarsContainer, else healthBar).
 local function BarPart(uf)
@@ -972,29 +958,6 @@ local function BarPart(uf)
     part = Field(uf, "healthBar")
   end
   return type(part) == "table" and part or nil
-end
-
--- AuraPart returns the plate's aura (buff/debuff) frame, or nil.
-local function AuraPart(uf)
-  local part = Field(uf, "AurasFrame")
-  return type(part) == "table" and part or nil
-end
-
--- ScalePart sets part's scale to its original scale x f (no-op without SetScale).
-local function ScalePart(plate, part, f)
-  if not part or type(Field(part, "SetScale")) ~= "function" then
-    return
-  end
-  local rec = scaled[plate]
-  if not rec then
-    rec = {}
-    scaled[plate] = rec
-  end
-  if rec[part] == nil then
-    local orig = Method(part, "GetScale")
-    rec[part] = (type(orig) == "number" and orig > 0) and orig or 1
-  end
-  Method(part, "SetScale", rec[part] * f)
 end
 
 -- The health bar is stretched by Blizzard between the top corners of the cast bar container,
@@ -1096,33 +1059,10 @@ local function ScaleBar(plate, uf, part, f)
   end
 end
 
--- RestoreScales gives every part we scaled on the plate its original scale (and the health
--- bar its anchors) back.
+-- RestoreScales gives the part we scaled on the plate, its health bar, its original scale and
+-- anchors back.
 local function RestoreScales(plate)
   RestoreBar(plate)
-  local rec = scaled[plate]
-  if not rec then
-    return
-  end
-  scaled[plate] = nil
-  for part, orig in pairs(rec) do
-    Method(part, "SetScale", orig)
-  end
-end
-
--- BuffLift returns how far up the name of a member's plate goes so the buffs, scaled by
--- buffsize about their middle on the left of the bar, never reach it (Core.BuffLift, from
--- Blizzard's NamePlateConstants.AURA_ITEM_HEIGHT and the aura frame's auraItemScale; 0 when
--- they are unknown or buffsize is 1).
-local function BuffLift(plate, uf)
-  local aura = AuraPart(uf)
-  local height = BlizzardNumber(_G.NamePlateConstants, "AURA_ITEM_HEIGHT")
-  if not aura or not height then
-    return 0
-  end
-  local base = scaled[plate] and scaled[plate][aura] or Method(aura, "GetScale")
-  return Core.BuffLift(height, BlizzardNumber(aura, "auraItemScale") or 1, type(base) == "number" and base or 1,
-    Factor("buffsize"))
 end
 
 -- ---------------------------------------------------------------------------------------
@@ -1160,19 +1100,19 @@ end
 --             (with compact mode), "quest" (a hostile unit tied to a quest);
 --   r, g, b : the name and chevron colour;
 --   chevron : whether the chevron is shown (single: the hostiles' single "V", not the double one);
---   outlinesize : the thickness of the chevron's black outline (memberoutlinesize, friendoutlinesize,
---             guildoutlinesize, hostileoutlinesize; 0 = none);
+--   outlinesize : the thickness of the chevron's black outline (memberoutlinesize,
+--             hostileoutlinesize; 0 = none);
 --   size    : the scale of our name frame;
---   scales  : whether the member sizes (barsize, buffsize, and the name lift) apply;
+--   scales  : whether the member size (barsize) applies;
 --   bar     : the health bar scale (otherbarsize) of another friendly player's full plate, or nil
 --             (members use barsize; compact plates are scaled by Compact);
 --   level   : the level shown after the name (friendly non-members on compact plates only, see
 --             Level and FollowBar), or nil;
 --   gap     : the name's gap above Blizzard's name position (namegap for members, othernamegap
 --             for everyone else), added to the buff lift.
--- A friend's full plate is Blizzard's default plate plus the colour and the chevron: its name
--- uses othersize and its health bar otherbarsize (the member sizes never apply). A compact
--- friend's name and health bar use them too (set by Compact). The class colour (classcolor)
+-- A friend's or guildmate's full plate is Blizzard's default plate plus the colour and the
+-- chevron, with its own name and health bar sizes (friendsize / friendbarsize, guildsize /
+-- guildbarsize), compact (set by Compact) or full. The class colour (classcolor)
 -- gives other friendly players the same look as a friend, without the chevron.
 
 -- OtherFactor is the size of another friendly player's plate: othersize / otherbarsize, compact
@@ -1185,8 +1125,8 @@ end
 local function MemberStyle()
   local r, g, b = Color("color")
   return {
-    kind = "member", r = r, g = g, b = b, chevron = true, size = Factor("textsize"), scales = true,
-    gap = Gap("namegap"), outlinesize = Factor("memberoutlinesize"), chevsize = "chevsize",
+    kind = "member", r = r, g = g, b = b, chevron = Flag("memberchevron"), size = Factor("textsize"), scales = true,
+    gap = Core.NAME_GAP, outlinesize = Factor("memberoutlinesize"), chevsize = "chevsize",
   }
 end
 
@@ -1196,12 +1136,12 @@ local function FriendStyle(compact, level)
     kind = compact and "friendcompact" or "friend",
     r = r, g = g, b = b,
     chevron = Flag("friendchevron"),
-    outlinesize = Factor("friendoutlinesize"), chevsize = "friendchevsize",
+    outlinesize = Factor("memberoutlinesize"), chevsize = "chevsize",
     size = Factor("friendsize"),
-    bar = not compact and OtherFactor("otherbarsize") or nil,
+    bar = not compact and Factor("friendbarsize") or nil,
     scales = false,
     level = level,
-    gap = Gap("othernamegap"),
+    gap = Core.NAME_GAP,
   }
 end
 
@@ -1211,12 +1151,12 @@ local function GuildStyle(compact, level)
   return {
     kind = compact and "guildcompact" or "guild",
     r = r, g = g, b = b,
-    chevron = Flag("guildchevron"), outlinesize = Factor("guildoutlinesize"), chevsize = "guildchevsize",
+    chevron = Flag("guildchevron"), outlinesize = Factor("memberoutlinesize"), chevsize = "chevsize",
     size = Factor("guildsize"),
-    bar = not compact and OtherFactor("otherbarsize") or nil,
+    bar = not compact and Factor("guildbarsize") or nil,
     scales = false,
     level = level,
-    gap = Gap("othernamegap"),
+    gap = Core.NAME_GAP,
   }
 end
 
@@ -1231,7 +1171,7 @@ local function ClassStyle(c, compact, level)
     bar = not compact and OtherFactor("otherbarsize") or nil,
     scales = false,
     level = level,
-    gap = Gap("othernamegap"),
+    gap = Core.NAME_GAP,
   }
 end
 
@@ -1253,21 +1193,22 @@ local function HostileStyle(party, info)
   end
   return {
     kind = party and "partyquest" or "quest", r = r, g = g, b = b, chevron = true, single = true,
-    size = Factor(prefix .. "size"), scales = false, gap = Gap(prefix .. "namegap"),
+    size = Factor(prefix .. "size"), scales = false, gap = Core.NAME_GAP,
     outlinesize = Factor(prefix .. "outlinesize"), chevsize = prefix .. "chevsize",
     quest = QuestMarks.Colors(party, info),
   }
 end
 
 -- NpcStyle is the look of a friendly NPC: "<name> (<level>)" in the colour c ({ r, g, b }: the
--- game's reaction colour, Core.ReactionColor), at npcsize and npcnamegap, the level always shown
+-- game's reaction colour, Core.ReactionColor), at npcsize (its height fixed: compact or not), the level always shown
 -- (keeplevel; level nil: not readable, the name alone), its subtitle on a line below the name, in
 -- angle brackets like the game's own ("<Maître des gryphons>"; nil: none), and, when icon is its
 -- unit token (nil: no icon), the game's cursor icon for it above the name (npciconsize).
 local function NpcStyle(icon, compact, level, subtitle, c)
   return {
     kind = compact and "npccompact" or "npc", r = c[1], g = c[2], b = c[3], chevron = false, icon = icon,
-    size = Factor("npcsize"), scales = false, gap = Gap("npcnamegap"), level = level, keeplevel = true,
+    size = Factor("npcsize"), scales = false, gap = compact and Core.DEFAULT_NPC_GAP or Core.NPC_FULL_GAP,
+    level = level, keeplevel = true,
     subtitle = subtitle and ("<" .. subtitle .. ">") or nil, low = compact,
   }
 end
@@ -1326,11 +1267,10 @@ local function Mark(plate, uf, style)
   end
   local anchor, lowAnchor = fs, nil
   if fs and type(r) == "number" then
-    local lift = style.scales and BuffLift(plate, uf) or 0
     -- Compact friendly NPCs: a second copy of the name where the faded health bar is (FollowBar).
     local low = style.low and BarPart(uf) or nil
     local shown
-    shown, lowAnchor = ShowFullName(plate, uf, fs, style.size, r, g, b, lift, style.gap, style.level,
+    shown, lowAnchor = ShowFullName(plate, uf, fs, style.size, r, g, b, 0, style.gap, style.level,
       style.subtitle, low)
     anchor = shown or fs
   elseif fs then
@@ -1379,7 +1319,6 @@ local function Mark(plate, uf, style)
   RaidIcon.anchors[plate] = { high = top, low = lowTop }
   if style.scales then
     ScaleBar(plate, uf, BarPart(uf), Factor("barsize"))
-    ScalePart(plate, AuraPart(uf), Factor("buffsize"))
   elseif style.bar then
     -- Another friendly player's full plate: only the health bar (otherbarsize); compact plates
     -- are scaled by Compact.
@@ -1824,7 +1763,7 @@ local function Compact(plate, uf, unit, level, bar, subtitle, light)
     local shown
     if c then
       local size = light and Core.CAPITAL_NAME_SIZE or Factor("othersize")
-      shown = ShowFullName(plate, uf, fs, size, c[1], c[2], c[3], 0, Gap("othernamegap"), level, subtitle)
+      shown = ShowFullName(plate, uf, fs, size, c[1], c[2], c[3], 0, Core.NAME_GAP, level, subtitle)
     else
       HideFullName(plate)
     end
@@ -1852,6 +1791,7 @@ local function Compact(plate, uf, unit, level, bar, subtitle, light)
     hidden[plate] = rec
   end
   rec.hurt, rec.curve, rec.unit = hurt, curve, unit
+  rec.bar = bar -- kept for OnHealth's refresh
   if light then
     Method(uf, "SetAlpha", light)
   elseif rec.light then
@@ -1969,14 +1909,14 @@ local function DefaultFullPlate(uf, info, subtitle)
   if not Core.OtherSizes(info, ModeSettings()) then
     RestoreScales(uf)
     if Core.Enemy(info, ModeSettings()) then
-      ShowOtherName(uf, Factor("enemysize"), Gap("enemynamegap"), nil)
+      ShowOtherName(uf, Factor("enemysize"), Core.NAME_GAP, nil)
     else
       ShowOtherName(uf, Core.DEFAULT_FACTOR, Core.NO_GAP, nil)
     end
     return
   end
   local bar = OtherFactor("otherbarsize")
-  ShowOtherName(uf, OtherFactor("othersize"), Gap("othernamegap"), subtitle)
+  ShowOtherName(uf, OtherFactor("othersize"), Core.NAME_GAP, subtitle)
   if bar ~= Core.DEFAULT_FACTOR then
     ScaleBar(uf, uf, BarPart(uf), bar)
   else
@@ -2057,7 +1997,7 @@ local function Apply(uf, unit, restore)
   elseif mode == "compact" and (relation == "friend" or relation == "guild") then
     -- Compact plates: the level, which Compact (FollowBar) drops while the health bar shows.
     Mark(uf, uf, WithGuild(RelationStyle(relation, true, level), guild))
-    Compact(uf, uf, unit)
+    Compact(uf, uf, unit, nil, Factor(relation == "guild" and "guildbarsize" or "friendbarsize"))
   elseif mode == "compact" and class then
     Mark(uf, uf, WithGuild(ClassStyle(info.classColor, true, level), guild))
     Compact(uf, uf, unit)
@@ -2202,7 +2142,7 @@ local function RefreshAll()
   end
   -- UnitFrames not shown by any plate (back in Blizzard's pool) lose everything of ours.
   local stale = {}
-  for _, tracked in ipairs({ marks, hidden, labels, bars, scaled }) do
+  for _, tracked in ipairs({ marks, hidden, labels, bars }) do
     for uf in pairs(tracked) do
       if not seen[uf] then
         seen[uf] = true
@@ -2414,7 +2354,7 @@ local function OnHealth(unit)
   local info = Info(unit)
   local mode = Core.PlateMode(info, ModeSettings())
   if mode == "compact" then
-    Compact(uf, uf, unit, Level(unit, info), nil, GuildLine(unit, info))
+    Compact(uf, uf, unit, Level(unit, info), rec.bar, GuildLine(unit, info))
   elseif mode == "npc" and Flag("npccompact") and marks[uf] then
     Compact(uf, uf, unit, nil, Core.DEFAULT_FACTOR)
   end
@@ -2527,7 +2467,6 @@ ns.Plate.Factor = Factor
 ns.Plate.Field = Field
 ns.Plate.FindName = FindName
 ns.Plate.Flag = Flag
-ns.Plate.Gap = Gap
 ns.Plate.iconCaches = iconCaches
 ns.Plate.SetOutline = SetOutline
 ns.Plate.NewChevron = NewChevron

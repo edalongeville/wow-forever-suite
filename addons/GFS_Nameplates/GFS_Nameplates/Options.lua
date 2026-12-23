@@ -12,7 +12,6 @@ local Enabled = P.Enabled
 local Factor = P.Factor
 local Field = P.Field
 local Flag = P.Flag
-local Gap = P.Gap
 local LOWER_ALPHA = P.LOWER_ALPHA
 local Method = P.Method
 local NPC_PLATES_REFUSED = P.NPC_PLATES_REFUSED
@@ -28,7 +27,6 @@ local SafeCall = P.SafeCall
 local SetColor = P.SetColor
 local SetFactor = P.SetFactor
 local SetFlag = P.SetFlag
-local SetGap = P.SetGap
 local SetNameFont = P.SetNameFont
 local SetNpcPlates = P.SetNpcPlates
 local SoftInteract = P.SoftInteract
@@ -72,7 +70,7 @@ local function BuildPanel()
 
   -- The options are split into pages, like the Settings sub-categories of other addons: the
   -- GFS Nameplates category itself (the header and the main settings) and its sub-categories Friendly
-  -- players, Quest mobs and NPCs. Each page is a scroll frame (scroll bar on the right, 28 px
+  -- players, Friendly NPCs and Attackable units. Each page is a scroll frame (scroll bar on the right, 28 px
   -- margin, shown only when the page is taller than the panel) whose child frame holds its
   -- widgets; `content` is the page the widgets below are created on (the helpers read it when they
   -- are called), switched before each section. Every page refreshes all the controls when it is
@@ -117,11 +115,10 @@ local function BuildPanel()
     return { panel = panel, content = child, title = title }
   end
   local pages = {
-    root = NewPage("GFS Nameplates", 590),
-    players = NewPage(L("page_players"), 1090),
-    quests = NewPage(L("page_quests"), 580),
-    npcs = NewPage(L("page_npcs"), 340),
-    enemies = NewPage(L("page_enemies"), 220),
+    root = NewPage("GFS Nameplates", 450),
+    players = NewPage(L("page_players"), 994),
+    npcs = NewPage(L("page_npcs"), 396),
+    units = NewPage(L("page_units"), 790),
   }
 
   local function Label(text, x, y, template)
@@ -143,7 +140,7 @@ local function BuildPanel()
     rootTitle = rootTitle .. " " .. version
   end
   -- Page titles: "GFS Nameplates" on the category, "GFS Nameplates - <page>" on each sub-category.
-  for _, key in ipairs({ "root", "players", "quests", "npcs", "enemies" }) do
+  for _, key in ipairs({ "root", "players", "npcs", "units" }) do
     content = pages[key].content
     Label(key == "root" and rootTitle or ("GFS Nameplates - " .. pages[key].title), 16, -16, "GameFontNormalLarge")
   end
@@ -215,14 +212,14 @@ local function BuildPanel()
       return Color(key)
     end
   end
-  local function Swatch(y, key)
+  local function Swatch(y, key, x)
     local get = ColorOf(key)
     local function set(r, g, b)
       return SetColor(key, r, g, b)
     end
     local swatch = CreateFrame("Button", nil, content)
     swatch:SetSize(24, 24)
-    swatch:SetPoint("TOPLEFT", content, "TOPLEFT", 160, y)
+    swatch:SetPoint("TOPLEFT", content, "TOPLEFT", x or 160, y)
     local border = swatch:CreateTexture(nil, "BACKGROUND")
     border:SetAllPoints(swatch)
     border:SetColorTexture(1, 1, 1, 1)
@@ -302,32 +299,27 @@ local function BuildPanel()
   -- by its page, group and label (the specs do), never by its creation order.
   --   The category page, under its header: Enabled, the name font, the game's settings
   --   (GameBits), the Overlap group (nameplate stacking), Reset.
-  --   Friendly players: Group members, Friends (friends list, outside the group), Guildmates (in
+  --   Friendly players: Chevrons, Group members, Friends (friends list, outside the group), Guildmates (in
   --   your guild, outside the group), Friendlies (friendly players outside the group, the only group
   --   without a chevron), Reset.
-  --   Quest mobs: Quest hostiles (enemies tied to a quest), Party quest hostiles, Reset.
-  --   NPCs: Friendly NPCs, Reset.  Enemies: the enemies' name, Reset.
+  --   Friendly NPCs: the NPCs' group, Reset.
+  --   Attackable units: the enemies' name, Quest hostiles (enemies tied to a quest), Party quest
+  --   hostiles, the focus's target, Reset.
 
   -- Sliders: the value label follows the drag, the setting is applied on release (or at once
   -- when changed without dragging, e.g. the mouse wheel), so a drag does not spam RefreshAll.
-  -- A size slider (Core factors, 0.05 steps, SetFactor) or, for a kind of Core.GAP_KINDS, a
-  -- name gap slider (whole points, SetGap).
+  -- Size sliders: Core factors, 0.05 steps, SetFactor.
   -- The chevron previews (filled below, { thicknessKind, sizeKind, update }): a slider of the outline
   -- thickness or of the chevron size of a preview redraws it while it is dragged, before the value
   -- is saved.
   local previews = {}
-  -- The outline thickness sliders sit right below the colour swatch, left of the chevron preview.
+  -- The narrow sliders (outline thickness, the players' chevron size) sit left of the chevron preview.
   local OUTLINE_GEOMETRY = { 16, 90, 140, 240 }
   local function Slider(text, y, kind, geometry)
-    local isGap = Core.GAP_KINDS[kind] == true
     local min, max, step = Core.MinFactor(kind), Core.MaxFactor(kind), 0.05
     local fmt, default, set = "%.2f", Core.DefaultFactor(kind), SetFactor
     local function snap(v)
       return Core.SnapFactor(v, kind)
-    end
-    if isGap then
-      min, max, step = Core.MIN_GAP, Core.MAX_GAP, 1
-      fmt, default, set, snap = "%d", Core.DefaultGap(kind), SetGap, Core.SnapGap
     end
     -- geometry (the outline thickness sliders, beside the colour swatch): label, slider and value x, width.
     geometry = geometry or { 16, 160, 220, 392 }
@@ -576,99 +568,76 @@ local function BuildPanel()
     end)
   end
 
-  -- Major cities: what becomes of the other players' plates there, one choice or none, with the
-  -- discreet plates' opacity on their line.
-  Group(L("capital_group"), settingsY - 256, 124)
-  local capitalBoxes = {}
-  for i, key in ipairs({ "capitallight", "capitalhidden" }) do
-    capitalBoxes[key] = Checkbox(L(key), settingsY - 246 - 40 * i, function(v) SetFlag(key, v) end)
-  end
-  sliders[#sliders + 1] = {
-    "capitalalpha", Slider(L("opacity"), settingsY - 292, "capitalalpha", { 350, 420, 540, 110 }),
-  }
-  ResetButton(settingsY - 396, "main")
+  ResetButton(settingsY - 256, "main")
 
-  -- Friendly players: the groups' frames first, each right above its own controls.
+  -- Friendly players: the chevron first (one size and outline for group members, friends and
+  -- guildmates; the preview stays yellow), then each group's own settings.
   content = pages.players.content
-  Group(L("group_members"), -48, 312)
-  -- Group members: name colour (a swatch that opens the colour picker, live apply, Cancel restores).
-  Label(L("name_colour"), 16, -88)
-  local fill = Swatch(-82, "color")
-  Preview(-82, false, ColorOf("color"), "memberoutlinesize", "chevsize")
-  sliders[#sliders + 1] = { "memberoutlinesize", Slider(L("outline_size"), -128, "memberoutlinesize", OUTLINE_GEOMETRY) }
-  sliders[#sliders + 1] = { "chevsize", Slider(L("chevron_size"), -168, "chevsize") }
-  sliders[#sliders + 1] = { "textsize", Slider(L("text_size"), -208, "textsize") }
-  sliders[#sliders + 1] = { "barsize", Slider(L("bar_size"), -248, "barsize") }
-  sliders[#sliders + 1] = { "buffsize", Slider(L("buffs_size"), -288, "buffsize") }
-  sliders[#sliders + 1] = { "namegap", Slider(L("name_gap"), -328, "namegap") }
+  Group(L("chevrons"), -48, 132)
+  local function PreviewColour()
+    return 1, 1, 0
+  end
+  Preview(-92, false, PreviewColour, "memberoutlinesize", "chevsize")
+  sliders[#sliders + 1] = { "chevsize", Slider(L("size"), -96, "chevsize", OUTLINE_GEOMETRY) }
+  sliders[#sliders + 1] = { "memberoutlinesize", Slider(L("outline_size"), -136, "memberoutlinesize", OUTLINE_GEOMETRY) }
+
+  -- Each group's first line: its chevron on or off, then its colour (the chevron's and the
+  -- name's). The label is left of the box.
+  local function ChevronRow(y, flag, colour)
+    Label(L("chevron_label"), 16, y - 6)
+    local box = CreateFrame("CheckButton", nil, content, "UICheckButtonTemplate")
+    box:SetPoint("TOPLEFT", content, "TOPLEFT", 116, y)
+    box:SetScript("OnClick", function(self)
+      if not refreshing then
+        SafeCall("options checkbox", SetFlag, flag, self:GetChecked() and true or false)
+      end
+    end)
+    Label(L("colour_label"), 260, y - 6)
+    return box, Swatch(y, colour, 360)
+  end
+
+  -- Group members.
+  Group(L("group_members"), -190, 140)
+  local memberChevronBox, fill = ChevronRow(-218, "memberchevron", "color")
+  sliders[#sliders + 1] = { "textsize", Slider(L("text_size"), -260, "textsize") }
+  sliders[#sliders + 1] = { "barsize", Slider(L("bar_size"), -300, "barsize") }
 
   -- Friends (on your friends list, outside your group).
-  Group(L("friends"), -370, 222)
-  Label(L("name_colour"), 16, -410)
-  local friendFill = Swatch(-404, "friendcolor")
-  Preview(-404, false, ColorOf("friendcolor"), "friendoutlinesize", "friendchevsize")
-  sliders[#sliders + 1] = { "friendoutlinesize", Slider(L("outline_size"), -450, "friendoutlinesize", OUTLINE_GEOMETRY) }
-  sliders[#sliders + 1] = { "friendchevsize", Slider(L("chevron_size"), -490, "friendchevsize") }
-  sliders[#sliders + 1] = { "friendsize", Slider(L("text_size"), -530, "friendsize") }
-  local friendChevronBox = Checkbox(L("show_chevron"), -552, function(v) SetFlag("friendchevron", v) end)
-  local bnetBox = Checkbox(L("bnet_friends"), -552, function(v) SetFlag("bnetfriends", v) end, 200)
+  Group(L("friends"), -340, 178)
+  local friendChevronBox, friendFill = ChevronRow(-368, "friendchevron", "friendcolor")
+  sliders[#sliders + 1] = { "friendsize", Slider(L("text_size"), -410, "friendsize") }
+  sliders[#sliders + 1] = { "friendbarsize", Slider(L("bar_size"), -450, "friendbarsize") }
+  local bnetBox = Checkbox(L("bnet_friends"), -478, function(v) SetFlag("bnetfriends", v) end)
 
   -- Guildmates (in your guild, outside your group, not on your friends list).
-  Group(L("guildmates"), -602, 222)
-  Label(L("name_colour"), 16, -642)
-  local guildFill = Swatch(-636, "guildcolor")
-  Preview(-636, false, ColorOf("guildcolor"), "guildoutlinesize", "guildchevsize")
-  sliders[#sliders + 1] = { "guildoutlinesize", Slider(L("outline_size"), -682, "guildoutlinesize", OUTLINE_GEOMETRY) }
-  sliders[#sliders + 1] = { "guildchevsize", Slider(L("chevron_size"), -722, "guildchevsize") }
-  sliders[#sliders + 1] = { "guildsize", Slider(L("text_size"), -762, "guildsize") }
-  local guildChevronBox = Checkbox(L("show_chevron"), -784, function(v) SetFlag("guildchevron", v) end)
+  Group(L("guildmates"), -528, 140)
+  local guildChevronBox, guildFill = ChevronRow(-556, "guildchevron", "guildcolor")
+  sliders[#sliders + 1] = { "guildsize", Slider(L("text_size"), -598, "guildsize") }
+  sliders[#sliders + 1] = { "guildbarsize", Slider(L("bar_size"), -638, "guildbarsize") }
 
   -- Friendlies (friendly players outside your group): compact plates, class colour and level on
-  -- the first row, then their text size, health bar size and name height.
-  Group(L("friendlies"), -840, 190)
-  local compactBox = Checkbox(L("compact"), -872, function(v) SetFlag("compact", v) end)
-  local classBox = Checkbox(L("class_colour"), -872, function(v) SetFlag("classcolor", v) end, 260)
-  local levelBox = Checkbox(L("show_level"), -872, function(v) SetFlag("showlevel", v) end, 440)
-  sliders[#sliders + 1] = { "othersize", Slider(L("text_size"), -914, "othersize") }
-  sliders[#sliders + 1] = { "otherbarsize", Slider(L("bar_size"), -954, "otherbarsize") }
-  sliders[#sliders + 1] = { "othernamegap", Slider(L("name_gap"), -994, "othernamegap") }
-  ResetButton(-1046, "players")
-
-  -- Quest mobs. Hostiles (enemies tied to one of your quests): name colour (name and chevron), the
-  -- outline, then the icon size (the kill / loot icons take the chevron's size), text size and name
-  -- height sliders.
-  content = pages.quests.content
-  Group(L("hostiles"), -48, 232)
-  Label(L("name_colour"), 16, -88)
-  local hostileFill = Swatch(-82, "hostilecolor")
-  Preview(-82, true, ColorOf("hostilecolor"), "hostileoutlinesize", "hostilechevsize", true)
+  -- the first row, then their text size and health bar size.
+  Group(L("friendlies"), -678, 252)
+  local compactBox = Checkbox(L("compact"), -710, function(v) SetFlag("compact", v) end)
+  local classBox = Checkbox(L("class_colour"), -710, function(v) SetFlag("classcolor", v) end, 260)
+  local levelBox = Checkbox(L("show_level"), -710, function(v) SetFlag("showlevel", v) end, 440)
+  sliders[#sliders + 1] = { "othersize", Slider(L("text_size"), -752, "othersize") }
+  sliders[#sliders + 1] = { "otherbarsize", Slider(L("bar_size"), -792, "otherbarsize") }
+  -- Their plates in major cities: one choice or none, with the discreet plates' opacity on its line.
+  local capitalBoxes = {}
+  for i, key in ipairs({ "capitallight", "capitalhidden" }) do
+    capitalBoxes[key] = Checkbox(L(key), -812 - 40 * i, function(v) SetFlag(key, v) end)
+  end
   sliders[#sliders + 1] = {
-    "hostileoutlinesize", Slider(L("outline_size"), -128, "hostileoutlinesize", OUTLINE_GEOMETRY),
+    "capitalalpha", Slider(L("opacity"), -858, "capitalalpha", { 350, 420, 110, 540 }),
   }
-  sliders[#sliders + 1] = { "hostilechevsize", Slider(L("icon_size"), -168, "hostilechevsize") }
-  sliders[#sliders + 1] = { "hostilesize", Slider(L("text_size"), -208, "hostilesize") }
-  sliders[#sliders + 1] = { "hostilenamegap", Slider(L("name_gap"), -248, "hostilenamegap") }
+  ResetButton(-946, "players")
 
-  -- Party quest hostiles (enemies tied to a party member's quest): the same controls, in their own
-  -- group right below the hostiles'.
-  Group(L("party_hostiles"), -290, 232)
-  Label(L("name_colour"), 16, -330)
-  local partyQuestFill = Swatch(-324, "partyquestcolor")
-  Preview(-324, true, ColorOf("partyquestcolor"), "partyquestoutlinesize", "partyquestchevsize", true)
-  sliders[#sliders + 1] = {
-    "partyquestoutlinesize", Slider(L("outline_size"), -370, "partyquestoutlinesize", OUTLINE_GEOMETRY),
-  }
-  sliders[#sliders + 1] = { "partyquestchevsize", Slider(L("icon_size"), -410, "partyquestchevsize") }
-  sliders[#sliders + 1] = { "partyquestsize", Slider(L("text_size"), -450, "partyquestsize") }
-  sliders[#sliders + 1] = { "partyquestnamegap", Slider(L("name_gap"), -490, "partyquestnamegap") }
-  ResetButton(-538, "quests")
-
-  -- NPCs. Friendly NPCs: the game's friendly NPC nameplates setting and the interaction soft target
-  -- (gamepad) on the first row, then role icons and name only, then the name's text size and height,
-  -- the icon size and its opacity.
+  -- NPCs. First, with no frame (the page's title says enough): the game's friendly NPC nameplates
+  -- setting and the interaction soft target (gamepad) on the first row, then name only and the name's
+  -- text size. Role icons: on or off, their size and opacity.
   content = pages.npcs.content
-  local NPC_Y = -48
-  Group(L("services"), NPC_Y, 270)
+  local NPC_Y = -24
 
   local npcPlatesBox = Checkbox(L("npc_plates"), NPC_Y - 32, function(v)
     local ok, why = SetNpcPlates(v)
@@ -688,31 +657,55 @@ local function BuildPanel()
       end
     end
   end, 260)
-  local servicesBox = Checkbox(L("show_icons"), NPC_Y - 72, function(v) SetFlag("npcicons", v) end)
-  local serviceCompactBox = Checkbox(L("compact"), NPC_Y - 72, function(v) SetFlag("npccompact", v) end, 260)
+  local serviceCompactBox = Checkbox(L("compact"), NPC_Y - 72, function(v) SetFlag("npccompact", v) end)
   sliders[#sliders + 1] = { "npcsize", Slider(L("text_size"), NPC_Y - 114, "npcsize") }
-  sliders[#sliders + 1] = { "npcnamegap", Slider(L("name_gap"), NPC_Y - 154, "npcnamegap") }
-  sliders[#sliders + 1] = { "npciconsize", Slider(L("icon_size"), NPC_Y - 194, "npciconsize") }
-  sliders[#sliders + 1] = { "npciconalpha", Slider(L("icon_alpha"), NPC_Y - 234, "npciconalpha") }
-  ResetButton(-334, "npcs")
 
-  -- Enemies (units you can attack, quest hostiles aside): their name's text size and height.
-  content = pages.enemies.content
-  Group(L("enemies"), -48, 120)
+  Group(L("role_icons"), -178, 154)
+  local servicesBox = Checkbox(L("show_icons"), -210, function(v) SetFlag("npcicons", v) end)
+  sliders[#sliders + 1] = { "npciconsize", Slider(L("icon_size"), -252, "npciconsize") }
+  sliders[#sliders + 1] = { "npciconalpha", Slider(L("icon_alpha"), -292, "npciconalpha") }
+  ResetButton(-348, "npcs")
+
+  -- Attackable units. First the enemies (quest hostiles aside): their name's text size.
+  content = pages.units.content
+  Group(L("enemies"), -48, 80)
   sliders[#sliders + 1] = { "enemysize", Slider(L("text_size"), -88, "enemysize") }
-  sliders[#sliders + 1] = { "enemynamegap", Slider(L("name_gap"), -128, "enemynamegap") }
-  -- The marker of the focus's target.
-  Group(L("focus_title"), -184, 188)
-  local focusBox = Checkbox(L("focus"), -212, function(v) SetFlag("focus", v) end)
-  Label(L("name_colour"), 16, -254)
-  local focusFill = Swatch(-248, "focuscolor")
-  Preview(-248, true, ColorOf("focuscolor"), "focusoutlinesize", "focuschevsize")
+  -- Quest mobs. Hostiles (enemies tied to one of your quests): name colour (name and chevron), the
+  -- outline, then the icon size (the kill / loot icons take the chevron's size) and text size
+  -- sliders.
+  Group(L("hostiles"), -138, 192)
+  Label(L("name_colour"), 16, -178)
+  local hostileFill = Swatch(-172, "hostilecolor")
+  Preview(-172, true, ColorOf("hostilecolor"), "hostileoutlinesize", "hostilechevsize", true)
   sliders[#sliders + 1] = {
-    "focusoutlinesize", Slider(L("outline_size"), -294, "focusoutlinesize", OUTLINE_GEOMETRY),
+    "hostileoutlinesize", Slider(L("outline_size"), -218, "hostileoutlinesize", OUTLINE_GEOMETRY),
   }
-  sliders[#sliders + 1] = { "focuschevsize", Slider(L("chevron_size"), -334, "focuschevsize") }
-  ResetButton(-386, "enemies")
+  sliders[#sliders + 1] = { "hostilechevsize", Slider(L("icon_size"), -258, "hostilechevsize") }
+  sliders[#sliders + 1] = { "hostilesize", Slider(L("text_size"), -298, "hostilesize") }
 
+  -- Party quest hostiles (enemies tied to a party member's quest): the same controls, in their own
+  -- group right below the hostiles'.
+  Group(L("party_hostiles"), -340, 192)
+  Label(L("name_colour"), 16, -380)
+  local partyQuestFill = Swatch(-374, "partyquestcolor")
+  Preview(-374, true, ColorOf("partyquestcolor"), "partyquestoutlinesize", "partyquestchevsize", true)
+  sliders[#sliders + 1] = {
+    "partyquestoutlinesize", Slider(L("outline_size"), -420, "partyquestoutlinesize", OUTLINE_GEOMETRY),
+  }
+  sliders[#sliders + 1] = { "partyquestchevsize", Slider(L("icon_size"), -460, "partyquestchevsize") }
+  sliders[#sliders + 1] = { "partyquestsize", Slider(L("text_size"), -500, "partyquestsize") }
+
+  -- The marker of the focus's target.
+  Group(L("focus_title"), -542, 188)
+  local focusBox = Checkbox(L("focus"), -570, function(v) SetFlag("focus", v) end)
+  Label(L("name_colour"), 16, -612)
+  local focusFill = Swatch(-606, "focuscolor")
+  Preview(-606, true, ColorOf("focuscolor"), "focusoutlinesize", "focuschevsize")
+  sliders[#sliders + 1] = {
+    "focusoutlinesize", Slider(L("outline_size"), -652, "focusoutlinesize", OUTLINE_GEOMETRY),
+  }
+  sliders[#sliders + 1] = { "focuschevsize", Slider(L("chevron_size"), -692, "focuschevsize") }
+  ResetButton(-744, "units")
 
   -- Reads the saved settings into the controls.
   RefreshPanel = function()
@@ -726,6 +719,7 @@ local function BuildPanel()
       compactBox:SetChecked(type(db) == "table" and db.compact == true)
       fill:SetColorTexture(Color("color"))
       friendFill:SetColorTexture(Color("friendcolor"))
+      memberChevronBox:SetChecked(Flag("memberchevron"))
       friendChevronBox:SetChecked(Flag("friendchevron"))
       bnetBox:SetChecked(Flag("bnetfriends"))
       guildFill:SetColorTexture(Color("guildcolor"))
@@ -750,7 +744,7 @@ local function BuildPanel()
         box:SetChecked(GameBits.Get(key) == true)
       end
       for _, sl in ipairs(sliders) do
-        local v = Core.GAP_KINDS[sl[1]] and Gap(sl[1]) or Factor(sl[1])
+        local v = Factor(sl[1])
         sl[2]:SetValue(v)
         sl[3](v)
       end
@@ -767,7 +761,7 @@ local function BuildPanel()
   local cat = Settings.RegisterCanvasLayoutCategory(pages.root.panel, "GFS Nameplates")
   Settings.RegisterAddOnCategory(cat)
   category = cat
-  for _, key in ipairs({ "players", "quests", "npcs", "enemies" }) do
+  for _, key in ipairs({ "players", "npcs", "units" }) do
     local page = pages[key]
     local sub = Settings.RegisterCanvasLayoutSubcategory
     if type(sub) ~= "function" or not pcall(sub, cat, page.panel, page.title) then
