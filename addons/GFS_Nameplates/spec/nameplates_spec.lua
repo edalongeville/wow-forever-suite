@@ -931,7 +931,7 @@ describe("GFS Nameplates", function()
       local uf = plate.UnitFrame
       env.world.health.nameplate2 = { 40, 100 }
       friend(env, plate)
-      assert.are.equal(0.3, uf.alpha)
+      assert.are.equal(0.4, uf.alpha)
       assert.are.same({ 0, 0, 0 }, alphas(plate)) -- no health bar, even hurt
       env.fire("UNIT_HEALTH", "nameplate2")
       assert.are.same({ 0, 0, 0 }, alphas(plate))

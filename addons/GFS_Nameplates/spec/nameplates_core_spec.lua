@@ -2397,7 +2397,7 @@ describe("Core capital plates", function()
   end)
 
   it("fades or hides only other friendly players", function()
-    assert.are.equal(0.3, Core.CapitalAlpha(other, on))
+    assert.are.equal(0.4, Core.CapitalAlpha(other, on))
     assert.are.equal(0, Core.CapitalAlpha(other, { enabled = true, capitalhidden = true }))
     assert.is_nil(Core.CapitalAlpha(other, { enabled = true }))
     assert.is_nil(Core.CapitalAlpha(other, { enabled = false, capitallight = true }))
