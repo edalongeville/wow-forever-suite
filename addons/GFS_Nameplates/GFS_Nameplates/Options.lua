@@ -117,8 +117,8 @@ local function BuildPanel()
     return { panel = panel, content = child, title = title }
   end
   local pages = {
-    root = NewPage("GFS Nameplates", 590),
-    players = NewPage(L("page_players"), 892),
+    root = NewPage("GFS Nameplates", 450),
+    players = NewPage(L("page_players"), 970),
     npcs = NewPage(L("page_npcs"), 340),
     units = NewPage(L("page_units"), 910),
   }
@@ -576,17 +576,7 @@ local function BuildPanel()
     end)
   end
 
-  -- Major cities: what becomes of the other players' plates there, one choice or none, with the
-  -- discreet plates' opacity on their line.
-  Group(L("capital_group"), settingsY - 256, 124)
-  local capitalBoxes = {}
-  for i, key in ipairs({ "capitallight", "capitalhidden" }) do
-    capitalBoxes[key] = Checkbox(L(key), settingsY - 246 - 40 * i, function(v) SetFlag(key, v) end)
-  end
-  sliders[#sliders + 1] = {
-    "capitalalpha", Slider(L("opacity"), settingsY - 292, "capitalalpha", { 350, 420, 110, 540 }),
-  }
-  ResetButton(settingsY - 396, "main")
+  ResetButton(settingsY - 256, "main")
 
   -- Friendly players: the chevron first (one size and outline for group members, friends and
   -- guildmates; the preview stays yellow), then each group's own settings.
@@ -635,13 +625,21 @@ local function BuildPanel()
 
   -- Friendlies (friendly players outside your group): compact plates, class colour and level on
   -- the first row, then their text size and health bar size.
-  Group(L("friendlies"), -678, 150)
+  Group(L("friendlies"), -678, 228)
   local compactBox = Checkbox(L("compact"), -710, function(v) SetFlag("compact", v) end)
   local classBox = Checkbox(L("class_colour"), -710, function(v) SetFlag("classcolor", v) end, 260)
   local levelBox = Checkbox(L("show_level"), -710, function(v) SetFlag("showlevel", v) end, 440)
   sliders[#sliders + 1] = { "othersize", Slider(L("text_size"), -752, "othersize") }
   sliders[#sliders + 1] = { "otherbarsize", Slider(L("bar_size"), -792, "otherbarsize") }
-  ResetButton(-844, "players")
+  -- Their plates in major cities: one choice or none, with the discreet plates' opacity on its line.
+  local capitalBoxes = {}
+  for i, key in ipairs({ "capitallight", "capitalhidden" }) do
+    capitalBoxes[key] = Checkbox(L(key), -788 - 40 * i, function(v) SetFlag(key, v) end)
+  end
+  sliders[#sliders + 1] = {
+    "capitalalpha", Slider(L("opacity"), -834, "capitalalpha", { 350, 420, 110, 540 }),
+  }
+  ResetButton(-922, "players")
 
   -- NPCs. Friendly NPCs: the game's friendly NPC nameplates setting and the interaction soft target
   -- (gamepad) on the first row, then role icons and name only, then the name's text size and height,

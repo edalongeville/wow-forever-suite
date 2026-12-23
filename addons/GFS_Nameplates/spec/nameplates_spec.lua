@@ -5091,7 +5091,7 @@ describe("GFS Nameplates", function()
         return decorate(f, kind, parent, template)
       end
       load({ overrides = overrides })
-      assert.are.equal(12, #seen)
+      assert.are.equal(11, #seen)
       assert.are.equal(1, seen[1].edgeSize)
       assert.is_not_nil(rec.created)
     end)
@@ -5508,8 +5508,8 @@ describe("GFS Nameplates", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
       rec.frame.scripts.OnShow(rec.frame)
-      local discreet = checkboxOf(rec, "GFS Nameplates", nil, "Discreet nameplates")
-      local hidden = checkboxOf(rec, "GFS Nameplates", nil, "Hidden nameplates")
+      local discreet = checkboxOf(rec, "Friendly players", "Friendlies (", "Discreet nameplates")
+      local hidden = checkboxOf(rec, "Friendly players", "Friendlies (", "Hidden nameplates")
       assert.is_true(discreet.checked == true)
       assert.is_false(hidden.checked == true)
       hidden.checked = true
@@ -5523,12 +5523,12 @@ describe("GFS Nameplates", function()
       env.slash("capitalalpha 0.3")
       assert.are.equal(0.3, env.GFS_NameplatesDB.capitalalpha)
       -- A short slider beside the label, its value right of it, inside the group's frame (x 592).
-      local slider = sliderOf(rec, "GFS Nameplates", nil, "Opacity")
+      local slider = sliderOf(rec, "Friendly players", "Friendlies (", "Opacity")
       assert.are.equal(110, slider.w)
       assert.are.equal(420, slider.points[1][4])
       local value
       rec.frame.scripts.OnShow(rec.frame)
-      for _, l in ipairs(page(rec, "GFS Nameplates").labels) do
+      for _, l in ipairs(page(rec, "Friendly players").labels) do
         if l.text == "30 %" then
           value = l
         end
