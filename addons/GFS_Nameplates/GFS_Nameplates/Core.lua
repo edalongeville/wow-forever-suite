@@ -2156,7 +2156,7 @@ end
 -- Undercity (Forever keeps the Classic IDs, as in GFS_Map's data).
 Core.CAPITAL_MAPS = { [1453] = true, [1454] = true, [1455] = true, [1456] = true, [1457] = true, [1458] = true }
 -- A lightened plate: its opacity and its name's size.
-Core.CAPITAL_ALPHA = 0.5
+Core.CAPITAL_ALPHA = 0.3
 Core.CAPITAL_NAME_SIZE = 1
 
 -- InCapital is true when the player's map (api.GetBestMapForUnit) is a capital city's. A missing
