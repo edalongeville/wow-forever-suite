@@ -897,7 +897,7 @@ local function ShowFullName(plate, uf, fs, size, r, g, b, lift, gap, level, subt
   -- when wider.
   local scale = (type(size) == "number" and size > 0) and size or 1
   Method(rec.frame, "SetScale", scale)
-  -- lift (buffs) and gap (namegap / othernamegap) are in the parent's units; our frame is scaled.
+  -- lift and gap are in the parent's units; our frame is scaled.
   local y = Core.NameOffset(lift, gap, scale)
   if subtitle then
     local sub = rec.sub
@@ -959,11 +959,8 @@ local function ShowFullName(plate, uf, fs, size, r, g, b, lift, gap, level, subt
 end
 
 -- ---------------------------------------------------------------------------------------
--- Bar and buff sizes: SetScale on Blizzard's health bar container and aura frame, the original
+-- Bar size: SetScale on Blizzard's health bar container, the original
 -- scale recorded per plate and given back when the plate leaves the mode that scaled it.
-
--- scaled: plate -> { [part] = its scale before we changed it }.
-local scaled = setmetatable({}, { __mode = "k" })
 
 -- BarPart returns the plate's health bar part to scale (HealthBarsContainer, else healthBar).
 local function BarPart(uf)
@@ -972,29 +969,6 @@ local function BarPart(uf)
     part = Field(uf, "healthBar")
   end
   return type(part) == "table" and part or nil
-end
-
--- AuraPart returns the plate's aura (buff/debuff) frame, or nil.
-local function AuraPart(uf)
-  local part = Field(uf, "AurasFrame")
-  return type(part) == "table" and part or nil
-end
-
--- ScalePart sets part's scale to its original scale x f (no-op without SetScale).
-local function ScalePart(plate, part, f)
-  if not part or type(Field(part, "SetScale")) ~= "function" then
-    return
-  end
-  local rec = scaled[plate]
-  if not rec then
-    rec = {}
-    scaled[plate] = rec
-  end
-  if rec[part] == nil then
-    local orig = Method(part, "GetScale")
-    rec[part] = (type(orig) == "number" and orig > 0) and orig or 1
-  end
-  Method(part, "SetScale", rec[part] * f)
 end
 
 -- The health bar is stretched by Blizzard between the top corners of the cast bar container,
@@ -1096,33 +1070,10 @@ local function ScaleBar(plate, uf, part, f)
   end
 end
 
--- RestoreScales gives every part we scaled on the plate its original scale (and the health
--- bar its anchors) back.
+-- RestoreScales gives the part we scaled on the plate, its health bar, its original scale and
+-- anchors back.
 local function RestoreScales(plate)
   RestoreBar(plate)
-  local rec = scaled[plate]
-  if not rec then
-    return
-  end
-  scaled[plate] = nil
-  for part, orig in pairs(rec) do
-    Method(part, "SetScale", orig)
-  end
-end
-
--- BuffLift returns how far up the name of a member's plate goes so the buffs, scaled by
--- buffsize about their middle on the left of the bar, never reach it (Core.BuffLift, from
--- Blizzard's NamePlateConstants.AURA_ITEM_HEIGHT and the aura frame's auraItemScale; 0 when
--- they are unknown or buffsize is 1).
-local function BuffLift(plate, uf)
-  local aura = AuraPart(uf)
-  local height = BlizzardNumber(_G.NamePlateConstants, "AURA_ITEM_HEIGHT")
-  if not aura or not height then
-    return 0
-  end
-  local base = scaled[plate] and scaled[plate][aura] or Method(aura, "GetScale")
-  return Core.BuffLift(height, BlizzardNumber(aura, "auraItemScale") or 1, type(base) == "number" and base or 1,
-    Factor("buffsize"))
 end
 
 -- ---------------------------------------------------------------------------------------
@@ -1163,7 +1114,7 @@ end
 --   outlinesize : the thickness of the chevron's black outline (memberoutlinesize,
 --             hostileoutlinesize; 0 = none);
 --   size    : the scale of our name frame;
---   scales  : whether the member sizes (barsize, buffsize, and the name lift) apply;
+--   scales  : whether the member size (barsize) applies;
 --   bar     : the health bar scale (otherbarsize) of another friendly player's full plate, or nil
 --             (members use barsize; compact plates are scaled by Compact);
 --   level   : the level shown after the name (friendly non-members on compact plates only, see
@@ -1186,7 +1137,7 @@ local function MemberStyle()
   local r, g, b = Color("color")
   return {
     kind = "member", r = r, g = g, b = b, chevron = Flag("memberchevron"), size = Factor("textsize"), scales = true,
-    gap = Gap("namegap"), outlinesize = Factor("memberoutlinesize"), chevsize = "chevsize",
+    gap = Core.PLAYER_NAME_GAP, outlinesize = Factor("memberoutlinesize"), chevsize = "chevsize",
   }
 end
 
@@ -1201,7 +1152,7 @@ local function FriendStyle(compact, level)
     bar = not compact and OtherFactor("otherbarsize") or nil,
     scales = false,
     level = level,
-    gap = Gap("othernamegap"),
+    gap = Core.PLAYER_NAME_GAP,
   }
 end
 
@@ -1216,7 +1167,7 @@ local function GuildStyle(compact, level)
     bar = not compact and OtherFactor("otherbarsize") or nil,
     scales = false,
     level = level,
-    gap = Gap("othernamegap"),
+    gap = Core.PLAYER_NAME_GAP,
   }
 end
 
@@ -1231,7 +1182,7 @@ local function ClassStyle(c, compact, level)
     bar = not compact and OtherFactor("otherbarsize") or nil,
     scales = false,
     level = level,
-    gap = Gap("othernamegap"),
+    gap = Core.PLAYER_NAME_GAP,
   }
 end
 
@@ -1326,11 +1277,10 @@ local function Mark(plate, uf, style)
   end
   local anchor, lowAnchor = fs, nil
   if fs and type(r) == "number" then
-    local lift = style.scales and BuffLift(plate, uf) or 0
     -- Compact friendly NPCs: a second copy of the name where the faded health bar is (FollowBar).
     local low = style.low and BarPart(uf) or nil
     local shown
-    shown, lowAnchor = ShowFullName(plate, uf, fs, style.size, r, g, b, lift, style.gap, style.level,
+    shown, lowAnchor = ShowFullName(plate, uf, fs, style.size, r, g, b, 0, style.gap, style.level,
       style.subtitle, low)
     anchor = shown or fs
   elseif fs then
@@ -1379,7 +1329,6 @@ local function Mark(plate, uf, style)
   RaidIcon.anchors[plate] = { high = top, low = lowTop }
   if style.scales then
     ScaleBar(plate, uf, BarPart(uf), Factor("barsize"))
-    ScalePart(plate, AuraPart(uf), Factor("buffsize"))
   elseif style.bar then
     -- Another friendly player's full plate: only the health bar (otherbarsize); compact plates
     -- are scaled by Compact.
@@ -1824,7 +1773,7 @@ local function Compact(plate, uf, unit, level, bar, subtitle, light)
     local shown
     if c then
       local size = light and Core.CAPITAL_NAME_SIZE or Factor("othersize")
-      shown = ShowFullName(plate, uf, fs, size, c[1], c[2], c[3], 0, Gap("othernamegap"), level, subtitle)
+      shown = ShowFullName(plate, uf, fs, size, c[1], c[2], c[3], 0, Core.PLAYER_NAME_GAP, level, subtitle)
     else
       HideFullName(plate)
     end
@@ -1976,7 +1925,7 @@ local function DefaultFullPlate(uf, info, subtitle)
     return
   end
   local bar = OtherFactor("otherbarsize")
-  ShowOtherName(uf, OtherFactor("othersize"), Gap("othernamegap"), subtitle)
+  ShowOtherName(uf, OtherFactor("othersize"), Core.PLAYER_NAME_GAP, subtitle)
   if bar ~= Core.DEFAULT_FACTOR then
     ScaleBar(uf, uf, BarPart(uf), bar)
   else
@@ -2202,7 +2151,7 @@ local function RefreshAll()
   end
   -- UnitFrames not shown by any plate (back in Blizzard's pool) lose everything of ours.
   local stale = {}
-  for _, tracked in ipairs({ marks, hidden, labels, bars, scaled }) do
+  for _, tracked in ipairs({ marks, hidden, labels, bars }) do
     for uf in pairs(tracked) do
       if not seen[uf] then
         seen[uf] = true

@@ -118,7 +118,7 @@ local function BuildPanel()
   end
   local pages = {
     root = NewPage("GFS Nameplates", 590),
-    players = NewPage(L("page_players"), 968),
+    players = NewPage(L("page_players"), 848),
     npcs = NewPage(L("page_npcs"), 340),
     units = NewPage(L("page_units"), 910),
   }
@@ -596,8 +596,8 @@ local function BuildPanel()
     return 1, 1, 0
   end
   Preview(-92, false, PreviewColour, "memberoutlinesize", "chevsize")
-  sliders[#sliders + 1] = { "memberoutlinesize", Slider(L("outline_size"), -96, "memberoutlinesize", OUTLINE_GEOMETRY) }
-  sliders[#sliders + 1] = { "chevsize", Slider(L("size"), -136, "chevsize", OUTLINE_GEOMETRY) }
+  sliders[#sliders + 1] = { "chevsize", Slider(L("size"), -96, "chevsize", OUTLINE_GEOMETRY) }
+  sliders[#sliders + 1] = { "memberoutlinesize", Slider(L("outline_size"), -136, "memberoutlinesize", OUTLINE_GEOMETRY) }
   -- One line each: the chevron on or off, and the colour (the chevron's and the name's).
   local memberChevronBox = Checkbox(L("chevron_members"), -202, function(v) SetFlag("memberchevron", v) end)
   local fill = Swatch(-202, "color", 340)
@@ -607,31 +607,28 @@ local function BuildPanel()
   local guildFill = Swatch(-266, "guildcolor", 340)
 
   -- Group members.
-  Group(L("group_members"), -318, 194)
+  Group(L("group_members"), -318, 114)
   sliders[#sliders + 1] = { "textsize", Slider(L("text_size"), -358, "textsize") }
   sliders[#sliders + 1] = { "barsize", Slider(L("bar_size"), -398, "barsize") }
-  sliders[#sliders + 1] = { "buffsize", Slider(L("buffs_size"), -438, "buffsize") }
-  sliders[#sliders + 1] = { "namegap", Slider(L("name_gap"), -478, "namegap") }
 
   -- Friends (on your friends list, outside your group).
-  Group(L("friends"), -522, 102)
-  sliders[#sliders + 1] = { "friendsize", Slider(L("text_size"), -562, "friendsize") }
-  local bnetBox = Checkbox(L("bnet_friends"), -584, function(v) SetFlag("bnetfriends", v) end)
+  Group(L("friends"), -442, 102)
+  sliders[#sliders + 1] = { "friendsize", Slider(L("text_size"), -482, "friendsize") }
+  local bnetBox = Checkbox(L("bnet_friends"), -504, function(v) SetFlag("bnetfriends", v) end)
 
   -- Guildmates (in your guild, outside your group, not on your friends list).
-  Group(L("guildmates"), -634, 70)
-  sliders[#sliders + 1] = { "guildsize", Slider(L("text_size"), -674, "guildsize") }
+  Group(L("guildmates"), -554, 70)
+  sliders[#sliders + 1] = { "guildsize", Slider(L("text_size"), -594, "guildsize") }
 
   -- Friendlies (friendly players outside your group): compact plates, class colour and level on
-  -- the first row, then their text size, health bar size and name height.
-  Group(L("friendlies"), -714, 190)
-  local compactBox = Checkbox(L("compact"), -746, function(v) SetFlag("compact", v) end)
-  local classBox = Checkbox(L("class_colour"), -746, function(v) SetFlag("classcolor", v) end, 260)
-  local levelBox = Checkbox(L("show_level"), -746, function(v) SetFlag("showlevel", v) end, 440)
-  sliders[#sliders + 1] = { "othersize", Slider(L("text_size"), -788, "othersize") }
-  sliders[#sliders + 1] = { "otherbarsize", Slider(L("bar_size"), -828, "otherbarsize") }
-  sliders[#sliders + 1] = { "othernamegap", Slider(L("name_gap"), -868, "othernamegap") }
-  ResetButton(-920, "players")
+  -- the first row, then their text size and health bar size.
+  Group(L("friendlies"), -634, 150)
+  local compactBox = Checkbox(L("compact"), -666, function(v) SetFlag("compact", v) end)
+  local classBox = Checkbox(L("class_colour"), -666, function(v) SetFlag("classcolor", v) end, 260)
+  local levelBox = Checkbox(L("show_level"), -666, function(v) SetFlag("showlevel", v) end, 440)
+  sliders[#sliders + 1] = { "othersize", Slider(L("text_size"), -708, "othersize") }
+  sliders[#sliders + 1] = { "otherbarsize", Slider(L("bar_size"), -748, "otherbarsize") }
+  ResetButton(-800, "players")
 
   -- NPCs. Friendly NPCs: the game's friendly NPC nameplates setting and the interaction soft target
   -- (gamepad) on the first row, then role icons and name only, then the name's text size and height,

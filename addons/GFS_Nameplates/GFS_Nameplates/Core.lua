@@ -146,6 +146,8 @@ Core.MIN_GAP = -40
 Core.MAX_GAP = 40
 Core.NO_GAP = 0
 Core.DEFAULT_GAP = 5
+-- The name height of friendly players' plates: fixed, not a setting.
+Core.PLAYER_NAME_GAP = 5
 Core.DEFAULT_NPC_GAP = -20
 Core.DEFAULT_ENEMY_GAP = 4
 
@@ -282,7 +284,6 @@ Core.Locales = {
     chevron_size = "Chevron size",
     text_size = "Text size",
     bar_size = "Health bar size",
-    buffs_size = "Buffs size",
     name_gap = "Name height",
     reset = "Reset to defaults",
     bnet_friends = "Include Battle.net friends",
@@ -334,7 +335,6 @@ Core.Locales = {
     chevron_size = "Taille du chevron",
     text_size = "Taille du texte",
     bar_size = "Taille barre de vie",
-    buffs_size = "Taille des effets",
     name_gap = "Hauteur du nom",
     reset = "Réinitialiser",
     bnet_friends = "Inclure les amis Battle.net",
@@ -387,7 +387,6 @@ Core.Locales = {
     chevron_size = "Chevrongröße",
     text_size = "Textgröße",
     bar_size = "Lebensbalken",
-    buffs_size = "Buffgröße",
     name_gap = "Namenshöhe",
     reset = "Zurücksetzen",
     bnet_friends = "Battle.net-Freunde einbeziehen",
@@ -440,7 +439,6 @@ Core.Locales = {
     chevron_size = "Tamaño del chevrón",
     text_size = "Tamaño del texto",
     bar_size = "Barra de salud",
-    buffs_size = "Tamaño de efectos",
     name_gap = "Altura del nombre",
     reset = "Restablecer",
     bnet_friends = "Incluir amigos de Battle.net",
@@ -493,7 +491,6 @@ Core.Locales = {
     chevron_size = "Dimensione chevron",
     text_size = "Dimensione testo",
     bar_size = "Barra della salute",
-    buffs_size = "Dimensione effetti",
     name_gap = "Altezza nome",
     reset = "Ripristina",
     bnet_friends = "Includi amici Battle.net",
@@ -546,7 +543,6 @@ Core.Locales = {
     chevron_size = "Tamanho do chevron",
     text_size = "Tamanho do texto",
     bar_size = "Barra de vida",
-    buffs_size = "Tamanho dos efeitos",
     name_gap = "Altura do nome",
     reset = "Redefinir",
     bnet_friends = "Incluir amigos do Battle.net",
@@ -599,7 +595,6 @@ Core.Locales = {
     chevron_size = "Размер шеврона",
     text_size = "Размер текста",
     bar_size = "Полоса здоровья",
-    buffs_size = "Размер эффектов",
     name_gap = "Высота имени",
     reset = "Сбросить",
     bnet_friends = "Учитывать друзей Battle.net",
@@ -651,7 +646,6 @@ Core.Locales = {
     chevron_size = "표식 크기",
     text_size = "글자 크기",
     bar_size = "생명력 바 크기",
-    buffs_size = "강화 효과 크기",
     name_gap = "이름 높이",
     reset = "초기화",
     bnet_friends = "Battle.net 친구 포함",
@@ -701,7 +695,6 @@ Core.Locales = {
     chevron_size = "V形标记大小",
     text_size = "文字大小",
     bar_size = "血条大小",
-    buffs_size = "增益效果大小",
     name_gap = "名字高度",
     reset = "恢复默认",
     bnet_friends = "包括战网好友",
@@ -751,7 +744,6 @@ Core.Locales = {
     chevron_size = "V形標記大小",
     text_size = "文字大小",
     bar_size = "血條大小",
-    buffs_size = "增益效果大小",
     name_gap = "名字高度",
     reset = "恢復預設",
     bnet_friends = "包含Battle.net好友",
@@ -847,11 +839,8 @@ Core.SETTINGS = {
   factorSetting("textsize", "players", 1.1),
   factorSetting("othersize", "players", 1.1),
   factorSetting("barsize", "players", 1, 0.5, 1.5),
-  factorSetting("buffsize", "players", 1.1),
   factorSetting("otherbarsize", "players", 1, 0.5, 1.5),
   factorSetting("memberoutlinesize", "players", 2, 0, 5),
-  gapSetting("namegap", "players"),
-  gapSetting("othernamegap", "players"),
   factorSetting("friendsize", "players", 1.1),
   factorSetting("guildsize", "players", 1.1),
 
@@ -2424,18 +2413,6 @@ function Core.BarOffsets(width, spacing, scale, f)
   local s = scale * f
   local dx = width * (f - 1) / 2
   return -dx / s, dx / s, spacing / f
-end
-
--- BuffLift returns how far up (the parent's units) the name must move so the buffs, grown f
--- times about their middle on the left of the bar, do not reach it: half of what one icon
--- gains (itemHeight x itemScale x baseScale is its height before). 0 when f <= 1 or the input
--- is invalid.
-function Core.BuffLift(itemHeight, itemScale, baseScale, f)
-  if not finite(itemHeight) or itemHeight <= 0 or not finite(itemScale) or itemScale <= 0
-    or not finite(baseScale) or baseScale <= 0 or not finite(f) or f <= 1 then
-    return 0
-  end
-  return itemHeight * itemScale * baseScale * (f - 1) / 2
 end
 
 return Core

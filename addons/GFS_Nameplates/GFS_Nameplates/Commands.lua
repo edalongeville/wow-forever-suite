@@ -237,12 +237,10 @@ local function SlashStatus()
     Core.FormatColor(Color("guildcolor")), tostring(Factor("guildsize")), Flag("guildchevron") and "on" or "off",
     guildmates,
     GuildText("target", "target")))
-  Print(string.format("group members: chevsize %s, textsize %s, barsize %s, buffsize %s, namegap %d",
-    tostring(Factor("chevsize")), tostring(Factor("textsize")), tostring(Factor("barsize")),
-    tostring(Factor("buffsize")), Gap("namegap")))
-  Print(string.format("friendlies: level %s; othersize %s, otherbarsize %s, othernamegap %d",
-    Flag("showlevel") and "on" or "off", tostring(Factor("othersize")), tostring(Factor("otherbarsize")),
-    Gap("othernamegap")))
+  Print(string.format("group members: chevsize %s, textsize %s, barsize %s",
+    tostring(Factor("chevsize")), tostring(Factor("textsize")), tostring(Factor("barsize"))))
+  Print(string.format("friendlies: level %s; othersize %s, otherbarsize %s",
+    Flag("showlevel") and "on" or "off", tostring(Factor("othersize")), tostring(Factor("otherbarsize"))))
   Print(string.format("hostiles (quest): colour %s, hostilechevsize %s, hostilesize %s, hostilenamegap %d, "
     .. "%d plate(s) marked; %s", Core.FormatColor(Color("hostilecolor")), tostring(Factor("hostilechevsize")),
     tostring(Factor("hostilesize")), Gap("hostilenamegap"), quests, QuestText("target", "target")))
@@ -283,15 +281,15 @@ local function SlashStatus()
     Flag("classcolor") and "on" or "off", classes))
   -- "{}" stands for the setting's range, read from Core (MinFactor and MaxFactor, MIN_GAP and MAX_GAP
   -- for the name heights), so the help never drifts from what the commands accept.
-  local help = ("/gfsnameplates on | off | color #RRGGBB | chevsize {} | textsize {} | barsize {} | buffsize {}"
-    .. " | namegap {} | memberchevron on|off | friendcolor #RRGGBB | friendchevron on|off | bnetfriends on|off"
+  local help = ("/gfsnameplates on | off | color #RRGGBB | chevsize {} | textsize {} | barsize {}"
+    .. " | memberchevron on|off | friendcolor #RRGGBB | friendchevron on|off | bnetfriends on|off"
     .. " | guildcolor #RRGGBB | guildchevron on|off"
     .. " | friendsize {} | guildsize {} | hostilecolor #RRGGBB"
     .. " | hostilechevsize {}"
     .. " | hostilesize {} | hostilenamegap {}"
     .. " | partyquestcolor #RRGGBB | partyquestchevsize {} | partyquestsize {} | partyquestnamegap {}"
     .. " | memberoutlinesize|hostileoutlinesize|partyquestoutlinesize {}"
-    .. " | othersize {} | otherbarsize {} | othernamegap {} | level on|off | compact on|off | classcolor on|off"
+    .. " | othersize {} | otherbarsize {} | level on|off | compact on|off | classcolor on|off"
     .. " | font default|outline|chat|large|game13"
     .. " | npcplates on|off | softinteract on|off | stacking [enemy|friendly] on|off | capitallight on|off |"
     .. " capitalhidden on|off | capitalalpha {} | healthpercent on|off"
