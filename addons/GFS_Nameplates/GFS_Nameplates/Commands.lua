@@ -289,7 +289,7 @@ local function SlashStatus()
     .. " | hostilesize {} | hostilenamegap {}"
     .. " | partyquestcolor #RRGGBB | partyquestchevsize {} | partyquestsize {} | partyquestnamegap {}"
     .. " | memberoutlinesize|hostileoutlinesize|partyquestoutlinesize {}"
-    .. " | othersize {} | otherbarsize {} | level on|off | compact on|off | classcolor on|off"
+    .. " | friendbarsize {} | guildbarsize {} | othersize {} | otherbarsize {} | level on|off | compact on|off | classcolor on|off"
     .. " | font default|outline|chat|large|game13"
     .. " | npcplates on|off | softinteract on|off | stacking [enemy|friendly] on|off | capitallight on|off |"
     .. " capitalhidden on|off | capitalalpha {} | healthpercent on|off"

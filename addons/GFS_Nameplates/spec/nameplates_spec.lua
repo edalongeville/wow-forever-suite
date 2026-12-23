@@ -2103,8 +2103,9 @@ describe("GFS Nameplates", function()
       looksFriend(env, plate, "#3FA7FF", true)
     end)
 
-    it("sizes a friend's full plate with friendsize and otherbarsize (compact off), not the member sizes", function()
-      local env = load({ saved = { compact = false, friendsize = 2, othersize = 3, otherbarsize = 1.5, textsize = 3,
+    it("sizes a friend's full plate with friendsize and friendbarsize (compact off), not the member sizes", function()
+      local env = load({ saved = { compact = false, friendsize = 2, othersize = 3,
+        friendbarsize = 1.5, otherbarsize = 1.25, textsize = 3,
         barsize = 1.5 } })
       local plate = newTreePlate("nameplate2")
       friend(env, plate)
@@ -2119,7 +2120,7 @@ describe("GFS Nameplates", function()
       assert.are.equal(1, plate.UnitFrame.HealthBarsContainer.scale)
     end)
 
-    it("keeps a friend's full plate at size 1 with the default othersize and otherbarsize", function()
+    it("keeps a friend's full plate at size 1 with the default friendsize and friendbarsize", function()
       local env = load({ saved = { compact = false, textsize = 3, barsize = 1.5 } })
       local plate = newTreePlate("nameplate2")
       friend(env, plate)
@@ -2128,8 +2129,18 @@ describe("GFS Nameplates", function()
       assert.is_true((plate.UnitFrame.HealthBarsContainer.scale or 1) == 1)
     end)
 
-    it("uses the friendsize and otherbarsize of compact plates", function()
-      local env = load({ saved = { friendsize = 2, othersize = 3, otherbarsize = 1.5 } })
+    it("keeps a compact friend's friendbarsize when its health changes", function()
+      local env = load({ saved = { friendbarsize = 1.5, otherbarsize = 1.25 } })
+      local plate = newTreePlate("nameplate2")
+      env.world.plates.nameplate2 = plate
+      friend(env, plate)
+      env.world.health.nameplate2 = { 50, 100 }
+      env.fire("UNIT_HEALTH", "nameplate2")
+      assert.are.equal(1.5, plate.UnitFrame.HealthBarsContainer.scale)
+    end)
+
+    it("uses the friendsize and friendbarsize of compact plates", function()
+      local env = load({ saved = { friendsize = 2, othersize = 3, friendbarsize = 1.5, otherbarsize = 1.25 } })
       local plate = newTreePlate("nameplate2")
       friend(env, plate)
       local _, holder = env.label(plate)
@@ -4664,7 +4675,9 @@ describe("GFS Nameplates", function()
       for _, c in ipairs(rec.created) do
         if c.kind == kind and c.parent == content then
           local pt = c.f.points[1]
-          if pt and pt[5] == found.y + LABEL_OFFSET[kind] and (kind ~= "CheckButton" or pt[4] == found.x - 32) then
+          -- A checkbox is left of its label, or 100 px after it (the groups' "Chevron:" line).
+          local boxed = kind ~= "CheckButton" or (pt and (pt[4] == found.x - 32 or pt[4] == found.x + 100))
+          if pt and boxed and pt[5] == found.y + LABEL_OFFSET[kind] then
             return c.f
           end
         end
@@ -4913,7 +4926,7 @@ describe("GFS Nameplates", function()
         overrides.GetLocale = getLocale
         load({ overrides = overrides })
         local texts = panelTexts(rec)
-        for _, s in ipairs({ "GFS Nameplates", "Enabled", "Group members", "Chevron: group members",
+        for _, s in ipairs({ "GFS Nameplates", "Enabled", "Group members", "Chevron:", "Colour:",
           "Chevron size", "Reset to defaults", "Show level" }) do
           assert.is_true(has(texts, s), s)
         end
@@ -5250,7 +5263,7 @@ describe("GFS Nameplates", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
       env.slash("color #00ff00")
-      local swatch = buttonOf(rec, "Friendly players", "Chevron", "Chevron: group members")
+      local swatch = buttonOf(rec, "Friendly players", "Group members", "Colour:")
       swatch.scripts.OnClick(swatch)
       assert.is_false(rec.picker.hasOpacity)
       assert.are.equal("#00FF00", hex({ rec.picker.r, rec.picker.g, rec.picker.b }))
@@ -5340,7 +5353,7 @@ describe("GFS Nameplates", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
       rec.frame.scripts.OnShow(rec.frame)
-      local box = checkboxOf(rec, "Friendly players", "Chevron", "Chevron: group members")
+      local box = checkboxOf(rec, "Friendly players", "Group members", "Chevron:")
       assert.is_true(box.checked == true)
       box.checked = false
       box.scripts.OnClick(box)
@@ -5352,8 +5365,8 @@ describe("GFS Nameplates", function()
     it("has a Friends section with a colour swatch and two checkboxes", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
-      local swatch = buttonOf(rec, "Friendly players", "Chevron", "Chevron: friends")
-      local chevronBox = checkboxOf(rec, "Friendly players", "Chevron", "Chevron: friends")
+      local swatch = buttonOf(rec, "Friendly players", "Friends (", "Colour:")
+      local chevronBox = checkboxOf(rec, "Friendly players", "Friends (", "Chevron:")
       local bnetBox = checkboxOf(rec, "Friendly players", "Friends (", "Include Battle.net friends")
       swatch.scripts.OnClick(swatch)
       assert.are.equal("#3FA7FF", hex({ rec.picker.r, rec.picker.g, rec.picker.b }))
@@ -5389,8 +5402,8 @@ describe("GFS Nameplates", function()
     it("has a Guildmates section after Friends, covered by Reset to defaults", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
-      local swatch = buttonOf(rec, "Friendly players", "Chevron", "Chevron: guildmates")
-      local chevronBox = checkboxOf(rec, "Friendly players", "Chevron", "Chevron: guildmates")
+      local swatch = buttonOf(rec, "Friendly players", "Guildmates (", "Colour:")
+      local chevronBox = checkboxOf(rec, "Friendly players", "Guildmates (", "Chevron:")
       swatch.scripts.OnClick(swatch)
       assert.are.equal("#40FF40", hex({ rec.picker.r, rec.picker.g, rec.picker.b }))
       rec.rgb = { 1, 0, 0 }

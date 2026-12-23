@@ -118,7 +118,7 @@ local function BuildPanel()
   end
   local pages = {
     root = NewPage("GFS Nameplates", 590),
-    players = NewPage(L("page_players"), 848),
+    players = NewPage(L("page_players"), 892),
     npcs = NewPage(L("page_npcs"), 340),
     units = NewPage(L("page_units"), 910),
   }
@@ -589,46 +589,59 @@ local function BuildPanel()
   ResetButton(settingsY - 396, "main")
 
   -- Friendly players: the chevron first (one size and outline for group members, friends and
-  -- guildmates, a colour each; the preview stays yellow), then each group's own settings.
+  -- guildmates; the preview stays yellow), then each group's own settings.
   content = pages.players.content
-  Group(L("chevrons"), -48, 260)
+  Group(L("chevrons"), -48, 132)
   local function PreviewColour()
     return 1, 1, 0
   end
   Preview(-92, false, PreviewColour, "memberoutlinesize", "chevsize")
   sliders[#sliders + 1] = { "chevsize", Slider(L("size"), -96, "chevsize", OUTLINE_GEOMETRY) }
   sliders[#sliders + 1] = { "memberoutlinesize", Slider(L("outline_size"), -136, "memberoutlinesize", OUTLINE_GEOMETRY) }
-  -- One line each: the chevron on or off, and the colour (the chevron's and the name's).
-  local memberChevronBox = Checkbox(L("chevron_members"), -202, function(v) SetFlag("memberchevron", v) end)
-  local fill = Swatch(-202, "color", 340)
-  local friendChevronBox = Checkbox(L("chevron_friends"), -234, function(v) SetFlag("friendchevron", v) end)
-  local friendFill = Swatch(-234, "friendcolor", 340)
-  local guildChevronBox = Checkbox(L("chevron_guild"), -266, function(v) SetFlag("guildchevron", v) end)
-  local guildFill = Swatch(-266, "guildcolor", 340)
+
+  -- Each group's first line: its chevron on or off, then its colour (the chevron's and the
+  -- name's). The label is left of the box.
+  local function ChevronRow(y, flag, colour)
+    Label(L("chevron_label"), 16, y - 6)
+    local box = CreateFrame("CheckButton", nil, content, "UICheckButtonTemplate")
+    box:SetPoint("TOPLEFT", content, "TOPLEFT", 116, y)
+    box:SetScript("OnClick", function(self)
+      if not refreshing then
+        SafeCall("options checkbox", SetFlag, flag, self:GetChecked() and true or false)
+      end
+    end)
+    Label(L("colour_label"), 260, y - 6)
+    return box, Swatch(y, colour, 360)
+  end
 
   -- Group members.
-  Group(L("group_members"), -318, 114)
-  sliders[#sliders + 1] = { "textsize", Slider(L("text_size"), -358, "textsize") }
-  sliders[#sliders + 1] = { "barsize", Slider(L("bar_size"), -398, "barsize") }
+  Group(L("group_members"), -190, 140)
+  local memberChevronBox, fill = ChevronRow(-218, "memberchevron", "color")
+  sliders[#sliders + 1] = { "textsize", Slider(L("text_size"), -260, "textsize") }
+  sliders[#sliders + 1] = { "barsize", Slider(L("bar_size"), -300, "barsize") }
 
   -- Friends (on your friends list, outside your group).
-  Group(L("friends"), -442, 102)
-  sliders[#sliders + 1] = { "friendsize", Slider(L("text_size"), -482, "friendsize") }
-  local bnetBox = Checkbox(L("bnet_friends"), -504, function(v) SetFlag("bnetfriends", v) end)
+  Group(L("friends"), -340, 178)
+  local friendChevronBox, friendFill = ChevronRow(-368, "friendchevron", "friendcolor")
+  sliders[#sliders + 1] = { "friendsize", Slider(L("text_size"), -410, "friendsize") }
+  sliders[#sliders + 1] = { "friendbarsize", Slider(L("bar_size"), -450, "friendbarsize") }
+  local bnetBox = Checkbox(L("bnet_friends"), -478, function(v) SetFlag("bnetfriends", v) end)
 
   -- Guildmates (in your guild, outside your group, not on your friends list).
-  Group(L("guildmates"), -554, 70)
-  sliders[#sliders + 1] = { "guildsize", Slider(L("text_size"), -594, "guildsize") }
+  Group(L("guildmates"), -528, 140)
+  local guildChevronBox, guildFill = ChevronRow(-556, "guildchevron", "guildcolor")
+  sliders[#sliders + 1] = { "guildsize", Slider(L("text_size"), -598, "guildsize") }
+  sliders[#sliders + 1] = { "guildbarsize", Slider(L("bar_size"), -638, "guildbarsize") }
 
   -- Friendlies (friendly players outside your group): compact plates, class colour and level on
   -- the first row, then their text size and health bar size.
-  Group(L("friendlies"), -634, 150)
-  local compactBox = Checkbox(L("compact"), -666, function(v) SetFlag("compact", v) end)
-  local classBox = Checkbox(L("class_colour"), -666, function(v) SetFlag("classcolor", v) end, 260)
-  local levelBox = Checkbox(L("show_level"), -666, function(v) SetFlag("showlevel", v) end, 440)
-  sliders[#sliders + 1] = { "othersize", Slider(L("text_size"), -708, "othersize") }
-  sliders[#sliders + 1] = { "otherbarsize", Slider(L("bar_size"), -748, "otherbarsize") }
-  ResetButton(-800, "players")
+  Group(L("friendlies"), -678, 150)
+  local compactBox = Checkbox(L("compact"), -710, function(v) SetFlag("compact", v) end)
+  local classBox = Checkbox(L("class_colour"), -710, function(v) SetFlag("classcolor", v) end, 260)
+  local levelBox = Checkbox(L("show_level"), -710, function(v) SetFlag("showlevel", v) end, 440)
+  sliders[#sliders + 1] = { "othersize", Slider(L("text_size"), -752, "othersize") }
+  sliders[#sliders + 1] = { "otherbarsize", Slider(L("bar_size"), -792, "otherbarsize") }
+  ResetButton(-844, "players")
 
   -- NPCs. Friendly NPCs: the game's friendly NPC nameplates setting and the interaction soft target
   -- (gamepad) on the first row, then role icons and name only, then the name's text size and height,

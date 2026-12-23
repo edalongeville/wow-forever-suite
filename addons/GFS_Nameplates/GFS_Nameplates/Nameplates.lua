@@ -1121,9 +1121,9 @@ end
 --             Level and FollowBar), or nil;
 --   gap     : the name's gap above Blizzard's name position (namegap for members, othernamegap
 --             for everyone else), added to the buff lift.
--- A friend's full plate is Blizzard's default plate plus the colour and the chevron: its name
--- uses othersize and its health bar otherbarsize (the member sizes never apply). A compact
--- friend's name and health bar use them too (set by Compact). The class colour (classcolor)
+-- A friend's or guildmate's full plate is Blizzard's default plate plus the colour and the
+-- chevron, with its own name and health bar sizes (friendsize / friendbarsize, guildsize /
+-- guildbarsize), compact (set by Compact) or full. The class colour (classcolor)
 -- gives other friendly players the same look as a friend, without the chevron.
 
 -- OtherFactor is the size of another friendly player's plate: othersize / otherbarsize, compact
@@ -1149,7 +1149,7 @@ local function FriendStyle(compact, level)
     chevron = Flag("friendchevron"),
     outlinesize = Factor("memberoutlinesize"), chevsize = "chevsize",
     size = Factor("friendsize"),
-    bar = not compact and OtherFactor("otherbarsize") or nil,
+    bar = not compact and Factor("friendbarsize") or nil,
     scales = false,
     level = level,
     gap = Core.PLAYER_NAME_GAP,
@@ -1164,7 +1164,7 @@ local function GuildStyle(compact, level)
     r = r, g = g, b = b,
     chevron = Flag("guildchevron"), outlinesize = Factor("memberoutlinesize"), chevsize = "chevsize",
     size = Factor("guildsize"),
-    bar = not compact and OtherFactor("otherbarsize") or nil,
+    bar = not compact and Factor("guildbarsize") or nil,
     scales = false,
     level = level,
     gap = Core.PLAYER_NAME_GAP,
@@ -1801,6 +1801,7 @@ local function Compact(plate, uf, unit, level, bar, subtitle, light)
     hidden[plate] = rec
   end
   rec.hurt, rec.curve, rec.unit = hurt, curve, unit
+  rec.bar = bar -- kept for OnHealth's refresh
   if light then
     Method(uf, "SetAlpha", light)
   elseif rec.light then
@@ -2006,7 +2007,7 @@ local function Apply(uf, unit, restore)
   elseif mode == "compact" and (relation == "friend" or relation == "guild") then
     -- Compact plates: the level, which Compact (FollowBar) drops while the health bar shows.
     Mark(uf, uf, WithGuild(RelationStyle(relation, true, level), guild))
-    Compact(uf, uf, unit)
+    Compact(uf, uf, unit, nil, Factor(relation == "guild" and "guildbarsize" or "friendbarsize"))
   elseif mode == "compact" and class then
     Mark(uf, uf, WithGuild(ClassStyle(info.classColor, true, level), guild))
     Compact(uf, uf, unit)
@@ -2363,7 +2364,7 @@ local function OnHealth(unit)
   local info = Info(unit)
   local mode = Core.PlateMode(info, ModeSettings())
   if mode == "compact" then
-    Compact(uf, uf, unit, Level(unit, info), nil, GuildLine(unit, info))
+    Compact(uf, uf, unit, Level(unit, info), rec.bar, GuildLine(unit, info))
   elseif mode == "npc" and Flag("npccompact") and marks[uf] then
     Compact(uf, uf, unit, nil, Core.DEFAULT_FACTOR)
   end
