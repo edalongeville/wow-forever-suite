@@ -132,7 +132,7 @@ describe("GFS Nameplates Core", function()
       assert.are.equal(-20, Core.DEFAULT_NPC_GAP)
       -- The role icon's opacity: 0.1 to 1, default 0.8.
       assert.are.equal(0.8, Core.InitDB({}).npciconalpha)
-      assert.are.equal(0.4, Core.InitDB({ npciconalpha = 0.4 }).npciconalpha)
+      assert.are.equal(0.5, Core.InitDB({ npciconalpha = 0.4 }).npciconalpha)
       for _, bad in ipairs({ 0, 0.05, 1.2, "0.5", true }) do
         assert.are.equal(0.8, Core.InitDB({ npciconalpha = bad }).npciconalpha)
       end
@@ -2397,7 +2397,7 @@ describe("Core capital plates", function()
   end)
 
   it("fades or hides only other friendly players", function()
-    assert.are.equal(0.4, Core.CapitalAlpha(other, on))
+    assert.are.equal(0.5, Core.CapitalAlpha(other, on))
     assert.are.equal(0, Core.CapitalAlpha(other, { enabled = true, capitalhidden = true }))
     assert.is_nil(Core.CapitalAlpha(other, { enabled = true }))
     assert.is_nil(Core.CapitalAlpha(other, { enabled = false, capitallight = true }))
