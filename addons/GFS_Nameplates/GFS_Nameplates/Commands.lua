@@ -294,7 +294,7 @@ local function SlashStatus()
     .. " | othersize {} | otherbarsize {} | othernamegap {} | level on|off | compact on|off | classcolor on|off"
     .. " | font default|outline|chat|large|game13"
     .. " | npcplates on|off | softinteract on|off | stacking [enemy|friendly] on|off | capitallight on|off |"
-    .. " capitalhidden on|off | healthpercent on|off"
+    .. " capitalhidden on|off | capitalalpha {} | healthpercent on|off"
     .. " | casttarget on|off | threatcolor on|off | npcicons on|off | npccompact on|off | npcsize {}"
     .. " | npcnamegap {} | npciconsize {} | npciconalpha {} | enemysize {} | enemynamegap {}"
     .. " | focus on|off | focuscolor #RRGGBB | focuschevsize {} | focusoutlinesize {}"

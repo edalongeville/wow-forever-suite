@@ -117,7 +117,7 @@ local function BuildPanel()
     return { panel = panel, content = child, title = title }
   end
   local pages = {
-    root = NewPage("GFS Nameplates", 560),
+    root = NewPage("GFS Nameplates", 590),
     players = NewPage(L("page_players"), 1090),
     quests = NewPage(L("page_quests"), 580),
     npcs = NewPage(L("page_npcs"), 340),
@@ -343,7 +343,11 @@ local function BuildPanel()
     local valueText = Label("", geometry[4], y)
     local dragging = false
     local function Show(v)
-      valueText:SetText(string.format(fmt, snap(v) or default))
+      if kind == "capitalalpha" then
+        valueText:SetText(string.format("%d %%", math.floor((snap(v) or default) * 100 + 0.5)))
+      else
+        valueText:SetText(string.format(fmt, snap(v) or default))
+      end
       for _, preview in ipairs(previews) do
         if preview.thicknessKind == kind or preview.sizeKind == kind then
           preview.update(kind, snap(v))
@@ -572,13 +576,17 @@ local function BuildPanel()
     end)
   end
 
-  -- Major cities: what becomes of the other players' plates there, one choice or none.
-  Group(L("capital_group"), settingsY - 256, 100)
+  -- Major cities: what becomes of the other players' plates there, one choice or none, with the
+  -- discreet plates' opacity on their line.
+  Group(L("capital_group"), settingsY - 256, 124)
   local capitalBoxes = {}
   for i, key in ipairs({ "capitallight", "capitalhidden" }) do
-    capitalBoxes[key] = Checkbox(L(key), settingsY - 256 - 30 * i, function(v) SetFlag(key, v) end)
+    capitalBoxes[key] = Checkbox(L(key), settingsY - 246 - 40 * i, function(v) SetFlag(key, v) end)
   end
-  ResetButton(settingsY - 372, "main")
+  sliders[#sliders + 1] = {
+    "capitalalpha", Slider(L("opacity"), settingsY - 292, "capitalalpha", { 350, 420, 540, 110 }),
+  }
+  ResetButton(settingsY - 396, "main")
 
   -- Friendly players: the groups' frames first, each right above its own controls.
   content = pages.players.content

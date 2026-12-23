@@ -5594,6 +5594,8 @@ describe("GFS Nameplates", function()
       env.slash("capitallight on")
       assert.is_true(env.GFS_NameplatesDB.capitallight)
       assert.is_false(env.GFS_NameplatesDB.capitalhidden)
+      env.slash("capitalalpha 0.3")
+      assert.are.equal(0.3, env.GFS_NameplatesDB.capitalalpha)
       -- neither is a valid choice
       env.slash("capitallight off")
       assert.is_false(env.GFS_NameplatesDB.capitallight)

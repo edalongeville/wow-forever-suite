@@ -293,6 +293,7 @@ Core.Locales = {
     capital_group = "Major cities (capitals)",
     capitallight = "Discreet nameplates in major cities",
     capitalhidden = "Hidden nameplates in major cities",
+    opacity = "Opacity",
     overlap = "Overlap",
     stacking_enemy = "Prevent enemy nameplates from overlapping",
     stacking_friendly = "Prevent friendly nameplates from overlapping",
@@ -341,6 +342,7 @@ Core.Locales = {
     capital_group = "Grandes Villes (Capitales)",
     capitallight = "Nameplates discrètes dans les grandes villes",
     capitalhidden = "Nameplates masquées dans les grandes villes",
+    opacity = "Opacité",
     overlap = "Chevauchement",
     stacking_enemy = "Éviter le chevauchement des plaques ennemies",
     stacking_friendly = "Éviter le chevauchement des plaques alliées",
@@ -390,6 +392,7 @@ Core.Locales = {
     capital_group = "Großstädte (Hauptstädte)",
     capitallight = "Dezente Plaketten in Großstädten",
     capitalhidden = "Plaketten in Großstädten ausblenden",
+    opacity = "Deckkraft",
     overlap = "Überlappung",
     stacking_enemy = "Überlappung gegnerischer Plaketten verhindern",
     stacking_friendly = "Überlappung freundlicher Plaketten verhindern",
@@ -439,6 +442,7 @@ Core.Locales = {
     capital_group = "Grandes ciudades (capitales)",
     capitallight = "Placas discretas en las grandes ciudades",
     capitalhidden = "Placas ocultas en las grandes ciudades",
+    opacity = "Opacidad",
     overlap = "Solapamiento",
     stacking_enemy = "Evitar que se solapen las placas enemigas",
     stacking_friendly = "Evitar que se solapen las placas aliadas",
@@ -488,6 +492,7 @@ Core.Locales = {
     capital_group = "Grandi città (capitali)",
     capitallight = "Targhette discrete nelle grandi città",
     capitalhidden = "Targhette nascoste nelle grandi città",
+    opacity = "Opacità",
     overlap = "Sovrapposizione",
     stacking_enemy = "Evita sovrapposizioni tra targhette nemiche",
     stacking_friendly = "Evita sovrapposizioni tra targhette alleate",
@@ -537,6 +542,7 @@ Core.Locales = {
     capital_group = "Grandes cidades (capitais)",
     capitallight = "Placas discretas nas grandes cidades",
     capitalhidden = "Placas ocultas nas grandes cidades",
+    opacity = "Opacidade",
     overlap = "Sobreposição",
     stacking_enemy = "Evitar sobreposição de placas inimigas",
     stacking_friendly = "Evitar sobreposição de placas aliadas",
@@ -586,6 +592,7 @@ Core.Locales = {
     capital_group = "Крупные города (столицы)",
     capitallight = "Неброские полосы в крупных городах",
     capitalhidden = "Скрытые полосы в крупных городах",
+    opacity = "Непрозрачность",
     overlap = "Наложение",
     stacking_enemy = "Не накладывать полосы врагов",
     stacking_friendly = "Не накладывать полосы союзников",
@@ -634,6 +641,7 @@ Core.Locales = {
     capital_group = "대도시 (수도)",
     capitallight = "대도시에서 이름표 흐리게",
     capitalhidden = "대도시에서 이름표 숨기기",
+    opacity = "불투명도",
     overlap = "겹침",
     stacking_enemy = "적 이름표 겹침 방지",
     stacking_friendly = "아군 이름표 겹침 방지",
@@ -680,6 +688,7 @@ Core.Locales = {
     capital_group = "主城",
     capitallight = "主城中淡化名牌",
     capitalhidden = "主城中隐藏名牌",
+    opacity = "不透明度",
     overlap = "重叠",
     stacking_enemy = "防止敌方名牌重叠",
     stacking_friendly = "防止友方名牌重叠",
@@ -726,6 +735,7 @@ Core.Locales = {
     capital_group = "主城",
     capitallight = "主城中淡化名條",
     capitalhidden = "主城中隱藏名條",
+    opacity = "不透明度",
     overlap = "重疊",
     stacking_enemy = "防止敵方名條重疊",
     stacking_friendly = "防止友方名條重疊",
@@ -847,6 +857,8 @@ Core.SETTINGS = {
   flagSetting("capitallight", "main"),
   -- Or those plates hidden altogether: never on together with capitallight (EXCLUSIVE_FLAGS).
   flagSetting("capitalhidden", "main", false),
+  -- The opacity of the discreet plates (capitallight).
+  factorSetting("capitalalpha", "main", 0.5, 0.1, 1),
 }
 
 -- BY_KEY: key -> its SETTINGS entry. PAGE_KEYS: page -> its setting keys. GAP_KINDS: the gap
@@ -2177,8 +2189,7 @@ end
 -- The capital cities' uiMapID: Stormwind, Orgrimmar, Ironforge, Thunder Bluff, Darnassus and
 -- Undercity (Forever keeps the Classic IDs, as in GFS_Map's data).
 Core.CAPITAL_MAPS = { [1453] = true, [1454] = true, [1455] = true, [1456] = true, [1457] = true, [1458] = true }
--- A lightened plate: its opacity and its name's size.
-Core.CAPITAL_ALPHA = 0.5
+-- A lightened plate's name size (its opacity is the capitalalpha setting).
 -- Turning one of these flags on turns the other off.
 Core.EXCLUSIVE_FLAGS = { capitallight = "capitalhidden", capitalhidden = "capitallight" }
 Core.CAPITAL_NAME_SIZE = 1
@@ -2194,7 +2205,7 @@ function Core.InCapital(api)
 end
 
 -- CapitalAlpha returns the opacity of the plate described by info (see UnitInfo) in a capital: 0
--- with capitalhidden, else CAPITAL_ALPHA with capitallight, or nil when the plate is left alone:
+-- with capitalhidden, else capitalalpha with capitallight, or nil when the plate is left alone:
 -- both off, the addon off, or a unit that is not a friendly player outside the group, the friends
 -- list and the guild (see Relation). The caller checks InCapital.
 function Core.CapitalAlpha(info, settings)
@@ -2205,7 +2216,8 @@ function Core.CapitalAlpha(info, settings)
     return 0
   end
   if settings.capitallight == true then
-    return Core.CAPITAL_ALPHA
+    local alpha = settings.capitalalpha
+    return Core.ValidFactor(alpha, "capitalalpha") and alpha or Core.DefaultFactor("capitalalpha")
   end
   return nil
 end
