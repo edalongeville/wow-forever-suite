@@ -113,7 +113,7 @@ local function BuildItem(bag, slot, info)
     usable = Try(ItemAPI("GetItemSpell"), link or id) ~= nil,
   }
   -- reading a tooltip is not free: only for gear that could go to "Made by me"
-  if not item.isBound and (classID == ns.Categories.CLASS.Weapon or classID == ns.Categories.CLASS.Armor) then
+  if not item.isBound and ns.Categories.IsGear(item) then
     item.craftedByMe = ns.CraftedByMe(bag, slot)
   end
   return item, name == nil
