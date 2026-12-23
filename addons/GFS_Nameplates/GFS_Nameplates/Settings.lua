@@ -128,6 +128,10 @@ local function ResetPage(page)
   if not Core.ResetPage(db, page) then
     return false
   end
+  if page == "main" then
+    db.stackingdefaulted = nil
+    ns.Plate.Stacking.ApplyDefault(db)
+  end
   Changed()
   return true
 end
@@ -344,6 +348,18 @@ function Stacking.Set(value, kind)
     return false, "failed"
   end
   return true
+end
+
+-- Stacking.ApplyDefault spreads out enemy plates and leaves friendly ones overlapping, once per
+-- install: the marker is saved only when the game took both values (not in combat), so it is tried
+-- again later otherwise, and the player's own choice is never overwritten afterwards.
+function Stacking.ApplyDefault(saved)
+  if type(saved) ~= "table" or saved.stackingdefaulted then
+    return
+  end
+  if Stacking.Set(true, "enemy") and Stacking.Set(false, "friendly") then
+    saved.stackingdefaulted = true
+  end
 end
 
 -- Stacking.Refused gives the message of a Set refusal.

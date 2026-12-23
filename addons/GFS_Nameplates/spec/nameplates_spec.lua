@@ -4406,11 +4406,25 @@ describe("GFS Nameplates", function()
       assert.is_false(printedContains(env, "error in"))
     end)
 
+    it("waits for the end of combat to apply the stacking default", function()
+      local npc = { stacking = { false, true }, combat = true }
+      local env = load(npcClient(npc))
+      env.fire("PLAYER_ENTERING_WORLD")
+      assert.are.same({ false, true }, npc.stacking)
+      npc.combat = false
+      env.fire("PLAYER_REGEN_ENABLED")
+      assert.are.same({ true, false }, npc.stacking)
+    end)
+
     it("turns the game's nameplate stacking on and off, enemies and friendly units together", function()
       local npc = { stacking = { false, false } }
       local env = load(npcClient(npc))
       env.fire("PLAYER_ENTERING_WORLD")
-      assert.are.same({ false, false }, npc.stacking) -- never changed by itself
+      -- the default, once: enemies spread out, friendly units left to overlap
+      assert.are.same({ true, false }, npc.stacking)
+      npc.stacking = { false, false }
+      env.fire("PLAYER_ENTERING_WORLD")
+      assert.are.same({ false, false }, npc.stacking) -- the player's choice stays
       env.slash("stacking")
       assert.is_true(printedContains(env,
         "stacking off (the game's nameplate stacking setting, nameplateStackingTypes)"))
@@ -4752,9 +4766,9 @@ describe("GFS Nameplates", function()
       assert.is_true(y(diamonds[1]) > y(intro))
       assert.is_true(y(intro) > y(diamonds[2]))
       assert.is_true(y(diamonds[2]) > y(enabled))
-      local stack = labelOf("Spread out enemy nameplates")
+      local stack = labelOf("Spread out enemy nameplates (no overlap)")
       assert.is_true(y(enabled) > y(stack))
-      assert.are.equal(y(stack), y(labelOf("Spread out friendly nameplates")))
+      assert.are.equal(y(stack), y(labelOf("Spread out friendly nameplates (no overlap)")))
       assert.is_true(y(stack) > y(hint))
       assert.is_true(y(resetButton(rec, "GFS Nameplates")) > y(hint))
       -- no page called Main any more
