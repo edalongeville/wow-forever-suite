@@ -63,7 +63,7 @@ end
 
 -- The category of an item, whatever bag it is in. First match wins:
 -- locked (in the Locked category of the tab its own category belongs to) > usable quest item (has
--- a "Use:" effect) > quest starter (starts a quest not taken yet) > quest > trash (grey, gear
+-- a "Use:" effect, never gear) > quest starter (starts a quest not taken yet) > quest > trash (grey, gear
 -- included) > ammo > gear (bound, made by the character, tradable) > materials > consumables > other.
 -- ignoreLock: the category the item would have if it were not locked.
 function C.Classify(item, ignoreLock)
@@ -73,12 +73,16 @@ function C.Classify(item, ignoreLock)
     local tab = C.TabOf({ key = C.Classify(item, true) })
     return tab == "bags" and "locked" or ("locked_" .. tab)
   end
-  if item.usable and (item.isQuest or class == CLASS.Questitem) then return "quest_usable" end
+  -- Weapons and armour stay gear even with a "Use:" effect or the game's quest mark; only one
+  -- that starts a quest not taken yet goes with the quest starters.
+  local gear = class == CLASS.Weapon or class == CLASS.Armor
+  local questItem = not gear and (item.isQuest or class == CLASS.Questitem)
+  if questItem and item.usable then return "quest_usable" end
   if item.startsQuest then return "quest_start" end
-  if item.isQuest or class == CLASS.Questitem then return "quest" end
+  if questItem then return "quest" end
   if item.quality == 0 then return "trash" end
   if class == CLASS.Projectile then return "ammo" end
-  if class == CLASS.Weapon or class == CLASS.Armor then
+  if gear then
     if item.isBound then return "gear_bound" end
     return item.craftedByMe and "gear_crafted" or "gear_tradable"
   end

@@ -26,6 +26,13 @@ describe("Categories.Classify", function()
     assert.equal("locked_quests", C.Classify({ classID = CL.Questitem, usable = true, locked = true }))
   end)
 
+  it("keeps weapons and armour as gear, whatever the quest mark or Use: effect", function()
+    assert.equal("gear_bound", C.Classify({ classID = CL.Armor, isQuest = true, usable = true, isBound = true, quality = 2 }))
+    assert.equal("gear_tradable", C.Classify({ classID = CL.Weapon, isQuest = true, quality = 1 }))
+    assert.equal("locked", C.Classify({ classID = CL.Armor, isQuest = true, usable = true, locked = true, quality = 2 }))
+    assert.equal("quest_start", C.Classify({ classID = CL.Weapon, isQuest = true, startsQuest = true, quality = 2 }))
+  end)
+
   it("puts quest items first, even grey ones", function()
     assert.equal("quest", C.Classify({ classID = CL.Questitem, quality = 1 }))
     assert.equal("quest", C.Classify({ classID = CL.Miscellaneous, isQuest = true, quality = 0 }))
