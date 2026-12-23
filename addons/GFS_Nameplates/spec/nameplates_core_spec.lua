@@ -276,8 +276,8 @@ describe("GFS Nameplates Core", function()
     it("translates every key in each non-English locale", function()
       for _, locale in ipairs({ "frFR", "deDE", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }) do
         for key, english in pairs(Core.Locales.enUS) do
-          -- "Chevrons" is the same word in French and German.
-          if not ((locale == "frFR" or locale == "deDE") and key == "chevrons") then
+          -- "Chevron" is the same word in French, German and Italian.
+          if not ((locale == "frFR" or locale == "deDE" or locale == "itIT") and key == "chevrons") then
             assert.are_not.equal(english, Core.Translate(locale, key), locale .. " " .. key)
           end
         end

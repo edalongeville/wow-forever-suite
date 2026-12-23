@@ -4681,7 +4681,7 @@ describe("GFS Nameplates", function()
     -- label 32 px to its right), a slider 4 px below it, a button (a colour swatch, the font button)
     -- 6 px above it.
     local GROUP_TITLES = {
-      "Group members", "Chevrons", "Friends (", "Guildmates (", "Friendlies (", "Quest hostiles (",
+      "Group members", "Friends (", "Guildmates (", "Friendlies (", "Quest hostiles (",
       "Party quest hostiles (", "Friendly NPCs", "Enemies (",
     }
     local LABEL_OFFSET = { Slider = -4, CheckButton = 6, Button = 6 }
@@ -4690,6 +4690,10 @@ describe("GFS Nameplates", function()
       local x = label.points[1] and label.points[1][4]
       if not label.text or x ~= 16 then
         return false
+      end
+      -- The players' chevron group: its whole title, so that "Chevron size" is not one.
+      if label.text == "Chevron" then
+        return true
       end
       for _, title in ipairs(GROUP_TITLES) do
         if label.text:sub(1, #title) == title then
@@ -5229,7 +5233,7 @@ describe("GFS Nameplates", function()
     it("applies a slider on release, not on every drag step", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
-      local slider = sliderOf(rec, "Friendly players", "Chevrons", "Chevron size")
+      local slider = sliderOf(rec, "Friendly players", "Chevron", "Size")
       slider.scripts.OnMouseDown(slider)
       slider.scripts.OnValueChanged(slider, 1.5)
       slider.scripts.OnValueChanged(slider, 1.7000000001)
@@ -5342,7 +5346,7 @@ describe("GFS Nameplates", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
       env.slash("color #00ff00")
-      local swatch = buttonOf(rec, "Friendly players", "Chevrons", "Chevron: group members")
+      local swatch = buttonOf(rec, "Friendly players", "Chevron", "Chevron: group members")
       swatch.scripts.OnClick(swatch)
       assert.is_false(rec.picker.hasOpacity)
       assert.are.equal("#00FF00", hex({ rec.picker.r, rec.picker.g, rec.picker.b }))
@@ -5439,7 +5443,7 @@ describe("GFS Nameplates", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
       rec.frame.scripts.OnShow(rec.frame)
-      local box = checkboxOf(rec, "Friendly players", "Chevrons", "Chevron: group members")
+      local box = checkboxOf(rec, "Friendly players", "Chevron", "Chevron: group members")
       assert.is_true(box.checked == true)
       box.checked = false
       box.scripts.OnClick(box)
@@ -5451,8 +5455,8 @@ describe("GFS Nameplates", function()
     it("has a Friends section with a colour swatch and two checkboxes", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
-      local swatch = buttonOf(rec, "Friendly players", "Chevrons", "Chevron: friends")
-      local chevronBox = checkboxOf(rec, "Friendly players", "Chevrons", "Chevron: friends")
+      local swatch = buttonOf(rec, "Friendly players", "Chevron", "Chevron: friends")
+      local chevronBox = checkboxOf(rec, "Friendly players", "Chevron", "Chevron: friends")
       local bnetBox = checkboxOf(rec, "Friendly players", "Friends (", "Include Battle.net friends")
       swatch.scripts.OnClick(swatch)
       assert.are.equal("#3FA7FF", hex({ rec.picker.r, rec.picker.g, rec.picker.b }))
@@ -5488,8 +5492,8 @@ describe("GFS Nameplates", function()
     it("has a Guildmates section after Friends, covered by Reset to defaults", function()
       local overrides, rec = widgetClient()
       local env = load({ overrides = overrides })
-      local swatch = buttonOf(rec, "Friendly players", "Chevrons", "Chevron: guildmates")
-      local chevronBox = checkboxOf(rec, "Friendly players", "Chevrons", "Chevron: guildmates")
+      local swatch = buttonOf(rec, "Friendly players", "Chevron", "Chevron: guildmates")
+      local chevronBox = checkboxOf(rec, "Friendly players", "Chevron", "Chevron: guildmates")
       swatch.scripts.OnClick(swatch)
       assert.are.equal("#40FF40", hex({ rec.picker.r, rec.picker.g, rec.picker.b }))
       rec.rgb = { 1, 0, 0 }
