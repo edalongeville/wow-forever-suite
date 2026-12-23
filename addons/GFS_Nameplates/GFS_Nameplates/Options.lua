@@ -118,7 +118,7 @@ local function BuildPanel()
   end
   local pages = {
     root = NewPage("GFS Nameplates", 450),
-    players = NewPage(L("page_players"), 970),
+    players = NewPage(L("page_players"), 994),
     npcs = NewPage(L("page_npcs"), 340),
     units = NewPage(L("page_units"), 910),
   }
@@ -625,7 +625,7 @@ local function BuildPanel()
 
   -- Friendlies (friendly players outside your group): compact plates, class colour and level on
   -- the first row, then their text size and health bar size.
-  Group(L("friendlies"), -678, 228)
+  Group(L("friendlies"), -678, 252)
   local compactBox = Checkbox(L("compact"), -710, function(v) SetFlag("compact", v) end)
   local classBox = Checkbox(L("class_colour"), -710, function(v) SetFlag("classcolor", v) end, 260)
   local levelBox = Checkbox(L("show_level"), -710, function(v) SetFlag("showlevel", v) end, 440)
@@ -634,12 +634,12 @@ local function BuildPanel()
   -- Their plates in major cities: one choice or none, with the discreet plates' opacity on its line.
   local capitalBoxes = {}
   for i, key in ipairs({ "capitallight", "capitalhidden" }) do
-    capitalBoxes[key] = Checkbox(L(key), -788 - 40 * i, function(v) SetFlag(key, v) end)
+    capitalBoxes[key] = Checkbox(L(key), -812 - 40 * i, function(v) SetFlag(key, v) end)
   end
   sliders[#sliders + 1] = {
-    "capitalalpha", Slider(L("opacity"), -834, "capitalalpha", { 350, 420, 110, 540 }),
+    "capitalalpha", Slider(L("opacity"), -858, "capitalalpha", { 350, 420, 110, 540 }),
   }
-  ResetButton(-922, "players")
+  ResetButton(-946, "players")
 
   -- NPCs. Friendly NPCs: the game's friendly NPC nameplates setting and the interaction soft target
   -- (gamepad) on the first row, then role icons and name only, then the name's text size and height,
