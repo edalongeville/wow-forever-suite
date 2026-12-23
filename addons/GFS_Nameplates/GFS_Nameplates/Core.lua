@@ -290,8 +290,9 @@ Core.Locales = {
     icon_alpha = "Icon opacity",
     npc_plates = "Friendly NPC nameplates",
     soft_interact = "Auto-target NPCs (gamepad)",
-    stacking_enemy = "Spread out enemy nameplates (no overlap)",
-    stacking_friendly = "Spread out friendly nameplates (no overlap)",
+    overlap = "Overlap",
+    stacking_enemy = "Prevent enemy nameplates from overlapping",
+    stacking_friendly = "Prevent friendly nameplates from overlapping",
     healthpercent = "Health percentage on the health bar",
     casttarget = "Cast bar: name of the spell's target",
     threatcolor = "Threat colour on the health bar",
@@ -305,7 +306,6 @@ Core.Locales = {
     intro =
       "Makes your group, friends, guildmates and quest mobs easy to spot on the nameplates, "
       .. "with whole names in one font and service icons above friendly NPCs.",
-    choose_section = "Choose a section on the left.",
   },
   frFR = {
     enabled = "Activé",
@@ -335,8 +335,9 @@ Core.Locales = {
     icon_alpha = "Opacité des icônes",
     npc_plates = "Plaques des PNJ amicaux",
     soft_interact = "Ciblage auto. des PNJ (manette)",
-    stacking_enemy = "Écarter les plaques ennemies (sans chevauchement)",
-    stacking_friendly = "Écarter les plaques alliées (sans chevauchement)",
+    overlap = "Chevauchement",
+    stacking_enemy = "Éviter le chevauchement des plaques ennemies",
+    stacking_friendly = "Éviter le chevauchement des plaques alliées",
     healthpercent = "Pourcentage de vie sur la barre de vie",
     casttarget = "Barre d'incantation : nom de la cible du sort",
     threatcolor = "Couleur de menace sur la barre de vie",
@@ -351,7 +352,6 @@ Core.Locales = {
       "Repère facilement votre groupe, vos amis, votre guilde et les monstres de quête sur "
       .. "les plaques de nom, avec des noms entiers dans une seule police et des icônes de "
       .. "service au-dessus des PNJ amicaux.",
-    choose_section = "Choisissez une section à gauche.",
   },
   deDE = {
     enabled = "Aktiviert",
@@ -381,8 +381,9 @@ Core.Locales = {
     icon_alpha = "Symboldeckkraft",
     npc_plates = "Plaketten freundlicher NSCs",
     soft_interact = "NSCs automatisch anvisieren (Gamepad)",
-    stacking_enemy = "Gegnerische Plaketten entzerren (ohne Überlappung)",
-    stacking_friendly = "Freundliche Plaketten entzerren (ohne Überlappung)",
+    overlap = "Überlappung",
+    stacking_enemy = "Überlappung gegnerischer Plaketten verhindern",
+    stacking_friendly = "Überlappung freundlicher Plaketten verhindern",
     healthpercent = "Lebensprozent auf dem Lebensbalken",
     casttarget = "Zauberleiste: Name des Zauberziels",
     threatcolor = "Bedrohungsfarbe auf dem Lebensbalken",
@@ -397,7 +398,6 @@ Core.Locales = {
       "Hebt deine Gruppe, Freunde, Gildenmitglieder und Quest-Gegner auf den "
       .. "Namensplaketten hervor, mit vollständigen Namen in einer Schriftart und "
       .. "Dienstsymbolen über freundlichen NSCs.",
-    choose_section = "Wähle links einen Bereich.",
   },
   esES = {
     enabled = "Activado",
@@ -427,8 +427,9 @@ Core.Locales = {
     icon_alpha = "Opacidad del icono",
     npc_plates = "Placas de PNJ amistosos",
     soft_interact = "Fijar PNJ automáticamente (mando)",
-    stacking_enemy = "Separar placas enemigas (sin solapamiento)",
-    stacking_friendly = "Separar placas aliadas (sin solapamiento)",
+    overlap = "Solapamiento",
+    stacking_enemy = "Evitar que se solapen las placas enemigas",
+    stacking_friendly = "Evitar que se solapen las placas aliadas",
     healthpercent = "Porcentaje de salud en la barra de salud",
     casttarget = "Barra de lanzamiento: nombre del objetivo",
     threatcolor = "Color de amenaza en la barra de salud",
@@ -443,7 +444,6 @@ Core.Locales = {
       "Distingue fácilmente a tu grupo, tus amigos, tu hermandad y los enemigos de misión "
       .. "en las placas de nombre, con nombres completos en una sola fuente e iconos de "
       .. "servicio sobre los PNJ amistosos.",
-    choose_section = "Elige una sección a la izquierda.",
   },
   itIT = {
     enabled = "Attivo",
@@ -473,8 +473,9 @@ Core.Locales = {
     icon_alpha = "Opacità icona",
     npc_plates = "Targhette dei PNG amichevoli",
     soft_interact = "Bersaglio automatico PNG (controller)",
-    stacking_enemy = "Distanzia le targhette nemiche (no sovrapposizioni)",
-    stacking_friendly = "Distanzia le targhette alleate (no sovrapposizioni)",
+    overlap = "Sovrapposizione",
+    stacking_enemy = "Evita sovrapposizioni tra targhette nemiche",
+    stacking_friendly = "Evita sovrapposizioni tra targhette alleate",
     healthpercent = "Percentuale di salute sulla barra della salute",
     casttarget = "Barra di lancio: nome del bersaglio",
     threatcolor = "Colore della minaccia sulla barra della salute",
@@ -489,7 +490,6 @@ Core.Locales = {
       "Rende facili da individuare il tuo gruppo, i tuoi amici, la tua gilda e i nemici "
       .. "delle missioni sulle barre dei nomi, con nomi interi in un unico carattere e icone "
       .. "di servizio sopra i PNG amichevoli.",
-    choose_section = "Scegli una sezione a sinistra.",
   },
   ptBR = {
     enabled = "Ativado",
@@ -519,8 +519,9 @@ Core.Locales = {
     icon_alpha = "Opacidade do ícone",
     npc_plates = "Placas de PNJs amistosos",
     soft_interact = "Mirar PNJs automaticamente (controle)",
-    stacking_enemy = "Afastar placas inimigas (sem sobreposição)",
-    stacking_friendly = "Afastar placas aliadas (sem sobreposição)",
+    overlap = "Sobreposição",
+    stacking_enemy = "Evitar sobreposição de placas inimigas",
+    stacking_friendly = "Evitar sobreposição de placas aliadas",
     healthpercent = "Porcentagem de vida na barra de vida",
     casttarget = "Barra de lançamento: nome do alvo",
     threatcolor = "Cor de ameaça na barra de vida",
@@ -535,7 +536,6 @@ Core.Locales = {
       "Facilita encontrar seu grupo, seus amigos, sua guilda e os inimigos de missão nas "
       .. "placas de nome, com nomes inteiros em uma única fonte e ícones de serviço sobre os "
       .. "PNJs amistosos.",
-    choose_section = "Escolha uma seção à esquerda.",
   },
   ruRU = {
     enabled = "Включено",
@@ -565,8 +565,9 @@ Core.Locales = {
     icon_alpha = "Непрозрачность значка",
     npc_plates = "Индикаторы дружественных НИП",
     soft_interact = "Автовыбор НИП (геймпад)",
-    stacking_enemy = "Раздвигать полосы врагов (без наложения)",
-    stacking_friendly = "Раздвигать полосы союзников (без наложения)",
+    overlap = "Наложение",
+    stacking_enemy = "Не накладывать полосы врагов",
+    stacking_friendly = "Не накладывать полосы союзников",
     healthpercent = "Процент здоровья на полосе здоровья",
     casttarget = "Полоса заклинания: имя цели",
     threatcolor = "Цвет угрозы на полосе здоровья",
@@ -580,7 +581,6 @@ Core.Locales = {
     intro =
       "Выделяет вашу группу, друзей, согильдийцев и цели заданий на именных табличках: "
       .. "полные имена одним шрифтом и значки услуг над дружественными НИП.",
-    choose_section = "Выберите раздел слева.",
   },
   koKR = {
     enabled = "사용",
@@ -610,8 +610,9 @@ Core.Locales = {
     icon_alpha = "아이콘 불투명도",
     npc_plates = "우호적 NPC 이름표",
     soft_interact = "NPC 자동 대상 지정 (게임패드)",
-    stacking_enemy = "적 이름표 벌려 놓기 (겹침 없음)",
-    stacking_friendly = "아군 이름표 벌려 놓기 (겹침 없음)",
+    overlap = "겹침",
+    stacking_enemy = "적 이름표 겹침 방지",
+    stacking_friendly = "아군 이름표 겹침 방지",
     healthpercent = "생명력 바에 생명력 백분율 표시",
     casttarget = "시전바: 주문 대상 이름",
     threatcolor = "생명력 바에 위협 수준 색상",
@@ -623,7 +624,6 @@ Core.Locales = {
     focus = "내 주시 대상의 대상 표시",
     enemies = "적 (공격할 수 있는 적대 및 중립 대상)",
     intro = "이름표에서 파티원, 친구, 길드원, 퀘스트 몹을 쉽게 알아볼 수 있게 합니다. 이름은 한 가지 글꼴로 전부 표시하고, 우호적 NPC 위에 서비스 아이콘을 표시합니다.",
-    choose_section = "왼쪽에서 항목을 선택하세요.",
   },
   zhCN = {
     enabled = "启用",
@@ -653,8 +653,9 @@ Core.Locales = {
     icon_alpha = "图标不透明度",
     npc_plates = "友方NPC姓名板",
     soft_interact = "自动选中NPC（手柄）",
-    stacking_enemy = "分开敌方名牌（不重叠）",
-    stacking_friendly = "分开友方名牌（不重叠）",
+    overlap = "重叠",
+    stacking_enemy = "防止敌方名牌重叠",
+    stacking_friendly = "防止友方名牌重叠",
     healthpercent = "生命条上显示生命值百分比",
     casttarget = "施法条：法术目标名称",
     threatcolor = "生命条显示仇恨颜色",
@@ -666,7 +667,6 @@ Core.Locales = {
     focus = "标记我的焦点的目标",
     enemies = "敌人（可攻击的敌对和中立单位）",
     intro = "在姓名板上轻松分辨队伍成员、好友、公会成员和任务怪物，姓名完整显示并统一字体，友方NPC头顶显示服务图标。",
-    choose_section = "请在左侧选择一个分类。",
   },
   zhTW = {
     enabled = "啟用",
@@ -696,8 +696,9 @@ Core.Locales = {
     icon_alpha = "圖示不透明度",
     npc_plates = "友方NPC名條",
     soft_interact = "自動選取NPC（手把）",
-    stacking_enemy = "分開敵方名條（不重疊）",
-    stacking_friendly = "分開友方名條（不重疊）",
+    overlap = "重疊",
+    stacking_enemy = "防止敵方名條重疊",
+    stacking_friendly = "防止友方名條重疊",
     healthpercent = "生命條上顯示生命值百分比",
     casttarget = "施法條：法術目標名稱",
     threatcolor = "生命條顯示仇恨顏色",
@@ -709,7 +710,6 @@ Core.Locales = {
     focus = "標記我的專注目標的目標",
     enemies = "敵人（可攻擊的敵對和中立單位）",
     intro = "在姓名板上輕鬆分辨隊伍成員、好友、公會成員和任務怪物，姓名完整顯示並統一字型，友方NPC頭頂顯示服務圖示。",
-    choose_section = "請在左側選擇一個分類。",
   },
 }
 -- Locales of the client that share another one's texts: enGB is English, esMX (Latin American

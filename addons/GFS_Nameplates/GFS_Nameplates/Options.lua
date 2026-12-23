@@ -71,7 +71,7 @@ local function BuildPanel()
   local refreshing = false -- true while the controls are set from the saved values
 
   -- The options are split into pages, like the Settings sub-categories of other addons: the
-  -- GFS Nameplates category itself (the header, the main settings and a hint) and its sub-categories Friendly
+  -- GFS Nameplates category itself (the header and the main settings) and its sub-categories Friendly
   -- players, Quest mobs and NPCs. Each page is a scroll frame (scroll bar on the right, 28 px
   -- margin, shown only when the page is taller than the panel) whose child frame holds its
   -- widgets; `content` is the page the widgets below are created on (the helpers read it when they
@@ -117,7 +117,7 @@ local function BuildPanel()
     return { panel = panel, content = child, title = title }
   end
   local pages = {
-    root = NewPage("GFS Nameplates", 280),
+    root = NewPage("GFS Nameplates", 440),
     players = NewPage(L("page_players"), 1090),
     quests = NewPage(L("page_quests"), 580),
     npcs = NewPage(L("page_npcs"), 340),
@@ -149,7 +149,7 @@ local function BuildPanel()
   end
 
   -- The suite's header on the category's own page (CHARTER.md §3): the name and version above (the
-  -- title), then a separator, what the addon does, a separator, and the hint where the settings are.
+  -- title), then a separator, what the addon does, a separator, then the settings.
   -- The separator is a thin gold line fading out at both ends, with a small gold diamond in its
   -- middle. Returns the y below it.
   local SEPARATOR_WIDTH, GOLD = 560, { 0.85, 0.7, 0.4 }
@@ -301,7 +301,7 @@ local function BuildPanel()
   -- Layout, in the order the controls are created: each page top to bottom, so a control is found
   -- by its page, group and label (the specs do), never by its creation order.
   --   The category page, under its header: Enabled, the name font, the game's settings
-  --   (nameplate stacking, GameBits), Reset, a hint.
+  --   (GameBits), the Overlap group (nameplate stacking), Reset.
   --   Friendly players: Group members, Friends (friends list, outside the group), Guildmates (in
   --   your guild, outside the group), Friendlies (friendly players outside the group, the only group
   --   without a chevron), Reset.
@@ -486,7 +486,7 @@ local function BuildPanel()
   end
 
   -- The category page's settings, below its header: Enabled, the name font beside it, the nameplate
-  -- stacking and the other game settings, Reset, then the hint to the other pages.
+  -- the game settings, the Overlap group, then Reset.
   content = pages.root.content
   local enabledBox = Checkbox(L("enabled"), settingsY, function(v) SetFlag("enabled", v) end)
 
@@ -541,24 +541,11 @@ local function BuildPanel()
     end)
   end
 
-  -- The game's nameplate stacking, under Enabled: enemies and friendly units side by side.
-  local stackingBoxes = {}
-  for i, kind in ipairs({ "enemy", "friendly" }) do
-    stackingBoxes[kind] = Checkbox(L("stacking_" .. kind), settingsY - 40, function(v)
-      local ok, why = Stacking.Set(v, kind)
-      if not ok then
-        Print("nameplate stacking not changed: " .. Stacking.Refused(why))
-        if RefreshPanel then
-          RefreshPanel()
-        end
-      end
-    end, i == 1 and 16 or 320)
-  end
-  -- The game's other nameplate settings, under the stacking.
+  -- The game's other nameplate settings, under Enabled.
   local gameBoxes = {}
   for i, setting in ipairs(GameBits.list) do
     local key = setting.key
-    gameBoxes[key] = Checkbox(L(key), settingsY - 40 - 30 * i, function(v)
+    gameBoxes[key] = Checkbox(L(key), settingsY - 10 - 30 * i, function(v)
       local ok, why = GameBits.Set(key, v)
       if not ok then
         Print(key .. " not changed: " .. GameBits.Refused(key, why))
@@ -568,8 +555,23 @@ local function BuildPanel()
       end
     end)
   end
-  ResetButton(settingsY - 178, "main")
-  Label(L("choose_section"), 16, settingsY - 218)
+
+  -- Overlap, after the other settings: the game's nameplate stacking setting, friendly units then
+  -- enemies, one per line.
+  Group(L("overlap"), settingsY - 144, 100)
+  local stackingBoxes = {}
+  for i, kind in ipairs({ "friendly", "enemy" }) do
+    stackingBoxes[kind] = Checkbox(L("stacking_" .. kind), settingsY - 144 - 30 * i, function(v)
+      local ok, why = Stacking.Set(v, kind)
+      if not ok then
+        Print("nameplate stacking not changed: " .. Stacking.Refused(why))
+        if RefreshPanel then
+          RefreshPanel()
+        end
+      end
+    end)
+  end
+  ResetButton(settingsY - 260, "main")
 
   -- Friendly players: the groups' frames first, each right above its own controls.
   content = pages.players.content

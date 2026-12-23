@@ -4727,8 +4727,7 @@ describe("GFS Nameplates", function()
     end)
 
     -- CHARTER.md §3: name and version, separator, what the addon does, separator, then the settings
-    -- (Enabled and the others of the category page), and nothing else above them; the hint to the
-    -- other pages comes after.
+    -- (Enabled and the others of the category page), and nothing else above them; Reset comes last.
     it("starts the category page with the suite's header, then its settings", function()
       local overrides, rec = widgetClient()
       overrides.C_AddOns = { GetAddOnMetadata = function() return "9.9.9" end }
@@ -4748,7 +4747,6 @@ describe("GFS Nameplates", function()
           end
         end
       end
-      local hint = labelOf("Choose a section on the left.")
       -- the two separators: a diamond (turned 45 degrees) in the middle of two fading lines
       local diamonds, fades = {}, 0
       for _, t in ipairs(root.textures) do
@@ -4761,16 +4759,19 @@ describe("GFS Nameplates", function()
       end
       assert.are.equal(2, #diamonds)
       assert.are.equal(4, fades)
-      -- top to bottom (y grows negative): title, diamond, intro, diamond, the settings, the hint
+      -- top to bottom (y grows negative): title, diamond, intro, diamond, the settings, Reset
       assert.is_true(y(title) > y(diamonds[1]))
       assert.is_true(y(diamonds[1]) > y(intro))
       assert.is_true(y(intro) > y(diamonds[2]))
       assert.is_true(y(diamonds[2]) > y(enabled))
-      local stack = labelOf("Spread out enemy nameplates (no overlap)")
-      assert.is_true(y(enabled) > y(stack))
-      assert.are.equal(y(stack), y(labelOf("Spread out friendly nameplates (no overlap)")))
-      assert.is_true(y(stack) > y(hint))
-      assert.is_true(y(resetButton(rec, "GFS Nameplates")) > y(hint))
+      local stack = labelOf("Prevent enemy nameplates from overlapping")
+      -- the Overlap group ends the page: friendly units then enemies, one per line
+      local overlap, friendly = labelOf("Overlap"), labelOf("Prevent friendly nameplates from overlapping")
+      assert.is_nil(labelOf("Choose a section on the left."))
+      assert.is_true(y(stack) > y(resetButton(rec, "GFS Nameplates")))
+      assert.is_true(y(overlap) > y(friendly))
+      assert.is_true(y(friendly) > y(stack))
+      assert.is_true(y(enabled) > y(overlap))
       -- no page called Main any more
       assert.is_nil(rec.pages["Main"])
     end)
@@ -4947,7 +4948,6 @@ describe("GFS Nameplates", function()
       assert.are.equal(page(rec, "GFS Nameplates"), checkboxOf(rec, "GFS Nameplates", nil, "Enabled").parent)
       assert.are.equal(page(rec, "GFS Nameplates"), resetButton(rec, "GFS Nameplates").parent)
       assert.is_number(labelY(page(rec, "GFS Nameplates"), "Name font"))
-      assert.is_number(labelY(page(rec, "GFS Nameplates"), "Choose a section"))
       assert.are.equal("GFS Nameplates - Quest mobs", page(rec, "Quest mobs").labels[1].text)
     end)
 
@@ -5081,7 +5081,7 @@ describe("GFS Nameplates", function()
         return decorate(f, kind, parent, template)
       end
       load({ overrides = overrides })
-      assert.are.equal(9, #seen)
+      assert.are.equal(10, #seen)
       assert.are.equal(1, seen[1].edgeSize)
       assert.is_not_nil(rec.created)
     end)
@@ -5527,8 +5527,8 @@ describe("GFS Nameplates", function()
       }
       local env = load({ overrides = overrides })
       rec.frame.scripts.OnShow(rec.frame)
-      local enemy = checkboxOf(rec, "GFS Nameplates", nil, "Spread out enemy nameplates")
-      local friendly = checkboxOf(rec, "GFS Nameplates", nil, "Spread out friendly nameplates")
+      local enemy = checkboxOf(rec, "GFS Nameplates", nil, "Prevent enemy nameplates")
+      local friendly = checkboxOf(rec, "GFS Nameplates", nil, "Prevent friendly nameplates")
       assert.is_true(enemy.checked == true)
       assert.is_false(friendly.checked == true)
       friendly.checked = true
