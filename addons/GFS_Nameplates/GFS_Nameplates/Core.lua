@@ -136,63 +136,13 @@ end
 
 -- Name gaps: how far up (positive) or down (negative) our name label sits from where Blizzard
 -- puts its name above the health bar, in whole UI points (the parent's units, not scaled by the
--- text size): "namegap" for group members, "othernamegap" for other friendly players (compact
--- or not, the target included, like othersize), "hostilenamegap" for the hostiles tied to a
--- quest, "partyquestnamegap" for the hostiles tied to a party member's quest. 0 is the layout
--- without a gap (NO_GAP); the default of every kind is DEFAULT_GAP, but enemynamegap's (enemies
--- not tied to a quest) is DEFAULT_ENEMY_GAP. A friendly NPC's name height is not a setting:
+-- text size). None is a setting: NAME_GAP for players and attackable units; for friendly NPCs,
 -- DEFAULT_NPC_GAP on compact plates (the name sits in the faded health bar's place, and the plate
--- is placed well above the model), DEFAULT_GAP on full ones.
-Core.MIN_GAP = -40
-Core.MAX_GAP = 40
+-- is placed well above the model), NPC_FULL_GAP on full ones. NO_GAP is the layout without a gap.
 Core.NO_GAP = 0
-Core.DEFAULT_GAP = 5
--- The name height of friendly players' plates: fixed, not a setting.
-Core.PLAYER_NAME_GAP = 5
+Core.NAME_GAP = 5
+Core.NPC_FULL_GAP = 5
 Core.DEFAULT_NPC_GAP = -20
-Core.DEFAULT_ENEMY_GAP = 4
-
--- DefaultGap is the default of a gap kind.
-function Core.DefaultGap(kind)
-  local s = setting(kind)
-  if s.kind == "gap" then
-    return s.default
-  end
-  return Core.DEFAULT_GAP
-end
-
--- ValidGap is true for a whole number from MIN_GAP to MAX_GAP.
-function Core.ValidGap(v)
-  return type(v) == "number" and v == v and v == math.floor(v) and v >= Core.MIN_GAP and v <= Core.MAX_GAP
-end
-
--- ParseGap parses a whole number such as "4", "-3" or "+2" (surrounding spaces ignored) and
--- returns it when it is within MIN_GAP..MAX_GAP. Anything else (decimals, text, empty, out of
--- range) returns nil: there is no clamping.
-function Core.ParseGap(s)
-  if type(s) ~= "string" then
-    return nil
-  end
-  local text = s:match("^%s*([+-]?%d+)%s*$")
-  local n = text and tonumber((text:gsub("^%+", "")))
-  if Core.ValidGap(n) then
-    return n
-  end
-  return nil
-end
-
--- SnapGap rounds a slider value to the nearest whole point and returns it when it is a valid
--- gap, else nil.
-function Core.SnapGap(v)
-  if type(v) ~= "number" or v ~= v or v == math.huge or v == -math.huge then
-    return nil
-  end
-  local snapped = math.floor(v + 0.5)
-  if Core.ValidGap(snapped) then
-    return snapped
-  end
-  return nil
-end
 
 -- NameOffset returns the y offset of our name label's anchor, in its own frame's units (the
 -- frame is scaled by size): (lift + gap) / size, lift and gap in the parent's units. A lift or
@@ -284,7 +234,6 @@ Core.Locales = {
     chevron_size = "Chevron size",
     text_size = "Text size",
     bar_size = "Health bar size",
-    name_gap = "Name height",
     reset = "Reset to defaults",
     bnet_friends = "Include Battle.net friends",
     class_colour = "Class colour",
@@ -333,7 +282,6 @@ Core.Locales = {
     chevron_size = "Taille du chevron",
     text_size = "Taille du texte",
     bar_size = "Taille barre de vie",
-    name_gap = "Hauteur du nom",
     reset = "Réinitialiser",
     bnet_friends = "Inclure les amis Battle.net",
     class_colour = "Couleur de classe",
@@ -383,7 +331,6 @@ Core.Locales = {
     chevron_size = "Chevrongröße",
     text_size = "Textgröße",
     bar_size = "Lebensbalken",
-    name_gap = "Namenshöhe",
     reset = "Zurücksetzen",
     bnet_friends = "Battle.net-Freunde einbeziehen",
     class_colour = "Klassenfarbe",
@@ -433,7 +380,6 @@ Core.Locales = {
     chevron_size = "Tamaño del chevrón",
     text_size = "Tamaño del texto",
     bar_size = "Barra de salud",
-    name_gap = "Altura del nombre",
     reset = "Restablecer",
     bnet_friends = "Incluir amigos de Battle.net",
     class_colour = "Color de clase",
@@ -483,7 +429,6 @@ Core.Locales = {
     chevron_size = "Dimensione chevron",
     text_size = "Dimensione testo",
     bar_size = "Barra della salute",
-    name_gap = "Altezza nome",
     reset = "Ripristina",
     bnet_friends = "Includi amici Battle.net",
     class_colour = "Colore classe",
@@ -533,7 +478,6 @@ Core.Locales = {
     chevron_size = "Tamanho do chevron",
     text_size = "Tamanho do texto",
     bar_size = "Barra de vida",
-    name_gap = "Altura do nome",
     reset = "Redefinir",
     bnet_friends = "Incluir amigos do Battle.net",
     class_colour = "Cor da classe",
@@ -583,7 +527,6 @@ Core.Locales = {
     chevron_size = "Размер шеврона",
     text_size = "Размер текста",
     bar_size = "Полоса здоровья",
-    name_gap = "Высота имени",
     reset = "Сбросить",
     bnet_friends = "Учитывать друзей Battle.net",
     class_colour = "Цвет класса",
@@ -632,7 +575,6 @@ Core.Locales = {
     chevron_size = "표식 크기",
     text_size = "글자 크기",
     bar_size = "생명력 바 크기",
-    name_gap = "이름 높이",
     reset = "초기화",
     bnet_friends = "Battle.net 친구 포함",
     class_colour = "직업 색상",
@@ -679,7 +621,6 @@ Core.Locales = {
     chevron_size = "V形标记大小",
     text_size = "文字大小",
     bar_size = "血条大小",
-    name_gap = "名字高度",
     reset = "恢复默认",
     bnet_friends = "包括战网好友",
     class_colour = "职业颜色",
@@ -726,7 +667,6 @@ Core.Locales = {
     chevron_size = "V形標記大小",
     text_size = "文字大小",
     bar_size = "血條大小",
-    name_gap = "名字高度",
     reset = "恢復預設",
     bnet_friends = "包含Battle.net好友",
     class_colour = "職業顏色",
@@ -798,9 +738,6 @@ end
 local function factorSetting(key, page, default, min, max)
   return { key = key, kind = "factor", page = page, default = default, min = min, max = max }
 end
-local function gapSetting(key, page, default)
-  return { key = key, kind = "gap", page = page, default = default or Core.DEFAULT_GAP }
-end
 
 Core.SETTINGS = {
   flagSetting("enabled", "main"),
@@ -831,12 +768,10 @@ Core.SETTINGS = {
   factorSetting("hostilechevsize", "units", 3, nil, 5),
   factorSetting("hostilesize", "units", 1),
   factorSetting("hostileoutlinesize", "units", 2, 0, 5),
-  gapSetting("hostilenamegap", "units"),
   colorSetting("partyquestcolor", "units", Core.DEFAULT_PARTYQUEST_COLOR),
   factorSetting("partyquestchevsize", "units", 3, nil, 5),
   factorSetting("partyquestsize", "units", 1),
   factorSetting("partyquestoutlinesize", "units", 2, 0, 5),
-  gapSetting("partyquestnamegap", "units"),
 
   flagSetting("npcicons", "npcs"),
   flagSetting("npccompact", "npcs"),
@@ -845,7 +780,6 @@ Core.SETTINGS = {
   factorSetting("npciconalpha", "npcs", 0.8, 0.1, 1),
 
   factorSetting("enemysize", "units", 1),
-  gapSetting("enemynamegap", "units", Core.DEFAULT_ENEMY_GAP),
   -- The marker of the focus's target (Focus.lua).
   flagSetting("focus", "units"),
   colorSetting("focuscolor", "units", Core.DEFAULT_FOCUS_COLOR),
@@ -859,17 +793,15 @@ Core.SETTINGS = {
   factorSetting("capitalalpha", "players", 0.5, 0.1, 1),
 }
 
--- BY_KEY: key -> its SETTINGS entry. PAGE_KEYS: page -> its setting keys. GAP_KINDS: the gap
--- settings. FLAG_DEFAULTS: the on/off settings /gfsnameplates takes by their key -> default
+-- BY_KEY: key -> its SETTINGS entry. PAGE_KEYS: page -> its setting keys.
+-- FLAG_DEFAULTS: the on/off settings /gfsnameplates takes by their key -> default
 -- ("enabled" is /gfsnameplates on|off, "compact" has its own message).
-Core.BY_KEY, Core.PAGE_KEYS, Core.GAP_KINDS, Core.FLAG_DEFAULTS = {}, {}, {}, {}
+Core.BY_KEY, Core.PAGE_KEYS, Core.FLAG_DEFAULTS = {}, {}, {}
 for _, s in ipairs(Core.SETTINGS) do
   Core.BY_KEY[s.key] = s
   Core.PAGE_KEYS[s.page] = Core.PAGE_KEYS[s.page] or {}
   table.insert(Core.PAGE_KEYS[s.page], s.key)
-  if s.kind == "gap" then
-    Core.GAP_KINDS[s.key] = true
-  elseif s.kind == "flag" and s.key ~= "enabled" and s.key ~= "compact" then
+  if s.kind == "flag" and s.key ~= "enabled" and s.key ~= "compact" then
     Core.FLAG_DEFAULTS[s.key] = s.default
   end
 end
@@ -888,8 +820,6 @@ local function validSetting(s, v)
     return Core.ValidColor(v)
   elseif s.kind == "factor" then
     return Core.ValidFactor(v, s.key)
-  elseif s.kind == "gap" then
-    return Core.ValidGap(v)
   end
   return Core.ValidFont(v)
 end

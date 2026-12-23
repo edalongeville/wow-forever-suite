@@ -12,7 +12,6 @@ local Enabled = P.Enabled
 local Factor = P.Factor
 local Field = P.Field
 local Flag = P.Flag
-local Gap = P.Gap
 local LOWER_ALPHA = P.LOWER_ALPHA
 local Method = P.Method
 local NPC_PLATES_REFUSED = P.NPC_PLATES_REFUSED
@@ -28,7 +27,6 @@ local SafeCall = P.SafeCall
 local SetColor = P.SetColor
 local SetFactor = P.SetFactor
 local SetFlag = P.SetFlag
-local SetGap = P.SetGap
 local SetNameFont = P.SetNameFont
 local SetNpcPlates = P.SetNpcPlates
 local SoftInteract = P.SoftInteract
@@ -120,7 +118,7 @@ local function BuildPanel()
     root = NewPage("GFS Nameplates", 450),
     players = NewPage(L("page_players"), 994),
     npcs = NewPage(L("page_npcs"), 396),
-    units = NewPage(L("page_units"), 910),
+    units = NewPage(L("page_units"), 790),
   }
 
   local function Label(text, x, y, template)
@@ -310,8 +308,7 @@ local function BuildPanel()
 
   -- Sliders: the value label follows the drag, the setting is applied on release (or at once
   -- when changed without dragging, e.g. the mouse wheel), so a drag does not spam RefreshAll.
-  -- A size slider (Core factors, 0.05 steps, SetFactor) or, for a kind of Core.GAP_KINDS, a
-  -- name gap slider (whole points, SetGap).
+  -- Size sliders: Core factors, 0.05 steps, SetFactor.
   -- The chevron previews (filled below, { thicknessKind, sizeKind, update }): a slider of the outline
   -- thickness or of the chevron size of a preview redraws it while it is dragged, before the value
   -- is saved.
@@ -319,15 +316,10 @@ local function BuildPanel()
   -- The narrow sliders (outline thickness, the players' chevron size) sit left of the chevron preview.
   local OUTLINE_GEOMETRY = { 16, 90, 140, 240 }
   local function Slider(text, y, kind, geometry)
-    local isGap = Core.GAP_KINDS[kind] == true
     local min, max, step = Core.MinFactor(kind), Core.MaxFactor(kind), 0.05
     local fmt, default, set = "%.2f", Core.DefaultFactor(kind), SetFactor
     local function snap(v)
       return Core.SnapFactor(v, kind)
-    end
-    if isGap then
-      min, max, step = Core.MIN_GAP, Core.MAX_GAP, 1
-      fmt, default, set, snap = "%d", Core.DefaultGap(kind), SetGap, Core.SnapGap
     end
     -- geometry (the outline thickness sliders, beside the colour swatch): label, slider and value x, width.
     geometry = geometry or { 16, 160, 220, 392 }
@@ -674,49 +666,46 @@ local function BuildPanel()
   sliders[#sliders + 1] = { "npciconalpha", Slider(L("icon_alpha"), -292, "npciconalpha") }
   ResetButton(-348, "npcs")
 
-  -- Attackable units. First the enemies (quest hostiles aside): their name's text size and height.
+  -- Attackable units. First the enemies (quest hostiles aside): their name's text size.
   content = pages.units.content
-  Group(L("enemies"), -48, 120)
+  Group(L("enemies"), -48, 80)
   sliders[#sliders + 1] = { "enemysize", Slider(L("text_size"), -88, "enemysize") }
-  sliders[#sliders + 1] = { "enemynamegap", Slider(L("name_gap"), -128, "enemynamegap") }
   -- Quest mobs. Hostiles (enemies tied to one of your quests): name colour (name and chevron), the
-  -- outline, then the icon size (the kill / loot icons take the chevron's size), text size and name
-  -- height sliders.
-  Group(L("hostiles"), -178, 232)
-  Label(L("name_colour"), 16, -218)
-  local hostileFill = Swatch(-212, "hostilecolor")
-  Preview(-212, true, ColorOf("hostilecolor"), "hostileoutlinesize", "hostilechevsize", true)
+  -- outline, then the icon size (the kill / loot icons take the chevron's size) and text size
+  -- sliders.
+  Group(L("hostiles"), -138, 192)
+  Label(L("name_colour"), 16, -178)
+  local hostileFill = Swatch(-172, "hostilecolor")
+  Preview(-172, true, ColorOf("hostilecolor"), "hostileoutlinesize", "hostilechevsize", true)
   sliders[#sliders + 1] = {
-    "hostileoutlinesize", Slider(L("outline_size"), -258, "hostileoutlinesize", OUTLINE_GEOMETRY),
+    "hostileoutlinesize", Slider(L("outline_size"), -218, "hostileoutlinesize", OUTLINE_GEOMETRY),
   }
-  sliders[#sliders + 1] = { "hostilechevsize", Slider(L("icon_size"), -298, "hostilechevsize") }
-  sliders[#sliders + 1] = { "hostilesize", Slider(L("text_size"), -338, "hostilesize") }
-  sliders[#sliders + 1] = { "hostilenamegap", Slider(L("name_gap"), -378, "hostilenamegap") }
+  sliders[#sliders + 1] = { "hostilechevsize", Slider(L("icon_size"), -258, "hostilechevsize") }
+  sliders[#sliders + 1] = { "hostilesize", Slider(L("text_size"), -298, "hostilesize") }
 
   -- Party quest hostiles (enemies tied to a party member's quest): the same controls, in their own
   -- group right below the hostiles'.
-  Group(L("party_hostiles"), -420, 232)
-  Label(L("name_colour"), 16, -460)
-  local partyQuestFill = Swatch(-454, "partyquestcolor")
-  Preview(-454, true, ColorOf("partyquestcolor"), "partyquestoutlinesize", "partyquestchevsize", true)
+  Group(L("party_hostiles"), -340, 192)
+  Label(L("name_colour"), 16, -380)
+  local partyQuestFill = Swatch(-374, "partyquestcolor")
+  Preview(-374, true, ColorOf("partyquestcolor"), "partyquestoutlinesize", "partyquestchevsize", true)
   sliders[#sliders + 1] = {
-    "partyquestoutlinesize", Slider(L("outline_size"), -500, "partyquestoutlinesize", OUTLINE_GEOMETRY),
+    "partyquestoutlinesize", Slider(L("outline_size"), -420, "partyquestoutlinesize", OUTLINE_GEOMETRY),
   }
-  sliders[#sliders + 1] = { "partyquestchevsize", Slider(L("icon_size"), -540, "partyquestchevsize") }
-  sliders[#sliders + 1] = { "partyquestsize", Slider(L("text_size"), -580, "partyquestsize") }
-  sliders[#sliders + 1] = { "partyquestnamegap", Slider(L("name_gap"), -620, "partyquestnamegap") }
+  sliders[#sliders + 1] = { "partyquestchevsize", Slider(L("icon_size"), -460, "partyquestchevsize") }
+  sliders[#sliders + 1] = { "partyquestsize", Slider(L("text_size"), -500, "partyquestsize") }
 
   -- The marker of the focus's target.
-  Group(L("focus_title"), -662, 188)
-  local focusBox = Checkbox(L("focus"), -690, function(v) SetFlag("focus", v) end)
-  Label(L("name_colour"), 16, -732)
-  local focusFill = Swatch(-726, "focuscolor")
-  Preview(-726, true, ColorOf("focuscolor"), "focusoutlinesize", "focuschevsize")
+  Group(L("focus_title"), -542, 188)
+  local focusBox = Checkbox(L("focus"), -570, function(v) SetFlag("focus", v) end)
+  Label(L("name_colour"), 16, -612)
+  local focusFill = Swatch(-606, "focuscolor")
+  Preview(-606, true, ColorOf("focuscolor"), "focusoutlinesize", "focuschevsize")
   sliders[#sliders + 1] = {
-    "focusoutlinesize", Slider(L("outline_size"), -772, "focusoutlinesize", OUTLINE_GEOMETRY),
+    "focusoutlinesize", Slider(L("outline_size"), -652, "focusoutlinesize", OUTLINE_GEOMETRY),
   }
-  sliders[#sliders + 1] = { "focuschevsize", Slider(L("chevron_size"), -812, "focuschevsize") }
-  ResetButton(-864, "units")
+  sliders[#sliders + 1] = { "focuschevsize", Slider(L("chevron_size"), -692, "focuschevsize") }
+  ResetButton(-744, "units")
 
   -- Reads the saved settings into the controls.
   RefreshPanel = function()
@@ -755,7 +744,7 @@ local function BuildPanel()
         box:SetChecked(GameBits.Get(key) == true)
       end
       for _, sl in ipairs(sliders) do
-        local v = Core.GAP_KINDS[sl[1]] and Gap(sl[1]) or Factor(sl[1])
+        local v = Factor(sl[1])
         sl[2]:SetValue(v)
         sl[3](v)
       end

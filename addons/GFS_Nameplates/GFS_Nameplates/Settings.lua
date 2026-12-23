@@ -83,28 +83,6 @@ local function SetFactor(kind, value)
   return true
 end
 
--- SetGap sets one of Core.GAP_KINDS (namegap, othernamegap, hostilenamegap, partyquestnamegap, enemynamegap) from a
--- number (the panel's slider,
--- rounded to a whole point) or a text (the slash command, a whole number). Out of range or
--- invalid: refused, nothing changes.
-local function SetGap(kind, value)
-  if not isKind(kind, "gap") then
-    return false
-  end
-  local n
-  if type(value) == "string" then
-    n = Core.ParseGap(value)
-  else
-    n = Core.SnapGap(value)
-  end
-  if not n then
-    return false
-  end
-  db[kind] = n
-  Changed()
-  return true
-end
-
 -- SetFont sets the font of our own name labels from a key of Core.FONTS (the panel's button,
 -- /gfsnameplates font). Anything else is refused and changes nothing.
 local function SetNameFont(key)
@@ -451,7 +429,6 @@ P.ResetPage = ResetPage
 P.SetColor = SetColor
 P.SetFactor = SetFactor
 P.SetFlag = SetFlag
-P.SetGap = SetGap
 P.SetNameFont = SetNameFont
 P.SetNpcPlates = SetNpcPlates
 P.SoftInteract = SoftInteract

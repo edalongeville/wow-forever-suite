@@ -321,17 +321,6 @@ local function Factor(key)
   return Core.DefaultFactor(key)
 end
 
--- Gap returns a saved name gap (Core.DefaultGap when missing or invalid, see Core.ValidGap):
--- "namegap" for group members, "othernamegap" for other friendly players (wherever othersize applies),
--- "hostilenamegap" for the hostiles tied to a quest, "partyquestnamegap" for those tied to a party
--- member's quest.
-local function Gap(key)
-  if type(db) == "table" and Core.ValidGap(db[key]) then
-    return db[key]
-  end
-  return Core.DefaultGap(key)
-end
-
 -- ChosenFontObject returns the client's font object the player chose for our own name labels
 -- (db.font), or nil for "default" and when the global is missing or not a table (the caller
 -- then keeps Blizzard's name font).
@@ -1137,7 +1126,7 @@ local function MemberStyle()
   local r, g, b = Color("color")
   return {
     kind = "member", r = r, g = g, b = b, chevron = Flag("memberchevron"), size = Factor("textsize"), scales = true,
-    gap = Core.PLAYER_NAME_GAP, outlinesize = Factor("memberoutlinesize"), chevsize = "chevsize",
+    gap = Core.NAME_GAP, outlinesize = Factor("memberoutlinesize"), chevsize = "chevsize",
   }
 end
 
@@ -1152,7 +1141,7 @@ local function FriendStyle(compact, level)
     bar = not compact and Factor("friendbarsize") or nil,
     scales = false,
     level = level,
-    gap = Core.PLAYER_NAME_GAP,
+    gap = Core.NAME_GAP,
   }
 end
 
@@ -1167,7 +1156,7 @@ local function GuildStyle(compact, level)
     bar = not compact and Factor("guildbarsize") or nil,
     scales = false,
     level = level,
-    gap = Core.PLAYER_NAME_GAP,
+    gap = Core.NAME_GAP,
   }
 end
 
@@ -1182,7 +1171,7 @@ local function ClassStyle(c, compact, level)
     bar = not compact and OtherFactor("otherbarsize") or nil,
     scales = false,
     level = level,
-    gap = Core.PLAYER_NAME_GAP,
+    gap = Core.NAME_GAP,
   }
 end
 
@@ -1204,7 +1193,7 @@ local function HostileStyle(party, info)
   end
   return {
     kind = party and "partyquest" or "quest", r = r, g = g, b = b, chevron = true, single = true,
-    size = Factor(prefix .. "size"), scales = false, gap = Gap(prefix .. "namegap"),
+    size = Factor(prefix .. "size"), scales = false, gap = Core.NAME_GAP,
     outlinesize = Factor(prefix .. "outlinesize"), chevsize = prefix .. "chevsize",
     quest = QuestMarks.Colors(party, info),
   }
@@ -1218,7 +1207,7 @@ end
 local function NpcStyle(icon, compact, level, subtitle, c)
   return {
     kind = compact and "npccompact" or "npc", r = c[1], g = c[2], b = c[3], chevron = false, icon = icon,
-    size = Factor("npcsize"), scales = false, gap = compact and Core.DEFAULT_NPC_GAP or Core.DEFAULT_GAP,
+    size = Factor("npcsize"), scales = false, gap = compact and Core.DEFAULT_NPC_GAP or Core.NPC_FULL_GAP,
     level = level, keeplevel = true,
     subtitle = subtitle and ("<" .. subtitle .. ">") or nil, low = compact,
   }
@@ -1774,7 +1763,7 @@ local function Compact(plate, uf, unit, level, bar, subtitle, light)
     local shown
     if c then
       local size = light and Core.CAPITAL_NAME_SIZE or Factor("othersize")
-      shown = ShowFullName(plate, uf, fs, size, c[1], c[2], c[3], 0, Core.PLAYER_NAME_GAP, level, subtitle)
+      shown = ShowFullName(plate, uf, fs, size, c[1], c[2], c[3], 0, Core.NAME_GAP, level, subtitle)
     else
       HideFullName(plate)
     end
@@ -1920,14 +1909,14 @@ local function DefaultFullPlate(uf, info, subtitle)
   if not Core.OtherSizes(info, ModeSettings()) then
     RestoreScales(uf)
     if Core.Enemy(info, ModeSettings()) then
-      ShowOtherName(uf, Factor("enemysize"), Gap("enemynamegap"), nil)
+      ShowOtherName(uf, Factor("enemysize"), Core.NAME_GAP, nil)
     else
       ShowOtherName(uf, Core.DEFAULT_FACTOR, Core.NO_GAP, nil)
     end
     return
   end
   local bar = OtherFactor("otherbarsize")
-  ShowOtherName(uf, OtherFactor("othersize"), Core.PLAYER_NAME_GAP, subtitle)
+  ShowOtherName(uf, OtherFactor("othersize"), Core.NAME_GAP, subtitle)
   if bar ~= Core.DEFAULT_FACTOR then
     ScaleBar(uf, uf, BarPart(uf), bar)
   else
@@ -2478,7 +2467,6 @@ ns.Plate.Factor = Factor
 ns.Plate.Field = Field
 ns.Plate.FindName = FindName
 ns.Plate.Flag = Flag
-ns.Plate.Gap = Gap
 ns.Plate.iconCaches = iconCaches
 ns.Plate.SetOutline = SetOutline
 ns.Plate.NewChevron = NewChevron
