@@ -288,7 +288,7 @@ local function SlashStatus()
     .. " | memberoutlinesize|friendoutlinesize|guildoutlinesize|hostileoutlinesize|partyquestoutlinesize {}"
     .. " | othersize {} | otherbarsize {} | othernamegap {} | level on|off | compact on|off | classcolor on|off"
     .. " | font default|outline|chat|large|game13"
-    .. " | npcplates on|off | softinteract on|off | stacking on|off | healthpercent on|off"
+    .. " | npcplates on|off | softinteract on|off | stacking [enemy|friendly] on|off | healthpercent on|off"
     .. " | casttarget on|off | threatcolor on|off | npcicons on|off | npccompact on|off | npcsize {}"
     .. " | npcnamegap {} | npciconsize {} | npciconalpha {} | enemysize {} | enemynamegap {}"
     .. " | focus on|off | focuscolor #RRGGBB | focuschevsize {} | focusoutlinesize {}"
@@ -752,7 +752,11 @@ local function Slash(msg)
       Print(string.format("stacking %s (the game's nameplate stacking setting, %s)", Stacking.State(), Stacking.cvar))
       return
     end
-    local ok, why = Stacking.Set(arg)
+    local kind, value = arg:match("^(%a+)%s+(%a+)$")
+    if kind ~= "enemy" and kind ~= "friendly" then
+      kind, value = nil, arg
+    end
+    local ok, why = Stacking.Set(value, kind)
     if not ok then
       Print(string.format("stacking %q: %s; nothing changed", arg, Stacking.Refused(why)))
       return
