@@ -29,6 +29,10 @@ local function Top(uf)
   if raid and raid.drawn and Method(raid, "IsShown") then
     return raid
   end
+  local totem = P.iconCaches.totem[uf]
+  if totem and Method(totem, "IsShown") then
+    return totem
+  end
   local anchors = P.RaidIcon.anchors[uf]
   if anchors and anchors.high then
     return anchors.high

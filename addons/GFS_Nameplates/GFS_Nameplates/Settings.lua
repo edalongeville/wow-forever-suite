@@ -186,6 +186,54 @@ local NPC_PLATES_REFUSED = {
   failed = "the client refused the change",
 }
 
+-- EnemyMinions is the game's enemy minion nameplates setting, which covers totems: without it a totem
+-- has no plate to put an icon on. Changed only when asked, not saved in GFS_NameplatesDB.
+local EnemyMinions = { cvar = "nameplateShowEnemyMinions" }
+
+-- EnemyMinions.Get returns true or false, or nil (no such setting, or unreadable).
+function EnemyMinions.Get()
+  local value = Try(Field(C_CVar, "GetCVar"), EnemyMinions.cvar)
+  if value == "1" then
+    return true
+  elseif value == "0" then
+    return false
+  end
+  return nil
+end
+
+-- EnemyMinions.Set turns it on or off; true, or false and why (as SetNpcPlates).
+function EnemyMinions.Set(value)
+  if type(value) == "string" then
+    value = Core.ParseOnOff(value)
+  end
+  if type(value) ~= "boolean" then
+    return false, "invalid"
+  end
+  if Try(InCombatLockdown) == true then
+    return false, "combat"
+  end
+  if EnemyMinions.Get() == nil then
+    return false, "missing"
+  end
+  local set = Field(C_CVar, "SetCVar")
+  if type(set) ~= "function" or not pcall(set, EnemyMinions.cvar, value and "1" or "0")
+    or EnemyMinions.Get() ~= value then
+    return false, "failed"
+  end
+  Changed()
+  return true
+end
+
+-- EnemyMinions.Refused gives the message of a Set refusal.
+function EnemyMinions.Refused(why)
+  if why == "invalid" then
+    return "use /gfsnameplates enemyminions on or /gfsnameplates enemyminions off"
+  elseif why == "missing" then
+    return "this client has no enemy minion nameplates setting (" .. EnemyMinions.cvar .. ")"
+  end
+  return NPC_PLATES_REFUSED[why] or tostring(why)
+end
+
 -- SoftInteract is the game's interaction soft target (CVar SoftTargetInteract, 0 to 3; 0 = off):
 -- with a gamepad the NPC right in front of the player becomes its interaction target, and the game
 -- shows that NPC's plate at the target's size, so friendly NPC names jump between two sizes as the
@@ -496,6 +544,7 @@ function Pets.Refused(why, kind)
 end
 
 P.Pets = Pets
+P.EnemyMinions = EnemyMinions
 P.GameBits = GameBits
 P.NPC_PLATES_REFUSED = NPC_PLATES_REFUSED
 P.NpcPlates = NpcPlates

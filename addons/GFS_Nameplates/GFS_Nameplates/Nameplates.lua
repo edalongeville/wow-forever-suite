@@ -106,7 +106,8 @@ local singles = setmetatable({}, { __mode = "k" })
 -- lazily); iconCaches.low: the same for the low copy of a compact NPC plate (see FollowBar).
 -- One table for both: the main chunk is at Lua's limit of 200 locals.
 local iconCaches = { high = setmetatable({}, { __mode = "k" }), low = setmetatable({}, { __mode = "k" }),
-  focus = setmetatable({}, { __mode = "k" }) } -- focus: the focus target's marker (Focus.lua)
+  focus = setmetatable({}, { __mode = "k" }), totem = setmetatable({}, { __mode = "k" }) }
+-- focus: the focus target's marker (Focus.lua); totem: enemy totems' icons (Totems.lua)
 -- RaidIcon: the raid target icon of the plates whose health bar compact mode hides (see
 -- RaidIcon.Place, below the compact mode). high: UnitFrame -> our frame above the name; anchors:
 -- UnitFrame -> { high = region, low = region or nil } the icon sits on (set by Mark and Compact).
@@ -225,6 +226,10 @@ local unitAPI = {
   -- Hostiles: UnitCanAttack("player", unit), then C_QuestLog.UnitIsRelatedToActiveQuest(unit)
   -- (a boolean, documented for the Forever client 1.60.1); missing = no hostile is ever marked.
   UnitCanAttack = UnitCanAttack,
+  -- Enemy totem icons (Totems.lua): what the unit is, and its totem spell's name and icon.
+  UnitCreatureType = UnitCreatureType,
+  GetSpellName = Field(C_Spell, "GetSpellName"),
+  GetSpellTexture = Field(C_Spell, "GetSpellTexture"),
   -- The player's map, for the lighter plates in capitals (Core.InCapital).
   GetBestMapForUnit = Field(C_Map, "GetBestMapForUnit"),
   IsRelatedToActiveQuest = Field(C_QuestLog, "UnitIsRelatedToActiveQuest"),

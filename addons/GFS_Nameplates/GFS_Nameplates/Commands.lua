@@ -257,6 +257,10 @@ local function SlashStatus()
     SoftInteract.Get() == nil and "unknown" or (SoftInteract.Get() and "on" or "off"), services,
     ServiceText("target", "target")))
   Print(string.format("enemies: enemysize %s", tostring(Factor("enemysize"))))
+  local minions = P.EnemyMinions.Get()
+  Print(string.format("enemy totems: icons %s, totemiconsize %s, enemy minion nameplates %s",
+    Flag("totemicons") and "on" or "off", tostring(Factor("totemiconsize")),
+    minions == nil and "unknown" or (minions and "on" or "off")))
   Print(string.format("nameplate stacking %s (the game's setting)", Stacking.State()))
   local best = P.unitAPI.GetBestMapForUnit
   local okMap, map = pcall(best, "player")
@@ -297,6 +301,7 @@ local function SlashStatus()
     .. " | casttarget on|off | threatcolor on|off | npcicons on|off | npccompact on|off | npcsize {}"
     .. " | npciconsize {} | npciconalpha {} | enemysize {}"
     .. " | focus on|off | focuscolor #RRGGBB | focuschevsize {} | focusoutlinesize {}"
+    .. " | totemicons on|off | totemiconsize {} | enemyminions on|off"
     .. " | reset | options | debug [all]")
   help = help:gsub("(%a+) {}", function(kind)
     return kind .. " " .. tostring(Core.MinFactor(kind)) .. "-" .. tostring(Core.MaxFactor(kind))
@@ -545,6 +550,8 @@ local function SlashDebug(arg)
   Print(string.format("debug: raid target %s, ours %s, Blizzard's frame %s", raidIndex,
     RaidIcon.high[uf] and Method(RaidIcon.high[uf], "IsShown") and "shown" or "not shown",
     type(Field(uf, "RaidTargetFrame")) == "table" and "found" or "not found"))
+  Print(string.format("debug: totem: name %s, creature type %s, icon %s", Raw(UnitName, unit),
+    Raw(UnitCreatureType, unit), tostring(Core.TotemIcon(unitAPI, unit))))
   Print(string.format("debug: focus's target %s", Raw(UnitIsUnit, unit, "focustarget")))
   -- Blizzard's name on this plate, and whether ours covers it (enemies without a name: Blizzard's
   -- alpha 0 and "covered: no" would be a fade we failed to give back).
@@ -742,6 +749,20 @@ local function Slash(msg)
       return
     end
     Print("softinteract " .. (SoftInteract.Get() and "on" or "off"))
+  elseif cmd == "enemyminions" then
+    local minions = P.EnemyMinions
+    if arg == "" then
+      local on = minions.Get()
+      Print(string.format("enemyminions %s (the game's setting, %s)",
+        on == nil and "unknown" or (on and "on" or "off"), minions.cvar))
+      return
+    end
+    local ok, why = minions.Set(arg)
+    if not ok then
+      Print(string.format("enemyminions %q: %s; nothing changed", arg, minions.Refused(why)))
+      return
+    end
+    Print("enemyminions " .. (minions.Get() and "on" or "off"))
   elseif GameBits.byKey[cmd] then
     if arg == "" then
       local on = GameBits.Get(cmd)

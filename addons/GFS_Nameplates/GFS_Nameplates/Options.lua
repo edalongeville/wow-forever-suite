@@ -33,6 +33,7 @@ local SoftInteract = P.SoftInteract
 local Stacking = P.Stacking
 local Pets = P.Pets
 local GameBits = P.GameBits
+local EnemyMinions = P.EnemyMinions
 local Try = P.Try
 local V_HEIGHT = P.V_HEIGHT
 local V_WIDTH = P.V_WIDTH
@@ -119,7 +120,7 @@ local function BuildPanel()
     root = NewPage("GFS Nameplates", 450),
     players = NewPage(L("page_players"), 994),
     npcs = NewPage(L("page_npcs"), 396),
-    units = NewPage(L("page_units"), 790),
+    units = NewPage(L("page_units"), 950),
     pets = NewPage(L("pets"), 200),
   }
 
@@ -707,7 +708,20 @@ local function BuildPanel()
     "focusoutlinesize", Slider(L("outline_size"), -652, "focusoutlinesize", OUTLINE_GEOMETRY),
   }
   sliders[#sliders + 1] = { "focuschevsize", Slider(L("chevron_size"), -692, "focuschevsize") }
-  ResetButton(-744, "units")
+  -- Enemy totems: our icon, the game's setting that gives them a plate, and the icon's size.
+  Group(L("totems_title"), -742, 150)
+  local totemBox = Checkbox(L("totemicons"), -770, function(v) SetFlag("totemicons", v) end)
+  local minionsBox = Checkbox(L("enemyminions"), -800, function(v)
+    local ok, why = EnemyMinions.Set(v)
+    if not ok then
+      Print("enemy minion nameplates not changed: " .. EnemyMinions.Refused(why))
+      if RefreshPanel then
+        RefreshPanel()
+      end
+    end
+  end)
+  sliders[#sliders + 1] = { "totemiconsize", Slider(L("icon_size"), -842, "totemiconsize") }
+  ResetButton(-904, "units")
 
   -- Pets: the game's two pet nameplate settings, friendly then enemy, one per line, unframed (the
   -- page's title says enough).
@@ -745,6 +759,8 @@ local function BuildPanel()
       guildChevronBox:SetChecked(Flag("guildchevron"))
       hostileFill:SetColorTexture(Color("hostilecolor"))
       focusBox:SetChecked(Flag("focus"))
+      totemBox:SetChecked(Flag("totemicons"))
+      minionsBox:SetChecked(EnemyMinions.Get() == true)
       focusFill:SetColorTexture(Color("focuscolor"))
       partyQuestFill:SetColorTexture(Color("partyquestcolor"))
       for _, preview in ipairs(previews) do
