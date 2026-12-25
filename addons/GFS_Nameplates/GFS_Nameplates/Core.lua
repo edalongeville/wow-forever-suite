@@ -811,7 +811,7 @@ Core.SETTINGS = {
 
   factorSetting("enemysize", "units", 1),
   -- Enemy totem icons (Totems.lua).
-  flagSetting("totemicons", "units", false),
+  flagSetting("totemicons", "units"),
   factorSetting("totemiconsize", "units", 2, nil, 5),
   -- The marker of the focus's target (Focus.lua).
   flagSetting("focus", "units"),

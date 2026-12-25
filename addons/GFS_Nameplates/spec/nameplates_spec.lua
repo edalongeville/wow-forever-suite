@@ -6206,8 +6206,10 @@ describe("GFS Nameplates nameplate pooling model", function()
       end
     end
 
-    it("is off by default", function()
+    it("is on by default, and can be turned off from the start", function()
       local env, plate = loadTotem(nil, "Totem Fontaine de mana")
+      assert.is_true(iconOf(env, plate).shown)
+      env, plate = loadTotem({ totemicons = false }, "Totem Fontaine de mana")
       assert.is_nil(iconOf(env, plate))
     end)
 

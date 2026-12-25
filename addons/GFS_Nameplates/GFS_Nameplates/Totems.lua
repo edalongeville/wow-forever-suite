@@ -1,4 +1,4 @@
--- Enemy totem icons (#33): above the plate of a totem you can attack, the icon of its spell. Off by
+-- Enemy totem icons (#33): above the plate of a totem you can attack, the icon of its spell. On by
 -- default. Loaded after Focus.lua, so that the focus marker stacks above the icon.
 local _, ns = ...
 local Core = ns.Core
