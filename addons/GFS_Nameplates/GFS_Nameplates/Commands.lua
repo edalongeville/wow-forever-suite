@@ -40,6 +40,7 @@ local SetNameFont = P.SetNameFont
 local SetNpcPlates = P.SetNpcPlates
 local SoftInteract = P.SoftInteract
 local Stacking = P.Stacking
+local Pets = P.Pets
 local GameBits = P.GameBits
 local TextWidth = P.TextWidth
 local Try = P.Try
@@ -296,6 +297,7 @@ local function SlashStatus()
     .. " | font default|outline|chat|large|game13"
     .. " | npcplates on|off | softinteract on|off | stacking [enemy|friendly] on|off | capitallight on|off |"
     .. " capitalhidden on|off | capitalalpha {} | healthpercent on|off"
+    .. " | pets [friendly|enemy] on|off"
     .. " | casttarget on|off | threatcolor on|off | npcicons on|off | npccompact on|off | npcsize {}"
     .. " | npciconsize {} | npciconalpha {} | enemysize {}"
     .. " | focus on|off | focuscolor #RRGGBB | focuschevsize {} | focusoutlinesize {}"
@@ -716,6 +718,24 @@ local function Slash(msg)
       return
     end
     Print("npcplates " .. (NpcPlates() and "on" or "off"))
+  elseif cmd == "pets" then
+    local kind, value = arg:match("^(%a+)%s+(%a+)$")
+    if kind ~= "friendly" and kind ~= "enemy" then
+      kind, value = nil, arg
+    end
+    if arg ~= "" then
+      for _, k in ipairs(kind and { kind } or { "friendly", "enemy" }) do
+        local ok, why = Pets.Set(value, k)
+        if not ok then
+          Print(string.format("pets %q: %s", arg, Pets.Refused(why, k)))
+        end
+      end
+    end
+    local function State(k)
+      local on = Pets.Get(k)
+      return on == nil and "unknown" or (on and "on" or "off")
+    end
+    Print(string.format("pet nameplates: friendly %s, enemy %s", State("friendly"), State("enemy")))
   elseif cmd == "softinteract" then
     if arg == "" then
       local on, raw = SoftInteract.Get()

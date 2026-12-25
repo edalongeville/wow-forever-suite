@@ -31,6 +31,7 @@ local SetNameFont = P.SetNameFont
 local SetNpcPlates = P.SetNpcPlates
 local SoftInteract = P.SoftInteract
 local Stacking = P.Stacking
+local Pets = P.Pets
 local GameBits = P.GameBits
 local EnemyMinions = P.EnemyMinions
 local Try = P.Try
@@ -120,6 +121,7 @@ local function BuildPanel()
     players = NewPage(L("page_players"), 994),
     npcs = NewPage(L("page_npcs"), 396),
     units = NewPage(L("page_units"), 950),
+    pets = NewPage(L("pets"), 200),
   }
 
   local function Label(text, x, y, template)
@@ -141,7 +143,7 @@ local function BuildPanel()
     rootTitle = rootTitle .. " " .. version
   end
   -- Page titles: "GFS Nameplates" on the category, "GFS Nameplates - <page>" on each sub-category.
-  for _, key in ipairs({ "root", "players", "npcs", "units" }) do
+  for _, key in ipairs({ "root", "players", "npcs", "units", "pets" }) do
     content = pages[key].content
     Label(key == "root" and rootTitle or ("GFS Nameplates - " .. pages[key].title), 16, -16, "GameFontNormalLarge")
   end
@@ -721,6 +723,23 @@ local function BuildPanel()
   sliders[#sliders + 1] = { "totemiconsize", Slider(L("icon_size"), -842, "totemiconsize") }
   ResetButton(-904, "units")
 
+  -- Pets: the game's two pet nameplate settings, friendly then enemy, one per line, unframed (the
+  -- page's title says enough).
+  content = pages.pets.content
+  local petBoxes = {}
+  for i, kind in ipairs({ "friendly", "enemy" }) do
+    petBoxes[kind] = Checkbox(L("pets_" .. kind), -26 - 30 * i, function(v)
+      local ok, why = Pets.Set(v, kind)
+      if not ok then
+        Print("pet nameplates not changed: " .. Pets.Refused(why, kind))
+        if RefreshPanel then
+          RefreshPanel()
+        end
+      end
+    end)
+  end
+  ResetButton(-136, "pets")
+
   -- Reads the saved settings into the controls.
   RefreshPanel = function()
     refreshing = true
@@ -756,6 +775,9 @@ local function BuildPanel()
       for kind, box in pairs(stackingBoxes) do
         box:SetChecked(Stacking.Get(kind) == true)
       end
+      for kind, box in pairs(petBoxes) do
+        box:SetChecked(Pets.Get(kind) == true)
+      end
       for key, box in pairs(gameBoxes) do
         box:SetChecked(GameBits.Get(key) == true)
       end
@@ -777,7 +799,7 @@ local function BuildPanel()
   local cat = Settings.RegisterCanvasLayoutCategory(pages.root.panel, "GFS Nameplates")
   Settings.RegisterAddOnCategory(cat)
   category = cat
-  for _, key in ipairs({ "players", "npcs", "units" }) do
+  for _, key in ipairs({ "players", "npcs", "units", "pets" }) do
     local page = pages[key]
     local sub = Settings.RegisterCanvasLayoutSubcategory
     if type(sub) ~= "function" or not pcall(sub, cat, page.panel, page.title) then

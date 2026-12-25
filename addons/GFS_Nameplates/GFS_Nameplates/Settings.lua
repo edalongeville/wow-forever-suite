@@ -107,6 +107,16 @@ end
 -- ResetPage puts the settings of one options page back to their defaults (its Reset button;
 -- Core.PAGE_KEYS: "main", "players", "quests", "npcs" or "enemies"), and nothing else.
 local function ResetPage(page)
+  if page == "pets" then
+    -- No saved setting of ours: the game's two, back to on.
+    if type(db) ~= "table" then
+      return false
+    end
+    db.friendlypetsdefaulted, db.enemypetsdefaulted = nil, nil
+    ns.Plate.Pets.ApplyDefault(db)
+    Changed()
+    return true
+  end
   if not Core.ResetPage(db, page) then
     return false
   end
@@ -469,6 +479,71 @@ function GameBits.Refused(key, why)
   return NPC_PLATES_REFUSED[why] or tostring(why)
 end
 
+-- ---------------------------------------------------------------------------------------
+-- Pet nameplates: two game settings (names confirmed in game on the Forever client), friendly
+-- players' pets (yours included) and enemy pets. Shown in the addon's options; not saved by it.
+
+local Pets = { cvars = { friendly = "nameplateShowFriendlyPlayerPets", enemy = "nameplateShowEnemyPets" } }
+
+-- Pets.Get returns true or false for one kind ("friendly" or "enemy"), or nil when the client does
+-- not have the setting (or it cannot be read).
+function Pets.Get(kind)
+  local value = Try(Field(C_CVar, "GetCVar"), Pets.cvars[kind])
+  if value == nil then
+    return nil
+  end
+  return value == "1"
+end
+
+-- Pets.Set turns one kind's plates on or off (true/false or "on"/"off"). It returns true, or false
+-- and why (as SetNpcPlates: "invalid", "combat", "missing" or "failed").
+function Pets.Set(value, kind)
+  if type(value) == "string" then
+    value = Core.ParseOnOff(value)
+  end
+  if type(value) ~= "boolean" or not Pets.cvars[kind] then
+    return false, "invalid"
+  end
+  if Try(InCombatLockdown) == true then
+    return false, "combat"
+  end
+  if Pets.Get(kind) == nil then
+    return false, "missing"
+  end
+  local set = Field(C_CVar, "SetCVar")
+  if type(set) ~= "function" or not pcall(set, Pets.cvars[kind], value and "1" or "0") or Pets.Get(kind) ~= value then
+    return false, "failed"
+  end
+  Changed()
+  return true
+end
+
+-- Pets.ApplyDefault shows both kinds' plates, once per install and per kind: a kind's marker is
+-- saved only when the game took the value (not in combat), so it is tried again later otherwise,
+-- and the player's own choice is never overwritten afterwards.
+function Pets.ApplyDefault(saved)
+  if type(saved) ~= "table" then
+    return
+  end
+  for kind in pairs(Pets.cvars) do
+    local marker = kind .. "petsdefaulted"
+    if not saved[marker] and Pets.Set(true, kind) then
+      saved[marker] = true
+    end
+  end
+end
+
+-- Pets.Refused gives the message of a Set refusal.
+function Pets.Refused(why, kind)
+  if why == "invalid" then
+    return "use /gfsnameplates pets [friendly|enemy] on|off"
+  elseif why == "missing" then
+    return "this client has no such pet nameplates setting (" .. Pets.cvars[kind] .. ")"
+  end
+  return NPC_PLATES_REFUSED[why] or tostring(why)
+end
+
+P.Pets = Pets
 P.EnemyMinions = EnemyMinions
 P.GameBits = GameBits
 P.NPC_PLATES_REFUSED = NPC_PLATES_REFUSED

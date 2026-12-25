@@ -3921,6 +3921,9 @@ describe("GFS Nameplates", function()
         InCombatLockdown = function() return npc.combat == true end,
         C_CVar = {
           GetCVar = function(name)
+            if npc.pets and npc.pets[name] then
+              return npc.pets[name]
+            end
             if name == "nameplateShowFriendlyNPCs" then
               return npc.cvar
             end
@@ -3933,6 +3936,9 @@ describe("GFS Nameplates", function()
             return name == "nameplateShowFriends" and "1" or nil
           end,
           SetCVar = function(name, v)
+            if npc.pets and npc.pets[name] and not npc.refuse then
+              npc.pets[name] = v
+            end
             if name == "nameplateShowFriendlyNPCs" and npc.cvar ~= nil and not npc.refuse then
               npc.cvar = v
             end
@@ -4420,6 +4426,39 @@ describe("GFS Nameplates", function()
       assert.are.same({ true, false }, npc.stacking)
     end)
 
+    it("shows friendly and enemy pet plates by default, once, then leaves the player's choice", function()
+      local F, E = "nameplateShowFriendlyPlayerPets", "nameplateShowEnemyPets"
+      local npc = { pets = { [F] = "0", [E] = "0" }, combat = true }
+      local env = load(npcClient(npc))
+      env.fire("PLAYER_ENTERING_WORLD")
+      assert.are.same({ "0", "0" }, { npc.pets[F], npc.pets[E] }) -- refused in combat
+      npc.combat = false
+      env.fire("PLAYER_REGEN_ENABLED")
+      assert.are.same({ "1", "1" }, { npc.pets[F], npc.pets[E] })
+      env.slash("pets friendly off")
+      env.fire("PLAYER_ENTERING_WORLD")
+      assert.are.same({ "0", "1" }, { npc.pets[F], npc.pets[E] })
+      env.slash("pets off")
+      assert.are.same({ "0", "0" }, { npc.pets[F], npc.pets[E] })
+      env.slash("pets on")
+      assert.are.same({ "1", "1" }, { npc.pets[F], npc.pets[E] })
+      assert.is_true(printedContains(env, "pet nameplates: friendly on, enemy on"))
+      env.slash("pets maybe")
+      assert.is_true(printedContains(env, "use /gfsnameplates pets [friendly|enemy] on|off"))
+      npc.refuse = true
+      env.slash("pets enemy off")
+      assert.is_true(printedContains(env, "refused the change"))
+    end)
+
+    it("says when the client has no pet nameplates setting", function()
+      local env = load(npcClient({}))
+      env.fire("PLAYER_ENTERING_WORLD")
+      assert.is_nil(env.GFS_NameplatesDB.friendlypetsdefaulted)
+      env.slash("pets on")
+      assert.is_true(printedContains(env, "no such pet nameplates setting (nameplateShowFriendlyPlayerPets)"))
+      assert.is_true(printedContains(env, "pet nameplates: friendly unknown, enemy unknown"))
+    end)
+
     it("turns the game's nameplate stacking on and off, enemies and friendly units together", function()
       local npc = { stacking = { false, false } }
       local env = load(npcClient(npc))
@@ -4729,7 +4768,7 @@ describe("GFS Nameplates", function()
       assert.are.equal("GFS Nameplates", rec.name)
       assert.is_table(rec.category)
       -- Its pages are sub-categories, in this order.
-      assert.are.same({ "Friendly players", "Friendly NPCs", "Attackable units" }, rec.subs)
+      assert.are.same({ "Friendly players", "Friendly NPCs", "Attackable units", "Pets" }, rec.subs)
       env.slash("options")
       assert.are.same({ 42 }, rec.opened)
       env.slash("")
@@ -4782,6 +4821,10 @@ describe("GFS Nameplates", function()
       assert.is_true(y(overlap) > y(friendly))
       assert.is_true(y(friendly) > y(stack))
       assert.is_true(y(enabled) > y(overlap))
+      -- the pets have their own page: friendly then enemy, then its Reset
+      local petPage = page(rec, "Pets")
+      local mine, theirs = labelY(petPage, "Friendly pet nameplates"), labelY(petPage, "Enemy pet nameplates")
+      assert.is_true(mine > theirs and theirs > resetButton(rec, "Pets").points[1][5])
       -- no page called Main any more
       assert.is_nil(rec.pages["Main"])
     end)
@@ -4794,7 +4837,7 @@ describe("GFS Nameplates", function()
         n = n + 1
         assert.is_false(panel.shown, name)
       end
-      assert.are.equal(4, n)
+      assert.are.equal(5, n)
     end)
 
     it("mirrors the game's health percentage, cast target and threat colour settings", function()
@@ -4941,7 +4984,7 @@ describe("GFS Nameplates", function()
       local overrides, rec = widgetClient()
       load({ overrides = overrides })
       local contents = {}
-      for _, name in ipairs({ "GFS Nameplates", "Friendly players", "Friendly NPCs", "Attackable units" }) do
+      for _, name in ipairs({ "GFS Nameplates", "Friendly players", "Friendly NPCs", "Attackable units", "Pets" }) do
         local content = page(rec, name)
         assert.is_table(content, name)
         assert.are_not.equal(rec.pages[name], content)
