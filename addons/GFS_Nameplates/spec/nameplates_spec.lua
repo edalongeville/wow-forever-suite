@@ -326,6 +326,7 @@ local function load(opts)
   local ns = {}
   for _, file in ipairs({ "GFS_Nameplates/Core.lua", "GFS_Nameplates/QuestMarks.lua", "GFS_Nameplates/Nameplates.lua",
     "GFS_Nameplates/Focus.lua",
+    "GFS_Nameplates/Totems.lua",
     "GFS_Nameplates/Settings.lua", "GFS_Nameplates/Options.lua", "GFS_Nameplates/Commands.lua" }) do
     local chunk = assert(loadfile(file))
     setfenv(chunk, env)
@@ -5054,7 +5055,7 @@ describe("GFS Nameplates", function()
       local overrides, rec = widgetClient()
       load({ overrides = overrides })
       local total = 0
-      for name, count in pairs({ ["Friendly players"] = 5, ["Friendly NPCs"] = 1, ["Attackable units"] = 4 }) do
+      for name, count in pairs({ ["Friendly players"] = 5, ["Friendly NPCs"] = 1, ["Attackable units"] = 5 }) do
         local content = page(rec, name)
         local boxes = {}
         for _, c in ipairs(rec.created) do
@@ -5078,7 +5079,7 @@ describe("GFS Nameplates", function()
         local last, reset = boxes[#boxes], resetButton(rec, name)
         assert.is_true(last.points[1][5] - last.h > reset.points[1][5], name)
       end
-      assert.are.equal(10, total)
+      assert.are.equal(11, total)
       assert.is_table(resetButton(rec, "GFS Nameplates"))
     end)
 
@@ -5094,7 +5095,7 @@ describe("GFS Nameplates", function()
         return decorate(f, kind, parent, template)
       end
       load({ overrides = overrides })
-      assert.are.equal(11, #seen)
+      assert.are.equal(12, #seen)
       assert.are.equal(1, seen[1].edgeSize)
       assert.is_not_nil(rec.created)
     end)
@@ -5245,7 +5246,7 @@ describe("GFS Nameplates", function()
       assert.are.equal(page(rec, "Attackable units"), enemyText.parent)
       enemyText.scripts.OnValueChanged(enemyText, 1.5)
       assert.are.equal(1.5, env.GFS_NameplatesDB.enemysize)
-      assert.are.equal(9, countOn(rec, "Slider", "Attackable units"))
+      assert.are.equal(10, countOn(rec, "Slider", "Attackable units"))
       assert.are.equal(2.25, env.GFS_NameplatesDB.textsize)
 
     end)
@@ -6175,6 +6176,67 @@ describe("GFS Nameplates nameplate pooling model", function()
       assert.are.same({ "secret", 1, 0 }, marker.fromBoolean)
       assert.is_true(marker.shown)
       assert.is_false(printedContains(env, "error in"))
+    end)
+  end)
+
+  describe("enemy totem icons", function()
+    local function loadTotem(saved, name, secret)
+      local env = load({ saved = saved, overrides = {
+        UnitCreatureType = function() return "Totem", 11 end,
+        UnitName = function(unit) return unit == "player" and "Me" or name end,
+        C_Spell = {
+          GetSpellName = function(id) return id == 5675 and "Totem Fontaine de mana" or nil end,
+          GetSpellTexture = function(id) return "icon" .. id end,
+        },
+        issecretvalue = function(v) return secret ~= nil and v == secret end,
+      } })
+      local plate = newTreePlate("nameplate1")
+      env.world.plates.nameplate1 = plate
+      env.world.attackable.nameplate1 = true
+      env.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+      return env, plate
+    end
+
+    local function iconOf(env, plate)
+      for _, f in ipairs(env.frames) do
+        local path = f.parent == plate.UnitFrame and f.tex and f.tex.texture
+        if type(path) == "string" and (path:find("^icon") or path:find("StoneSkinTotem")) then
+          return f
+        end
+      end
+    end
+
+    it("is on by default, and can be turned off from the start", function()
+      local env, plate = loadTotem(nil, "Totem Fontaine de mana")
+      assert.is_true(iconOf(env, plate).shown)
+      env, plate = loadTotem({ totemicons = false }, "Totem Fontaine de mana")
+      assert.is_nil(iconOf(env, plate))
+    end)
+
+    it("shows the totem's spell icon, whatever its rank, and hides it when turned off", function()
+      local env, plate = loadTotem({ totemicons = true }, "Totem Fontaine de mana III")
+      local frame = iconOf(env, plate)
+      assert.are.equal("icon5675", frame.tex.texture)
+      assert.is_true(frame.shown)
+      assert.are.equal(24, frame.w)
+      env.slash("totemicons off")
+      env.runTimers()
+      assert.is_false(frame.shown)
+      assert.is_false(printedContains(env, "error in"))
+    end)
+
+    it("falls back to a totem icon when the name is unknown or secret", function()
+      for _, name in ipairs({ "Balise de soins", "hidden" }) do
+        local env, plate = loadTotem({ totemicons = true }, name, "hidden")
+        assert.is_truthy(iconOf(env, plate).tex.texture:find("StoneSkinTotem"))
+      end
+    end)
+
+    it("leaves friendly units alone", function()
+      local env, plate = loadTotem({ totemicons = true }, "Totem Fontaine de mana")
+      env.world.attackable.nameplate1 = false
+      env.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+      assert.is_false(iconOf(env, plate).shown)
     end)
   end)
 

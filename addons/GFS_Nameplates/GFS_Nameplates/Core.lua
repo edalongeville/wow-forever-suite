@@ -256,6 +256,9 @@ Core.Locales = {
     page_players = "Friendly players",
     page_npcs = "Friendly NPCs",
     page_units = "Attackable units",
+    totems_title = "Enemy totems",
+    totemicons = "Show enemy totem icons",
+    enemyminions = "Enemy pet and totem nameplates",
     focus_title = "Focus target",
     focus = "Mark my focus's target",
     enemies = "Enemies (hostile and neutral units you can attack)",
@@ -304,6 +307,9 @@ Core.Locales = {
     page_players = "Joueurs alliés",
     page_npcs = "PNJ alliés",
     page_units = "Unités attaquables",
+    totems_title = "Totems ennemis",
+    totemicons = "Icône des totems ennemis",
+    enemyminions = "Plaques des familiers et totems ennemis",
     focus_title = "Cible de la focalisation",
     focus = "Marquer la cible de ma focalisation",
     enemies = "Ennemis (unités hostiles et neutres attaquables)",
@@ -353,6 +359,9 @@ Core.Locales = {
     page_players = "Freundliche Spieler",
     page_npcs = "Freundliche NSCs",
     page_units = "Angreifbare Einheiten",
+    totems_title = "Gegnerische Totems",
+    totemicons = "Symbol über gegnerischen Totems",
+    enemyminions = "Namensplaketten gegnerischer Begleiter und Totems",
     focus_title = "Ziel des Fokus",
     focus = "Ziel meines Fokus markieren",
     enemies = "Feinde (angreifbare feindliche und neutrale Einheiten)",
@@ -402,6 +411,9 @@ Core.Locales = {
     page_players = "Jugadores aliados",
     page_npcs = "PNJ aliados",
     page_units = "Unidades atacables",
+    totems_title = "Tótems enemigos",
+    totemicons = "Icono de los tótems enemigos",
+    enemyminions = "Placas de mascotas y tótems enemigos",
     focus_title = "Objetivo del foco",
     focus = "Marcar el objetivo de mi foco",
     enemies = "Enemigos (unidades hostiles y neutrales atacables)",
@@ -451,6 +463,9 @@ Core.Locales = {
     page_players = "Giocatori alleati",
     page_npcs = "PNG alleati",
     page_units = "Unità attaccabili",
+    totems_title = "Totem nemici",
+    totemicons = "Icona dei totem nemici",
+    enemyminions = "Targhette di famigli e totem nemici",
     focus_title = "Bersaglio del focus",
     focus = "Segna il bersaglio del mio focus",
     enemies = "Nemici (unità ostili e neutrali attaccabili)",
@@ -500,6 +515,9 @@ Core.Locales = {
     page_players = "Jogadores aliados",
     page_npcs = "PNJs aliados",
     page_units = "Unidades atacáveis",
+    totems_title = "Totens inimigos",
+    totemicons = "Ícone dos totens inimigos",
+    enemyminions = "Placas de ajudantes e totens inimigos",
     focus_title = "Alvo do foco",
     focus = "Marcar o alvo do meu foco",
     enemies = "Inimigos (unidades hostis e neutras atacáveis)",
@@ -549,6 +567,9 @@ Core.Locales = {
     page_players = "Союзные игроки",
     page_npcs = "Союзные НИП",
     page_units = "Атакуемые цели",
+    totems_title = "Вражеские тотемы",
+    totemicons = "Значок вражеских тотемов",
+    enemyminions = "Индикаторы вражеских питомцев и тотемов",
     focus_title = "Цель фокуса",
     focus = "Отмечать цель моего фокуса",
     enemies = "Враги (враждебные и нейтральные цели, которых можно атаковать)",
@@ -597,6 +618,9 @@ Core.Locales = {
     page_players = "아군 플레이어",
     page_npcs = "아군 NPC",
     page_units = "공격 가능한 대상",
+    totems_title = "적 토템",
+    totemicons = "적 토템 아이콘 표시",
+    enemyminions = "적 소환수 및 토템 이름표",
     focus_title = "주시 대상의 대상",
     focus = "내 주시 대상의 대상 표시",
     enemies = "적 (공격할 수 있는 적대 및 중립 대상)",
@@ -643,6 +667,9 @@ Core.Locales = {
     page_players = "友方玩家",
     page_npcs = "友方NPC",
     page_units = "可攻击单位",
+    totems_title = "敌方图腾",
+    totemicons = "显示敌方图腾图标",
+    enemyminions = "敌方宠物和图腾姓名板",
     focus_title = "焦点目标的目标",
     focus = "标记我的焦点的目标",
     enemies = "敌人（可攻击的敌对和中立单位）",
@@ -689,6 +716,9 @@ Core.Locales = {
     page_players = "友方玩家",
     page_npcs = "友方NPC",
     page_units = "可攻擊單位",
+    totems_title = "敵方圖騰",
+    totemicons = "顯示敵方圖騰圖示",
+    enemyminions = "敵方寵物與圖騰名條",
     focus_title = "專注目標的目標",
     focus = "標記我的專注目標的目標",
     enemies = "敵人（可攻擊的敵對和中立單位）",
@@ -780,6 +810,9 @@ Core.SETTINGS = {
   factorSetting("npciconalpha", "npcs", 0.8, 0.1, 1),
 
   factorSetting("enemysize", "units", 1),
+  -- Enemy totem icons (Totems.lua).
+  flagSetting("totemicons", "units"),
+  factorSetting("totemiconsize", "units", 2, nil, 5),
   -- The marker of the focus's target (Focus.lua).
   flagSetting("focus", "units"),
   colorSetting("focuscolor", "units", Core.DEFAULT_FOCUS_COLOR),
@@ -2162,6 +2195,54 @@ function Core.UnitLevel(api, unit)
     return nil
   end
   return level
+end
+
+-- TOTEM_SPELLS: the first rank of each shaman totem spell. A totem is recognised by its name, which
+-- is the spell's in the client's language (plus a rank numeral): no names or creature IDs to keep.
+Core.TOTEM_SPELLS = { 2484, 5730, 8071, 8075, 8143, 3599, 1535, 8190, 8227, 8181, 5394, 5675, 16190, 8166,
+  8170, 8184, 8177, 10595, 8512, 8835, 15107, 6495, 25908 }
+-- The icon of a totem we do not know (a creature's, or one new to the client).
+Core.TOTEM_FALLBACK = "Interface\\Icons\\Spell_Nature_StoneSkinTotem"
+Core.TOTEM_TYPE_ID = 11
+local TOTEM_TYPES = { ["Totem"] = true, ["Tótem"] = true, ["Totém"] = true, ["Тотем"] = true,
+  ["토템"] = true, ["图腾"] = true, ["圖騰"] = true }
+
+-- TotemKey is a totem or spell name as compared: without its rank numeral, lower case.
+function Core.TotemKey(name)
+  return (name:gsub("%s+[IVX]+$", "")):lower()
+end
+
+-- TotemIcon returns the icon to show for unit when it is a totem the player can attack, else nil.
+-- A secret or missing answer counts as "no"; a totem whose name cannot be matched gets the fallback.
+function Core.TotemIcon(api, unit)
+  if type(api) ~= "table" or type(unit) ~= "string" or unit == "" or isSecret(api, unit) then
+    return nil
+  end
+  if not call(api, "UnitCanAttack", "player", unit) or call(api, "UnitIsPlayer", unit) then
+    return nil
+  end
+  if type(api.UnitCreatureType) ~= "function" then
+    return nil
+  end
+  local ok, kind, id = pcall(api.UnitCreatureType, unit)
+  if not ok then
+    return nil
+  end
+  local isTotem = id ~= nil and not isSecret(api, id) and id == Core.TOTEM_TYPE_ID
+  if not isTotem and (kind == nil or isSecret(api, kind) or not TOTEM_TYPES[kind]) then
+    return nil
+  end
+  local name = call(api, "UnitName", unit)
+  if type(name) == "string" then
+    local key = Core.TotemKey(name)
+    for _, spell in ipairs(Core.TOTEM_SPELLS) do
+      local spellName = call(api, "GetSpellName", spell)
+      if type(spellName) == "string" and Core.TotemKey(spellName) == key then
+        return call(api, "GetSpellTexture", spell) or Core.TOTEM_FALLBACK
+      end
+    end
+  end
+  return Core.TOTEM_FALLBACK
 end
 
 -- RAID_TARGET_TEXTURE is the game's sheet of the eight raid target icons (4 x 4 cells of 64 x 64,
