@@ -31,6 +31,7 @@ local SetNameFont = P.SetNameFont
 local SetNpcPlates = P.SetNpcPlates
 local SoftInteract = P.SoftInteract
 local Stacking = P.Stacking
+local Pets = P.Pets
 local GameBits = P.GameBits
 local Try = P.Try
 local V_HEIGHT = P.V_HEIGHT
@@ -115,7 +116,7 @@ local function BuildPanel()
     return { panel = panel, content = child, title = title }
   end
   local pages = {
-    root = NewPage("GFS Nameplates", 450),
+    root = NewPage("GFS Nameplates", 560),
     players = NewPage(L("page_players"), 994),
     npcs = NewPage(L("page_npcs"), 396),
     units = NewPage(L("page_units"), 790),
@@ -298,7 +299,7 @@ local function BuildPanel()
   -- Layout, in the order the controls are created: each page top to bottom, so a control is found
   -- by its page, group and label (the specs do), never by its creation order.
   --   The category page, under its header: Enabled, the name font, the game's settings
-  --   (GameBits), the Overlap group (nameplate stacking), Reset.
+  --   (GameBits), the Overlap group (nameplate stacking), the Pets group, Reset.
   --   Friendly players: Chevrons, Group members, Friends (friends list, outside the group), Guildmates (in
   --   your guild, outside the group), Friendlies (friendly players outside the group, the only group
   --   without a chevron), Reset.
@@ -568,7 +569,22 @@ local function BuildPanel()
     end)
   end
 
-  ResetButton(settingsY - 256, "main")
+  -- Pets: the game's two pet nameplate settings, friendly then enemy, one per line.
+  Group(L("pets"), settingsY - 254, 100)
+  local petBoxes = {}
+  for i, kind in ipairs({ "friendly", "enemy" }) do
+    petBoxes[kind] = Checkbox(L("pets_" .. kind), settingsY - 254 - 30 * i, function(v)
+      local ok, why = Pets.Set(v, kind)
+      if not ok then
+        Print("pet nameplates not changed: " .. Pets.Refused(why, kind))
+        if RefreshPanel then
+          RefreshPanel()
+        end
+      end
+    end)
+  end
+
+  ResetButton(settingsY - 366, "main")
 
   -- Friendly players: the chevron first (one size and outline for group members, friends and
   -- guildmates; the preview stays yellow), then each group's own settings.
@@ -739,6 +755,9 @@ local function BuildPanel()
       softInteractBox:SetChecked(SoftInteract.Get() == true)
       for kind, box in pairs(stackingBoxes) do
         box:SetChecked(Stacking.Get(kind) == true)
+      end
+      for kind, box in pairs(petBoxes) do
+        box:SetChecked(Pets.Get(kind) == true)
       end
       for key, box in pairs(gameBoxes) do
         box:SetChecked(GameBits.Get(key) == true)

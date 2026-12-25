@@ -2268,6 +2268,7 @@ end
 
 function handlers.PLAYER_ENTERING_WORLD()
   ns.Plate.Stacking.ApplyDefault(db)
+  ns.Plate.Pets.ApplyDefault(db)
   if FriendlyPlatesOff() then
     NoticeOnce("friendsoff", "friendly player nameplates are off (V / Shift+V): group members cannot be marked")
   end
@@ -2300,6 +2301,7 @@ end
 -- Leaving combat: one more chance for any name whose SetAlpha(1) failed (see RestoreName).
 function handlers.PLAYER_REGEN_ENABLED()
   ns.Plate.Stacking.ApplyDefault(db)
+  ns.Plate.Pets.ApplyDefault(db)
   RefreshAll()
 end
 
