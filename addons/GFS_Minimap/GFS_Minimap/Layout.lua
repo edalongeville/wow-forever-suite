@@ -1,0 +1,119 @@
+-- Moves the game's own minimap widgets. The game puts them back on Edit Mode changes, so this runs
+-- again after it (secure hooks). It never writes a field on, nor calls a layout method of, a game
+-- frame: that would taint Edit Mode, and with it the action bars.
+local _, ns = ...
+local G, Try, Read = ns.Geometry, ns.Try, ns.Read
+
+local Layout = {}
+ns.Layout = Layout
+
+local BAR_ATLAS = "ui-hud-minimap-header-button"
+local under = false
+local gameWidth, gameHeight -- the frame's size as the game computed it
+local clockPlate            -- the clock's background, created with it
+local waiting = false       -- a resize refused in combat
+
+local function place(frame, point, relativeTo, relativePoint, x, y)
+  frame:ClearAllPoints()
+  frame:SetPoint(point, relativeTo, relativePoint, x, y)
+end
+
+-- The game's bar art stretched without deforming its corners.
+local function slice(texture, margin)
+  texture:SetAllPoints()
+  Try(texture.SetTextureSliceMargins, texture, margin, margin, margin, margin)
+end
+
+local function sliceBar()
+  local button = MinimapCluster.ZoneTextButton
+  slice(button.StateTexture, 8)
+  slice(button.AddTexture, 8)
+end
+
+local function mapScale()
+  return Read(MinimapCluster.MinimapContainer.GetScale, MinimapCluster.MinimapContainer) or 1
+end
+
+local function resize(geometry)
+  local cluster = MinimapCluster
+  -- an action bar snapped to the minimap makes the frame protected: not resized in combat
+  if InCombatLockdown() and cluster:IsProtected() then
+    waiting = true
+    return
+  end
+  waiting = false
+  if ns.db.tight then
+    cluster:SetSize(geometry.width, geometry.height)
+  elseif gameWidth then
+    cluster:SetSize(gameWidth, gameHeight)
+  end
+end
+
+local function placeMail()
+  place(MinimapCluster.IndicatorFrame, "TOPLEFT", MinimapCluster.Tracking, "BOTTOMLEFT", -4, -3)
+end
+
+function Layout.PlaceClock()
+  local clock = _G.TimeManagerClockButton
+  if not clock then return end
+  if not clockPlate then
+    clockPlate = clock:CreateTexture(nil, "BACKGROUND")
+    clockPlate:SetAtlas(BAR_ATLAS)
+    slice(clockPlate, 7)
+    place(TimeManagerClockTicker, "CENTER", clock, "CENTER", 0, 0)
+  end
+  local eye = _G.QueueStatusButton
+  local x, y = G.Clock(mapScale(), eye and Read(eye.GetScale, eye))
+  place(clock, "CENTER", Minimap, "BOTTOM", x, y)
+end
+
+function Layout.Apply()
+  local cluster = MinimapCluster
+  local scale = mapScale()
+  local g = G.Compute(scale, under)
+  local bar = cluster.ZoneTextButton
+  bar:SetSize(g.barWidth, G.BAR_HEIGHT)
+  place(bar, "TOP", cluster, "TOP", 0, g.barTop)
+  sliceBar()
+  ns.ZoneText.SetWidth(g.barWidth - 2 * G.TEXT_PADDING)
+  -- offsets are in the moved frame's own scale
+  place(cluster.MinimapContainer, "TOP", cluster, "TOP", 0, g.mapTop / scale)
+  local half = G.BUTTON / 2
+  place(cluster.Tracking, "CENTER", cluster, "TOP", g.trackingX, g.buttonTop - half)
+  place(GameTimeFrame, "CENTER", cluster, "TOP", g.calendarX, g.buttonTop - half)
+  place(AddonCompartmentFrame, "TOP", GameTimeFrame, "BOTTOM", 4, 1)
+  placeMail()
+  Layout.PlaceClock()
+  ns.ZoneText.Update()
+  resize(g)
+end
+
+function Layout.CombatEnded()
+  if waiting then resize(G.Compute(mapScale(), under)) end
+end
+
+function Layout.Build()
+  local cluster = MinimapCluster
+  ns.ZoneText.Build(cluster.ZoneTextButton)
+  under = Try(function()
+    return cluster:GetSettingValueBool(Enum.EditModeMinimapSetting.HeaderUnderneath)
+  end) or false
+  gameWidth, gameHeight = Read(cluster.GetSize, cluster)
+  hooksecurefunc(cluster, "SetHeaderUnderneath", function(_, value)
+    under = value and true or false
+    Layout.Apply()
+  end)
+  hooksecurefunc(cluster, "Layout", function()
+    gameWidth, gameHeight = Read(cluster.GetSize, cluster)
+    resize(G.Compute(mapScale(), under))
+  end)
+  hooksecurefunc(cluster.ZoneTextButton, "OnButtonStateChanged", sliceBar)
+  if _G.MiniMapIndicatorFrame_UpdatePosition then
+    hooksecurefunc("MiniMapIndicatorFrame_UpdatePosition", placeMail)
+  end
+  local eye = _G.QueueStatusButton
+  if eye and eye.UpdateSystemSettingSize then
+    hooksecurefunc(eye, "UpdateSystemSettingSize", Layout.PlaceClock)
+  end
+  Layout.Apply()
+end

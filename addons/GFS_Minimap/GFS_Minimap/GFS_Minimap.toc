@@ -1,0 +1,18 @@
+## Interface: 16001
+## Title: GFS Minimap
+## Notes: Full zone name on two lines above the minimap, and less wasted space around it. /gfsminimap
+## Notes-frFR: Nom de zone complet sur deux lignes au-dessus de la minicarte, et moins d'espace perdu autour. /gfsminimap
+## Category: Garzak's Forever Suite
+## Version: 1.0.0
+## Author: Garzak
+## X-License: MIT
+## IconTexture: Interface\Icons\INV_Misc_Spyglass_02
+## SavedVariables: GFS_MinimapDB
+
+Locales.lua
+Util.lua
+Geometry.lua
+ZoneText.lua
+Layout.lua
+Options.lua
+Core.lua

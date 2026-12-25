@@ -1,0 +1,10 @@
+# GFS Minimap
+
+Part of [Garzak's Forever Suite](../../README.md), quality-of-life addons for World of Warcraft: Forever.
+
+- The bar above the minimap is wider and has two lines: the region in white, the place in its territory colour. Long names are no longer cut.
+- Tracking and calendar sit under the bar, against the round map. The clock is on the map's bottom edge.
+- Less empty space around the minimap.
+- The group finder's eye stays where the game (or you, in Edit Mode) put it, never covered.
+
+`/gfsminimap` in game. Behaviour in detail: [SPEC.md](SPEC.md).

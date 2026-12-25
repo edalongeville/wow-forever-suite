@@ -1,0 +1,62 @@
+# GFS Minimap: specification
+
+A World of Warcraft: Forever addon (Interface 16001), part of Garzak's Forever Suite. It follows the suite's [charter](../../CHARTER.md).
+
+The game cuts long zone names above the minimap (110 units of text, whatever the name) and leaves empty space around the map. This addon rearranges the game's own widgets: same art, still round, nothing added to the map.
+
+## Behaviour
+
+### The bar
+
+- Fixed width (196, more when Edit Mode enlarges the map above 100%) and always two lines high, text centred.
+- **Region and place** ("Hautes-terres Arathies" / "Refuge de l'Ornière"): region in white, place in the game's territory colour (friendly, contested, hostile...).
+- **Place too long for one line**: it takes both lines, the region is left to the tooltip.
+- **No place inside the region**: the region alone, centred in height, in the territory colour.
+- A region too long for its line, or a place too long for two, ends with "...".
+- Names come from the game, in the client's language. Tooltip and click are the game's.
+
+### Around the map
+
+- Tracking on the left and calendar on the right, under the bar, in the corners the circle leaves free. New mail goes under tracking, the add-on counter under the calendar.
+- The clock is on a small plate across the bottom of the ring, above the coordinates. Click and alarm are the game's.
+- The frame (what Edit Mode shows and snaps) is trimmed to the bar, map and coordinates, plus 12 units on each side for addons' buttons, which stick out of the ring.
+- With Edit Mode's **header underneath**, the bar goes under the coordinates; tracking and calendar stay in the top corners.
+
+### The group finder's eye
+
+It must be fully visible while the player is queued:
+
+- The addon never moves, resizes, hides or reparents it. By default the game anchors it to the map (bottom left), so it follows the map; a place chosen in Edit Mode is kept.
+- It is drawn above the minimap's frame (its strata is higher), whatever is next to it.
+- At its default size, nothing the addon moves overlaps its default place, at any map size (50 to 200%), header above or underneath. On a small map the clock moves right to leave it room. The specs check it.
+
+## Options
+
+A page in the game's Settings panel (Options → AddOns → GFS Minimap), also opened by `/gfsminimap`. It starts with the suite's header (CHARTER.md §3). Then:
+
+| Setting | Default | Saved |
+|---|---|---|
+| Trim the empty space around the minimap | on | `GFS_MinimapDB.tight`, account-wide |
+| Show the player's coordinates | the game's | the game's `minimapShowPlayerCoords` |
+
+A note says the rest (size, rotation, icons, header underneath, the eye) is in Edit Mode: Edit Mode saves those itself, and changing them from an addon would taint it.
+
+## Commands
+
+- `/gfsminimap`: opens the options.
+- `/gfsminimap help` (or anything else): shows the help.
+
+## Not in this addon
+
+Square map, extra zoom, skins, collecting addons' buttons. Points of interest belong to GFS Map.
+
+## Strings
+
+English and French, in `GFS_Minimap/Locales.lua`.
+
+## Implementation notes
+
+- `Geometry.lua`: every position, as plain numbers. `ZoneText.lua`: the two lines. `Layout.lua`: moves the widgets. `Options.lua`, `Core.lua`, `Locales.lua`, `Util.lua`: as in the template.
+- Measures come from the client's UI source (1.60.1, `Blizzard_Minimap/Camelot`).
+- The game places its widgets again on Edit Mode changes: the addon follows with `hooksecurefunc` on `SetHeaderUnderneath` and `Layout`. It writes no field on `MinimapCluster` and never calls its `Layout`, which would taint Edit Mode.
+- An action bar snapped to the minimap makes its frame protected: a resize in combat waits for the end of combat.

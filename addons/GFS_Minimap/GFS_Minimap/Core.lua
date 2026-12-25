@@ -1,0 +1,37 @@
+-- Events, saved settings and /gfsminimap.
+local ADDON, ns = ...
+local L = ns.L
+
+local function initDB()
+  GFS_MinimapDB = GFS_MinimapDB or {}
+  if GFS_MinimapDB.tight == nil then GFS_MinimapDB.tight = true end
+  ns.db = GFS_MinimapDB
+end
+
+local events = {}
+
+function events.ADDON_LOADED(name)
+  if name == "Blizzard_TimeManager" and ns.ready then ns.Layout.PlaceClock() end -- loaded on demand
+  if name ~= ADDON then return end
+  initDB()
+  ns.Options.Build()
+end
+
+function events.PLAYER_LOGIN()
+  ns.Layout.Build()
+  ns.ready = true
+end
+
+function events.PLAYER_REGEN_ENABLED()
+  if ns.ready then ns.Layout.CombatEnded() end
+end
+
+local frame = CreateFrame("Frame")
+frame:SetScript("OnEvent", function(_, event, ...) events[event](...) end)
+for event in pairs(events) do frame:RegisterEvent(event) end
+
+SLASH_GFSMINIMAP1 = "/gfsminimap"
+SlashCmdList.GFSMINIMAP = function(msg)
+  local cmd = (msg or ""):lower():match("^%s*(%S*)")
+  if cmd == "" then ns.Options.Open() else ns.Print("\n" .. L.HELP) end
+end
