@@ -116,10 +116,11 @@ local function BuildPanel()
     return { panel = panel, content = child, title = title }
   end
   local pages = {
-    root = NewPage("GFS Nameplates", 560),
+    root = NewPage("GFS Nameplates", 450),
     players = NewPage(L("page_players"), 994),
     npcs = NewPage(L("page_npcs"), 396),
     units = NewPage(L("page_units"), 790),
+    pets = NewPage(L("pets"), 200),
   }
 
   local function Label(text, x, y, template)
@@ -141,7 +142,7 @@ local function BuildPanel()
     rootTitle = rootTitle .. " " .. version
   end
   -- Page titles: "GFS Nameplates" on the category, "GFS Nameplates - <page>" on each sub-category.
-  for _, key in ipairs({ "root", "players", "npcs", "units" }) do
+  for _, key in ipairs({ "root", "players", "npcs", "units", "pets" }) do
     content = pages[key].content
     Label(key == "root" and rootTitle or ("GFS Nameplates - " .. pages[key].title), 16, -16, "GameFontNormalLarge")
   end
@@ -299,7 +300,7 @@ local function BuildPanel()
   -- Layout, in the order the controls are created: each page top to bottom, so a control is found
   -- by its page, group and label (the specs do), never by its creation order.
   --   The category page, under its header: Enabled, the name font, the game's settings
-  --   (GameBits), the Overlap group (nameplate stacking), the Pets group, Reset.
+  --   (GameBits), the Overlap group (nameplate stacking), Reset.
   --   Friendly players: Chevrons, Group members, Friends (friends list, outside the group), Guildmates (in
   --   your guild, outside the group), Friendlies (friendly players outside the group, the only group
   --   without a chevron), Reset.
@@ -569,22 +570,7 @@ local function BuildPanel()
     end)
   end
 
-  -- Pets: the game's two pet nameplate settings, friendly then enemy, one per line.
-  Group(L("pets"), settingsY - 254, 100)
-  local petBoxes = {}
-  for i, kind in ipairs({ "friendly", "enemy" }) do
-    petBoxes[kind] = Checkbox(L("pets_" .. kind), settingsY - 254 - 30 * i, function(v)
-      local ok, why = Pets.Set(v, kind)
-      if not ok then
-        Print("pet nameplates not changed: " .. Pets.Refused(why, kind))
-        if RefreshPanel then
-          RefreshPanel()
-        end
-      end
-    end)
-  end
-
-  ResetButton(settingsY - 366, "main")
+  ResetButton(settingsY - 256, "main")
 
   -- Friendly players: the chevron first (one size and outline for group members, friends and
   -- guildmates; the preview stays yellow), then each group's own settings.
@@ -723,6 +709,23 @@ local function BuildPanel()
   sliders[#sliders + 1] = { "focuschevsize", Slider(L("chevron_size"), -692, "focuschevsize") }
   ResetButton(-744, "units")
 
+  -- Pets: the game's two pet nameplate settings, friendly then enemy, one per line, unframed (the
+  -- page's title says enough).
+  content = pages.pets.content
+  local petBoxes = {}
+  for i, kind in ipairs({ "friendly", "enemy" }) do
+    petBoxes[kind] = Checkbox(L("pets_" .. kind), -26 - 30 * i, function(v)
+      local ok, why = Pets.Set(v, kind)
+      if not ok then
+        Print("pet nameplates not changed: " .. Pets.Refused(why, kind))
+        if RefreshPanel then
+          RefreshPanel()
+        end
+      end
+    end)
+  end
+  ResetButton(-136, "pets")
+
   -- Reads the saved settings into the controls.
   RefreshPanel = function()
     refreshing = true
@@ -780,7 +783,7 @@ local function BuildPanel()
   local cat = Settings.RegisterCanvasLayoutCategory(pages.root.panel, "GFS Nameplates")
   Settings.RegisterAddOnCategory(cat)
   category = cat
-  for _, key in ipairs({ "players", "npcs", "units" }) do
+  for _, key in ipairs({ "players", "npcs", "units", "pets" }) do
     local page = pages[key]
     local sub = Settings.RegisterCanvasLayoutSubcategory
     if type(sub) ~= "function" or not pcall(sub, cat, page.panel, page.title) then

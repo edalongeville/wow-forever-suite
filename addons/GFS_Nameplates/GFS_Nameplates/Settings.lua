@@ -107,14 +107,22 @@ end
 -- ResetPage puts the settings of one options page back to their defaults (its Reset button;
 -- Core.PAGE_KEYS: "main", "players", "quests", "npcs" or "enemies"), and nothing else.
 local function ResetPage(page)
+  if page == "pets" then
+    -- No saved setting of ours: the game's two, back to on.
+    if type(db) ~= "table" then
+      return false
+    end
+    db.friendlypetsdefaulted, db.enemypetsdefaulted = nil, nil
+    ns.Plate.Pets.ApplyDefault(db)
+    Changed()
+    return true
+  end
   if not Core.ResetPage(db, page) then
     return false
   end
   if page == "main" then
     db.stackingdefaulted = nil
     ns.Plate.Stacking.ApplyDefault(db)
-    db.friendlypetsdefaulted, db.enemypetsdefaulted = nil, nil
-    ns.Plate.Pets.ApplyDefault(db)
   end
   Changed()
   return true

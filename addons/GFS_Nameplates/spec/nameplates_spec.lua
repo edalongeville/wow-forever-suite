@@ -4767,7 +4767,7 @@ describe("GFS Nameplates", function()
       assert.are.equal("GFS Nameplates", rec.name)
       assert.is_table(rec.category)
       -- Its pages are sub-categories, in this order.
-      assert.are.same({ "Friendly players", "Friendly NPCs", "Attackable units" }, rec.subs)
+      assert.are.same({ "Friendly players", "Friendly NPCs", "Attackable units", "Pets" }, rec.subs)
       env.slash("options")
       assert.are.same({ 42 }, rec.opened)
       env.slash("")
@@ -4820,11 +4820,10 @@ describe("GFS Nameplates", function()
       assert.is_true(y(overlap) > y(friendly))
       assert.is_true(y(friendly) > y(stack))
       assert.is_true(y(enabled) > y(overlap))
-      -- then the Pets group: friendly pets, then enemy pets
-      local pets = labelOf("Pets")
-      local mine, theirs = labelOf("Friendly pet nameplates"), labelOf("Enemy pet nameplates")
-      assert.is_true(y(stack) > y(pets) and y(pets) > y(mine) and y(mine) > y(theirs))
-      assert.is_true(y(theirs) > y(resetButton(rec, "GFS Nameplates")))
+      -- the pets have their own page: friendly then enemy, then its Reset
+      local petPage = page(rec, "Pets")
+      local mine, theirs = labelY(petPage, "Friendly pet nameplates"), labelY(petPage, "Enemy pet nameplates")
+      assert.is_true(mine > theirs and theirs > resetButton(rec, "Pets").points[1][5])
       -- no page called Main any more
       assert.is_nil(rec.pages["Main"])
     end)
@@ -4837,7 +4836,7 @@ describe("GFS Nameplates", function()
         n = n + 1
         assert.is_false(panel.shown, name)
       end
-      assert.are.equal(4, n)
+      assert.are.equal(5, n)
     end)
 
     it("mirrors the game's health percentage, cast target and threat colour settings", function()
@@ -4984,7 +4983,7 @@ describe("GFS Nameplates", function()
       local overrides, rec = widgetClient()
       load({ overrides = overrides })
       local contents = {}
-      for _, name in ipairs({ "GFS Nameplates", "Friendly players", "Friendly NPCs", "Attackable units" }) do
+      for _, name in ipairs({ "GFS Nameplates", "Friendly players", "Friendly NPCs", "Attackable units", "Pets" }) do
         local content = page(rec, name)
         assert.is_table(content, name)
         assert.are_not.equal(rec.pages[name], content)
@@ -5138,7 +5137,7 @@ describe("GFS Nameplates", function()
         return decorate(f, kind, parent, template)
       end
       load({ overrides = overrides })
-      assert.are.equal(12, #seen)
+      assert.are.equal(11, #seen)
       assert.are.equal(1, seen[1].edgeSize)
       assert.is_not_nil(rec.created)
     end)
