@@ -5079,7 +5079,7 @@ describe("GFS Nameplates", function()
         local last, reset = boxes[#boxes], resetButton(rec, name)
         assert.is_true(last.points[1][5] - last.h > reset.points[1][5], name)
       end
-      assert.are.equal(10, total)
+      assert.are.equal(11, total)
       assert.is_table(resetButton(rec, "GFS Nameplates"))
     end)
 
