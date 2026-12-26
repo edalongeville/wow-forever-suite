@@ -1,5 +1,5 @@
 -- Reads what the logged-in character owns and saves it for the others (Characters.lua): bags and
--- keyring, equipment, bank, money. The mail, the auctions and the guild bank have their own files.
+-- keyring, equipment, bank, money. The guild bank has its own file.
 -- Only on the game's events; the bank only while it is open, the game does not show it otherwise.
 local _, ns = ...
 local Try, Plain, Container = ns.Try, ns.Plain, ns.Container
@@ -109,7 +109,6 @@ function Scan.BankOpened(open)
 end
 
 function Scan.All()
-  ns.Characters.DropExpired(ns.db.characters, ns.Time())
   Scan.Identity()
   ns.GuildBank.Guild()
   Scan.Bags()

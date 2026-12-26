@@ -15,10 +15,10 @@ globals = {
 -- WoW API and global strings used (read only).
 read_globals = {
   "GetCursorPosition", "IsMouseButtonDown",
-  "ATTACHMENTS_MAX_RECEIVE", "ATTACHMENTS_MAX_SEND", "C_AuctionHouse", "GetCurrentGuildBankTab", "GetGuildBankItemInfo",
-  "GetGuildBankItemLink", "GetGuildBankTabInfo", "GetGuildInfo", "GetInboxHeaderInfo", "GetInboxItem",
-  "GetInboxNumItems", "GetNumGuildBankTabs", "GetSendMailCOD", "GetSendMailItem", "GetServerTime", "IsInGuild",
-  "QueryGuildBankTab", "SendMail", "time",
+  "GetCurrentGuildBankTab", "GetGuildBankItemInfo",
+  "GetGuildBankItemLink", "GetGuildBankTabInfo", "GetGuildInfo",
+  "GetNumGuildBankTabs", "IsInGuild",
+  "QueryGuildBankTab",
   "C_GameRules", "C_Texture", "CreateColor", "GetAddOnMetadata", "GetInventoryItemID", "GetRaceAtlas", "issecretvalue",
   "RAID_CLASS_COLORS", "Settings", "TooltipDataProcessor", "UnitClass", "UnitGUID", "UnitRace", "UnitSex",
   "BackdropTemplateMixin", "C_ActionBar", "C_AddOns", "C_Container", "C_Item", "C_NewItems", "C_Timer", "C_TooltipInfo", "ITEM_CREATED_BY", "UnitName", "CloseAllBags", "CooldownFrame_Set",

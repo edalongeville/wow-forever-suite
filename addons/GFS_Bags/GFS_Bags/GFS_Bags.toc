@@ -19,8 +19,6 @@ CraftedBy.lua
 Bags.lua
 Characters.lua
 Scan.lua
-Mail.lua
-Auctions.lua
 GuildBank.lua
 Owners.lua
 Locks.lua

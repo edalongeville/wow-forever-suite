@@ -69,7 +69,6 @@ function handlers.PLAYER_LOGIN()
   ns.HookPickup()
   ns.HookMerchant()
   ns.Scan.All()
-  ns.Mail.Hook()
   ns.Owners.HookTooltips()
   ns.Options.Build()
 end
@@ -92,24 +91,15 @@ handlers.PLAYERBANKSLOTS_CHANGED = ns.Scan.Bank
 function handlers.BANKFRAME_OPENED() ns.Scan.BankOpened(true) end
 function handlers.BANKFRAME_CLOSED() ns.Scan.BankOpened(false) end
 
--- The windows that show what the character owns elsewhere: the events the game opens them with.
-local WINDOWS = { MailInfo = ns.Mail, Auctioneer = ns.Auctions, GuildBanker = ns.GuildBank }
-local function WindowChanged(open)
+-- The game opens the guild bank's window with this event.
+local function GuildBankChanged(open)
   return function(kind)
-    for name, window in pairs(WINDOWS) do
-      if Enum and Enum.PlayerInteractionType and Enum.PlayerInteractionType[name] == kind then window.Opened(open) end
-    end
+    local types = Enum and Enum.PlayerInteractionType
+    if types and kind == types.GuildBanker then ns.GuildBank.Opened(open) end
   end
 end
-handlers.PLAYER_INTERACTION_MANAGER_FRAME_SHOW = WindowChanged(true)
-handlers.PLAYER_INTERACTION_MANAGER_FRAME_HIDE = WindowChanged(false)
-handlers.MAIL_INBOX_UPDATE = ns.Mail.Read
-handlers.MAIL_SEND_SUCCESS = ns.Mail.Sent
-handlers.MAIL_FAILED = ns.Mail.Failed
-handlers.OWNED_AUCTIONS_UPDATED = ns.Auctions.Read
-handlers.AUCTION_HOUSE_AUCTION_CREATED = ns.Auctions.Changed
-handlers.AUCTION_CANCELED = ns.Auctions.Changed
-handlers.AUCTION_HOUSE_THROTTLED_SYSTEM_READY = ns.Auctions.Ready
+handlers.PLAYER_INTERACTION_MANAGER_FRAME_SHOW = GuildBankChanged(true)
+handlers.PLAYER_INTERACTION_MANAGER_FRAME_HIDE = GuildBankChanged(false)
 handlers.GUILDBANKBAGSLOTS_CHANGED = ns.GuildBank.Changed
 handlers.PLAYER_GUILD_UPDATE = ns.GuildBank.Guild
 

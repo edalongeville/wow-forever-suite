@@ -13,7 +13,7 @@ Part of [Garzak's Forever Suite](../../README.md). Replaces the default bags wit
 - The default bags' look (portrait, title bar, outline, background, money bar) and their search field
 - A sort button: the game's own bag cleanup (merges stacks, fills special bags)
 - Money with coin icons, like the default bags, and free slots in the footer
-- Item tooltips tell how many each of your characters has, and where (bags, equipped, bank, mail, auctions), with the total, and the guild bank apart; the mouse over the money shows everyone's gold. Log in once with each character, and open its bank, mailbox and auction house once
+- Item tooltips tell how many each of your characters has, and where (bags, equipped, bank), with the total, and the guild bank apart; the mouse over the money shows everyone's gold. Log in once with each character, and open its bank once
 
 See [SPEC.md](SPEC.md) for the exact rules.
 
