@@ -196,7 +196,7 @@ describe("the round frame", function()
 end)
 
 describe("the corners", function()
-  it("hold the disc, on the ring and under the bar, and the mail, clear of both", function()
+  it("hold the disc and the mail, on each side of the ring and under the bar", function()
     local G = H.load().Geometry
     for step = 5, 20 do
       local s = step / 10
@@ -210,10 +210,14 @@ describe("the corners", function()
         local ix, iy = g.columnX - g.moonX, g.columnTop - G.ICON * s / 2 - g.moonY
         assert.is_true(math.sqrt(ix * ix + iy * iy) >= G.MOON / 2 + 12.3 * s - 4, "disc and column" .. where)
         assert.is_true(g.moonY + G.MOON / 2 <= (under and 0 or -G.BAR_HEIGHT + 5))
-        -- the mail's corner nearest to the ring
-        local x, y = g.mailX + G.MAIL_WIDTH, under and g.mailY or g.mailY - G.MAIL_HEIGHT
-        assert.is_true(x ^ 2 + (y - g.mapCenter) ^ 2 > (G.RADIUS * s) ^ 2, "mail on the ring" .. where)
-        assert.is_true(x < g.moonX - G.MOON / 2)
+        -- the mail mirrors the disc; at 100% and more it covers the ring but not the map
+        local mx, my = g.mailX + G.MAIL_X, g.mailY + G.MAIL_Y
+        assert.is_true(math.abs(mx + g.moonX) < 0.001 and math.abs(my - g.moonY) < 0.001)
+        local x, y = -mx - G.MAIL_WIDTH / 2, my - G.MAIL_HEIGHT / 2 - g.mapCenter
+        local corner = math.sqrt(x * x + y * y)
+        assert.is_true(corner < G.RADIUS * s, "mail off the ring" .. where)
+        assert.is_true(s < 1 or corner > G.MAP_HALF * s, "mail on the map" .. where)
+        assert.is_true(under or my + G.MAIL_HEIGHT / 2 <= -G.BAR_HEIGHT)
       end
     end
   end)

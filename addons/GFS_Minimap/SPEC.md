@@ -18,7 +18,7 @@ The game cuts long zone names above the minimap (110 units of text, whatever the
 ### Around the map
 
 - Tracking on the left of the bar, calendar on its right, level with its top. The add-on counter is under the calendar.
-- The day and night disc is on the right of the map's top, slightly over the ring, just under the bar. New mail is in the corner under the left end of the bar.
+- The day and night disc is on the right of the map's top, slightly over the ring, just under the bar. New mail mirrors it on the left of the map's top.
 - **Addons' buttons** are in one column, by name, at the right edge of the frame, under the add-on counter, over the side of the ring: the map stays centred under the bar. The column is never taller than its place, down to the bottom of the frame: at 100%, 8 buttons at full size, up to 13 smaller ones, and beyond that they overlap, each over the next. Only LibDBIcon's buttons (nearly every addon): others stay where their addon puts them. A button in the column cannot be dragged.
 - The map has the same size and place whether it rotates or not. The game's north pointer, which sticks out of the ring, is replaced:
   - fixed map: nothing, north is always up;
@@ -26,7 +26,7 @@ The game cuts long zone names above the minimap (110 units of text, whatever the
 - The map's size is Edit Mode's.
 - The clock is on a plate across the bottom of the ring, in 14 pixels, wider for a 12-hour time. The coordinates are on its right, level with it. Click and alarm are the game's.
 - The frame (what Edit Mode shows and snaps) is trimmed to the bar with its side buttons, the ring, the column and the coordinates.
-- With Edit Mode's **header underneath**, the bar goes under the clock and the coordinates with its side buttons; the add-on counter and new mail are then above them, and the disc is at the top of the frame.
+- With Edit Mode's **header underneath**, the bar goes under the clock and the coordinates with its side buttons; the add-on counter is then above them, and the disc and new mail are at the top of the frame.
 
 ### The group finder's eye
 

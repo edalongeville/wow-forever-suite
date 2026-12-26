@@ -17,7 +17,8 @@ local G = {
   OVERHANG = 14,                    -- how far the column goes past the ring
   ICON_MIN = 16,                    -- how small they get when there are many
   COMPARTMENT = 22,                 -- the add-ons button, 1 unit over the calendar
-  MAIL_WIDTH = 32, MAIL_HEIGHT = 24,
+  -- The mail icon: its size, and its centre from the top left of its frame (32 x 24), as seen.
+  MAIL_WIDTH = 27, MAIL_HEIGHT = 19, MAIL_X = 14, MAIL_Y = -12,
   MAP_GAP = 2,                      -- below the clock
   EYE_X = -68, EYE_Y = -68, EYE_SIZE = 45, -- the group finder's eye (Blizzard's place, from the map's centre)
   CLOCK_WIDTH = 52, CLOCK_WIDTH_12H = 76, CLOCK_HEIGHT = 20, -- "02:44" or "02:44 AM"
@@ -55,9 +56,9 @@ function G.Compute(scale, under)
     calendarX = side,
     moonX = moonToMap * math.sin(moonAngle),
     moonY = mapCenter + moonToMap * math.cos(moonAngle),
-    -- new mail: in the corner between the ring and the bar's left end
-    mailX = -width / 2,
-    mailY = under and barTop + 1 + G.MAIL_HEIGHT or body - 1,
+    -- the top left of the mail's frame, for its icon to mirror the disc on the left of the ring
+    mailX = -moonToMap * math.sin(moonAngle) - G.MAIL_X,
+    mailY = mapCenter + moonToMap * math.cos(moonAngle) - G.MAIL_Y,
     mapCenter = mapCenter,
     columnX = width / 2 - column / 2,
     columnTop = -header,

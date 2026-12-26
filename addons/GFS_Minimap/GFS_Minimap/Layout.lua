@@ -75,6 +75,7 @@ end
 local function placeMail()
   local g = compute()
   place(MinimapCluster.IndicatorFrame, "TOPLEFT", MinimapCluster, "TOP", g.mailX, g.mailY)
+  MinimapCluster.IndicatorFrame:SetFrameLevel(12) -- over the ring, like the day and night disc
 end
 
 function Layout.PlaceClock()
