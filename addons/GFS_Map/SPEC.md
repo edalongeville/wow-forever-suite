@@ -93,7 +93,7 @@ To check in game: stand on the dock and compare with `/run local m=C_Map.GetBest
 Id `flights`. No data file: `C_TaxiMap.GetTaxiNodesForMap` on every zone of Azeroth (and the zones transports stop in) gives each flight master's position, name, faction and whether the character has discovered it. Read at login, and again on `TAXI_NODE_STATUS_CHANGED` and `TAXIMAP_OPENED`. A node listed by several maps is kept once, on the map at its position.
 
 - Shown discovered or not, for the factions ticked (faction of the node: Alliance, Horde, neutral).
-- Icon: the game's own flight point icon alone (the node's `atlasName`, so it follows the faction and discovered state), without ring, disc or outline; the minimap flight master icon if the client has no such atlas.
+- Icon: the game's own flight point icon alone (the node's `atlasName`, so it follows the faction and discovered state), without ring, disc or outline, at half the marker size; the minimap flight master icon if the client has no such atlas.
 - Tooltip: the game's node name, `Flight master`, then `Not discovered yet` when it isn't.
 - Command: `/gfsmap flights` (show or hide).
 

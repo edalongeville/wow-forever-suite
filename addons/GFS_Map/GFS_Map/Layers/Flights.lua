@@ -5,6 +5,7 @@ local L = ns.L
 
 local FALLBACK = "Interface\\Minimap\\Tracking\\FlightMaster"
 local WORLD_MAP_ID = 947
+local SCALE = 0.5 -- against the marker size: half the other icons
 local SIDES = { [0] = "N", [1] = "H", [2] = "A" } -- Enum.FlightPathFaction
 
 local points = {} -- filled by Load
@@ -75,9 +76,9 @@ local layer = {
 -- The game's own flight point icon, as is: the one it gives for the node (faction, discovered or not).
 function layer.Icon(point)
   if point.atlas and C_Texture and ns.Try(C_Texture.GetAtlasInfo, point.atlas) then
-    return point.atlas, 1, true
+    return point.atlas, SCALE, true
   end
-  return FALLBACK, 1
+  return FALLBACK, SCALE
 end
 
 function layer.Title(point) return point.name or L["Flight masters"] end

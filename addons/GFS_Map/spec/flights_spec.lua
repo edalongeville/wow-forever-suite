@@ -34,7 +34,7 @@ describe("flight masters", function()
     local ns = helpers.login({ taxi = { [1439] = { n } }, zones = { 1439 } })
     local layer = ns.Layer("flights")
     local texture, scale, atlas = layer.Icon(layer.points[1])
-    assert.are.same({ "TaxiNode_Alliance", 1, true }, { texture, scale, atlas })
+    assert.are.same({ "TaxiNode_Alliance", 0.5, true }, { texture, scale, atlas })
   end)
 
   it("lists a node once, whatever the number of maps giving it", function()
