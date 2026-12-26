@@ -13,7 +13,8 @@ local G = {
   -- transparent border, so its size says nothing about what is seen.
   MAP_BOTTOM = 117,
   MOON = 34,                        -- the day and night disc, as seen (the game does not scale it)
-  MOON_OVERLAP = 5,                 -- how far it goes over the bar and the ring, which hold it
+  MOON_OVERLAP = 5,                 -- how far it goes over the ring
+  MOON_TURN = math.rad(5),          -- clockwise around the ring, from the place where it touches the bar
   ICON = 26,                        -- the column of addons' buttons: as wide as one, and from one to the next
   ICON_MIN = 16,                    -- how small they get when there are many
   COMPARTMENT = 22,                 -- the add-ons button, 1 unit over the calendar
@@ -36,10 +37,11 @@ function G.Compute(scale, under)
   local below = mapCenter - G.MAP_BOTTOM * scale - G.MAP_GAP
   local barTop = under and below or 0
   local side = barWidth / 2 + G.BUTTON / 2
-  -- the disc: against the bar (or the top of the frame), then along it until it is on the ring
+  -- the disc, on the ring: at the height where it goes as much over the bar (or up to the top of the
+  -- frame), then turned a little to the right
   local moonY = body - G.MOON / 2 + (under and 0 or G.MOON_OVERLAP)
   local moonToMap = G.RADIUS * scale + G.MOON / 2 - G.MOON_OVERLAP
-  local moonSide = math.sqrt(moonToMap ^ 2 - (moonY - mapCenter) ^ 2)
+  local moonAngle = math.acos((moonY - mapCenter) / moonToMap) + G.MOON_TURN -- from the top
   local height = -(under and barTop - G.BAR_HEIGHT or below)
   -- the calendar and the add-ons button are above the column, or below it when under
   local header = G.BUTTON + G.COMPARTMENT
@@ -50,8 +52,8 @@ function G.Compute(scale, under)
     buttonY = barTop - G.BUTTON / 2,
     trackingX = -side,
     calendarX = side,
-    moonX = -column / 2 + moonSide,
-    moonY = moonY,
+    moonX = -column / 2 + moonToMap * math.sin(moonAngle),
+    moonY = mapCenter + moonToMap * math.cos(moonAngle),
     -- new mail: in the corner between the ring and the bar's left end
     mailX = -width / 2,
     mailY = under and barTop + 1 + G.MAIL_HEIGHT or body - 1,

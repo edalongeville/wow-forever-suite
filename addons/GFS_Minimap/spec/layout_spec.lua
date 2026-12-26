@@ -194,7 +194,7 @@ describe("the round frame", function()
 end)
 
 describe("the corners", function()
-  it("hold the disc, just over the ring and the bar, and the mail, clear of both", function()
+  it("hold the disc, on the ring and under the bar, and the mail, clear of both", function()
     local G = H.load().Geometry
     for step = 5, 20 do
       local s = step / 10
@@ -205,8 +205,7 @@ describe("the corners", function()
         local overRing = G.RADIUS * s + G.MOON / 2 - math.sqrt(dx * dx + dy * dy)
         assert.is_true(math.abs(overRing - 5) < 0.001, "disc and ring" .. where)
         assert.is_true(g.moonX > g.mapX and g.moonX + G.MOON / 2 <= g.columnX - G.ICON * s / 2)
-        assert.are.equal(under and 0 or -G.BAR_HEIGHT + 5, g.moonY + G.MOON / 2)
-        assert.is_true(under or g.moonY + G.MOON / 2 < -G.BUTTON) -- below tracking
+        assert.is_true(g.moonY + G.MOON / 2 <= (under and 0 or -G.BAR_HEIGHT + 5))
         -- the mail's corner nearest to the ring
         local x, y = g.mailX + G.MAIL_WIDTH, under and g.mailY or g.mailY - G.MAIL_HEIGHT
         assert.is_true((x - g.mapX) ^ 2 + (y - g.mapCenter) ^ 2 > (G.RADIUS * s) ^ 2, "mail on the ring" .. where)

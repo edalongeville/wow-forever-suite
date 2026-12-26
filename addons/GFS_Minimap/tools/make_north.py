@@ -22,10 +22,14 @@ def grad(y0,y1,a,b):
 tri(19,105,79); c.set_source_rgba(.10,.06,.03,1); c.set_line_width(3); c.stroke_preserve(); c.fill()
 tri(17.6,104.3,80.4); c.set_source(grad(104,80,(.80,.60,.38),(.52,.34,.19))); c.fill()
 tri(13.6,103,84.4); c.set_source_rgba(.13,.08,.04,1); c.fill()
-# the N, drawn rather than typeset: no font to license, and strokes that stay readable at this size
-c.set_line_join(cairo.LINE_JOIN_MITER)
-c.new_path(); c.move_to(-3.4,-92.2); c.line_to(-3.4,-101.2); c.line_to(3.4,-92.2); c.line_to(3.4,-101.2)
-c.set_source_rgb(1,.84,.36); c.set_line_width(2); c.stroke()
+# the N, drawn rather than typeset (no font to license): two stems and a diagonal, all cut flat at the
+# top and the bottom of the letter
+HW, TOP, BOTTOM, STEM, DIAG = 4.3, -102, -92.4, 2.1, 2.7
+c.new_path()
+for x in (-HW, HW - STEM):
+    c.rectangle(x, TOP, STEM, BOTTOM - TOP)
+c.move_to(-HW, TOP); c.line_to(-HW + DIAG, TOP); c.line_to(HW, BOTTOM); c.line_to(HW - DIAG, BOTTOM); c.close_path()
+c.set_source_rgb(1,.84,.36); c.fill()
 su.flush()
 a=np.frombuffer(bytes(su.get_data()),np.uint8).reshape(N,su.get_stride()//4,4)[:, :N].astype(np.float32)
 al=a[...,3:4]; rgb=np.where(al>0,a[...,:3]*255/np.maximum(al,1),0).clip(0,255)
