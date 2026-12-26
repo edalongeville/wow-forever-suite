@@ -10,8 +10,8 @@ local MEDIA = "Interface\\AddOns\\GFS_Map\\Media\\"
 
 local BUTTONS = {
   -- key: the setting in settings.map that the button flips
-  { key = "shown", y = -36, icon = MEDIA .. "compass", iconSize = 18, hide = "Hide markers", show = "Show markers" },
-  { key = "flights", y = -72, icon = "Interface\\Minimap\\Tracking\\FlightMaster", iconSize = 20,
+  { key = "shown", y = -32, icon = MEDIA .. "compass", iconSize = 18, hide = "Hide markers", show = "Show markers" },
+  { key = "flights", y = -64, icon = "Interface\\Minimap\\Tracking\\FlightMaster", iconSize = 20,
     hide = "Hide flight masters", show = "Show flight masters", layer = "flights" },
 }
 
@@ -55,7 +55,8 @@ local function NewButton(anchor, def)
   local b = CreateFrame("Button", nil, anchor)
   b.def = def
   b:SetSize(32, 32)
-  b:SetPoint("TOPLEFT", anchor, "TOPLEFT", 0, def.y)
+  -- x = 3 and 32 apart, as the pin button the game puts at (3, 0) (Camelot/Blizzard_WorldMap.lua)
+  b:SetPoint("TOPLEFT", anchor, "TOPLEFT", 3, def.y)
   b:SetFrameLevel((ns.Try(anchor.GetFrameLevel, anchor) or 0) + 3000) -- above the map's pins
 
   local background = b:CreateTexture(nil, "BACKGROUND")
