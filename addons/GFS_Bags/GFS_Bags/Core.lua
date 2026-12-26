@@ -110,7 +110,8 @@ handlers.ITEM_LOCK_CHANGED = Visuals
 handlers.BAG_UPDATE_COOLDOWN = Visuals
 function handlers.INVENTORY_SEARCH_UPDATE() ns.UI:SearchUpdated() end
 
-function handlers.GET_ITEM_INFO_RECEIVED()
+function handlers.GET_ITEM_INFO_RECEIVED(_, success)
+  if success ~= false then ns.UI:ItemNamesArrived() end
   if ns.UI.pendingInfo then BagsChanged() end
 end
 

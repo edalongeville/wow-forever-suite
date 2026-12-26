@@ -6,6 +6,7 @@ local Layout = {}
 ns.Layout = Layout
 
 Layout.HEADER_H = 20 -- height of a category title
+Layout.ROW_H = 20    -- height of a list row
 Layout.SPACING = 2   -- space between two slots
 Layout.GAP = 8       -- space between two categories (the separator line is in the middle)
 
@@ -21,7 +22,9 @@ end
 
 -- Positions for the categories (Categories.Build) at this width.
 -- Returns { cols, size, width, height, blocks = { {
---   cat, collapsed, headerY, separatorY (nil for the first), slots = { { rec, x, y } } } } }
+--   cat, collapsed, headerY, separatorY (nil for the first), slots = { { rec, x, y } },
+--   rows = { { row, y } } } } }
+-- A category has slots, or rows: a list, one below the other at the full width.
 -- with y growing downwards from the top of the content.
 function Layout.Compute(cats, collapsed, width, preferred)
   local sp = Layout.SPACING
@@ -29,7 +32,7 @@ function Layout.Compute(cats, collapsed, width, preferred)
   local y = 0
   local blocks = {}
   for i, cat in ipairs(cats) do
-    local block = { cat = cat, collapsed = collapsed[cat.key] and true or false, slots = {} }
+    local block = { cat = cat, collapsed = collapsed[cat.key] and true or false, slots = {}, rows = {} }
     if i > 1 then
       y = y + Layout.GAP
       block.separatorY = y - Layout.GAP / 2
@@ -37,6 +40,10 @@ function Layout.Compute(cats, collapsed, width, preferred)
     block.headerY = y
     y = y + Layout.HEADER_H
     if not block.collapsed then
+      for j, row in ipairs(cat.rows or {}) do
+        block.rows[j] = { row = row, y = y }
+        y = y + Layout.ROW_H
+      end
       local n = #cat.slots
       for j, rec in ipairs(cat.slots) do
         local col, row = (j - 1) % cols, math.floor((j - 1) / cols)

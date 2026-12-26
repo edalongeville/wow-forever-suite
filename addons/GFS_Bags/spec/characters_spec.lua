@@ -58,7 +58,9 @@ describe("what the characters own, in game", function()
   local ns, db, player, bags
 
   local function login()
-    ns = H.load({ db = db, player = player, bags = bags, items = { [4] = { classID = 7, quality = 1, name = "Herb" } } })
+    ns = H.load({ db = db, player = player, bags = bags, items = {
+      [4] = { classID = 7, quality = 1, name = "Herb" }, [8] = { classID = 13, quality = 1, name = "Key" },
+    } })
     H.fire("ADDON_LOADED", "GFS_Bags")
     H.fire("PLAYER_LOGIN")
     H.runTimers()
@@ -210,6 +212,76 @@ describe("what the characters own, in game", function()
       H.fire("PLAYER_GUILD_UPDATE", "player")
       H.itemTooltip(GameTooltip, { id = 5 })
       assert.same({}, GameTooltip.lines)
+    end)
+  end)
+
+  describe("the search", function()
+    local function search(text)
+      ns.UI.searchBox:SetText(text)
+      ns.UI:Relayout()
+    end
+
+    local function category(key)
+      for _, cat in ipairs(ns.UI:ShownCategories()) do if cat.key == key then return cat end end
+    end
+
+    local function shownRows()
+      local rows = {}
+      for _, f in ipairs(H.frames) do
+        if f.owner and f.itemID and f:IsShown() then
+          rows[#rows + 1] = f
+        end
+      end
+      return rows
+    end
+
+    it("lists the bank then the other characters below the bags' results", function()
+      twoCharacters()
+      ToggleAllBags(); H.runTimers()
+      search("herb")
+      assert.equal(2, #category("search").slots)
+      assert.equal("Bank (1)", ns.Categories.Title(category("searchBank")))
+      assert.equal(21, category("searchBank").rows[1].entry.count)
+      assert.equal("Other characters (1)", ns.Categories.Title(category("searchOthers")))
+      local rows = shownRows()
+      assert.equal(2, #rows)
+      local mine, theirs
+      for _, row in ipairs(rows) do
+        if row.owner:GetText():find("Garzak", 1, true) then theirs = row else mine = row end
+      end
+      assert.equal("|cffffffffHerb|r", mine.name:GetText())
+      assert.truthy(mine.owner:GetText():find(" 21$"))
+      assert.truthy(theirs.owner:GetText():find("Garzak Barbecuivre|r  .* 8$"))
+      theirs:GetScript("OnEnter")(theirs)
+      assert.equal(4, GameTooltip.itemID)
+    end)
+
+    it("shows no list without a match, nor once the field is cleared", function()
+      twoCharacters()
+      ToggleAllBags(); H.runTimers()
+      search("nothing like it")
+      assert.is_not_nil(category("search"))
+      assert.is_nil(category("searchBank"))
+      assert.is_nil(category("searchOthers"))
+      search("herb")
+      search("")
+      assert.same({}, shownRows())
+    end)
+
+    it("searches again when the game has loaded the missing names", function()
+      twoCharacters()
+      ToggleAllBags(); H.runTimers()
+      local getItemInfo = C_Item.GetItemInfo
+      _G.C_Item.GetItemInfo = function() end
+      search("herb")
+      assert.same({}, shownRows())
+      _G.C_Item.GetItemInfo = getItemInfo
+      H.fire("GET_ITEM_INFO_RECEIVED", 4, false) -- failed: nothing to look at again
+      H.runTimers()
+      assert.same({}, shownRows())
+      H.fire("GET_ITEM_INFO_RECEIVED", 4, true)
+      H.runTimers()
+      assert.equal(2, #shownRows())
     end)
   end)
 

@@ -58,22 +58,28 @@ function Characters.DropGuilds(all, guilds)
   for key in pairs(guilds) do if not used[key] then guilds[key] = nil end end
 end
 
--- The characters that have the item, by name, and the total:
--- { guid, char, current, count, places = { { place, count }, ... } }.
+-- What one character of the list has of the item in these places: its entry with
+-- count, places = { { place, count }, ... }.
+function Characters.Owned(entry, itemID, places)
+  local owned = { guid = entry.guid, char = entry.char, current = entry.current, count = 0, places = {} }
+  for _, place in ipairs(places) do
+    local n = entry.char[place] and entry.char[place][itemID] or 0
+    if n > 0 then
+      owned.count = owned.count + n
+      owned.places[#owned.places + 1] = { place = place, count = n }
+    end
+  end
+  return owned
+end
+
+-- The characters that have the item, by name (Characters.Owned), and the total.
 function Characters.Owners(all, itemID, currentGUID)
   local owners, total = {}, 0
   for _, entry in ipairs(Characters.List(all, currentGUID)) do
-    entry.count, entry.places = 0, {}
-    for _, place in ipairs(Characters.PLACES) do
-      local n = entry.char[place] and entry.char[place][itemID] or 0
-      if n > 0 then
-        entry.count = entry.count + n
-        entry.places[#entry.places + 1] = { place = place, count = n }
-      end
-    end
-    if entry.count > 0 then
-      owners[#owners + 1] = entry
-      total = total + entry.count
+    local owned = Characters.Owned(entry, itemID, Characters.PLACES)
+    if owned.count > 0 then
+      owners[#owners + 1] = owned
+      total = total + owned.count
     end
   end
   return owners, total

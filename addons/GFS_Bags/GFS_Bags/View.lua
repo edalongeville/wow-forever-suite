@@ -116,7 +116,8 @@ end
 ------------------------------------------------------------------------------------------------
 -- Search. The game's bag search (C_Container.SetItemSearch) marks the items that do not match
 -- (GetContainerItemInfo().isFiltered) and fires INVENTORY_SEARCH_UPDATE; without it, the item
--- name is matched here. While searching, only the matching items are shown (ShownCategories).
+-- name is matched here. While searching, only the matching items are shown (ShownCategories), then the
+-- lists of the bank and of the other characters (Search.lua).
 
 function UI:SearchText()
   local box = self.searchBox
@@ -139,6 +140,33 @@ function UI:SearchUpdated()
   if self.frame and self.frame:IsShown() and self.cats then
     if self:SearchText() ~= "" then self:Relayout() else self:UpdateButtons() end
   end
+end
+
+local function ItemName(itemID)
+  return (ns.Try(ns.ItemAPI("GetItemInfo"), itemID)) -- asks the game for it when it is not loaded
+end
+
+-- The lists below the results: { key, title, total, slots = {}, rows }, only those with a row.
+function UI:ElsewhereCategories()
+  local bank, others, missing = ns.Search.Elsewhere(ns.db.characters, ns.guid, self:SearchText(), ItemName)
+  self.missingNames = missing
+  local cats = {}
+  local function add(key, title, rows)
+    if #rows > 0 then cats[#cats + 1] = { key = key, title = title, total = #rows, slots = {}, rows = rows } end
+  end
+  add("searchBank", L["Bank"], bank)
+  add("searchOthers", L["Other characters"], others)
+  return cats
+end
+
+-- The game loaded an item: search again, once after a series, when names were missing.
+function UI:ItemNamesArrived()
+  if not self.missingNames or self.namesQueued then return end
+  self.namesQueued = true
+  C_Timer.After(0.2, function()
+    self.namesQueued = false
+    if self.frame:IsShown() and self:SearchText() ~= "" then self:Relayout() end
+  end)
 end
 
 ------------------------------------------------------------------------------------------------
@@ -225,7 +253,8 @@ local function WithoutEmptySlots(cats)
 end
 
 -- The categories to show and their collapsed state: those of the open tab, or while searching
--- one "Results (n)" category with only the matching items of every tab, in the usual order.
+-- one "Results (n)" category with only the matching items of every tab, in the usual order, and the
+-- lists of the items that are elsewhere.
 function UI:ShownCategories()
   if self:SearchText() == "" then
     local cats = Categories.InTab(self.cats, self:Tab())
@@ -239,7 +268,9 @@ function UI:ShownCategories()
       if info and not UI.Filtered(info) then results[#results + 1] = rec end
     end
   end
-  return { { key = "search", title = L["Results"], slots = results } }, {}
+  local cats = { { key = "search", title = L["Results"], slots = results } }
+  for _, cat in ipairs(self:ElsewhereCategories()) do cats[#cats + 1] = cat end
+  return cats, {}
 end
 
 ------------------------------------------------------------------------------------------------
@@ -289,7 +320,7 @@ local function NewHeader()
   h:SetScript("OnReceiveDrag", function() ns.PlaceCursorItem() end)
   h:SetScript("OnClick", function(self)
     if ns.PlaceCursorItem() then return end
-    if self.key == "search" then return end -- the results cannot be collapsed
+    if UI:SearchText() ~= "" then return end -- the results cannot be collapsed
     ns.collapsed[self.key] = (not ns.collapsed[self.key]) or nil
     UI:Relayout()
   end)
@@ -354,6 +385,7 @@ function UI:Relayout(resizing)
     headers[i]:Hide()
     headers[i].sep:Hide()
   end
+  self:LayoutRows(lay.blocks, lay.width, resizing)
   for _, b in pairs(UI.Buttons()) do
     if not used[b] then b:Hide() end
   end
