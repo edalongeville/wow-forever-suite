@@ -73,7 +73,7 @@ describe("transport tooltip", function()
     assert.are.equal("Auberdine", lines[1][1])
     assert.are.equal("Bateau vers Port de Menethil", lines[2][1])
     assert.are.equal("Les Paluns", lines[2].right)
-    assert.are.equal("Escale suivante : Austrivage", lines[3][1])
+    assert.are.equal("Après Port de Menethil : Austrivage", lines[3][1])
   end)
 
   it("falls back to the English name when the game has none", function()

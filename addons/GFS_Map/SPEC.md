@@ -76,7 +76,7 @@ Id `transports`. Points: `Data/Transports.lua`.
 - Art: a white drawing per kind (boat: anchor; zeppelin: blimp with a propeller; skycutter: boat on a cloud; portal: four-armed spiral), drawn for this addon (`Media/<kind>.tga`, made by `tools/icons/make_icons.py`, candidates in `tools/icons/`).
 - Own filters: each kind (boat, zeppelin, skycutter, portal) can be hidden. Skyborne-only stops (the Skyborne portal in the Violet Citadel) show only on Skyborne characters, or on every character when `skyborneAll` is on.
 - Title: the place, from the game (`C_Map.GetAreaInfo`), so in the client's language; "X zeppelin tower" for a tower.
-- Own tooltip lines: "Skyborne only" when it applies; one line per destination ("Boat to <place>", the destination's zone on the right); for the circuit boat (Auberdine, Menethil Harbor, Southshore) "Then: <the stop after>".
+- Own tooltip lines: "Skyborne only" when it applies; one line per destination ("Boat to <place>", the destination's zone on the right); for the circuit boat (Auberdine, Menethil Harbor, Southshore) "After <destination>: <the stop after>", naming the destination so it is not read as the next stop.
 - Own settings: `skyborneAll` (off), `kinds` (all on).
 - Own commands: `/gfsmap transports skyborne`, `/gfsmap transports boat|zeppelin|skycutter|portal`.
 
