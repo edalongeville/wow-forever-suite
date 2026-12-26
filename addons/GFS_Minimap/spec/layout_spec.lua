@@ -265,6 +265,12 @@ describe("addons' buttons", function()
     assert.are.equal(first - 26, (select(2, at("Zed"))))
   end)
 
+  it("are each over the next one", function()
+    H.load({ icons = { "Zed", "Abe", "Mid" } })
+    assert.are.same({ 10, 9, 8 },
+      { _G.LibDBIcon10_Abe._level, _G.LibDBIcon10_Mid._level, _G.LibDBIcon10_Zed._level })
+  end)
+
   it("get smaller before they overlap", function()
     local G = H.load().Geometry
     local g = G.Compute(1, false)

@@ -7,6 +7,8 @@ local G, Try = ns.Geometry, ns.Try
 local Buttons = {}
 ns.Buttons = Buttons
 
+local LEVEL = 8         -- the one LibDBIcon gives its buttons
+
 local known = {}      -- [button] = true, once hooked
 local column          -- the last geometry given by Layout
 local moving = false
@@ -29,6 +31,7 @@ function Buttons.Arrange(geometry)
   local y, step, shrink = G.Column(column, #list)
   for i, button in ipairs(list) do
     button:SetScale(shrink)
+    button:SetFrameLevel(LEVEL + #list - i) -- each one over the next when they overlap
     button:ClearAllPoints()
     -- a child of the map: offsets are in the map's scale, and its own
     local scale = column.scale * shrink
