@@ -1,13 +1,14 @@
 -- The list rows of the search (Search.lua): icon, name in the quality's colour, and on the right how
--- many, whose and where. Only to read: these items cannot be used from the bags. The mouse over a row
--- shows the item's tooltip; clicks go through it, so a held item can still be dropped there.
+-- many, whose and where. Only to read: these items cannot be used from the bags. A click shows the
+-- item's tooltip (over the list, it would hide the other rows if the mouse alone showed it), another
+-- click or leaving the row hides it. With an item on the cursor, a click drops it in a free slot.
 local _, ns = ...
 local UI, Try = ns.UI, ns.Try
 
 local rows = {}
 
 local function NewRow()
-  local row = CreateFrame("Frame", nil, UI.child)
+  local row = CreateFrame("Button", nil, UI.child)
   row:SetHeight(ns.Layout.ROW_H)
   row.icon = row:CreateTexture(nil, "ARTWORK")
   row.icon:SetSize(ns.Layout.ROW_H - 4, ns.Layout.ROW_H - 4)
@@ -20,22 +21,23 @@ local function NewRow()
   row.name:SetPoint("RIGHT", row.owner, "LEFT", -8, 0) -- a long name ends with "…"
   row.name:SetJustifyH("LEFT")
   row.name:SetWordWrap(false)
-  row.light = row:CreateTexture(nil, "BACKGROUND")
-  row.light:SetAllPoints()
-  row.light:SetColorTexture(1, 1, 1, 0.1)
-  row.light:Hide()
-  row:EnableMouse(true)
-  Try(row.SetMouseClickEnabled, row, false)
-  row:SetScript("OnEnter", function(self)
-    self.light:Show()
+  local light = row:CreateTexture(nil, "HIGHLIGHT") -- shown by the game under the mouse
+  light:SetAllPoints()
+  light:SetColorTexture(1, 1, 1, 0.1)
+  local function hideTooltip()
+    row.tooltipShown = false
+    GameTooltip:Hide()
+  end
+  row:SetScript("OnReceiveDrag", function() ns.PlaceCursorItem() end)
+  row:SetScript("OnClick", function(self)
+    if ns.PlaceCursorItem() then return end
+    if self.tooltipShown then return hideTooltip() end
+    self.tooltipShown = true
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     Try(GameTooltip.SetItemByID, GameTooltip, self.itemID)
     GameTooltip:Show()
   end)
-  row:SetScript("OnLeave", function(self)
-    self.light:Hide()
-    GameTooltip:Hide()
-  end)
+  row:SetScript("OnLeave", hideTooltip)
   return row
 end
 
