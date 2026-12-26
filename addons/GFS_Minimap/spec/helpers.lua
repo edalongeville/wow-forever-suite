@@ -116,13 +116,18 @@ local function buildMinimap(opts)
   newFrame("Button", "GameTimeFrame")
   newFrame("Button", "AddonCompartmentFrame")
   newFrame("FontString", "MinimapZoneText"):SetTextColor(1, 0.7, 0)
-  -- strict on purpose: the addon may only read the eye's scale and hook its size
+  -- strict on purpose: the addon may only read the eye, hook it, and place it with the plain methods
   _G.QueueStatusButton = setmetatable({
     GetScale = function() return opts.eyeScale or 1 end, UpdateSystemSettingSize = M.noop,
+    IsInDefaultPosition = function() return not opts.eyeMoved end,
+    ClearAllPointsBase = function() M.eyePoint = nil end,
+    SetPointBase = function(_, ...) M.eyePoint = { ... } end,
+    UpdateDefaultAnchor = function() if not opts.eyeMoved then M.eyePoint = { "game" } end end,
   }, { __newindex = function(t, k, v)
     if k ~= "UpdateSystemSettingSize" then error("the addon wrote " .. k .. " on the eye") end
     rawset(t, k, v)
   end })
+  M.eyePoint = { "game" }
   _G.TimeManagerClockButton, _G.TimeManagerClockTicker = nil, nil
   _G.Minimap_Update, _G.MiniMapIndicatorFrame_UpdatePosition = M.noop, M.noop
   _G.Enum = { EditModeMinimapSetting = { HeaderUnderneath = 0 } }
