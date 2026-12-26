@@ -215,6 +215,17 @@ describe("what the characters own, in game", function()
     end)
   end)
 
+  it("updates the +/- button's tooltip on a click", function()
+    login()
+    ToggleAllBags(); H.runTimers()
+    local fold = ns.UI.frame.fold
+    fold._mouseOver = true
+    fold:GetScript("OnEnter")(fold)
+    assert.same({ { "Collapse all" } }, GameTooltip.lines)
+    fold:GetScript("OnClick")(fold)
+    assert.same({ { "Expand all" } }, GameTooltip.lines)
+  end)
+
   describe("the search", function()
     local function search(text)
       ns.UI.searchBox:SetText(text)
