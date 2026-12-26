@@ -78,6 +78,16 @@ local function placeMail()
   MinimapCluster.IndicatorFrame:SetFrameLevel(12) -- over the ring, like the day and night disc
 end
 
+-- The eye, a little further out than the game puts it, unless the player moved it in Edit Mode. Its
+-- SetPoint is Edit Mode's, which writes on frames: the plain widget methods are the "Base" ones.
+local function placeEye()
+  local eye = _G.QueueStatusButton
+  if not eye or not eye.SetPointBase or not Try(eye.IsInDefaultPosition, eye) then return end
+  local scale = mapScale() / (Read(eye.GetScale, eye) or 1)
+  eye:ClearAllPointsBase()
+  eye:SetPointBase("CENTER", Minimap, "CENTER", G.EYE_X * scale, G.EYE_Y * scale)
+end
+
 function Layout.PlaceClock()
   local clock = _G.TimeManagerClockButton
   if not clock then return end
@@ -127,6 +137,7 @@ function Layout.Apply()
   end
   placeMail()
   Layout.PlaceClock()
+  placeEye()
   ns.Buttons.Arrange(g)
   ns.ZoneText.Update()
   resize(g)
@@ -160,6 +171,7 @@ function Layout.Build()
   if eye and eye.UpdateSystemSettingSize then
     hooksecurefunc(eye, "UpdateSystemSettingSize", Layout.PlaceClock)
   end
+  if eye and eye.UpdateDefaultAnchor then hooksecurefunc(eye, "UpdateDefaultAnchor", placeEye) end
   Layout.Apply()
   ns.Buttons.Find()
 end

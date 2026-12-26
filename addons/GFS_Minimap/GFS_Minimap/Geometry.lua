@@ -19,8 +19,10 @@ local G = {
   COMPARTMENT = 22,                 -- the add-ons button, 1 unit over the calendar
   -- The mail icon: its size, and its centre from the top left of its frame (32 x 24), as seen.
   MAIL_WIDTH = 27, MAIL_HEIGHT = 19, MAIL_X = 14, MAIL_Y = -12,
+  MAIL_DROP = 4,                    -- from the bar, or from the top of the frame, to the mail icon
   MAP_GAP = 2,                      -- below the clock
-  EYE_X = -68, EYE_Y = -68, EYE_SIZE = 45, -- the group finder's eye (Blizzard's place, from the map's centre)
+  -- The group finder's eye, from the map's centre: centred on the ring's outer edge (the game: -68, -68).
+  EYE_X = -76, EYE_Y = -76, EYE_SIZE = 45,
   CLOCK_WIDTH = 52, CLOCK_WIDTH_12H = 76, CLOCK_HEIGHT = 20, -- "02:44" or "02:44 AM"
   COORDS_GAP = 5,                   -- between the clock and the coordinates
 }
@@ -56,9 +58,9 @@ function G.Compute(scale, under)
     calendarX = side,
     moonX = moonToMap * math.sin(moonAngle),
     moonY = mapCenter + moonToMap * math.cos(moonAngle),
-    -- the top left of the mail's frame: its icon is right under the bar, as far left as the disc is right
+    -- the top left of the mail's frame: its icon is just under the bar, as far left as the disc is right
     mailX = -moonToMap * math.sin(moonAngle) - G.MAIL_X,
-    mailY = body - G.MAIL_HEIGHT / 2 - G.MAIL_Y,
+    mailY = body - G.MAIL_DROP - G.MAIL_HEIGHT / 2 - G.MAIL_Y,
     mapCenter = mapCenter,
     columnX = width / 2 - column / 2,
     columnTop = -header,
