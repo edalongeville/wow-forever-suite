@@ -45,9 +45,6 @@ Set on one page of the game's Settings panel (Options → AddOns → GFS Map), o
 
 | Setting | Default | Saved |
 | --- | --- | --- |
-| Data frame: factions shown (Alliance, Horde, Neutral) | the character's faction and neutral | character |
-| Data frame: Ships (the transports layer: boats, zeppelins, skycutters, portals) | on | account |
-| Data frame: Flight masters | on | account |
 | Markers size | 28 px (12–48) | account |
 | Markers opacity | 75% (10–100%, steps of 5) | account |
 | Show on continent maps | on | account |
@@ -55,6 +52,9 @@ Set on one page of the game's Settings panel (Options → AddOns → GFS Map), o
 | Markers on the minimap | on | account |
 | Minimap markers size | 30 px (12–48) | account |
 | Minimap markers opacity | 75% | account |
+| Markers frame (bottom of the page): factions shown (Alliance, Horde, Neutral) | the character's faction and neutral | character |
+| Markers frame, under Data: Ships (the transports layer: boats, zeppelins, skycutters, portals) | on | account |
+| Markers frame, under Data: Flight masters | on | account |
 
 Every change shows on the maps at once.
 

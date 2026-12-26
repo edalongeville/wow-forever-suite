@@ -154,26 +154,26 @@ describe("settings page", function()
   it("saves the checkboxes and sliders and redraws the markers", function()
     local ns = H.login({ faction = "Alliance" })
     local boxes, sliders = H.widgets("CheckButton"), H.widgets("Slider")
-    -- checkboxes: Alliance, Horde, Neutral, Ships, Flight masters, continent, regional, minimap
+    -- checkboxes: continent, regional, minimap, Alliance, Horde, Neutral, Ships, Flight masters
     assert.are.equal(8, #boxes)
     assert.are.equal(4, #sliders)
-    assert.is_true(boxes[1].checked)
-    assert.is_false(boxes[2].checked)
     assert.is_true(boxes[4].checked)
-    assert.is_true(boxes[5].checked)
+    assert.is_false(boxes[5].checked)
+    assert.is_true(boxes[7].checked)
+    assert.is_true(boxes[8].checked)
 
-    boxes[2].checked = true
-    boxes[2]._scripts.OnClick(boxes[2])
+    boxes[5].checked = true
+    boxes[5]._scripts.OnClick(boxes[5])
     assert.is_true(ns.Player().factions.H)
     assert.is_true(GFS_MapCharDB.factions.H)
     assert.is_true(count(H.pins.world, function(pin) return any(pin, function(p) return p.side == "H" end) end) > 0)
 
-    boxes[5].checked = false
-    boxes[5]._scripts.OnClick(boxes[5])
-    assert.is_false(ns.settings.layers.flights.enabled)
-
     boxes[8].checked = false
     boxes[8]._scripts.OnClick(boxes[8])
+    assert.is_false(ns.settings.layers.flights.enabled)
+
+    boxes[3].checked = false
+    boxes[3]._scripts.OnClick(boxes[3])
     assert.is_false(ns.settings.minimap.enabled)
     assert.are.equal(0, #H.pins.minimap)
 

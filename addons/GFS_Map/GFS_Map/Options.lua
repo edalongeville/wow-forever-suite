@@ -150,22 +150,6 @@ local function Build()
     y = y - 28
   end
 
-  -- What is shown: for which factions (per character), and which kinds of points.
-  Box(L["Data"], 110)
-  Label(L["Factions shown (this character)"], 16, y)
-  y = y - 16
-  local sides = { { "A", FACTION_ALLIANCE or "Alliance" }, { "H", FACTION_HORDE or "Horde" }, { "N", L["Neutral"] } }
-  for i, side in ipairs(sides) do
-    Checkbox(side[2], function() return factions()[side[1]] end, function(v) factions()[side[1]] = v end,
-      16 + (i - 1) * 150)
-  end
-  y = y - 30
-  for i, data in ipairs({ { "transports", L["Ships"] }, { "flights", L["Flight masters"] } }) do
-    Checkbox(data[2], function() return s().layers[data[1]].enabled end,
-      function(v) s().layers[data[1]].enabled = v end, 16 + (i - 1) * 150)
-  end
-  y = y - 36
-
   -- Map markers
   Header(L["Map markers"])
   Slider(L["Markers size"], ns.LIMITS.size, 1, " px",
@@ -186,6 +170,24 @@ local function Build()
     function() return s().minimap.size end, function(v) s().minimap.size = v end)
   Slider(L["Minimap markers opacity"], ns.LIMITS.alpha, 5, " %",
     function() return s().minimap.alpha end, function(v) s().minimap.alpha = v end)
+
+  -- What is shown: for which factions (per character), then which kinds of points.
+  Box(L["Markers"], 162)
+  Label(L["Factions shown (this character)"], 16, y)
+  y = y - 16
+  local sides = { { "A", FACTION_ALLIANCE or "Alliance" }, { "H", FACTION_HORDE or "Horde" }, { "N", L["Neutral"] } }
+  for i, side in ipairs(sides) do
+    Checkbox(side[2], function() return factions()[side[1]] end, function(v) factions()[side[1]] = v end,
+      16 + (i - 1) * 150)
+  end
+  y = y - 34
+  Label(L["Data"], 16, y)
+  y = y - 16
+  for _, data in ipairs({ { "transports", L["Ships"] }, { "flights", L["Flight masters"] } }) do
+    Checkbox(data[2], function() return s().layers[data[1]].enabled end,
+      function(v) s().layers[data[1]].enabled = v end)
+    y = y - 28
+  end
 
   ns.RefreshOptions()
   -- a page shown for the first time gets no OnShow: refresh when the Settings panel opens too
