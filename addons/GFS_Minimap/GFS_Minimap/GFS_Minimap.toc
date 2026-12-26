@@ -17,3 +17,4 @@ Buttons.lua
 Layout.lua
 Options.lua
 Core.lua
+TestIcons.lua
