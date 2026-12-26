@@ -123,11 +123,51 @@ end
 -- A client of Forever with a logged-in character:
 -- { guid, name, surname, class, race, sex, rules = { PvPRuleset = true }, worn = { [slot] = itemID },
 --   secret = value the game keeps secret }
+-- p.inbox: letters { cod, daysLeft, items = { { id, count, currency }... } }; p.letter: the items of the one
+-- being written, same form, and p.letterCOD; p.auctions: OwnedAuctionInfo tables; p.guild: a name;
+-- p.guildTabs: { { hidden, items = { [slot] = { id, count } } }... }, p.guildTab: the one shown.
+local function setElsewhere(p)
+  _G.GetServerTime = function() return M.clock end
+  _G.GetInboxNumItems = function() return #(p.inbox or {}), #(p.inbox or {}) end
+  _G.GetInboxHeaderInfo = function(i)
+    local m = p.inbox[i]
+    return nil, nil, "Sender", "Subject", 0, m.cod or 0, m.daysLeft or 30, #m.items > 0 and #m.items or nil
+  end
+  local function attachment(item)
+    if item then return "Name", item[1], 0, item[2] or 1, 1, true, item[3] or false end
+  end
+  _G.GetInboxItem = function(i, slot) return attachment(p.inbox[i].items[slot]) end
+  _G.GetSendMailItem = function(slot) return attachment((p.letter or {})[slot]) end
+  _G.GetSendMailCOD = function() return p.letterCOD or 0 end
+  _G.SendMail = function() end
+  M.queries, M.busy = 0, false
+  _G.C_AuctionHouse = {
+    IsThrottledMessageSystemReady = function() return not M.busy end,
+    QueryOwnedAuctions = function() M.queries = M.queries + 1 end,
+    GetOwnedAuctions = function() return p.auctions or {} end,
+  }
+  _G.GetGuildInfo = function() return p.guild end
+  _G.IsInGuild = function() return p.guild ~= nil end
+  _G.GetNumGuildBankTabs = function() return #(p.guildTabs or {}) end
+  _G.GetGuildBankTabInfo = function(tab) return "Tab", 0, not p.guildTabs[tab].hidden end
+  _G.GetCurrentGuildBankTab = function() return p.guildTab or 1 end
+  M.askedTabs = {}
+  _G.QueryGuildBankTab = function(tab) M.askedTabs[#M.askedTabs + 1] = tab end
+  _G.GetGuildBankItemLink = function(tab, slot)
+    local item = p.guildTabs[tab].items[slot]
+    return item and "|Hitem:" .. item[1] .. "|h[x]|h"
+  end
+  _G.GetGuildBankItemInfo = function(tab, slot) return 0, p.guildTabs[tab].items[slot][2] end
+end
+
 local function setPlayer(p)
+  setElsewhere(p)
   _G.Enum = {
     BagIndex = { Characterbanktab = -2, Keyring = -1, CharacterBankTab_1 = 6, CharacterBankTab_2 = 7 },
     GameRule = { HardcoreRuleset = 10, PvPRuleset = 213, RPRuleset = 214 },
     TooltipDataType = { Item = 0 },
+    PlayerInteractionType = { Banker = 8, GuildBanker = 10, MailInfo = 17, Auctioneer = 21 },
+    AuctionStatus = { Active = 0, Sold = 1 },
   }
   _G.C_GameRules = { IsGameRuleActive = function(id)
     for name, on in pairs(p.rules or {}) do if _G.Enum.GameRule[name] == id then return on end end
@@ -150,6 +190,7 @@ end
 -- bags: { [bag] = { size = n, family = 0, name = "...", items = { [slot] = info table } } }
 function M.load(opts)
   opts = opts or {}
+  M.clock = M.clock or 1000000 -- real time, kept from one login to the next
   M.frames, M.events, M.timers, M.printed, M.errors, M.cursor, M.cursorSpell = {}, {}, {}, {}, {}, nil, nil
   local bags = opts.bags or {}
   M.bags = bags
@@ -171,7 +212,10 @@ function M.load(opts)
   _G.Enum = opts.reagentBag and { BagIndex = { ReagentBag = 5 } } or nil
   for _, name in ipairs({ "C_GameRules", "UnitGUID", "UnitName", "UnitClass", "UnitRace", "UnitSex", "GetInventoryItemID",
     "issecretvalue", "RAID_CLASS_COLORS", "GetRaceAtlas", "C_Texture", "GameTooltip", "ItemRefTooltip",
-    "TooltipDataProcessor" }) do _G[name] = nil end
+    "TooltipDataProcessor", "GetServerTime", "GetInboxNumItems", "GetInboxHeaderInfo", "GetInboxItem", "GetSendMailItem",
+    "GetSendMailCOD", "SendMail", "C_AuctionHouse", "GetGuildInfo", "IsInGuild", "GetNumGuildBankTabs",
+    "GetGuildBankTabInfo", "GetCurrentGuildBankTab", "QueryGuildBankTab", "GetGuildBankItemLink",
+    "GetGuildBankItemInfo" }) do _G[name] = nil end
   if opts.player then setPlayer(opts.player) end
   M.settings = {}
   _G.Settings = opts.player and {
@@ -187,6 +231,7 @@ function M.load(opts)
   _G.tinsert = table.insert
   _G.GetMoney = function() return 123456 end
   M.now = 100
+  _G.time = function() return M.clock end
   _G.GetTime = function() return M.now end
   _G.GetCoinTextureString = function(c) return c .. "c" end
   _G.GetCursorInfo = function()

@@ -3,7 +3,7 @@
 ## Notes: Replaces the default bags with one window of sorted, collapsible item categories. /gfsbags
 ## Notes-frFR: Remplace les sacs par défaut par une fenêtre unique, triée en catégories repliables. /gfsbags
 ## Category: Garzak's Forever Suite
-## Version: 1.5.0
+## Version: 1.6.0
 ## Author: Garzak
 ## X-License: MIT
 ## IconTexture: Interface\Buttons\Button-Backpack-Up
@@ -19,6 +19,9 @@ CraftedBy.lua
 Bags.lua
 Characters.lua
 Scan.lua
+Mail.lua
+Auctions.lua
+GuildBank.lua
 Owners.lua
 Locks.lua
 GameBags.lua

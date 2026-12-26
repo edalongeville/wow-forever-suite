@@ -23,13 +23,49 @@ describe("Characters", function()
       [ALT] = { name = "Bardin", ruleset = "PvP", bags = { [4] = 1 } },
       [OTHER] = { name = "Brom", ruleset = "PvP", bags = { [5] = 1 } },
     }
-    local owners, total = C.Owners(all, 4, ME)
+    local owners, total = C.Owners(all, 4, ME, 0)
     assert.same({ "Bardin", "garzak" }, names(owners))
     assert.equal(13, total)
     assert.is_false(owners[1].current)
     assert.is_true(owners[2].current)
     assert.equal(12, owners[2].count)
     assert.same({ { place = "bags", count = 8 }, { place = "bank", count = 4 } }, owners[2].places)
+  end)
+
+  it("counts the letters and auctions that have not ended, and forgets the others", function()
+    local all = { [ME] = { name = "A", mail = { { expires = 10, items = { [4] = 2 } }, { expires = 20, items = { [4] = 3 } } },
+      auctions = { { expires = 10, items = { [4] = 5 } } } } }
+    assert.equal(10, select(2, C.Owners(all, 4, ME, 9)))
+    assert.equal(3, select(2, C.Owners(all, 4, ME, 10)))
+    C.DropExpired(all, 10)
+    assert.same({ { expires = 20, items = { [4] = 3 } } }, all[ME].mail)
+    assert.same({}, all[ME].auctions)
+  end)
+
+  it("finds the character a letter is for by its full name only", function()
+    local all = {
+      [ME] = { name = "Garzak Barbecuivre", ruleset = "PvP" }, [ALT] = { name = "Bardin Grisebarbe", ruleset = "PvP" },
+      [OTHER] = { name = "Brom Boutefeu", ruleset = "PvE" },
+    }
+    assert.equal(ALT, C.Find(all, " bardin grisebarbe", ME))
+    assert.equal(ALT, C.Find(all, "Bardin-Grisebarbe", ME))
+    assert.is_nil(C.Find(all, "Bardin", ME))
+    assert.is_nil(C.Find(all, "Garzak Barbecuivre", ME))
+    assert.is_nil(C.Find(all, "Brom Boutefeu", ME))
+    assert.is_nil(C.Find(all, nil, ME))
+  end)
+
+  it("lists each guild's bank once, only for the guilds of these characters", function()
+    local all = { [ME] = { name = "A", guild = "g" }, [ALT] = { name = "B", guild = "g" }, [OTHER] = { name = "C" } }
+    local guilds = {
+      g = { name = "Guild", tabs = { [1] = { [4] = 2 }, [3] = { [4] = 5 } } },
+      old = { name = "Left", tabs = { [1] = { [4] = 9 } } },
+    }
+    assert.same({ { name = "Guild", count = 7 } }, C.GuildBanks(all, guilds, 4, ME))
+    assert.same({}, C.GuildBanks(all, guilds, 5, ME))
+    C.DropGuilds(all, guilds)
+    assert.is_nil(guilds.old)
+    assert.is_not_nil(guilds.g)
   end)
 
   it("leaves out the characters of another ruleset, not those of an unknown one", function()
@@ -136,6 +172,141 @@ describe("what the characters own, in game", function()
     assert.equal("|A:raceicon-dwarf-male:16:16|a |cff3fc7ebGarzak Barbecuivre|r", lines[3][1])
     assert.truthy(lines[3][2]:find("INV_Misc_Bag_08.-|t 8$"))
     assert.same({ "Total", "37" }, lines[4])
+  end)
+
+  local SHOW, HIDE = "PLAYER_INTERACTION_MANAGER_FRAME_SHOW", "PLAYER_INTERACTION_MANAGER_FRAME_HIDE"
+
+  it("reads the open mailbox, without the letters to pay nor the currencies", function()
+    login()
+    player.inbox = {
+      { daysLeft = 2, items = { { 4, 6 }, { 5 }, { 7, 10, true } } },
+      { cod = 100, items = { { 4, 50 } } },
+      { items = {} },
+    }
+    H.fire("MAIL_INBOX_UPDATE")
+    assert.is_nil(db.characters[ME].mail) -- not open
+    H.fire(SHOW, Enum.PlayerInteractionType.MailInfo)
+    H.fire("MAIL_INBOX_UPDATE")
+    assert.same({ { expires = H.clock + 2 * 86400, items = { [4] = 6, [5] = 1 } } }, db.characters[ME].mail)
+    player.inbox = {}
+    H.fire(HIDE, Enum.PlayerInteractionType.MailInfo)
+    H.fire("MAIL_INBOX_UPDATE")
+    assert.equal(1, #db.characters[ME].mail)
+  end)
+
+  it("puts a letter in the other character's mail once the game confirms it", function()
+    twoCharacters()
+    player.letter = { { 4, 2 }, { 4, 1 }, { 5, 1 } }
+    SendMail("Garzak Barbecuivre", "", "")
+    assert.is_nil(db.characters[ME].mail)
+    H.fire("MAIL_FAILED")
+    H.fire("MAIL_SEND_SUCCESS")
+    assert.is_nil(db.characters[ME].mail)
+    SendMail("Garzak Barbecuivre", "", "")
+    H.fire("MAIL_SEND_SUCCESS")
+    H.fire("MAIL_SEND_SUCCESS")
+    assert.same({ { expires = H.clock + 30 * 86400, items = { [4] = 3, [5] = 1 } } }, db.characters[ME].mail)
+    SendMail("Someone Else", "", "")
+    H.fire("MAIL_SEND_SUCCESS")
+    player.letterCOD = 5
+    SendMail("Garzak Barbecuivre", "", "")
+    H.fire("MAIL_SEND_SUCCESS")
+    assert.equal(1, #db.characters[ME].mail)
+  end)
+
+  it("saves the auctions that are not sold", function()
+    login()
+    player.auctions = {
+      { itemKey = { itemID = 4 }, status = 0, quantity = 20, timeLeftSeconds = 60 },
+      { itemKey = { itemID = 5 }, status = 1, quantity = 1, timeLeftSeconds = 60 },
+      { itemKey = { itemID = 8 }, status = 0, quantity = 1 },
+    }
+    H.fire(SHOW, Enum.PlayerInteractionType.Auctioneer)
+    H.fire("OWNED_AUCTIONS_UPDATED")
+    assert.same({
+      { expires = H.clock + 60, items = { [4] = 20 } }, { expires = H.clock + 48 * 3600, items = { [8] = 1 } },
+    }, db.characters[ME].auctions)
+  end)
+
+  it("asks for the auctions once at the opening and once after a series, when the game is ready", function()
+    login()
+    H.fire(SHOW, Enum.PlayerInteractionType.Auctioneer)
+    H.fire("AUCTION_HOUSE_THROTTLED_SYSTEM_READY")
+    assert.equal(0, H.queries)
+    H.runTimers()
+    assert.equal(1, H.queries)
+    for id = 1, 3 do H.fire("AUCTION_HOUSE_AUCTION_CREATED", id) end
+    H.busy = true
+    H.runTimers()
+    assert.equal(1, H.queries)
+    H.busy = false
+    H.fire("AUCTION_HOUSE_THROTTLED_SYSTEM_READY")
+    H.fire("AUCTION_HOUSE_THROTTLED_SYSTEM_READY")
+    assert.equal(2, H.queries)
+    H.fire("AUCTION_CANCELED", 1)
+    H.fire(HIDE, Enum.PlayerInteractionType.Auctioneer)
+    H.runTimers()
+    assert.equal(2, H.queries)
+  end)
+
+  describe("the guild bank", function()
+    local function open()
+      H.fire(SHOW, Enum.PlayerInteractionType.GuildBanker)
+      H.fire("GUILDBANKBAGSLOTS_CHANGED")
+      H.runTimers()
+    end
+
+    before_each(function()
+      player.guild = "Les Testeurs"
+      player.guildTabs = {
+        { items = { [1] = { 4, 20 }, [98] = { 4, 5 } } }, { items = { [3] = { 5, 1 } } }, { hidden = true, items = {} },
+      }
+      login()
+      open()
+    end)
+
+    local function tabs() return db.guilds["PvP:Les Testeurs"].tabs end
+
+    it("reads the tabs the character may see", function()
+      assert.same({ 1, 2 }, H.askedTabs)
+      assert.same({ [1] = { [4] = 25 }, [2] = { [5] = 1 } }, tabs())
+    end)
+
+    it("believes a tab empty only when it is shown or had items since the opening", function()
+      player.guildTabs[2].items = {}
+      H.fire("GUILDBANKBAGSLOTS_CHANGED")
+      H.runTimers()
+      assert.same({}, tabs()[2]) -- it had items a moment ago
+      player.guildTabs[2].items = { [1] = { 5, 3 } }
+      open()
+      H.fire(HIDE, Enum.PlayerInteractionType.GuildBanker)
+      player.guildTabs[2].items = {} -- another visit: not loaded yet
+      open()
+      assert.same({ [5] = 3 }, tabs()[2])
+      player.guildTab = 2
+      H.fire("GUILDBANKBAGSLOTS_CHANGED")
+      H.runTimers()
+      assert.same({}, tabs()[2])
+    end)
+
+    it("has its own line, below the total and not in it", function()
+      H.itemTooltip(GameTooltip, { id = 4 })
+      local lines = GameTooltip.lines
+      assert.equal(3, #lines) -- blank, Garzak, guild: no total for one character
+      assert.equal("Guild bank: Les Testeurs", lines[3][1])
+      assert.truthy(lines[2][2]:find(" 8$"))
+      assert.truthy(lines[3][2]:find(" 25$"))
+      GameTooltip:SetOwner()
+      H.itemTooltip(GameTooltip, { id = 5 }) -- only in the guild bank
+      assert.equal(2, #GameTooltip.lines)
+    end)
+
+    it("is not shown any more once the character left the guild", function()
+      player.guild = nil
+      H.fire("PLAYER_GUILD_UPDATE", "player")
+      H.itemTooltip(GameTooltip, { id = 5 })
+      assert.same({}, GameTooltip.lines)
+    end)
   end)
 
   it("adds nothing to other tooltips, to unknown items or when turned off", function()

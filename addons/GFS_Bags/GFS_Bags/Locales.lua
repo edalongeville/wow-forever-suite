@@ -6,11 +6,12 @@ ns.L = L
 
 local base = {
   ["Total"] = "Total",
+  ["Guild bank: %s"] = "Guild bank: %s",
   ["Gold of your characters"] = "Gold of your characters",
   ["OPT_INTRO"] = "Replaces the default bags with one window of sorted, collapsible categories, and shows in tooltips what all your characters own.",
   ["OPT_TOOLTIPS"] = "Show in item tooltips how many your characters have, and where",
   ["OPT_CHARACTERS"] = "Known characters",
-  ["OPT_CHARACTERS_HELP"] = "A character is added when you log in with it, its bank when you open it. Forget the ones you deleted.",
+  ["OPT_CHARACTERS_HELP"] = "A character is added when you log in with it, its bank, mail and auctions when you open them. Forget the ones you deleted.",
   ["Forget"] = "Forget",
   ["OPT_UNAVAILABLE"] = "The settings page could not be opened.",
   ["Bags"] = "Bags",
@@ -62,11 +63,12 @@ local base = {
 
 local frFR = {
   ["Total"] = "Total",
+  ["Guild bank: %s"] = "Banque de guilde : %s",
   ["Gold of your characters"] = "Or de vos personnages",
   ["OPT_INTRO"] = "Remplace les sacs par défaut par une fenêtre unique, triée en catégories repliables, et indique dans les infobulles ce que possèdent tous vos personnages.",
   ["OPT_TOOLTIPS"] = "Indiquer dans les infobulles d'objets combien vos personnages en ont, et où",
   ["OPT_CHARACTERS"] = "Personnages connus",
-  ["OPT_CHARACTERS_HELP"] = "Un personnage est ajouté quand vous vous connectez avec lui, sa banque quand vous l'ouvrez. Oubliez ceux que vous avez supprimés.",
+  ["OPT_CHARACTERS_HELP"] = "Un personnage est ajouté quand vous vous connectez avec lui, sa banque, son courrier et ses enchères quand vous les ouvrez. Oubliez ceux que vous avez supprimés.",
   ["Forget"] = "Oublier",
   ["OPT_UNAVAILABLE"] = "La page de réglages n'a pas pu être ouverte.",
   ["Bags"] = "Sacs",

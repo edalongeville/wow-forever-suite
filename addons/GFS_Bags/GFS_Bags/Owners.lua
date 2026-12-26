@@ -14,7 +14,10 @@ local PLACE_ICON = {
   bags = Icon("Interface\\Icons\\INV_Misc_Bag_08"),
   equipped = Icon("Interface\\Icons\\INV_Chest_Cloth_17"),
   bank = Icon("Interface\\Icons\\INV_SideTab_Bank_c60"),
+  mail = Icon("Interface\\Icons\\INV_Letter_15"),
+  auctions = Icon("Interface\\Icons\\INV_Misc_Coin_01"),
 }
+local GUILD_ICON = Icon("Interface\\Icons\\INV_Shirt_GuildTabard_01")
 local CHECK = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12:12|t "
 
 local function RaceIcon(char)
@@ -44,13 +47,19 @@ end
 
 function Owners.AddItemLines(tooltip, itemID)
   if not ns.db.settings.tooltips then return end
-  local owners, total = Characters.Owners(ns.db.characters, itemID, ns.guid)
-  if #owners == 0 then return end
+  local owners, total = Characters.Owners(ns.db.characters, itemID, ns.guid, ns.Time())
+  local banks = Characters.GuildBanks(ns.db.characters, ns.db.guilds, itemID, ns.guid)
+  if #owners == 0 and #banks == 0 then return end
   tooltip:AddLine(" ")
   for _, entry in ipairs(owners) do
     tooltip:AddDoubleLine(Owners.Name(entry), Owners.Counts(entry), 1, 1, 1, 1, 1, 1)
   end
   if #owners > 1 then tooltip:AddDoubleLine(L["Total"], total, 1, 0.82, 0, 1, 1, 1) end
+  -- the guild's items are not only the player's: below the total, never in it
+  for _, bank in ipairs(banks) do
+    local name, count = L["Guild bank: %s"]:format(bank.name), GUILD_ICON .. " " .. bank.count
+    tooltip:AddDoubleLine(name, count, 0.25, 1, 0.25, 1, 1, 1)
+  end
 end
 
 -- Under the item of the main tooltip and of a clicked chat link; not in the comparison tooltips.

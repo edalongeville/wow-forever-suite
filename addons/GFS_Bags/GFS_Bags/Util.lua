@@ -75,6 +75,11 @@ function ns.Now()
   return GetTime and GetTime() or 0
 end
 
+-- Real time in seconds, comparable from one session to another.
+function ns.Time()
+  return ns.Try(GetServerTime) or time()
+end
+
 ns.TEX = {
   LOCK_ON = "Interface\\Buttons\\LockButton-Locked-Up",
   LOCK_OFF = "Interface\\Buttons\\LockButton-Unlocked-Up",
