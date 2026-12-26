@@ -7,11 +7,12 @@ local DEFAULTS = {
   width = 400,
   height = 480,
   point = false,   -- { point, relativePoint, x, y } once the window was moved
+  tooltips = true, -- what the characters own, in item tooltips
   debug = false,
 }
 ns.MIN_SLOT, ns.MAX_SLOT = 24, 64
 
--- Account-wide: window settings. Per character: collapsed categories, locked items, open tab.
+-- Account-wide: window settings, what the characters own. Per character: collapsed categories, locked items, open tab.
 local function InitDB()
   GFS_BagsDB = type(GFS_BagsDB) == "table" and GFS_BagsDB or {}
   local db = GFS_BagsDB
@@ -19,6 +20,8 @@ local function InitDB()
   for k, v in pairs(DEFAULTS) do
     if db.settings[k] == nil then db.settings[k] = v end
   end
+  -- what each character owns, by GUID (Characters.lua)
+  db.characters = type(db.characters) == "table" and db.characters or {}
   ns.db = db
   GFS_BagsCharDB = type(GFS_BagsCharDB) == "table" and GFS_BagsCharDB or {}
   local char = GFS_BagsCharDB
@@ -64,6 +67,9 @@ function handlers.PLAYER_LOGIN()
   ns.HookGameBags()
   ns.HookPickup()
   ns.HookMerchant()
+  ns.Scan.All()
+  ns.Owners.HookTooltips()
+  ns.Options.Build()
 end
 
 local function BagsChanged()
@@ -73,7 +79,16 @@ local function BagsChanged()
 end
 local function Visuals() ns.UI:RequestUpdate(false) end
 handlers.BAG_UPDATE = BagsChanged
-handlers.BAG_UPDATE_DELAYED = BagsChanged
+function handlers.BAG_UPDATE_DELAYED() -- once after a series of BAG_UPDATE
+  BagsChanged()
+  ns.Scan.Bags()
+  ns.Scan.Bank()
+end
+handlers.PLAYER_EQUIPMENT_CHANGED = ns.Scan.Equipment
+handlers.BAG_CONTAINER_UPDATE = ns.Scan.Equipment -- a bag was put on or taken off
+handlers.PLAYERBANKSLOTS_CHANGED = ns.Scan.Bank
+function handlers.BANKFRAME_OPENED() ns.Scan.BankOpened(true) end
+function handlers.BANKFRAME_CLOSED() ns.Scan.BankOpened(false) end
 handlers.PLAYER_REGEN_ENABLED = function() ns.UI.PreloadButtons() end
 handlers.QUEST_ACCEPTED = BagsChanged
 handlers.QUEST_REMOVED = BagsChanged
@@ -112,6 +127,7 @@ handlers.CURSOR_CHANGED = CursorChanged
 handlers.CURSOR_UPDATE = CursorChanged
 
 function handlers.PLAYER_MONEY()
+  ns.Scan.Money()
   ns.UI:UpdateFooter()
 end
 
@@ -205,6 +221,8 @@ SlashCmdList.GFSBAGS = function(msg)
     ns.Print(L["Window position and size reset."])
   elseif cmd == "sort" then
     ns.SortBags()
+  elseif cmd == "options" then
+    ns.Options.Open()
   elseif cmd == "dump" then
     Dump()
   elseif cmd == "status" then

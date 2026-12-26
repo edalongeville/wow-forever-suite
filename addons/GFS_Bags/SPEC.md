@@ -23,7 +23,7 @@ Status marker: *(later)* is agreed but not built yet; everything else is impleme
 - **Bags** (*Sacs*): every category not listed below: Locked, gear, Consumables, Ammunition, Other, Trash, Empty slots.
 - **Materials** (*Matériaux*): Locked, the material subcategories (see [Materials subcategories](#materials-subcategories)), and the special bags' free slots (those bags only take materials).
 - **Narrow window**: the tabs show their labels ("Bags (26)") only when they fit between the portrait and the close button; otherwise every tab becomes an icon, with its name and count in a tooltip: the backpack (`ui-hud-actionbar-bag`), linen cloth (`INV_Fabric_Linen_01`), the yellow quest "!" (`AvailableQuestIcon`) and the keyring. The keyring tab is always an icon. Checked at each layout, so it follows the resizing live; 260 px is enough for four icon tabs.
-- **Keyring**: a fourth tab, last, shown only when the client has a keyring (`C_ActionBar.ShouldShowKeyring`, bag `-2` = `KEYRING_CONTAINER`, size from `GetContainerNumSlots` or `GetKeyRingSize`). The tab is the game's keyring icon (`ui-hud-actionbar-keyring`) without a label, dimmed when not open; its tooltip says "Keyring (n)". It holds one category, *Keyring* (*Trousseau*), with the keyring's items only: its free slots are not shown. The keyring is not one of the bags the addon sorts: it is left out of the Free count, of the sort button and of "drop anywhere"; its items are never classified or locked into other categories. Search still finds them. Without a keyring the tab is hidden, and a saved "keyring" tab opens on Bags.
+- **Keyring**: a fourth tab, last, shown only when the client has a keyring (`C_ActionBar.ShouldShowKeyring`, bag `Enum.BagIndex.Keyring`, `-1` on Forever, else `KEYRING_CONTAINER`, size from `GetContainerNumSlots` or `GetKeyRingSize`). The tab is the game's keyring icon (`ui-hud-actionbar-keyring`) without a label, dimmed when not open; its tooltip says "Keyring (n)". It holds one category, *Keyring* (*Trousseau*), with the keyring's items only: its free slots are not shown. The keyring is not one of the bags the addon sorts: it is left out of the Free count, of the sort button and of "drop anywhere"; its items are never classified or locked into other categories. Search still finds them. Without a keyring the tab is hidden, and a saved "keyring" tab opens on Bags.
 - **Quests** (*Quêtes*): Locked, Usable quest items, Quest starters, Quest items.
 
 A locked item goes to the tab of the category it would have if it were not locked, in that tab's own **Locked** category, shown first there *(earlier builds: every locked item was in the Bags tab)*.
@@ -123,9 +123,28 @@ A vendor, bank, trade, mail or auction window no longer freezes the layout *(own
 
 While the layout is frozen, every slot keeps its place and only its contents update: a sold item leaves an empty slot where it was, and a new item appears in the slot it landed in. The window re-sorts within about 0.2 s once nothing holds it frozen. Collapsing a category, resizing the window and reopening the window always lay it out again.
 
+## What the characters own
+
+- **Item tooltips**: under every item of the main tooltip (bags, vendor, quest reward, link under the mouse…) and of a clicked chat link, one line per character that has the item, by name: race icon, a check mark on the logged-in character, first name and surname in the class colour; on the right the count after the icon of its place, `[bag] 8`, or the character's sum first when the item is in several places, `12 ([bag] 8  [bank] 4)`. With two characters or more, a gold "Total" line. Nothing is added for an item nobody has, nor in the comparison tooltips.
+- **Places**: bags (keyring included), equipped (worn items and the bags themselves), bank (its slots, its bags and those bags' contents). The ammunition slot is not read: its items are in the bags.
+- **Gold**: with the mouse over the money, a tooltip lists every character's gold, by name, and the total. A held item can still be dropped there.
+- **Same ruleset only**: characters of another ruleset (PvE, PvP, RP, RP-PvP, Hardcore) are saved but never shown or added up, since they cannot trade. When the game does not give a ruleset, the character counts with every other one.
+- **How fresh**: the logged-in character is always up to date, its bank only as it was last seen, since the game shows it only at a bank. A character is known once it has logged in with the addon.
+- **Saved** in `GFS_BagsDB.characters`, by GUID: name, class, race, sex, ruleset, money and, per place, a count per item ID (no link, no history). A place read with no slot at all is "not loaded" and never replaces what was saved. A secret value is treated as unknown.
+- An item is counted by its ID: random suffixes ("of the Bear") are the same item.
+- *(later)* Mail, auctions, guild bank (on its own line, apart from the total): 1.6.0. Search in the bank and the other characters: 1.7.0.
+- Not planned: currencies (bound to the character on Forever), professions, colour settings, black and white lists.
+
+## Settings page
+
+In the game's options, AddOns -> GFS Bags, also `/gfsbags options`, with the suite's header (CHARTER.md §3):
+
+- "Show in item tooltips how many your characters have, and where", on by default.
+- "Known characters": every saved character, all rulesets, each with a "Forget" button (for a deleted character) except the logged-in one. A forgotten character comes back when it logs in.
+
 ## Commands
 
-`/gfsbags` (open or close), `/gfsbags size <24-64>`, `/gfsbags reset` (position and size), `/gfsbags sort` (sort and merge stacks), `/gfsbags status` (the bag windows the addon found, whether they are hooked and shown, the number of bag slots; for diagnosing in game), `/gfsbags dump` (the default bag window's parts and what our window copied), `/gfsbags debug`.
+`/gfsbags` (open or close), `/gfsbags size <24-64>`, `/gfsbags reset` (position and size), `/gfsbags sort` (sort and merge stacks), `/gfsbags options` (the settings page), `/gfsbags status` (the bag windows the addon found, whether they are hooked and shown, the number of bag slots; for diagnosing in game), `/gfsbags dump` (the default bag window's parts and what our window copied), `/gfsbags debug`.
 
 ## Blocked actions
 
@@ -143,6 +162,8 @@ When the game refuses a protected function called from our code, or from game co
   - `Buttons.lua`: item buttons.
   - `Window.lua`: the frame and its widgets.
   - `View.lua`: what the window shows and when: tabs, search, layout, lock mode, the stable-layout rules.
+  - `Characters.lua`: who owns what, sums and order, without the game API.
+  - `Scan.lua`: reads the logged-in character's items and money. `Owners.lua`: the item and gold tooltips. `Options.lua`: the settings page.
   - `Core.lua`: saved settings, events, `/gfsbags`.
 - Item buttons are the game's own `ContainerFrameItemButtonTemplate`, one per real (bag, slot), each parented to a holder frame whose ID is its bag. The addon never writes the button's `bagID` field: the game's `GetBagID()` returns it first, and a value written by an addon taints the protected `C_Container.UseContainerItem` called on right-click, which the game then refuses (`ADDON_ACTION_FORBIDDEN`, found in game). Without it, the game takes the bag from the holder's ID. Using the game's button means clicking, dragging, tooltips, selling, linking and splitting stacks behave as in the default bags. Other slot sizes come from scaling the button. If the template cannot be created, a plain item button with the same click handling is used instead.
 - The game's button glows on items the client marks "new" (retail-style clients mark every item new at login). The window does not highlight new items yet: the glow (`NewItemTexture`, `BattlepayItemTexture`) and its animations are kept hidden, and closing the window clears the new-item marks (`C_NewItems.ClearAll`), as the default bags do. `/gfsbags status` reports how many glows are still shown.
@@ -153,6 +174,8 @@ When the game refuses a protected function called from our code, or from game co
 - Using and equipping items from our buttons, in and out of combat (taint, protected actions).
 - That the game's hidden bag windows never show or catch clicks, and that bank bags still open where they should.
 - Whether `isBound` is filled in by `C_Container.GetContainerItemInfo` on Forever (else `C_Item.IsBound` is used).
+
+- The race icons (`GetRaceAtlas`) and the place icons of the item tooltips; that the bank's containers (`CharacterBankTab_1..n`) give the bank's own slots and its bags; the clickable money bar while an item is held.
 
 ## Later
 

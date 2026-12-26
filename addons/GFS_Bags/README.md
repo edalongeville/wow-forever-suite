@@ -13,6 +13,7 @@ Part of [Garzak's Forever Suite](../../README.md). Replaces the default bags wit
 - The default bags' look (portrait, title bar, outline, background, money bar) and their search field
 - A sort button: the game's own bag cleanup (merges stacks, fills special bags)
 - Money with coin icons, like the default bags, and free slots in the footer
+- Item tooltips tell how many each of your characters has, and where (bags, equipped, bank), with the total; the mouse over the money shows everyone's gold. Log in once with each character, and open its bank once
 
 See [SPEC.md](SPEC.md) for the exact rules.
 
@@ -24,6 +25,7 @@ See [SPEC.md](SPEC.md) for the exact rules.
 | `/gfsbags size <24-64>` | preferred slot size in pixels (default 37) |
 | `/gfsbags reset` | reset the window's position and size |
 | `/gfsbags sort` | sort the bags and merge partial stacks |
+| `/gfsbags options` | settings: tooltips, known characters |
 | `/gfsbags status` | diagnostics: the bag windows found and hooked |
 | `/gfsbags dump` | diagnostics: the default bag window's parts, to match its look |
 | `/gfsbags debug` | toggle debug messages |

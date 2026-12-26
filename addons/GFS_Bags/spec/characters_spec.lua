@@ -1,0 +1,182 @@
+-- What the characters own: the pure sums (Characters.lua), then the addon reading and showing them.
+local H = require("spec.helpers")
+
+local ME, ALT, OTHER = "Player-1-A", "Player-1-B", "Player-1-C"
+
+describe("Characters", function()
+  local C
+  before_each(function()
+    local ns = {}
+    assert(loadfile("GFS_Bags/Characters.lua"))("GFS_Bags", ns)
+    C = ns.Characters
+  end)
+
+  local function names(list)
+    local t = {}
+    for i, e in ipairs(list) do t[i] = e.char.name end
+    return t
+  end
+
+  it("lists the owners by name with their places, and the total", function()
+    local all = {
+      [ME] = { name = "garzak", ruleset = "PvP", bags = { [4] = 8 }, bank = { [4] = 4 }, equipped = {} },
+      [ALT] = { name = "Bardin", ruleset = "PvP", bags = { [4] = 1 } },
+      [OTHER] = { name = "Brom", ruleset = "PvP", bags = { [5] = 1 } },
+    }
+    local owners, total = C.Owners(all, 4, ME)
+    assert.same({ "Bardin", "garzak" }, names(owners))
+    assert.equal(13, total)
+    assert.is_false(owners[1].current)
+    assert.is_true(owners[2].current)
+    assert.equal(12, owners[2].count)
+    assert.same({ { place = "bags", count = 8 }, { place = "bank", count = 4 } }, owners[2].places)
+  end)
+
+  it("leaves out the characters of another ruleset, not those of an unknown one", function()
+    local all = {
+      [ME] = { name = "A", ruleset = "PvP" }, [ALT] = { name = "B", ruleset = "PvE" }, [OTHER] = { name = "C" },
+    }
+    assert.same({ "A", "C" }, names(C.List(all, ME)))
+    assert.same({ "A", "B", "C" }, names(C.List(all, OTHER)))
+  end)
+end)
+
+describe("what the characters own, in game", function()
+  local ns, db, player, bags
+
+  local function login()
+    ns = H.load({ db = db, player = player, bags = bags, items = { [4] = { classID = 7, quality = 1, name = "Herb" } } })
+    H.fire("ADDON_LOADED", "GFS_Bags")
+    H.fire("PLAYER_LOGIN")
+    H.runTimers()
+    db = GFS_BagsDB
+  end
+
+  before_each(function()
+    db = nil
+    player = {
+      guid = ME, name = "Garzak", surname = "Barbecuivre", class = "MAGE", race = "Dwarf",
+      rules = { PvPRuleset = true }, worn = { [0] = 90, [16] = 50, [31] = 60 },
+    }
+    bags = {
+      [-1] = { size = 4, items = { [1] = H.info(8) } },
+      [0] = { size = 4, items = { [1] = H.info(4, { stackCount = 5 }), [2] = H.info(4, { stackCount = 3 }) } },
+      [1] = { size = 2, items = {} },
+      [-2] = { size = 8, items = { [2] = H.info(61) } },
+      [6] = { size = 48, items = { [40] = H.info(4, { stackCount = 20 }) } },
+      [7] = { size = 6, items = { [1] = H.info(4) } },
+    }
+  end)
+
+  it("saves the identity, bags, keyring, equipment and money at login, not the bank", function()
+    login()
+    local char = db.characters[ME]
+    assert.equal("Garzak Barbecuivre", char.name)
+    assert.equal("PvP", char.ruleset)
+    assert.same({ [4] = 8, [8] = 1 }, char.bags)
+    assert.same({ [50] = 1, [60] = 1 }, char.equipped) -- no ammunition
+    assert.equal(123456, char.money)
+    assert.is_nil(char.bank)
+  end)
+
+  it("reads the bank only while it is open, and keeps it afterwards", function()
+    login()
+    H.fire("BANKFRAME_OPENED")
+    assert.same({ [4] = 21, [61] = 1 }, db.characters[ME].bank)
+    H.fire("BANKFRAME_CLOSED")
+    bags[6], bags[7], bags[-2] = nil, nil, nil
+    H.fire("PLAYERBANKSLOTS_CHANGED")
+    H.fire("BAG_UPDATE_DELAYED")
+    assert.same({ [4] = 21, [61] = 1 }, db.characters[ME].bank)
+  end)
+
+  it("follows the changes", function()
+    login()
+    bags[0].items[2] = nil
+    H.fire("BAG_UPDATE_DELAYED")
+    assert.equal(5, db.characters[ME].bags[4])
+    player.worn[16] = 51
+    H.fire("PLAYER_EQUIPMENT_CHANGED", 16, false)
+    assert.is_nil(db.characters[ME].equipped[50])
+    _G.GetMoney = function() return 7 end
+    H.fire("PLAYER_MONEY")
+    assert.equal(7, db.characters[ME].money)
+  end)
+
+  it("keeps the saved bags when the game has not loaded them yet", function()
+    login()
+    bags = {}
+    login()
+    assert.equal(8, db.characters[ME].bags[4])
+  end)
+
+  it("never uses a secret value", function()
+    player.secret = ME
+    login()
+    assert.same({}, db.characters)
+  end)
+
+  -- logs in a second character, which then sees both
+  local function twoCharacters()
+    login()
+    player = { guid = ALT, name = "Bardin", surname = "Grisebarbe", class = "PALADIN", race = "Human", sex = 3,
+      rules = { PvPRuleset = true } }
+    login()
+    H.fire("BANKFRAME_OPENED")
+  end
+
+  it("adds one line per character and the total to an item's tooltip", function()
+    twoCharacters()
+    H.itemTooltip(GameTooltip, { id = 4 })
+    local lines = GameTooltip.lines
+    assert.equal(4, #lines) -- blank, two characters, total
+    assert.equal("|A:raceicon-human-female:16:16|a |TInterface\\RaidFrame\\ReadyCheck-Ready:12:12|t "
+      .. "|cfff48cbaBardin Grisebarbe|r", lines[2][1])
+    assert.truthy(lines[2][2]:find("^29 %(.- 8  .- 21%)$"))
+    assert.equal("|A:raceicon-dwarf-male:16:16|a |cff3fc7ebGarzak Barbecuivre|r", lines[3][1])
+    assert.truthy(lines[3][2]:find("INV_Misc_Bag_08.-|t 8$"))
+    assert.same({ "Total", "37" }, lines[4])
+  end)
+
+  it("adds nothing to other tooltips, to unknown items or when turned off", function()
+    twoCharacters()
+    local shopping = H.newTooltip()
+    H.itemTooltip(shopping, { id = 4 })
+    H.itemTooltip(GameTooltip, { id = 999 })
+    H.itemTooltip(GameTooltip, {})
+    ns.db.settings.tooltips = false
+    H.itemTooltip(GameTooltip, { id = 4 })
+    assert.same({}, shopping.lines)
+    assert.same({}, GameTooltip.lines)
+  end)
+
+  it("shows everyone's gold over the money, hidden in lock mode", function()
+    twoCharacters()
+    local gold = ns.UI.frame.gold
+    gold:GetScript("OnEnter")(gold)
+    local lines = GameTooltip.lines
+    assert.equal(4, #lines) -- title, two characters, total
+    assert.equal(ns.Money.Format(246912), lines[4][2])
+    ns.UI.lockMode = true
+    ns.UI:UpdateFooter()
+    assert.is_false(gold:IsShown())
+  end)
+
+  it("has a settings page: tooltips on or off, forget a character but not the current one", function()
+    twoCharacters()
+    SlashCmdList.GFSBAGS("options")
+    assert.equal("GFS Bags", H.settings.opened)
+    local panel = ns.Options.panel
+    assert.is_true(panel.tooltips:GetChecked())
+    panel.tooltips:SetChecked(false)
+    panel.tooltips:GetScript("OnClick")(panel.tooltips)
+    assert.is_false(ns.db.settings.tooltips)
+
+    assert.is_false(panel.rows[1].forget:IsShown()) -- Bardin, logged in
+    assert.is_true(panel.rows[2].forget:IsShown())
+    panel.rows[2].forget:GetScript("OnClick")()
+    assert.is_nil(db.characters[ME])
+    assert.is_not_nil(db.characters[ALT])
+    assert.is_false(panel.rows[2]:IsShown())
+  end)
+end)

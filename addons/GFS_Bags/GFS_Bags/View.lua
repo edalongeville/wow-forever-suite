@@ -388,6 +388,7 @@ function UI:UpdateFooter()
   -- in lock mode the whole bar is the message: no money, no zoom buttons
   local locking = self.lockMode and true or false
   f.money:SetShown(not locking)
+  f.gold:SetShown(not locking)
   f.zoomIn:SetShown(not locking)
   f.zoomOut:SetShown(not locking)
   if locking then

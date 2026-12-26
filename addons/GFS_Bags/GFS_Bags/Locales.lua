@@ -5,6 +5,14 @@ local L = setmetatable({}, { __index = function(_, k) return k end })
 ns.L = L
 
 local base = {
+  ["Total"] = "Total",
+  ["Gold of your characters"] = "Gold of your characters",
+  ["OPT_INTRO"] = "Replaces the default bags with one window of sorted, collapsible categories, and shows in tooltips what all your characters own.",
+  ["OPT_TOOLTIPS"] = "Show in item tooltips how many your characters have, and where",
+  ["OPT_CHARACTERS"] = "Known characters",
+  ["OPT_CHARACTERS_HELP"] = "A character is added when you log in with it, its bank when you open it. Forget the ones you deleted.",
+  ["Forget"] = "Forget",
+  ["OPT_UNAVAILABLE"] = "The settings page could not be opened.",
   ["Bags"] = "Bags",
   ["Locked"] = "Locked",
   ["Bigger slots"] = "Bigger slots",
@@ -49,10 +57,18 @@ local base = {
   ["on"] = "on",
   ["off"] = "off",
   ["HELP"] = "/gfsbags: open or close the bags. /gfsbags size <24-64>: preferred slot size. "
-    .. "/gfsbags reset: reset the window's position and size. /gfsbags sort: sort and merge stacks. /gfsbags status, /gfsbags dump: diagnostics. /gfsbags debug: toggle debug messages.",
+    .. "/gfsbags reset: reset the window's position and size. /gfsbags sort: sort and merge stacks. /gfsbags options: settings. /gfsbags status, /gfsbags dump: diagnostics. /gfsbags debug: toggle debug messages.",
 }
 
 local frFR = {
+  ["Total"] = "Total",
+  ["Gold of your characters"] = "Or de vos personnages",
+  ["OPT_INTRO"] = "Remplace les sacs par défaut par une fenêtre unique, triée en catégories repliables, et indique dans les infobulles ce que possèdent tous vos personnages.",
+  ["OPT_TOOLTIPS"] = "Indiquer dans les infobulles d'objets combien vos personnages en ont, et où",
+  ["OPT_CHARACTERS"] = "Personnages connus",
+  ["OPT_CHARACTERS_HELP"] = "Un personnage est ajouté quand vous vous connectez avec lui, sa banque quand vous l'ouvrez. Oubliez ceux que vous avez supprimés.",
+  ["Forget"] = "Oublier",
+  ["OPT_UNAVAILABLE"] = "La page de réglages n'a pas pu être ouverte.",
   ["Bags"] = "Sacs",
   ["Locked"] = "Verrouillés",
   ["Bigger slots"] = "Emplacements plus grands",
@@ -98,7 +114,7 @@ local frFR = {
   ["on"] = "activé",
   ["off"] = "désactivé",
   ["HELP"] = "/gfsbags : ouvrir ou fermer les sacs. /gfsbags size <24-64> : taille souhaitée des emplacements. "
-    .. "/gfsbags reset : réinitialiser la position et la taille de la fenêtre. /gfsbags sort : trier et regrouper les piles. /gfsbags status, /gfsbags dump : diagnostic. /gfsbags debug : messages de débogage.",
+    .. "/gfsbags reset : réinitialiser la position et la taille de la fenêtre. /gfsbags sort : trier et regrouper les piles. /gfsbags options : réglages. /gfsbags status, /gfsbags dump : diagnostic. /gfsbags debug : messages de débogage.",
 }
 
 for k, v in pairs(base) do L[k] = v end
