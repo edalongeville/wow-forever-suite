@@ -8,10 +8,10 @@ local G = {
   TEXT_PADDING = 8,
   BUTTON = 23,                      -- tracking and calendar
   RADIUS = 107,                     -- the round frame
-  -- From the map's centre: up to the north pointer (kept when the map rotates), down to
-  -- the coordinates. Measured on screen: the game's frame art has a transparent border, so its size
-  -- says nothing about what is seen.
-  POINTER_TOP = 116, MAP_BOTTOM = 117,
+  NORTH_SIZE = 256,                 -- the north marker's picture, as large as the map
+  -- From the map's centre down to the coordinates. Measured on screen: the game's frame art has a
+  -- transparent border, so its size says nothing about what is seen.
+  MAP_BOTTOM = 117,
   -- The day and night disc: its centre above the map's, its size (the game does not scale it).
   MOON_TOP = 86, MOON_SIZE = 42,
   MAP_GAP = 2,                      -- below the coordinates
@@ -22,11 +22,10 @@ local G = {
 ns.Geometry = G
 
 -- under: Edit Mode's "header underneath". Tracking and calendar are on each side of the bar in both.
--- pointer: whether the round frame has its north pointer.
-function G.Compute(scale, under, pointer)
+function G.Compute(scale, under)
   -- the bar and its buttons are as wide as a round frame that outgrows them (above 110%)
   local barWidth = math.max(G.BAR_WIDTH, 2 * G.RADIUS * scale - 2 * G.BUTTON)
-  local mapTop = math.max((pointer and G.POINTER_TOP or G.RADIUS) * scale, G.MOON_TOP * scale + G.MOON_SIZE / 2)
+  local mapTop = math.max(G.RADIUS * scale, G.MOON_TOP * scale + G.MOON_SIZE / 2)
   local mapCenter = (under and 0 or -G.BAR_HEIGHT) - mapTop
   local below = mapCenter - G.MAP_BOTTOM * scale - G.MAP_GAP
   local barTop = under and below or 0

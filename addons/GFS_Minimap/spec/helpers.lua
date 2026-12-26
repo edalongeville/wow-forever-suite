@@ -32,7 +32,9 @@ function FrameMethods.GetWidth(self) return self._w end
 function FrameMethods.GetScale(self) return self._scale or 1 end
 function FrameMethods.IsProtected(self) return self._protected or false end
 function FrameMethods.SetAlpha(self, a) self._alpha = a end
-function FrameMethods.SetAtlas(self, a) self._atlas = a end
+function FrameMethods.SetAtlas(self, a) self._atlas, self._file, self._coords = a, nil, "atlas" end
+function FrameMethods.SetTexture(self, f) self._atlas, self._file = nil, f end
+function FrameMethods.SetTexCoord(self, ...) self._coords = { ... } end
 function FrameMethods.SetTextColor(self, ...) self._textColor = { ... } end
 function FrameMethods.GetTextColor(self) return unpack(self._textColor) end
 function FrameMethods.SetFontObject(self, font) self._template = font end

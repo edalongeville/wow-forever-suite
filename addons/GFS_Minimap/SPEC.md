@@ -18,7 +18,9 @@ The game cuts long zone names above the minimap (110 units of text, whatever the
 ### Around the map
 
 - Tracking on the left of the bar, calendar on its right, level with its top. The add-on counter is under the calendar, new mail under tracking.
-- The north pointer above the ring is removed and the map moves up by its height: north is always up. With Edit Mode's **rotating minimap**, the pointer is what shows north, so it stays.
+- The map has the same size and place whether it rotates or not. The game's north pointer, which sticks out of the ring, is replaced:
+  - fixed map: nothing, north is always up;
+  - Edit Mode's **rotating minimap**: a bronze marker on the ring, pointing inwards, that turns with the map to show north. When north is at the bottom, the clock covers its base, not its tip.
 - The map's size is Edit Mode's. At 110% the ring is as wide as the bar with its side buttons.
 - The clock is on a small plate across the bottom of the ring, above the coordinates. Click and alarm are the game's.
 - The frame (what Edit Mode shows and snaps) is trimmed to the bar with its side buttons, the map and the coordinates, and leaves 12 units on each side of the ring for addons' buttons, which stick out of it.
@@ -61,4 +63,5 @@ English and French, in `GFS_Minimap/Locales.lua`.
 - `Geometry.lua`: every position, as plain numbers. `ZoneText.lua`: the two lines. `Layout.lua`: moves the widgets. `Options.lua`, `Core.lua`, `Locales.lua`, `Util.lua`: as in the template.
 - Measures come from the client's UI source (1.60.1, `Blizzard_Minimap/Camelot`), except the round frame's: its art has a transparent border, so they are measured on a screenshot and the map is placed by its centre.
 - The game places its widgets again on Edit Mode changes: the addon follows with `hooksecurefunc` on `SetHeaderUnderneath` and `Layout`. It writes no field on `MinimapCluster` and never calls its `Layout`, which would taint Edit Mode.
+- The game itself rotates `MinimapCompassTexture`: the marker is our picture (`Media/north.tga`, drawn by `tools/make_north.py`) in that texture, so it needs no `OnUpdate` and works where the player's facing is unknown.
 - An action bar snapped to the minimap makes its frame protected: a resize in combat waits for the end of combat.

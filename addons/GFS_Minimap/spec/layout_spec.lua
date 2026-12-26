@@ -120,9 +120,6 @@ describe("the frame", function()
     local ns = H.load()
     local G, g = ns.Geometry, ns.Geometry.Compute(1, false)
     assert.is_true(g.mapCenter + G.RADIUS <= -G.BAR_HEIGHT)
-    g = G.Compute(1, false, true)
-    assert.is_true(g.mapCenter + G.POINTER_TOP <= -G.BAR_HEIGHT)
-    g = G.Compute(1, false)
     assert.is_true(g.mapCenter - G.MAP_BOTTOM >= -g.height)
     local p = _G.MinimapCluster.MinimapContainer._points[1]
     assert.are.same({ "CENTER", "TOP", 0, g.mapCenter }, { p[1], p[3], p[4], p[5] })
@@ -155,18 +152,36 @@ describe("the frame", function()
 end)
 
 describe("the round frame", function()
-  it("loses its north pointer, and comes closer to the bar, when the map does not rotate", function()
-    local ns = H.load()
+  it("loses its north pointer when the map does not rotate", function()
+    H.load()
     assert.are.equal("UI-HUD-Minimap-Frame-Circle", _G.MinimapCompassTexture._atlas)
-    assert.are.equal(9, ns.Geometry.Compute(1, false).mapCenter - ns.Geometry.Compute(1, false, true).mapCenter)
   end)
 
-  it("keeps the game's pointer when the map rotates, also when that changes in game", function()
+  it("has a marker pointing inwards when the map rotates", function()
     H.load({ rotate = true })
-    assert.are.equal("game", _G.MinimapCompassTexture._atlas)
+    local compass = _G.MinimapCompassTexture
+    local file = compass._file:match("^Interface\\AddOns\\(.+)$"):gsub("\\", "/")
+    assert(io.open(file .. ".tga", "rb")):close()
+    assert.are.same({ 0, 1, 0, 1 }, compass._coords)
+    assert.are.same({ 256, 256 }, { compass:GetSize() })
+  end)
+
+  it("keeps the map's size and place when the rotation is turned on or off in game", function()
+    H.load()
+    local cluster = _G.MinimapCluster
+    local function state()
+      local p = cluster.MinimapContainer._points[1]
+      return { p[1], p[3], p[4], p[5], cluster:GetSize() }
+    end
+    local before = state()
+    H.cvars.rotateMinimap = "1"
+    cluster:UpdateMinimapConfig()
+    assert.is_truthy(_G.MinimapCompassTexture._file)
+    assert.are.same(before, state())
     H.cvars.rotateMinimap = "0"
-    _G.MinimapCluster:UpdateMinimapConfig()
+    cluster:UpdateMinimapConfig()
     assert.are.equal("UI-HUD-Minimap-Frame-Circle", _G.MinimapCompassTexture._atlas)
+    assert.are.same(before, state())
   end)
 
   it("keeps the ring and the day and night disc below the bar at every size", function()

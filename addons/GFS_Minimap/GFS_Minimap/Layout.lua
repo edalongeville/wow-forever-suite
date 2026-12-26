@@ -8,6 +8,7 @@ local Layout = {}
 ns.Layout = Layout
 
 local BAR_ATLAS = "ui-hud-minimap-header-button"
+local NORTH = "Interface\\AddOns\\GFS_Minimap\\Media\\north" -- made by tools/make_north.py
 local under = false
 local gameWidth, gameHeight -- the frame's size as the game computed it
 local clockPlate            -- the clock's background, created with it
@@ -34,23 +35,26 @@ local function mapScale()
   return Read(MinimapCluster.MinimapContainer.GetScale, MinimapCluster.MinimapContainer) or 1
 end
 
-local function rotating()
-  return Read(C_CVar.GetCVarBool, "rotateMinimap") or false
-end
-
 local function compute()
-  return G.Compute(mapScale(), under, rotating())
+  return G.Compute(mapScale(), under)
 end
 
--- North is always up on a fixed map: the game's own ring without the pointer, at the size the game
--- draws it under the pointer of a rotating map. When the map rotates the pointer says where north is,
--- and the game's art is left alone.
-local function removePointer()
-  if rotating() then return end
+-- The game's north pointer sticks out of the ring. North is always up on a fixed map: the game's own
+-- ring without the pointer, at the size the game draws it under the pointer of a rotating map. On a
+-- rotating map that ring is already there, and the texture above it is only the pointer, which the
+-- game rotates around the map's centre: ours points inwards instead, and is rotated the same way.
+local function northMarker()
+  local compass = MinimapCompassTexture
+  if Read(C_CVar.GetCVarBool, "rotateMinimap") then
+    compass:SetTexture(NORTH)
+    compass:SetTexCoord(0, 1, 0, 1) -- the game's atlas left its own
+    compass:SetSize(G.NORTH_SIZE, G.NORTH_SIZE)
+    return
+  end
   local info = Try(C_Texture.GetAtlasInfo, "UI-HUD-Minimap-Frame-Pointer")
   if not info or not Try(C_Texture.GetAtlasInfo, "UI-HUD-Minimap-Frame-Circle") then return end
-  MinimapCompassTexture:SetAtlas("UI-HUD-Minimap-Frame-Circle")
-  MinimapCompassTexture:SetSize(info.width, info.height)
+  compass:SetAtlas("UI-HUD-Minimap-Frame-Circle")
+  compass:SetSize(info.width, info.height)
 end
 
 local function resize(geometry)
@@ -95,7 +99,7 @@ function Layout.Apply()
   bar:SetSize(g.barWidth, G.BAR_HEIGHT)
   place(bar, "TOP", cluster, "TOP", 0, g.barTop)
   sliceBar()
-  removePointer()
+  northMarker()
   ns.ZoneText.SetWidth(g.barWidth - 2 * G.TEXT_PADDING)
   -- by its centre, which is the map's; offsets are in the moved frame's own scale
   place(cluster.MinimapContainer, "CENTER", cluster, "TOP", 0, g.mapCenter / scale)
