@@ -14,6 +14,7 @@ local G = {
   MOON_OVERLAP = 5,                 -- how far it goes over the ring
   MOON_TURN = math.rad(5),          -- clockwise around the ring, from the place where it touches the bar
   ICON = 26,                        -- the column of addons' buttons: as wide as one, and from one to the next
+  OVERHANG = 14,                    -- how far the column goes past the ring
   ICON_MIN = 16,                    -- how small they get when there are many
   COMPARTMENT = 22,                 -- the add-ons button, 1 unit over the calendar
   MAIL_WIDTH = 32, MAIL_HEIGHT = 24,
@@ -26,10 +27,11 @@ ns.Geometry = G
 
 -- under: Edit Mode's "header underneath". Tracking and calendar are on each side of the bar in both.
 function G.Compute(scale, under)
-  -- The ring and the column of addons' buttons on its right, both scaled with the map, fit under the
-  -- bar and its two buttons at 100%. On a larger map the bar grows to stay as wide as them.
+  -- The map is centred under the bar. The column of addons' buttons is at the right edge of the frame,
+  -- over the side of the ring, and fits under the bar and its two buttons at 100%. On a larger map the
+  -- bar grows to stay as wide as them.
   local column = G.ICON * scale
-  local width = math.max(G.BAR_WIDTH + 2 * G.BUTTON, 2 * G.RADIUS * scale + column)
+  local width = math.max(G.BAR_WIDTH + 2 * G.BUTTON, 2 * (G.RADIUS + G.OVERHANG) * scale)
   local barWidth = width - 2 * G.BUTTON
   local body = under and 0 or -G.BAR_HEIGHT -- the top of the ring
   local mapCenter = body - G.RADIUS * scale
@@ -42,7 +44,7 @@ function G.Compute(scale, under)
   local moonToMap = G.RADIUS * scale + G.MOON / 2 - G.MOON_OVERLAP
   local moonAngle = math.acos((moonY - mapCenter) / moonToMap) + G.MOON_TURN -- from the top
   local height = -(under and barTop - G.BAR_HEIGHT or below)
-  -- the calendar and the add-ons button are above the column, or below it when under
+  -- above the column: the calendar and the add-ons button, or the disc when under
   local header = G.BUTTON + G.COMPARTMENT
   return {
     scale = scale,
@@ -51,15 +53,14 @@ function G.Compute(scale, under)
     buttonY = barTop - G.BUTTON / 2,
     trackingX = -side,
     calendarX = side,
-    moonX = -column / 2 + moonToMap * math.sin(moonAngle),
+    moonX = moonToMap * math.sin(moonAngle),
     moonY = mapCenter + moonToMap * math.cos(moonAngle),
     -- new mail: in the corner between the ring and the bar's left end
     mailX = -width / 2,
     mailY = under and barTop + 1 + G.MAIL_HEIGHT or body - 1,
-    mapX = -column / 2,
     mapCenter = mapCenter,
     columnX = width / 2 - column / 2,
-    columnTop = under and 0 or -header,
+    columnTop = -header,
     columnBottom = under and barTop + G.COMPARTMENT or -height,
     width = width,
     height = height,

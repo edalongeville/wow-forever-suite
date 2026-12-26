@@ -111,7 +111,7 @@ function Layout.Apply()
   northMarker()
   ns.ZoneText.SetWidth(g.barWidth - 2 * G.TEXT_PADDING)
   -- by its centre, which is the map's; offsets are in the moved frame's own scale
-  place(cluster.MinimapContainer, "CENTER", cluster, "TOP", g.mapX / scale, g.mapCenter / scale)
+  place(cluster.MinimapContainer, "CENTER", cluster, "TOP", 0, g.mapCenter / scale)
   -- the game gives the disc the opposite of the map's scale: its offsets are in the frame's units
   if cluster.DielFrame then
     place(cluster.DielFrame, "CENTER", cluster, "TOP", g.moonX, g.moonY)

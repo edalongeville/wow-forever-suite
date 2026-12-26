@@ -60,12 +60,12 @@ describe("the group finder's eye", function()
         local g = G.Compute(s, under)
         local where = "map at " .. s .. (under and ", header underneath" or "")
         local buttonY = g.buttonY - g.mapCenter
-        assert.is_false(touches(G, s, 1, g.trackingX - g.mapX, buttonY, G.BUTTON, G.BUTTON), "tracking, " .. where)
-        assert.is_false(touches(G, s, 1, g.mailX + 16 - g.mapX, g.mailY - 12 - g.mapCenter, 32, 24), "mail, " .. where)
-        local moonX, moonY = g.moonX - g.mapX, g.moonY - g.mapCenter
+        assert.is_false(touches(G, s, 1, g.trackingX, buttonY, G.BUTTON, G.BUTTON), "tracking, " .. where)
+        assert.is_false(touches(G, s, 1, g.mailX + 16, g.mailY - 12 - g.mapCenter, 32, 24), "mail, " .. where)
+        local moonX, moonY = g.moonX, g.moonY - g.mapCenter
         assert.is_false(touches(G, s, 1, moonX, moonY, G.MOON, G.MOON), "day and night, " .. where)
         local barY = g.barTop - G.BAR_HEIGHT / 2 - g.mapCenter
-        assert.is_false(touches(G, s, 1, -g.mapX, barY, g.barWidth, G.BAR_HEIGHT), "bar, " .. where)
+        assert.is_false(touches(G, s, 1, 0, barY, g.barWidth, G.BAR_HEIGHT), "bar, " .. where)
       end
       for _, eye in ipairs({ 0.5, 1, 1.5 }) do
         for _, w in ipairs({ G.CLOCK_WIDTH, G.CLOCK_WIDTH_12H }) do
@@ -81,7 +81,7 @@ describe("the group finder's eye", function()
     for step = 5, 20 do
       local s = step / 10
       local g = G.Compute(s, false)
-      assert.is_true(-g.mapX - G.EYE_X * s + G.EYE_SIZE / 2 <= g.width / 2)
+      assert.is_true(-G.EYE_X * s + G.EYE_SIZE / 2 <= g.width / 2)
       assert.is_true(g.mapCenter + G.EYE_Y * s - G.EYE_SIZE / 2 >= -g.height)
     end
   end)
@@ -101,7 +101,7 @@ describe("tracking, calendar and add-ons", function()
         -- the add-ons button (23 x 22) is past the calendar on the map's side: its nearest corner
         local y = under and g.barTop + 21 or g.barTop - 44
         local x = g.calendarX - G.BUTTON / 2
-        assert.is_true((x - g.mapX) ^ 2 + (y - g.mapCenter) ^ 2 > (G.RADIUS * s) ^ 2, "add-ons on the ring at " .. s)
+        assert.is_true(x ^ 2 + (y - g.mapCenter) ^ 2 > (G.RADIUS * s) ^ 2, "add-ons on the ring at " .. s)
       end
     end
   end)
@@ -125,7 +125,7 @@ describe("the frame", function()
     assert.is_true(g.mapCenter + G.RADIUS <= -G.BAR_HEIGHT)
     assert.is_true(g.mapCenter - G.MAP_HALF + select(2, G.Clock(1)) - G.CLOCK_HEIGHT / 2 >= -g.height)
     local p = _G.MinimapCluster.MinimapContainer._points[1]
-    assert.are.same({ "CENTER", "TOP", g.mapX, g.mapCenter }, { p[1], p[3], p[4], p[5] })
+    assert.are.same({ "CENTER", "TOP", 0, g.mapCenter }, { p[1], p[3], p[4], p[5] })
   end)
 
   it("gets the game's size back when the option is off", function()
@@ -203,14 +203,16 @@ describe("the corners", function()
       for _, under in ipairs({ false, true }) do
         local g = G.Compute(s, under)
         local where = " at " .. s .. (under and " under" or "")
-        local dx, dy = g.moonX - g.mapX, g.moonY - g.mapCenter
+        local dx, dy = g.moonX, g.moonY - g.mapCenter
         local overRing = G.RADIUS * s + G.MOON / 2 - math.sqrt(dx * dx + dy * dy)
         assert.is_true(math.abs(overRing - 5) < 0.001, "disc and ring" .. where)
-        assert.is_true(g.moonX > g.mapX and g.moonX + G.MOON / 2 <= g.columnX - G.ICON * s / 2)
+        -- the first button of the column, 24.6 wide as seen, at most brushes the disc
+        local ix, iy = g.columnX - g.moonX, g.columnTop - G.ICON * s / 2 - g.moonY
+        assert.is_true(math.sqrt(ix * ix + iy * iy) >= G.MOON / 2 + 12.3 * s - 4, "disc and column" .. where)
         assert.is_true(g.moonY + G.MOON / 2 <= (under and 0 or -G.BAR_HEIGHT + 5))
         -- the mail's corner nearest to the ring
         local x, y = g.mailX + G.MAIL_WIDTH, under and g.mailY or g.mailY - G.MAIL_HEIGHT
-        assert.is_true((x - g.mapX) ^ 2 + (y - g.mapCenter) ^ 2 > (G.RADIUS * s) ^ 2, "mail on the ring" .. where)
+        assert.is_true(x ^ 2 + (y - g.mapCenter) ^ 2 > (G.RADIUS * s) ^ 2, "mail on the ring" .. where)
         assert.is_true(x < g.moonX - G.MOON / 2)
       end
     end
@@ -230,14 +232,14 @@ describe("addons' buttons", function()
     return p[4], p[5]
   end
 
-  it("are between the ring and the right edge, below the add-ons button, inside the frame", function()
+  it("are at the right edge, over the side of the ring, below the add-ons button, inside the frame", function()
     local G = H.load().Geometry
     for step = 5, 20 do
       local s = step / 10
       for _, under in ipairs({ false, true }) do
         local g = G.Compute(s, under)
         local half = G.ICON * s / 2
-        assert.is_true(g.columnX - half >= g.mapX + G.RADIUS * s - 0.001)
+        assert.is_true(g.columnX + half - G.RADIUS * s >= 14 * s - 0.001)
         assert.is_true(g.columnX + half <= g.width / 2 + 0.001)
         for _, n in ipairs({ 1, 5, 8, 13, 30 }) do
           local y, gap, shrink = G.Column(g, n)
