@@ -347,3 +347,31 @@ describe("made by me", function()
     assert.is_false(ns.HasCreatorLine({ "<Made by Garzak>" }, nil, "Garzak"))
   end)
 end)
+
+describe("Categories.Build with any mix of materials", function()
+  local C = load()
+
+  it("puts every slot in exactly one category, whatever the mix of materials", function()
+    -- each of the 8 kinds of material absent, alone or twice (3^8 mixes), next to other items
+    local wrong = 0
+    for mix = 0, 3 ^ 8 - 1 do
+      local slots, rest = { { bag = 0, slot = 1, item = { itemID = 1, classID = 0, quality = 1, name = "x" } } }, mix
+      for sub = 1, 8 do
+        for _ = 1, rest % 3 do
+          slots[#slots + 1] = { bag = 0, slot = #slots + 1,
+            item = { itemID = sub, classID = 7, subclassID = sub + 3, subTypeName = "Kind " .. sub, quality = 1, name = "m" } }
+        end
+        rest = math.floor(rest / 3)
+      end
+      slots[#slots + 1] = { bag = 0, slot = #slots + 1 }
+      local seen, n = {}, 0
+      for _, cat in ipairs(C.Build({ { bag = 0, size = #slots, family = 0 } }, slots)) do
+        for _, rec in ipairs(cat.slots) do seen[rec] = true; n = n + 1 end
+      end
+      local distinct = 0
+      for _ in pairs(seen) do distinct = distinct + 1 end
+      if n ~= #slots or distinct ~= #slots then wrong = wrong + 1 end
+    end
+    assert.equal(0, wrong)
+  end)
+end)
