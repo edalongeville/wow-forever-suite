@@ -4,7 +4,7 @@ A World of Warcraft: Forever addon (Interface 16001), part of Garzak's Forever S
 
 ## Purpose
 
-Points of interest on the world map, the continent maps and the minimap, grouped in **layers**. The first layer is transports: every boat, zeppelin, skycutter and portal stop of WoW: Forever (not the Deeprun Tram), and where each one goes. Planned layers: flight masters, mount vendors, recipe vendors.
+Points of interest on the world map, the continent maps and the minimap, grouped in **layers**. The first layer is transports: every boat, zeppelin, skycutter and portal stop of WoW: Forever (not the Deeprun Tram), and where each one goes. The second is flight masters. Planned layers: mount vendors, recipe vendors.
 
 No timetable, no timer, no live position of the transports: only where the stops are and their destinations.
 
@@ -31,9 +31,9 @@ Each point joins the first group whose first point it overlaps, in data order. A
 - Only the factions ticked for this character: by default its own faction and neutral (all three for a character with no faction). The choice is saved per character.
 - Then the layer's own filters.
 
-### Button on the world map
+### Buttons on the world map
 
-A round button in the top left corner of the world map, right of the game's map pin button, in the style of the minimap's buttons (a gold compass rose, `Media/compass.tga`, made by `tools/make_compass.py`, inside the tracking border). A click hides or shows every layer's markers on the world map frame; the minimap keeps its own setting. While they are hidden its icon is greyed. The choice is saved for the account. The button is only there on maps that can have markers: not on the world map of Azeroth, nor on a kind of map unticked in the settings. Its tooltip: `GFS Map` and what a click does.
+Two round buttons in the top left corner of the world map, one under the other, below the game's map pin button, in the style of the minimap's buttons. The first (a gold compass rose, `Media/compass.tga`, made by `tools/make_compass.py`) hides or shows the markers of every layer but the flight masters (ships, zeppelins, portals, personal markers) on the world map frame; the second (the game's flight master icon) does the same for the flight masters alone. The minimap keeps its own setting. A button's icon is greyed while its markers are hidden. The choices are saved for the account. The buttons are only there on maps that can have markers: not on the world map of Azeroth, nor on a kind of map unticked in the settings; the flight masters' one also goes when the layer is off. Tooltip: `GFS Map` and what a click does.
 
 ### Tooltip
 
@@ -49,10 +49,12 @@ Set on one page of the game's Settings panel (Options → AddOns → GFS Map), o
 | Markers opacity | 75% (10–100%, steps of 5) | account |
 | Show on continent maps | on | account |
 | Show on regional maps | on | account |
-| Factions shown: Alliance, Horde, Neutral | the character's faction and neutral | character |
 | Markers on the minimap | on | account |
 | Minimap markers size | 30 px (12–48) | account |
 | Minimap markers opacity | 75% | account |
+| Markers frame (bottom of the page): factions shown (Alliance, Horde, Neutral) | the character's faction and neutral | character |
+| Markers frame, under Data: Ships (the transports layer: boats, zeppelins, skycutters, portals) | on | account |
+| Markers frame, under Data: Flight masters | on | account |
 
 Every change shows on the maps at once.
 
@@ -85,6 +87,19 @@ Id `transports`. Points: `Data/Transports.lua`.
 Each stop: zone map ID, position in percent, kind, faction, the place's AreaTable ID with an English fallback name, the destinations. Positions of the routes the original game had agree between independent public sources and the game's own transport paths; routes new in WoW: Forever (`new = true`, not shown in game: it only marks the positions to check) are checked in game, and a PR changing one says how.
 
 To check in game: stand on the dock and compare with `/run local m=C_Map.GetBestMapForUnit("player") local p=C_Map.GetPlayerMapPosition(m,"player") print(m, p.x*100, p.y*100)`.
+
+## Layer: flight masters
+
+Id `flights`. No data file: `C_TaxiMap.GetTaxiNodesForMap` on every zone of Azeroth (and the zones transports stop in) gives each flight master's position, name, faction and whether the character has discovered it. Read at login, and again on `TAXI_NODE_STATUS_CHANGED` and `TAXIMAP_OPENED`. A node listed by several maps is kept once, on the map at its position.
+
+- On the world map only, never on the minimap: the game already shows them there.
+- Drawn under the other layers' icons (the game's flight point frame level).
+- Shown discovered or not, for the factions ticked (faction of the node: Alliance, Horde, neutral).
+- Icon: the game's own flight point icon alone (the node's `atlasName`, so it follows the faction and discovered state), without ring, disc or outline, at half the marker size; the minimap flight master icon if the client has no such atlas.
+- Tooltip: the game's node name, `Flight master`, then `Not discovered yet` when it isn't.
+- Command: `/gfsmap flights` (show or hide).
+
+Not verified in game on the Forever client: that the game lists the nodes of zone maps away from a flight master.
 
 ## Layer: personal markers
 

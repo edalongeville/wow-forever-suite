@@ -58,6 +58,13 @@ function M.load(opts)
     GetAreaInfo = function(id) return M.AREAS[id] end,
     GetMapInfo = function(id) return M.MAPS[id] and { name = M.MAPS[id] } end,
   }
+  -- opts.taxi[mapID]: the flight masters the game lists on that map; opts.zones: the zones of Azeroth
+  _G.C_TaxiMap = { GetTaxiNodesForMap = function(id) return (opts.taxi or {})[id] or {} end }
+  _G.C_Map.GetMapChildrenInfo = function()
+    local out = {}
+    for _, id in ipairs(opts.zones or {}) do out[#out + 1] = { mapID = id } end
+    return out
+  end
   _G.C_Texture = { GetAtlasInfo = function() return {} end }
   _G.CreateFrame = function(kind)
     local f = newFrame(kind)
@@ -88,9 +95,9 @@ function M.load(opts)
   local pinsLib = {
     RemoveAllWorldMapIcons = function() M.pins.world = {} end,
     RemoveAllMinimapIcons = function() M.pins.minimap = {} end,
-    AddWorldMapIconMap = function(_, _, icon, map, x, y, flag)
+    AddWorldMapIconMap = function(_, _, icon, map, x, y, flag, level)
       M.pins.world[#M.pins.world + 1] = { stop = icon.group.points[1], group = icon.group, layer = icon.layer, icon = icon,
-        map = map, x = x, y = y, flag = flag }
+        map = map, x = x, y = y, flag = flag, level = level }
     end,
     AddMinimapIconMap = function(_, _, icon, map, x, y)
       M.pins.minimap[#M.pins.minimap + 1] = { stop = icon.group.points[1], group = icon.group, map = map, x = x, y = y }
@@ -120,7 +127,7 @@ function M.load(opts)
   end
 
   local ns = {}
-  for _, file in ipairs({ "Locales", "Util", "Layers", "Data/Transports", "Layers/Transports", "Layers/Markers", "Pins",
+  for _, file in ipairs({ "Locales", "Util", "Layers", "Data/Transports", "Layers/Transports", "Layers/Flights", "Layers/Markers", "Pins",
     "MapButton", "MarkerEditor", "Options", "Core" }) do
     local chunk = assert(loadfile("GFS_Map/" .. file .. ".lua"))
     chunk("GFS_Map", ns)

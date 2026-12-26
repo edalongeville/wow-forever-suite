@@ -23,7 +23,7 @@ describe("saved settings", function()
       layers = { transports = { minimap = false, kinds = { boat = false } }, gone = { enabled = false } } } })
     local s = db.settings
     assert.is_nil(s.scale) -- test-build setting dropped
-    assert.are.same({ size = 28, alpha = 75, continent = true, zone = false, shown = true }, s.map) -- world map setting dropped
+    assert.are.same({ size = 28, alpha = 75, continent = true, zone = false, shown = true, flights = true }, s.map) -- world map setting dropped
     assert.are.same({ enabled = true, size = 30, alpha = 75 }, s.minimap)
     assert.is_nil(s.layers.transports.minimap)
     assert.is_false(s.layers.transports.kinds.boat)
@@ -154,21 +154,26 @@ describe("settings page", function()
   it("saves the checkboxes and sliders and redraws the markers", function()
     local ns = H.login({ faction = "Alliance" })
     local boxes, sliders = H.widgets("CheckButton"), H.widgets("Slider")
-    -- checkboxes: continent, regional, Alliance, Horde, Neutral, minimap
-    assert.are.equal(6, #boxes)
+    -- checkboxes: continent, regional, minimap, Alliance, Horde, Neutral, Ships, Flight masters
+    assert.are.equal(8, #boxes)
     assert.are.equal(4, #sliders)
-    assert.is_true(boxes[1].checked)
-    assert.is_true(boxes[3].checked)
-    assert.is_false(boxes[4].checked)
+    assert.is_true(boxes[4].checked)
+    assert.is_false(boxes[5].checked)
+    assert.is_true(boxes[7].checked)
+    assert.is_true(boxes[8].checked)
 
-    boxes[4].checked = true
-    boxes[4]._scripts.OnClick(boxes[4])
+    boxes[5].checked = true
+    boxes[5]._scripts.OnClick(boxes[5])
     assert.is_true(ns.Player().factions.H)
     assert.is_true(GFS_MapCharDB.factions.H)
     assert.is_true(count(H.pins.world, function(pin) return any(pin, function(p) return p.side == "H" end) end) > 0)
 
-    boxes[6].checked = false
-    boxes[6]._scripts.OnClick(boxes[6])
+    boxes[8].checked = false
+    boxes[8]._scripts.OnClick(boxes[8])
+    assert.is_false(ns.settings.layers.flights.enabled)
+
+    boxes[3].checked = false
+    boxes[3]._scripts.OnClick(boxes[3])
     assert.is_false(ns.settings.minimap.enabled)
     assert.are.equal(0, #H.pins.minimap)
 
@@ -211,7 +216,7 @@ describe("/gfsmap", function()
   it("prints the help for an unknown command", function()
     H.login()
     SlashCmdList.GFSMAP("what")
-    assert.matches("(transports, markers)", H.printed[#H.printed], 1, true)
+    assert.matches("(transports, flights, markers)", H.printed[#H.printed], 1, true)
   end)
 
   it("prints the layer's help for an unknown layer word", function()

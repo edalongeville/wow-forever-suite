@@ -101,8 +101,12 @@ local function Icon(layer, group, where)
   local size = Size(where)
   f:SetAlpha(Alpha(where))
   if layer.Icon then
-    local texture, scale = layer.Icon(group.points[1], where == "world" and ns.ShownMapKind() or nil)
-    f.icon:SetTexture(texture)
+    local texture, scale, atlas = layer.Icon(group.points[1], where == "world" and ns.ShownMapKind() or nil)
+    if atlas then
+      f.icon:SetAtlas(texture)
+    else
+      f.icon:SetTexture(texture)
+    end
     f:SetSize(size * scale, size * scale)
     return f
   end
@@ -202,8 +206,8 @@ end
 local visibleByLayer = {}
 local shownKey = { world = nil, minimap = nil }
 
--- Whether markers show there now: the minimap setting; or, on the world map frame, its button and
--- the setting for the kind of map shown;
+-- Whether markers show there now: the minimap setting; or, on the world map frame, the setting for
+-- the kind of map shown (each layer's button is applied in Place);
 -- never on the world map of Azeroth. When the world map frame shows no map yet, they are placed,
 -- and checked again when it opens.
 local function Shown(where)
@@ -211,7 +215,7 @@ local function Shown(where)
   if where == "minimap" then return s.minimap.enabled end
   local kind = ns.ShownMapKind()
   if kind == "world" then return false, kind end
-  return s.map.shown and (kind == nil or s.map[kind]), kind
+  return kind == nil or s.map[kind], kind
 end
 
 local function Place(where, force)
@@ -223,7 +227,14 @@ local function Place(where, force)
   if shown then
     local Close = (where == "world" and WorldMapClose() or MinimapClose()) or Never
     for i, layer in ipairs(ns.layers) do
-      grouped[i] = ns.Group(visibleByLayer[layer] or {}, layer.noMerge and Never or Close)
+      local hidden
+      if where == "minimap" then
+        hidden = layer.noMinimap
+      else
+        hidden = not ns.settings.map[layer.button or "shown"]
+      end
+      local points = not hidden and visibleByLayer[layer] or {}
+      grouped[i] = ns.Group(points, layer.noMerge and Never or Close)
       keys[i] = ns.GroupingKey(grouped[i])
     end
   else
@@ -243,7 +254,8 @@ local function Place(where, force)
       local x, y = group.x / 100, group.y / 100
       if where == "world" then
         -- shown on every map that holds the point; Shown() picks the kinds of map
-        HBDPins:AddWorldMapIconMap(ADDON, Icon(layer, group, "world"), group.map, x, y, HBD_PINS_WORLDMAP_SHOW_WORLD)
+        local icon = Icon(layer, group, "world")
+        HBDPins:AddWorldMapIconMap(ADDON, icon, group.map, x, y, HBD_PINS_WORLDMAP_SHOW_WORLD, layer.pinLevel)
       else
         HBDPins:AddMinimapIconMap(ADDON, Icon(layer, group, "minimap"), group.map, x, y, true, false)
       end

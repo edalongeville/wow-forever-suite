@@ -4,14 +4,14 @@ local L = ns.L
 
 -- Account-wide settings (GFS_MapDB.settings):
 --   map     = { size (px), alpha (%), continent, zone (shown on those map kinds; never the world map),
---               shown (the button on the world map) }
+--               shown, flights (the two buttons on the world map) }
 --   minimap = { enabled, size (px), alpha (%) }
 --   layers  = { [layer id] = { enabled, <layer's own> } }
 -- Per character (GFS_MapCharDB): factions = { A, H, N = shown }, by default the character's
 -- own faction and neutral.
 ns.LIMITS = { size = { 12, 48 }, alpha = { 10, 100 } }
 local DEFAULTS = {
-  map = { size = 28, alpha = 75, continent = true, zone = true, shown = true },
+  map = { size = 28, alpha = 75, continent = true, zone = true, shown = true, flights = true },
   minimap = { enabled = true, size = 30, alpha = 75 },
 }
 
@@ -144,6 +144,13 @@ function GFS_Map_OnAddonCompartmentClick()
   ns.OpenOptions()
 end
 
+-- Layers that read their points from the game.
+local function LoadLayers()
+  for _, layer in ipairs(ns.layers) do
+    if layer.Load then layer.Load() end
+  end
+end
+
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("ADDON_LOADED")
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -159,6 +166,13 @@ frame:SetScript("OnEvent", function(_, event, name)
     ns.BuildMapButton()
     ns.BuildMarkerEditor()
     ns.BuildOptions()
+    for _, layer in ipairs(ns.layers) do
+      for _, e in ipairs(layer.events or {}) do ns.Try(frame.RegisterEvent, frame, e) end
+    end
+    LoadLayers()
+    ns.RefreshPins()
+  else
+    LoadLayers()
     ns.RefreshPins()
   end
 end)

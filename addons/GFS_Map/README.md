@@ -1,6 +1,6 @@
 # GFS Map
 
-Part of [Garzak's Forever Suite](../../README.md). Shows points of interest on the world map, the continent maps and the minimap, in layers that can each be turned on or off. The first layer shows every boat, zeppelin, skycutter and portal, with where each one goes; flight masters, mount vendors and recipe vendors are planned. Place names come from the game, so they show in your client's language; the addon's own text is in English and French.
+Part of [Garzak's Forever Suite](../../README.md). Shows points of interest on the world map, the continent maps and the minimap, in layers that can each be turned on or off. The layers show every boat, zeppelin, skycutter and portal, with where each one goes, and the flight masters; mount vendors and recipe vendors are planned. Place names come from the game, so they show in your client's language; the addon's own text is in English and French.
 
 No timers and no live transport positions, on purpose: just the stops and their destinations.
 

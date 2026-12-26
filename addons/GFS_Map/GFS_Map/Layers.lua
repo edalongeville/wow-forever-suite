@@ -11,9 +11,16 @@
 --   commands = optional, { [word] = function(layerSettings) return message end } for /gfsmap <id> <word>,
 --   anyFaction, noMerge = optional: not filtered by faction; icons never merged,
 --   Icon(point, kind) = optional, a texture that is the whole icon (no ring, no disc) and its size
---                      against the marker size; kind: the world map shown, nil on the minimap,
+--                      against the marker size, true for an atlas; kind: the world map shown, nil on the minimap,
 --   OnClick(point, mouseButton) = optional, a click on the icon,
 --   LoadChar(charDB) = optional, takes what the layer saves per character,
+--   button           = optional, the key in settings.map of the world map button that hides it
+--                      ("shown" by default),
+--   pinLevel         = optional, the world map's frame level for its icons (the game's points of
+--                      interest level by default),
+--   noMinimap        = optional: never on the minimap,
+--   Load()           = optional, fills `points` from the game (at login, and on its events),
+--   events           = optional, the game events after which Load runs again,
 --   IsVisible(point, layerSettings, player) = optional, the layer's own filter (after the shared ones),
 --   Art(point)       = optional, texture (file ID or path) on a darkened disc inside the icon's ring;
 --                      without it, the disc alone, in the point's faction colour,

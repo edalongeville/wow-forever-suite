@@ -134,6 +134,22 @@ local function Build()
   local s = function() return ns.settings end
   local factions = function() return ns.Player().factions end
 
+  -- A bordered frame with its title, around the next `height` pixels.
+  local function Box(title, height)
+    y = y - 10
+    local ok, box = pcall(CreateFrame, "Frame", nil, panel, "BackdropTemplate")
+    if ok and box then
+      box:SetSize(WIDTH + 16, height)
+      box:SetPoint("TOPLEFT", panel, "TOPLEFT", 8, y)
+      if box.SetBackdrop then
+        ns.Try(box.SetBackdrop, box, { edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+        ns.Try(box.SetBackdropBorderColor, box, 0.5, 0.5, 0.5, 0.8)
+      end
+    end
+    Label(title, 16, y - 8, "GameFontNormal")
+    y = y - 28
+  end
+
   -- Map markers
   Header(L["Map markers"])
   Slider(L["Markers size"], ns.LIMITS.size, 1, " px",
@@ -145,16 +161,6 @@ local function Build()
     y = y - 28
   end
 
-  y = y - 6
-  Label(L["Factions shown (this character)"], 16, y)
-  y = y - 20
-  local sides = { { "A", FACTION_ALLIANCE or "Alliance" }, { "H", FACTION_HORDE or "Horde" }, { "N", L["Neutral"] } }
-  for i, side in ipairs(sides) do
-    Checkbox(side[2], function() return factions()[side[1]] end, function(v) factions()[side[1]] = v end,
-      16 + (i - 1) * 150)
-  end
-  y = y - 34
-
   -- Minimap
   Header(L["Minimap"])
   Checkbox(L["Markers on the minimap"], function() return s().minimap.enabled end,
@@ -164,6 +170,24 @@ local function Build()
     function() return s().minimap.size end, function(v) s().minimap.size = v end)
   Slider(L["Minimap markers opacity"], ns.LIMITS.alpha, 5, " %",
     function() return s().minimap.alpha end, function(v) s().minimap.alpha = v end)
+
+  -- What is shown: for which factions (per character), then which kinds of points.
+  Box(L["Markers"], 162)
+  Label(L["Factions shown (this character)"], 16, y)
+  y = y - 16
+  local sides = { { "A", FACTION_ALLIANCE or "Alliance" }, { "H", FACTION_HORDE or "Horde" }, { "N", L["Neutral"] } }
+  for i, side in ipairs(sides) do
+    Checkbox(side[2], function() return factions()[side[1]] end, function(v) factions()[side[1]] = v end,
+      16 + (i - 1) * 150)
+  end
+  y = y - 34
+  Label(L["Data"], 16, y)
+  y = y - 16
+  for _, data in ipairs({ { "transports", L["Ships"] }, { "flights", L["Flight masters"] } }) do
+    Checkbox(data[2], function() return s().layers[data[1]].enabled end,
+      function(v) s().layers[data[1]].enabled = v end)
+    y = y - 28
+  end
 
   ns.RefreshOptions()
   -- a page shown for the first time gets no OnShow: refresh when the Settings panel opens too
