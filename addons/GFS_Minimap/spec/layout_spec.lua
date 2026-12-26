@@ -68,8 +68,10 @@ describe("the group finder's eye", function()
         assert.is_false(touches(G, s, 1, -g.mapX, barY, g.barWidth, G.BAR_HEIGHT), "bar, " .. where)
       end
       for _, eye in ipairs({ 0.5, 1, 1.5 }) do
-        local x, y = G.Clock(s, eye)
-        assert.is_false(touches(G, s, eye, x, y - 99 * s, G.CLOCK_WIDTH, G.CLOCK_HEIGHT), "clock at " .. s)
+        for _, w in ipairs({ G.CLOCK_WIDTH, G.CLOCK_WIDTH_12H }) do
+          local x, y = G.Clock(s, eye, w)
+          assert.is_false(touches(G, s, eye, x, y - G.MAP_HALF * s, w, G.CLOCK_HEIGHT), "clock at " .. s)
+        end
       end
     end
   end)
@@ -94,7 +96,7 @@ describe("tracking, calendar and add-ons", function()
         local g = G.Compute(s, under)
         assert.are.equal(g.barWidth / 2, g.calendarX - G.BUTTON / 2)
         assert.are.equal(-g.barWidth / 2, g.trackingX + G.BUTTON / 2)
-        assert.are.equal(g.barTop, g.buttonY + G.BUTTON / 2)
+        assert.is_true(math.abs(g.barTop - g.buttonY - G.BUTTON / 2) < 0.001)
         assert.is_true(g.calendarX + G.BUTTON / 2 <= g.width / 2)
         -- the add-ons button (23 x 22) is past the calendar on the map's side: its nearest corner
         local y = under and g.barTop + 21 or g.barTop - 44
@@ -117,11 +119,11 @@ describe("the frame", function()
     assert.are.same({ g.width, g.height }, size())
   end)
 
-  it("holds the pointer and the coordinates, whatever the size of the game's frame art", function()
+  it("holds the ring and the clock, whatever the size of the game's frame art", function()
     local ns = H.load()
     local G, g = ns.Geometry, ns.Geometry.Compute(1, false)
     assert.is_true(g.mapCenter + G.RADIUS <= -G.BAR_HEIGHT)
-    assert.is_true(g.mapCenter - G.MAP_BOTTOM >= -g.height)
+    assert.is_true(g.mapCenter - G.MAP_HALF + select(2, G.Clock(1)) - G.CLOCK_HEIGHT / 2 >= -g.height)
     local p = _G.MinimapCluster.MinimapContainer._points[1]
     assert.are.same({ "CENTER", "TOP", g.mapX, g.mapCenter }, { p[1], p[3], p[4], p[5] })
   end)
@@ -313,6 +315,17 @@ describe("the clock", function()
     local p = _G.TimeManagerClockButton._points[1]
     assert.are.equal(_G.Minimap, p[2])
     assert.are.same({ "BOTTOM", 0 }, { p[3], p[4] })
+    assert.are.equal("GameFontHighlightMedium", _G.TimeManagerClockTicker._template)
+    assert.are.equal(52, _G.TimeManagerClockButton:GetWidth())
+    local coords = _G.MinimapCluster.MinimapContainer.PlayerCoords._points[1]
+    assert.are.same({ "LEFT", _G.TimeManagerClockButton, "RIGHT", 5, 0 }, coords)
+  end)
+
+  it("is wider for a 12-hour time", function()
+    H.load({ clock12 = true })
+    H.addClock()
+    H.fire("ADDON_LOADED", "Blizzard_TimeManager")
+    assert.are.equal(76, _G.TimeManagerClockButton:GetWidth())
   end)
 end)
 

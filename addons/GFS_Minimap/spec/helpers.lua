@@ -94,6 +94,8 @@ local function buildMinimap(opts)
   cluster.ZoneTextButton.OnButtonStateChanged = M.noop
   cluster.MinimapContainer = newFrame("Frame", nil, cluster)
   cluster.MinimapContainer._scale = opts.scale
+  cluster.MinimapContainer.PlayerCoords = newFrame("Frame", nil, cluster.MinimapContainer)
+  cluster.MinimapContainer.PlayerCoords.CoordText = newFrame("FontString")
   cluster.Tracking = newFrame("Frame", nil, cluster)
   cluster.DielFrame = newFrame("Frame", nil, cluster)
   cluster.IndicatorFrame = newFrame("Frame", nil, cluster)
@@ -124,7 +126,7 @@ local function buildMinimap(opts)
   _G.Minimap_Update, _G.MiniMapIndicatorFrame_UpdatePosition = M.noop, M.noop
   _G.Enum = { EditModeMinimapSetting = { HeaderUnderneath = 0 } }
   M.region, M.place, M.combat = opts.region or "Stormwind", opts.place or "Stormwind", false
-  M.cvars = { rotateMinimap = opts.rotate and "1" or "0" }
+  M.cvars = { rotateMinimap = opts.rotate and "1" or "0", timeMgrUseMilitaryTime = opts.clock12 and "0" or "1" }
   _G.GetZoneText = function() return M.region end
   _G.GetMinimapZoneText = function() return M.place end
   _G.InCombatLockdown = function() return M.combat end

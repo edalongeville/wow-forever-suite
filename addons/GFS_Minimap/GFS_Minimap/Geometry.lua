@@ -8,10 +8,8 @@ local G = {
   TEXT_PADDING = 8,
   BUTTON = 23,                      -- tracking and calendar
   RADIUS = 107,                     -- the round frame
+  MAP_HALF = 99,                    -- the map itself, under the ring: half its size
   NORTH_SIZE = 256,                 -- the north marker's picture, as large as the map
-  -- From the map's centre down to the coordinates. Measured on screen: the game's frame art has a
-  -- transparent border, so its size says nothing about what is seen.
-  MAP_BOTTOM = 117,
   MOON = 34,                        -- the day and night disc, as seen (the game does not scale it)
   MOON_OVERLAP = 5,                 -- how far it goes over the ring
   MOON_TURN = math.rad(5),          -- clockwise around the ring, from the place where it touches the bar
@@ -19,9 +17,10 @@ local G = {
   ICON_MIN = 16,                    -- how small they get when there are many
   COMPARTMENT = 22,                 -- the add-ons button, 1 unit over the calendar
   MAIL_WIDTH = 32, MAIL_HEIGHT = 24,
-  MAP_GAP = 2,                      -- below the coordinates
+  MAP_GAP = 2,                      -- below the clock
   EYE_X = -68, EYE_Y = -68, EYE_SIZE = 45, -- the group finder's eye (Blizzard's place, from the map's centre)
-  CLOCK_WIDTH = 40, CLOCK_HEIGHT = 16,
+  CLOCK_WIDTH = 52, CLOCK_WIDTH_12H = 76, CLOCK_HEIGHT = 20, -- "02:44" or "02:44 AM"
+  COORDS_GAP = 5,                   -- between the clock and the coordinates
 }
 ns.Geometry = G
 
@@ -34,7 +33,7 @@ function G.Compute(scale, under)
   local barWidth = width - 2 * G.BUTTON
   local body = under and 0 or -G.BAR_HEIGHT -- the top of the ring
   local mapCenter = body - G.RADIUS * scale
-  local below = mapCenter - G.MAP_BOTTOM * scale - G.MAP_GAP
+  local below = mapCenter - G.RADIUS * scale - 1 - G.CLOCK_HEIGHT / 2 - G.MAP_GAP
   local barTop = under and below or 0
   local side = barWidth / 2 + G.BUTTON / 2
   -- the disc, on the ring: at the height where it goes as much over the bar (or up to the top of the
@@ -78,9 +77,9 @@ function G.Column(geometry, count)
   return geometry.columnTop - size / 2, math.min(size, (room - size) / math.max(1, count - 1)), shrink
 end
 
--- The clock's centre from the middle of the map's bottom edge: across the ring, above the
--- coordinates, and pushed right on a small map when it would touch the group finder's eye.
-function G.Clock(scale, eyeScale)
-  local x = G.EYE_X * scale + G.EYE_SIZE / 2 * (eyeScale or 1) + G.CLOCK_WIDTH / 2
-  return math.max(0, x), 1 + G.CLOCK_HEIGHT / 2 - 8 * scale
+-- The clock's centre from the middle of the map's bottom edge: on the outside of the ring, which its
+-- top half covers, and pushed right on a small map when it would touch the group finder's eye.
+function G.Clock(scale, eyeScale, width)
+  local x = G.EYE_X * scale + G.EYE_SIZE / 2 * (eyeScale or 1) + (width or G.CLOCK_WIDTH) / 2
+  return math.max(0, x), (G.MAP_HALF - G.RADIUS) * scale - 1
 end

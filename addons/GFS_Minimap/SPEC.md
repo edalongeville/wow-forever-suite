@@ -24,9 +24,9 @@ The game cuts long zone names above the minimap (110 units of text, whatever the
   - fixed map: nothing, north is always up;
   - Edit Mode's **rotating minimap**: a bronze marker with an N, on the ring and pointing inwards, that turns (the letter with it) with the map to show north. When north is at the bottom, the clock covers its base, not its tip.
 - The map's size is Edit Mode's.
-- The clock is on a small plate across the bottom of the ring, above the coordinates. Click and alarm are the game's.
+- The clock is on a plate across the bottom of the ring, in 14 pixels, wider for a 12-hour time. The coordinates are on its right, level with it. Click and alarm are the game's.
 - The frame (what Edit Mode shows and snaps) is trimmed to the bar with its side buttons, the ring, the column and the coordinates.
-- With Edit Mode's **header underneath**, the bar goes under the coordinates with its side buttons; the add-on counter and new mail are then above them, and the disc and the column start at the top of the frame.
+- With Edit Mode's **header underneath**, the bar goes under the clock and the coordinates with its side buttons; the add-on counter and new mail are then above them, and the disc and the column start at the top of the frame.
 
 ### The group finder's eye
 

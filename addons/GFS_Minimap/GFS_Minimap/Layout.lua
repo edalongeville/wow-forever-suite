@@ -85,10 +85,19 @@ function Layout.PlaceClock()
     clockPlate:SetAtlas(BAR_ATLAS)
     slice(clockPlate, 7)
     place(TimeManagerClockTicker, "CENTER", clock, "CENTER", 0, 0)
+    TimeManagerClockTicker:SetFontObject("GameFontHighlightMedium")
+    if _G.TimeManager_ToggleTimeFormat then hooksecurefunc("TimeManager_ToggleTimeFormat", Layout.PlaceClock) end
   end
   local eye = _G.QueueStatusButton
-  local x, y = G.Clock(mapScale(), eye and Read(eye.GetScale, eye))
+  local width = Read(C_CVar.GetCVarBool, "timeMgrUseMilitaryTime") and G.CLOCK_WIDTH or G.CLOCK_WIDTH_12H
+  local x, y = G.Clock(mapScale(), eye and Read(eye.GetScale, eye), width)
+  clock:SetSize(width, G.CLOCK_HEIGHT)
   place(clock, "CENTER", Minimap, "BOTTOM", x, y)
+  local coords = MinimapCluster.MinimapContainer.PlayerCoords
+  if coords then
+    place(coords, "LEFT", clock, "RIGHT", G.COORDS_GAP / mapScale(), 0)
+    coords.CoordText:SetJustifyH("LEFT")
+  end
 end
 
 function Layout.Apply()
