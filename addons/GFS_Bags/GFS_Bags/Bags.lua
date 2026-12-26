@@ -24,8 +24,8 @@ do
   end
 end
 
--- The keyring (bag -2) is not one of ns.BAGS: the game's sorting, the free-slot count and "drop
--- anywhere" never use it. It has its own tab, shown when the client has a keyring.
+-- The keyring (bag -1 on Forever, -2 on older clients) is not one of ns.BAGS: the game's sorting,
+-- the free-slot count and "drop anywhere" never use it. It has its own tab, shown when the client has a keyring.
 ns.KEYRING = (type(Enum) == "table" and type(Enum.BagIndex) == "table" and Enum.BagIndex.Keyring)
   or _G.KEYRING_CONTAINER or -2
 

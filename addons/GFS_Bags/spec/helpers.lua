@@ -9,7 +9,7 @@ for _, name in ipairs({
   "SetColorTexture", "SetEnabled", "SetFrameStrata", "SetHighlightFontObject", "SetHighlightTexture",
   "SetJustifyH", "SetMovable", "SetNormalFontObject", "SetNormalTexture", "SetPushedTexture", "SetResizable",
   "SetScrollChild", "SetToplevel", "SetWordWrap", "SetTextColor", "StopMovingOrSizing", "StartSizing",
-  "ClearFocus", "SetDrawLayer",
+  "ClearFocus", "SetDrawLayer", "SetMouseClickEnabled", "SetRotation",
 }) do M.NOOP[name] = true end
 local function newFrame(kind, name, parent)
   local f = {
@@ -104,6 +104,48 @@ function FrameMethods.CreateTexture(self) return newFrame("Texture", nil, self) 
 function FrameMethods.CreateFontString(self) return newFrame("FontString", nil, self) end
 function FrameMethods.SetVerticalScroll(self, v) self._scrollV = v end
 function FrameMethods.StartMoving() end
+function FrameMethods.SetChecked(self, v) self._checked = v end
+function FrameMethods.GetChecked(self) return self._checked end
+function FrameMethods.GetStringHeight() return 14 end
+
+-- A tooltip that keeps its lines: { "title" }, { "left", "right" }...
+function M.newTooltip()
+  local t = { lines = {} }
+  function t:SetOwner() self.lines = {} end
+  function t:SetText(text) self.lines = { { text } } end
+  function t:AddLine(text) self.lines[#self.lines + 1] = { text } end
+  function t:AddDoubleLine(left, right) self.lines[#self.lines + 1] = { left, tostring(right) } end
+  function t:Show() self.shown = true end
+  function t:Hide() self.shown = false end
+  return t
+end
+
+-- A client of Forever with a logged-in character:
+-- { guid, name, surname, class, race, sex, rules = { PvPRuleset = true }, worn = { [slot] = itemID },
+--   secret = value the game keeps secret }
+local function setPlayer(p)
+  _G.Enum = {
+    BagIndex = { Characterbanktab = -2, Keyring = -1, CharacterBankTab_1 = 6, CharacterBankTab_2 = 7 },
+    GameRule = { HardcoreRuleset = 10, PvPRuleset = 213, RPRuleset = 214 },
+    TooltipDataType = { Item = 0 },
+  }
+  _G.C_GameRules = { IsGameRuleActive = function(id)
+    for name, on in pairs(p.rules or {}) do if _G.Enum.GameRule[name] == id then return on end end
+    return false
+  end }
+  _G.UnitGUID = function() return p.guid end
+  _G.UnitName = function() return p.name, p.surname end
+  _G.UnitClass = function() return p.class, p.class end
+  _G.UnitRace = function() return p.race, p.race end
+  _G.UnitSex = function() return p.sex or 2 end
+  _G.GetInventoryItemID = function(_, slot) return p.worn and p.worn[slot] end
+  _G.issecretvalue = function(v) return p.secret ~= nil and v == p.secret end
+  _G.RAID_CLASS_COLORS = { MAGE = { colorStr = "ff3fc7eb" }, PALADIN = { colorStr = "fff48cba" } }
+  _G.GetRaceAtlas = function(race, sex) return "raceicon-" .. race .. "-" .. sex end
+  _G.C_Texture = { GetAtlasInfo = function() return {} end }
+  _G.GameTooltip, _G.ItemRefTooltip = M.newTooltip(), M.newTooltip()
+  _G.TooltipDataProcessor = { AddTooltipPostCall = function(_, fn) M.itemTooltip = fn end }
+end
 
 -- bags: { [bag] = { size = n, family = 0, name = "...", items = { [slot] = info table } } }
 function M.load(opts)
@@ -127,6 +169,18 @@ function M.load(opts)
   _G.IsMouseButtonDown = function() return M.mouseDown end
   _G.NUM_BAG_SLOTS = 4
   _G.Enum = opts.reagentBag and { BagIndex = { ReagentBag = 5 } } or nil
+  for _, name in ipairs({ "C_GameRules", "UnitGUID", "UnitName", "UnitClass", "UnitRace", "UnitSex", "GetInventoryItemID",
+    "issecretvalue", "RAID_CLASS_COLORS", "GetRaceAtlas", "C_Texture", "GameTooltip", "ItemRefTooltip",
+    "TooltipDataProcessor" }) do _G[name] = nil end
+  if opts.player then setPlayer(opts.player) end
+  M.settings = {}
+  _G.Settings = opts.player and {
+    RegisterCanvasLayoutCategory = function(panel, name)
+      return { panel = panel, name = name, GetID = function() return name end }
+    end,
+    RegisterAddOnCategory = function(c) M.settings.registered = c end,
+    OpenToCategory = function(id) M.settings.opened = id end,
+  } or nil
   _G.NUM_CONTAINER_FRAMES = 13
   _G.GetLocale = function() return opts.locale or "enUS" end
   _G.print = function(...) M.printed[#M.printed + 1] = table.concat({ ... }, " ") end
@@ -216,6 +270,7 @@ function M.load(opts)
   end
 
   _G.C_Container = {
+    ContainerIDToInventoryID = function(bag) return 30 + bag end,
     GetContainerNumSlots = function(bag) return bags[bag] and bags[bag].size or 0 end,
     GetContainerNumFreeSlots = function(bag)
       local b = bags[bag]

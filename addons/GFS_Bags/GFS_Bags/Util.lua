@@ -25,6 +25,13 @@ function ns.Try(fn, ...)
   return after(pcall(fn, ...))
 end
 
+-- A value the addon may use: nil instead of one of Forever's secret values, which cannot be compared
+-- nor used as a key.
+function ns.Plain(v)
+  if v ~= nil and type(issecretvalue) == "function" and issecretvalue(v) then return nil end
+  return v
+end
+
 -- An API function from its C_ namespace (retail-style clients), else the old global.
 function ns.Container(name)
   return (C_Container and C_Container[name]) or _G[name]

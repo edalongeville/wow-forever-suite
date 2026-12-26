@@ -274,6 +274,15 @@ local function CreateMoneyBar(f)
   f.money = bar:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
   f.money:SetPoint("RIGHT", -8, 0)
 
+  -- the gold of every character, over the money. It takes the mouse's moves but not its clicks: a
+  -- held item can still be dropped there.
+  f.gold = CreateFrame("Frame", nil, bar)
+  f.gold:SetAllPoints(f.money)
+  f.gold:SetScript("OnEnter", ns.Owners.ShowGold)
+  f.gold:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  f.gold:EnableMouse(true)
+  ns.Try(f.gold.SetMouseClickEnabled, f.gold, false)
+
   -- zoom: a - and a + button left of the money, one column more or less per click. They use the
   -- game's square minus / plus textures (clearly visible).
   local function Zoom(texUp, texDown, delta, title)
