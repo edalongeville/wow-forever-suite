@@ -227,7 +227,8 @@ local function Place(where, force)
   if shown then
     local Close = (where == "world" and WorldMapClose() or MinimapClose()) or Never
     for i, layer in ipairs(ns.layers) do
-      grouped[i] = ns.Group(visibleByLayer[layer] or {}, layer.noMerge and Never or Close)
+      local points = not (where == "minimap" and layer.noMinimap) and visibleByLayer[layer] or {}
+      grouped[i] = ns.Group(points, layer.noMerge and Never or Close)
       keys[i] = ns.GroupingKey(grouped[i])
     end
   else

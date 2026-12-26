@@ -67,6 +67,7 @@ local layer = {
   label = "Flight masters",
   help = "FLIGHTS_HELP",
   order = 20,
+  noMinimap = true, -- the game already shows them there
   points = points,
   Load = Load,
   -- discovering a flight path, or opening a flight master's map

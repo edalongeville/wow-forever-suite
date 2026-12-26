@@ -14,6 +14,7 @@
 --                      against the marker size, true for an atlas; kind: the world map shown, nil on the minimap,
 --   OnClick(point, mouseButton) = optional, a click on the icon,
 --   LoadChar(charDB) = optional, takes what the layer saves per character,
+--   noMinimap        = optional: never on the minimap,
 --   Load()           = optional, fills `points` from the game (at login, and on its events),
 --   events           = optional, the game events after which Load runs again,
 --   IsVisible(point, layerSettings, player) = optional, the layer's own filter (after the shared ones),

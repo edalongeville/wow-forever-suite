@@ -42,6 +42,12 @@ describe("flight masters", function()
     assert.are.equal(3, #ns.Layer("flights").points)
   end)
 
+  it("stays off the minimap", function()
+    helpers.login({ taxi = taxi, zones = { 1439 } })
+    for _, pin in ipairs(helpers.pins.minimap) do assert.are_not.equal("Havre", pin.stop.name) end
+    assert.is_truthy(next((flights())))
+  end)
+
   it("can be turned off", function()
     local ns = helpers.login({ taxi = taxi, zones = { 1439 } })
     ns.Command("flights")
