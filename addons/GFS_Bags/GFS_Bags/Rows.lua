@@ -47,8 +47,13 @@ local function Fill(row, data)
   local quality = select(3, Try(ns.ItemAPI("GetItemInfo"), data.itemID))
   local color = quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
   row.name:SetText(color and color.hex and color.hex .. data.name .. "|r" or data.name)
-  local owner = ns.Owners.Counts(data.entry)
-  if not data.entry.current then owner = ns.Owners.Name(data.entry) .. "  " .. owner end
+  local owner
+  if data.guild then
+    owner = "|cff40ff40" .. data.guild.name .. "|r  " .. ns.Owners.GuildCount(data.guild.count)
+  else
+    owner = ns.Owners.Counts(data.entry)
+  end
+  if data.entry and not data.entry.current then owner = ns.Owners.Name(data.entry) .. "  " .. owner end
   row.owner:SetText(owner)
 end
 

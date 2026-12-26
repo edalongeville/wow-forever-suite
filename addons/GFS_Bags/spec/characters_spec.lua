@@ -207,6 +207,20 @@ describe("what the characters own, in game", function()
       assert.equal(2, #GameTooltip.lines)
     end)
 
+    it("is the last list of the search", function()
+      ToggleAllBags(); H.runTimers()
+      ns.UI.searchBox:SetText("herb")
+      ns.UI:Relayout()
+      local cats = ns.UI:ShownCategories()
+      local last = cats[#cats]
+      assert.equal("Guild bank (1)", ns.Categories.Title(last))
+      for _, f in ipairs(H.frames) do
+        if f.owner and f.itemID and f:IsShown() then
+          assert.truthy(f.owner:GetText():find("Les Testeurs|r  .* 25$"))
+        end
+      end
+    end)
+
     it("is not shown any more once the character left the guild", function()
       player.guild = nil
       H.fire("PLAYER_GUILD_UPDATE", "player")

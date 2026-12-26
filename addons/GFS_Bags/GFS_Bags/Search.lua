@@ -1,7 +1,7 @@
--- The search beyond the bags: what the logged-in character has in its bank and what the player's
--- other characters own (Characters.lua), as list rows below the results of the bags. The game's bag
--- search does not know these items: the text is looked for in their names. No game API here:
--- unit-tested in spec/search_spec.lua. The rows are drawn in Rows.lua.
+-- The search beyond the bags: what the logged-in character has in its bank, what the player's other
+-- characters own and what their guilds' banks hold (Characters.lua), as list rows below the results
+-- of the bags. The game's bag search does not know these items: the text is looked for in their
+-- names. No game API here: unit-tested in spec/search_spec.lua. The rows are drawn in Rows.lua.
 local _, ns = ...
 
 local Search = {}
@@ -24,12 +24,12 @@ end
 local MIN_LENGTH = 2 -- one letter would list nearly everything the characters own
 
 -- text: what is typed. nameOf(itemID): the item's name, nil when the game has not loaded it yet.
--- Returns the rows of the bank and of the other characters, by item name then character name, and
--- whether names were missing. A row: { itemID, name, order (the folded name), entry
--- (Characters.Owned; the bank's with that place only) }.
-function Search.Elsewhere(all, currentGUID, text, nameOf)
+-- Returns the rows of the bank, of the other characters and of the guild banks, by item name then
+-- owner, and whether names were missing. A row: { itemID, name, order (the folded name), owner (its
+-- name), and entry (Characters.Owned; the bank's with that place only) or guild = { name, count } }.
+function Search.Elsewhere(all, guilds, currentGUID, text, nameOf)
   local wanted, names, missing = Search.Fold(text), {}, false
-  if #wanted < MIN_LENGTH then return {}, {}, false end
+  if #wanted < MIN_LENGTH then return {}, {}, {}, false end
   local function matching(itemID)
     if names[itemID] == nil then
       local name = nameOf(itemID)
@@ -39,7 +39,11 @@ function Search.Elsewhere(all, currentGUID, text, nameOf)
     return names[itemID]
   end
 
-  local bank, others = {}, {}
+  local function row(itemID, owner)
+    return { itemID = itemID, name = names[itemID], order = Search.Fold(names[itemID]), owner = owner or "" }
+  end
+
+  local bank, others, guild = {}, {}, {}
   for _, entry in ipairs(ns.Characters.List(all, currentGUID)) do
     local places = entry.current and { "bank" } or ns.Characters.PLACES
     local rows = entry.current and bank or others
@@ -48,11 +52,19 @@ function Search.Elsewhere(all, currentGUID, text, nameOf)
       for itemID in pairs(entry.char[place] or {}) do
         if not seen[itemID] and matching(itemID) then
           seen[itemID] = true
-          rows[#rows + 1] = {
-            itemID = itemID, name = names[itemID], order = Search.Fold(names[itemID]),
-            entry = ns.Characters.Owned(entry, itemID, places),
-          }
+          local r = row(itemID, entry.char.name)
+          r.entry = ns.Characters.Owned(entry, itemID, places)
+          rows[#rows + 1] = r
         end
+      end
+    end
+  end
+  for _, g in ipairs(ns.Characters.Guilds(all, guilds, currentGUID)) do
+    for itemID, n in pairs(ns.Characters.GuildItems(g)) do
+      if matching(itemID) then
+        local r = row(itemID, g.name)
+        r.guild = { name = g.name, count = n }
+        guild[#guild + 1] = r
       end
     end
   end
@@ -60,11 +72,10 @@ function Search.Elsewhere(all, currentGUID, text, nameOf)
   local function order(a, b)
     if a.order ~= b.order then return a.order < b.order end
     if a.itemID ~= b.itemID then return a.itemID < b.itemID end
-    local x, y = a.entry.char.name or "", b.entry.char.name or ""
-    if x ~= y then return x < y end
-    return a.entry.guid < b.entry.guid
+    return a.owner < b.owner
   end
   table.sort(bank, order)
   table.sort(others, order)
-  return bank, others, missing
+  table.sort(guild, order)
+  return bank, others, guild, missing
 end

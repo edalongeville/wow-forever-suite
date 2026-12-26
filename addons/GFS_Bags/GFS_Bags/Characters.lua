@@ -34,20 +34,37 @@ function Characters.List(all, currentGUID)
   return list
 end
 
--- The banks that have the item among the guilds of these characters, by name: { name, count }.
-function Characters.GuildBanks(all, guilds, itemID, currentGUID)
-  local seen, banks = {}, {}
+-- The guilds these characters are in, each once, by name.
+function Characters.Guilds(all, guilds, currentGUID)
+  local seen, list = {}, {}
   for _, entry in ipairs(Characters.List(all, currentGUID)) do
     local key = entry.char.guild
-    local guild = key and not seen[key] and guilds[key]
-    if guild then
+    if key and guilds[key] and not seen[key] then
       seen[key] = true
-      local n = 0
-      for _, tab in pairs(guild.tabs) do n = n + (tab[itemID] or 0) end
-      if n > 0 then banks[#banks + 1] = { name = guild.name, count = n } end
+      list[#list + 1] = guilds[key]
     end
   end
-  table.sort(banks, function(a, b) return a.name < b.name end)
+  table.sort(list, function(a, b) return a.name < b.name end)
+  return list
+end
+
+-- What a guild's bank holds, all tabs together: [itemID] = count.
+function Characters.GuildItems(guild)
+  local counts = {}
+  for _, tab in pairs(guild.tabs) do
+    for itemID, n in pairs(tab) do counts[itemID] = (counts[itemID] or 0) + n end
+  end
+  return counts
+end
+
+-- The banks that have the item among the guilds of these characters, by name: { name, count }.
+function Characters.GuildBanks(all, guilds, itemID, currentGUID)
+  local banks = {}
+  for _, guild in ipairs(Characters.Guilds(all, guilds, currentGUID)) do
+    local n = 0
+    for _, tab in pairs(guild.tabs) do n = n + (tab[itemID] or 0) end
+    if n > 0 then banks[#banks + 1] = { name = guild.name, count = n } end
+  end
   return banks
 end
 

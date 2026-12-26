@@ -117,7 +117,7 @@ end
 -- Search. The game's bag search (C_Container.SetItemSearch) marks the items that do not match
 -- (GetContainerItemInfo().isFiltered) and fires INVENTORY_SEARCH_UPDATE; without it, the item
 -- name is matched here. While searching, only the matching items are shown (ShownCategories), then the
--- lists of the bank and of the other characters (Search.lua).
+-- lists of the bank, the other characters and the guild bank (Search.lua).
 
 function UI:SearchText()
   local box = self.searchBox
@@ -148,7 +148,8 @@ end
 
 -- The lists below the results: { key, title, total, slots = {}, rows }, only those with a row.
 function UI:ElsewhereCategories()
-  local bank, others, missing = ns.Search.Elsewhere(ns.db.characters, ns.guid, self:SearchText(), ItemName)
+  local bank, others, guild, missing =
+    ns.Search.Elsewhere(ns.db.characters, ns.db.guilds, ns.guid, self:SearchText(), ItemName)
   self.missingNames = missing
   local cats = {}
   local function add(key, title, rows)
@@ -156,6 +157,7 @@ function UI:ElsewhereCategories()
   end
   add("searchBank", L["Bank"], bank)
   add("searchOthers", L["Other characters"], others)
+  add("searchGuild", L["Guild bank"], guild)
   return cats
 end
 
