@@ -55,10 +55,10 @@ describe("the group finder's eye", function()
       for _, under in ipairs({ false, true }) do
         local g = G.Compute(s, under)
         local where = "map at " .. s .. (under and ", header underneath" or "")
-        local buttonY = g.buttonTop - G.BUTTON / 2 - g.mapCenter
+        local buttonY = g.buttonY - g.mapCenter
         assert.is_false(touches(G, s, 1, g.trackingX, buttonY, G.BUTTON, G.BUTTON), "tracking, " .. where)
-        -- mail: 32 x 24 under tracking (17 x 17), 4 to the left and 3 down
-        assert.is_false(touches(G, s, 1, g.trackingX + 3.5, buttonY - 23.5, 32, 24), "mail, " .. where)
+        local mailY = g.mailY + (under and 12 or -12) - g.mapCenter -- 32 x 24
+        assert.is_false(touches(G, s, 1, g.mailX + 16, mailY, 32, 24), "mail, " .. where)
         local barY = g.barTop - G.BAR_HEIGHT / 2 - g.mapCenter
         assert.is_false(touches(G, s, 1, 0, barY, g.barWidth, G.BAR_HEIGHT), "bar, " .. where)
       end
@@ -80,6 +80,26 @@ describe("the group finder's eye", function()
   end)
 end)
 
+describe("tracking, calendar and add-ons", function()
+  it("are on each side of the bar, level with its top, and clear of the ring", function()
+    local G = H.load().Geometry
+    for step = 5, 20 do
+      local s = step / 10
+      for _, under in ipairs({ false, true }) do
+        local g = G.Compute(s, under)
+        assert.are.equal(g.barWidth / 2, g.calendarX - G.BUTTON / 2)
+        assert.are.equal(-g.barWidth / 2, g.trackingX + G.BUTTON / 2)
+        assert.are.equal(g.barTop, g.buttonY + G.BUTTON / 2)
+        assert.is_true(g.calendarX + G.BUTTON / 2 <= g.width / 2)
+        -- the add-ons button (23 x 22) is past the calendar on the map's side: its nearest corner
+        local y = under and g.barTop + 21 or g.barTop - 44
+        local x = g.calendarX - G.BUTTON / 2
+        assert.is_true(x * x + (y - g.mapCenter) ^ 2 > (G.RADIUS * s) ^ 2, "add-ons on the ring at " .. s)
+      end
+    end
+  end)
+end)
+
 describe("the frame", function()
   local function size() return { _G.MinimapCluster:GetSize() } end
 
@@ -90,6 +110,15 @@ describe("the frame", function()
     assert.is_true(g.width < 286 and g.height < 296)
     _G.MinimapCluster:Layout()
     assert.are.same({ g.width, g.height }, size())
+  end)
+
+  it("holds the pointer and the coordinates, whatever the size of the game's frame art", function()
+    local ns = H.load()
+    local G, g = ns.Geometry, ns.Geometry.Compute(1, false)
+    assert.is_true(g.mapCenter + G.MAP_TOP <= -G.BAR_HEIGHT)
+    assert.is_true(g.mapCenter - G.MAP_BOTTOM >= -g.height)
+    local p = _G.MinimapCluster.MinimapContainer._points[1]
+    assert.are.same({ "CENTER", "TOP", 0, g.mapCenter }, { p[1], p[3], p[4], p[5] })
   end)
 
   it("gets the game's size back when the option is off", function()

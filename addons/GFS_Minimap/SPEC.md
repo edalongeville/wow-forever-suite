@@ -17,10 +17,10 @@ The game cuts long zone names above the minimap (110 units of text, whatever the
 
 ### Around the map
 
-- Tracking on the left and calendar on the right, under the bar, in the corners the circle leaves free. New mail goes under tracking, the add-on counter under the calendar.
+- Tracking on the left of the bar, calendar on its right, level with its top. The add-on counter is under the calendar, new mail under tracking.
 - The clock is on a small plate across the bottom of the ring, above the coordinates. Click and alarm are the game's.
-- The frame (what Edit Mode shows and snaps) is trimmed to the bar, map and coordinates, plus 12 units on each side for addons' buttons, which stick out of the ring.
-- With Edit Mode's **header underneath**, the bar goes under the coordinates; tracking and calendar stay in the top corners.
+- The frame (what Edit Mode shows and snaps) is trimmed to the bar with its side buttons, the map and the coordinates, and leaves 12 units on each side of the ring for addons' buttons, which stick out of it.
+- With Edit Mode's **header underneath**, the bar goes under the coordinates with its side buttons; the add-on counter and new mail are then above them.
 
 ### The group finder's eye
 
@@ -57,6 +57,6 @@ English and French, in `GFS_Minimap/Locales.lua`.
 ## Implementation notes
 
 - `Geometry.lua`: every position, as plain numbers. `ZoneText.lua`: the two lines. `Layout.lua`: moves the widgets. `Options.lua`, `Core.lua`, `Locales.lua`, `Util.lua`: as in the template.
-- Measures come from the client's UI source (1.60.1, `Blizzard_Minimap/Camelot`).
+- Measures come from the client's UI source (1.60.1, `Blizzard_Minimap/Camelot`), except the round frame's: its art has a transparent border, so they are measured on a screenshot and the map is placed by its centre.
 - The game places its widgets again on Edit Mode changes: the addon follows with `hooksecurefunc` on `SetHeaderUnderneath` and `Layout`. It writes no field on `MinimapCluster` and never calls its `Layout`, which would taint Edit Mode.
 - An action bar snapped to the minimap makes its frame protected: a resize in combat waits for the end of combat.

@@ -50,7 +50,8 @@ local function resize(geometry)
 end
 
 local function placeMail()
-  place(MinimapCluster.IndicatorFrame, "TOPLEFT", MinimapCluster.Tracking, "BOTTOMLEFT", -4, -3)
+  local g = G.Compute(mapScale(), under)
+  place(MinimapCluster.IndicatorFrame, under and "BOTTOMLEFT" or "TOPLEFT", MinimapCluster, "TOP", g.mailX, g.mailY)
 end
 
 function Layout.PlaceClock()
@@ -76,12 +77,15 @@ function Layout.Apply()
   place(bar, "TOP", cluster, "TOP", 0, g.barTop)
   sliceBar()
   ns.ZoneText.SetWidth(g.barWidth - 2 * G.TEXT_PADDING)
-  -- offsets are in the moved frame's own scale
-  place(cluster.MinimapContainer, "TOP", cluster, "TOP", 0, g.mapTop / scale)
-  local half = G.BUTTON / 2
-  place(cluster.Tracking, "CENTER", cluster, "TOP", g.trackingX, g.buttonTop - half)
-  place(GameTimeFrame, "CENTER", cluster, "TOP", g.calendarX, g.buttonTop - half)
-  place(AddonCompartmentFrame, "TOP", GameTimeFrame, "BOTTOM", 4, 1)
+  -- by its centre, which is the map's; offsets are in the moved frame's own scale
+  place(cluster.MinimapContainer, "CENTER", cluster, "TOP", 0, g.mapCenter / scale)
+  place(cluster.Tracking, "CENTER", cluster, "TOP", g.trackingX, g.buttonY)
+  place(GameTimeFrame, "CENTER", cluster, "TOP", g.calendarX, g.buttonY)
+  if under then
+    place(AddonCompartmentFrame, "BOTTOM", GameTimeFrame, "TOP", 0, -1)
+  else
+    place(AddonCompartmentFrame, "TOP", GameTimeFrame, "BOTTOM", 0, 1)
+  end
   placeMail()
   Layout.PlaceClock()
   ns.ZoneText.Update()
