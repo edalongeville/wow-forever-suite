@@ -256,6 +256,42 @@ describe("what the characters own, in game", function()
       assert.equal(4, GameTooltip.itemID)
     end)
 
+    local function click(title)
+      for _, f in ipairs(H.frames) do
+        if f.toggle and f:IsShown() and f.text:GetText() == title then return f:GetScript("OnClick")(f) end
+      end
+      error("no title " .. title)
+    end
+
+    it("collapses a list by its title, until the field is cleared", function()
+      twoCharacters()
+      ToggleAllBags(); H.runTimers()
+      search("herb")
+      click("Bank (1)")
+      assert.equal(1, #shownRows()) -- the other characters' only
+      search("her")
+      assert.equal(1, #shownRows())
+      click("Bank (1)")
+      assert.equal(2, #shownRows())
+      click("Bank (1)")
+      search("")
+      search("herb")
+      assert.equal(2, #shownRows())
+      assert.same({}, GFS_BagsCharDB.collapsed) -- the categories' own state is untouched
+    end)
+
+    it("collapses and expands everything with the +/- button", function()
+      twoCharacters()
+      ToggleAllBags(); H.runTimers()
+      search("herb")
+      ns.UI:ToggleAll()
+      assert.same({}, shownRows())
+      assert.is_false(ns.UI:AnyExpanded())
+      ns.UI:ToggleAll()
+      assert.equal(2, #shownRows())
+      assert.same({}, GFS_BagsCharDB.collapsed)
+    end)
+
     it("shows no list without a match, nor once the field is cleared", function()
       twoCharacters()
       ToggleAllBags(); H.runTimers()

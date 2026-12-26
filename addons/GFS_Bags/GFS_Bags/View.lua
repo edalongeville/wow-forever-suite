@@ -270,34 +270,37 @@ function UI:ShownCategories()
   end
   local cats = { { key = "search", title = L["Results"], slots = results } }
   for _, cat in ipairs(self:ElsewhereCategories()) do cats[#cats + 1] = cat end
-  return cats, {}
+  return cats, self.searchCollapsed
 end
 
 ------------------------------------------------------------------------------------------------
 -- Collapsing: a category title toggles its category; the +/- button collapses every category of
--- the open tab when at least one is open, else expands them all. Not while searching.
+-- the open tab when at least one is open, else expands them all. While searching, the same for the
+-- results and the lists: what is collapsed stays so until the search field is cleared.
+
+UI.searchCollapsed = {}
 
 function UI:AnyExpanded()
   if not self.cats then return false end
-  for _, cat in ipairs(Categories.InTab(self.cats, self:Tab())) do
-    if not ns.collapsed[cat.key] then return true end
+  local cats, collapsed = self:ShownCategories()
+  for _, cat in ipairs(cats) do
+    if not collapsed[cat.key] then return true end
   end
   return false
 end
 
 function UI:ToggleAll()
-  if not self.cats or self:SearchText() ~= "" then return end
+  if not self.cats then return end
   local collapse = self:AnyExpanded()
-  for _, cat in ipairs(Categories.InTab(self.cats, self:Tab())) do
-    ns.collapsed[cat.key] = collapse or nil
+  local cats, collapsed = self:ShownCategories()
+  for _, cat in ipairs(cats) do
+    collapsed[cat.key] = collapse or nil
   end
   self:Relayout()
 end
 
 local function UpdateFoldButton()
-  local fold = UI.frame.fold
-  fold:SetNormalTexture(UI:AnyExpanded() and TEX.MINUS or TEX.PLUS)
-  fold:SetEnabled(UI:SearchText() == "")
+  UI.frame.fold:SetNormalTexture(UI:AnyExpanded() and TEX.MINUS or TEX.PLUS)
 end
 
 -- Category titles: +/- toggle, "Title (n)", the trash value on the right, a separator line above.
@@ -320,8 +323,8 @@ local function NewHeader()
   h:SetScript("OnReceiveDrag", function() ns.PlaceCursorItem() end)
   h:SetScript("OnClick", function(self)
     if ns.PlaceCursorItem() then return end
-    if UI:SearchText() ~= "" then return end -- the results cannot be collapsed
-    ns.collapsed[self.key] = (not ns.collapsed[self.key]) or nil
+    local collapsed = UI:SearchText() == "" and ns.collapsed or UI.searchCollapsed
+    collapsed[self.key] = (not collapsed[self.key]) or nil
     UI:Relayout()
   end)
   return h
@@ -336,6 +339,7 @@ end
 
 function UI:Relayout(resizing)
   if not self.cats or not self.frame then return end
+  if self:SearchText() == "" then self.searchCollapsed = {} end
   local f = self.frame
   local width = f:GetWidth() - 2 * K.PAD
   local view = f:GetHeight() - K.TITLE_H - K.FOOTER_H
