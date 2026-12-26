@@ -56,9 +56,9 @@ function G.Compute(scale, under)
     calendarX = side,
     moonX = moonToMap * math.sin(moonAngle),
     moonY = mapCenter + moonToMap * math.cos(moonAngle),
-    -- the top left of the mail's frame, for its icon to mirror the disc on the left of the ring
+    -- the top left of the mail's frame: its icon is right under the bar, as far left as the disc is right
     mailX = -moonToMap * math.sin(moonAngle) - G.MAIL_X,
-    mailY = mapCenter + moonToMap * math.cos(moonAngle) - G.MAIL_Y,
+    mailY = body - G.MAIL_HEIGHT / 2 - G.MAIL_Y,
     mapCenter = mapCenter,
     columnX = width / 2 - column / 2,
     columnTop = -header,
