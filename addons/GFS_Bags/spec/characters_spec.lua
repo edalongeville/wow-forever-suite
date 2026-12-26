@@ -32,6 +32,19 @@ describe("Characters", function()
     assert.same({ { place = "bags", count = 8 }, { place = "bank", count = 4 } }, owners[2].places)
   end)
 
+  it("lists each guild's bank once, only for the guilds of these characters", function()
+    local all = { [ME] = { name = "A", guild = "g" }, [ALT] = { name = "B", guild = "g" }, [OTHER] = { name = "C" } }
+    local guilds = {
+      g = { name = "Guild", tabs = { [1] = { [4] = 2 }, [3] = { [4] = 5 } } },
+      old = { name = "Left", tabs = { [1] = { [4] = 9 } } },
+    }
+    assert.same({ { name = "Guild", count = 7 } }, C.GuildBanks(all, guilds, 4, ME))
+    assert.same({}, C.GuildBanks(all, guilds, 5, ME))
+    C.DropGuilds(all, guilds)
+    assert.is_nil(guilds.old)
+    assert.is_not_nil(guilds.g)
+  end)
+
   it("leaves out the characters of another ruleset, not those of an unknown one", function()
     local all = {
       [ME] = { name = "A", ruleset = "PvP" }, [ALT] = { name = "B", ruleset = "PvE" }, [OTHER] = { name = "C" },
@@ -136,6 +149,68 @@ describe("what the characters own, in game", function()
     assert.equal("|A:raceicon-dwarf-male:16:16|a |cff3fc7ebGarzak Barbecuivre|r", lines[3][1])
     assert.truthy(lines[3][2]:find("INV_Misc_Bag_08.-|t 8$"))
     assert.same({ "Total", "37" }, lines[4])
+  end)
+
+  local SHOW, HIDE = "PLAYER_INTERACTION_MANAGER_FRAME_SHOW", "PLAYER_INTERACTION_MANAGER_FRAME_HIDE"
+
+  describe("the guild bank", function()
+    local function open()
+      H.fire(SHOW, Enum.PlayerInteractionType.GuildBanker)
+      H.fire("GUILDBANKBAGSLOTS_CHANGED")
+      H.runTimers()
+    end
+
+    before_each(function()
+      player.guild = "Les Testeurs"
+      player.guildTabs = {
+        { items = { [1] = { 4, 20 }, [98] = { 4, 5 } } }, { items = { [3] = { 5, 1 } } }, { hidden = true, items = {} },
+      }
+      login()
+      open()
+    end)
+
+    local function tabs() return db.guilds["PvP:Les Testeurs"].tabs end
+
+    it("reads the tabs the character may see", function()
+      assert.same({ 1, 2 }, H.askedTabs)
+      assert.same({ [1] = { [4] = 25 }, [2] = { [5] = 1 } }, tabs())
+    end)
+
+    it("believes a tab empty only when it is shown or had items since the opening", function()
+      player.guildTabs[2].items = {}
+      H.fire("GUILDBANKBAGSLOTS_CHANGED")
+      H.runTimers()
+      assert.same({}, tabs()[2]) -- it had items a moment ago
+      player.guildTabs[2].items = { [1] = { 5, 3 } }
+      open()
+      H.fire(HIDE, Enum.PlayerInteractionType.GuildBanker)
+      player.guildTabs[2].items = {} -- another visit: not loaded yet
+      open()
+      assert.same({ [5] = 3 }, tabs()[2])
+      player.guildTab = 2
+      H.fire("GUILDBANKBAGSLOTS_CHANGED")
+      H.runTimers()
+      assert.same({}, tabs()[2])
+    end)
+
+    it("has its own line, below the total and not in it", function()
+      H.itemTooltip(GameTooltip, { id = 4 })
+      local lines = GameTooltip.lines
+      assert.equal(3, #lines) -- blank, Garzak, guild: no total for one character
+      assert.equal("Guild bank: Les Testeurs", lines[3][1])
+      assert.truthy(lines[2][2]:find(" 8$"))
+      assert.truthy(lines[3][2]:find(" 25$"))
+      GameTooltip:SetOwner()
+      H.itemTooltip(GameTooltip, { id = 5 }) -- only in the guild bank
+      assert.equal(2, #GameTooltip.lines)
+    end)
+
+    it("is not shown any more once the character left the guild", function()
+      player.guild = nil
+      H.fire("PLAYER_GUILD_UPDATE", "player")
+      H.itemTooltip(GameTooltip, { id = 5 })
+      assert.same({}, GameTooltip.lines)
+    end)
   end)
 
   it("adds nothing to other tooltips, to unknown items or when turned off", function()

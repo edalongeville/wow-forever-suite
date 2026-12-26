@@ -1,6 +1,6 @@
 -- Pure logic (no WoW API): what each of the player's characters owns, as saved in
 -- GFS_BagsDB.characters, keyed by GUID:
---   { name, class, race, sex, ruleset, money, bags, equipped, bank }
+--   { name, class, race, sex, ruleset, guild, money, bags, equipped, bank }
 -- where each place is a table [itemID] = count, nil when it was never seen. Unit-tested in
 -- spec/characters_spec.lua.
 local _, ns = ...
@@ -32,6 +32,30 @@ function Characters.List(all, currentGUID)
   end
   table.sort(list, byName)
   return list
+end
+
+-- The banks that have the item among the guilds of these characters, by name: { name, count }.
+function Characters.GuildBanks(all, guilds, itemID, currentGUID)
+  local seen, banks = {}, {}
+  for _, entry in ipairs(Characters.List(all, currentGUID)) do
+    local key = entry.char.guild
+    local guild = key and not seen[key] and guilds[key]
+    if guild then
+      seen[key] = true
+      local n = 0
+      for _, tab in pairs(guild.tabs) do n = n + (tab[itemID] or 0) end
+      if n > 0 then banks[#banks + 1] = { name = guild.name, count = n } end
+    end
+  end
+  table.sort(banks, function(a, b) return a.name < b.name end)
+  return banks
+end
+
+-- Forgets the guilds none of the characters is in any more.
+function Characters.DropGuilds(all, guilds)
+  local used = {}
+  for _, char in pairs(all) do if char.guild then used[char.guild] = true end end
+  for key in pairs(guilds) do if not used[key] then guilds[key] = nil end end
 end
 
 -- The characters that have the item, by name, and the total:

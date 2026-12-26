@@ -105,6 +105,7 @@ local function characterList(panel, y)
       row.forget:SetShown(not entry.current)
       row.forget:SetScript("OnClick", function()
         ns.db.characters[entry.guid] = nil
+        ns.Characters.DropGuilds(ns.db.characters, ns.db.guilds)
         fill()
       end)
       row:Show()

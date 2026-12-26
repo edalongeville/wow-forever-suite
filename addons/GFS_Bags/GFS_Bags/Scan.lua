@@ -1,6 +1,6 @@
 -- Reads what the logged-in character owns and saves it for the others (Characters.lua): bags and
--- keyring, equipment, bank, money. Only on the game's events; the bank only while it is open, the
--- game does not show it otherwise.
+-- keyring, equipment, bank, money. The guild bank has its own file.
+-- Only on the game's events; the bank only while it is open, the game does not show it otherwise.
 local _, ns = ...
 local Try, Plain, Container = ns.Try, ns.Plain, ns.Container
 
@@ -25,7 +25,7 @@ local function Ruleset()
 end
 
 -- The logged-in character's entry, nil before the game knows its GUID.
-local function Current()
+function Scan.Current()
   return ns.guid and ns.db.characters[ns.guid] or nil
 end
 
@@ -57,7 +57,7 @@ local function AddContainer(counts, bag)
 end
 
 function Scan.Bags()
-  local char = Current()
+  local char = Scan.Current()
   if not char then return end
   local counts, slots = {}, 0
   for _, bag in ipairs(ns.BAGS) do slots = slots + AddContainer(counts, bag) end
@@ -68,7 +68,7 @@ end
 
 -- Worn items and the bags themselves.
 function Scan.Equipment()
-  local char = Current()
+  local char = Scan.Current()
   if not char or type(GetInventoryItemID) ~= "function" then return end
   local counts = {}
   local function add(slot)
@@ -83,7 +83,7 @@ function Scan.Equipment()
 end
 
 function Scan.Bank()
-  local char = Current()
+  local char = Scan.Current()
   local index = type(Enum) == "table" and Enum.BagIndex
   if not char or not bankOpen or not index or not index.CharacterBankTab_1 then return end
   local counts, slots = {}, 0
@@ -98,7 +98,7 @@ function Scan.Bank()
 end
 
 function Scan.Money()
-  local char = Current()
+  local char = Scan.Current()
   local money = Plain(Try(GetMoney))
   if char and money then char.money = money end
 end
@@ -110,6 +110,7 @@ end
 
 function Scan.All()
   Scan.Identity()
+  ns.GuildBank.Guild()
   Scan.Bags()
   Scan.Equipment()
   Scan.Money()

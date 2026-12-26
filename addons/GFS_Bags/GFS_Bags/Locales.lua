@@ -6,6 +6,7 @@ ns.L = L
 
 local base = {
   ["Total"] = "Total",
+  ["Guild bank: %s"] = "Guild bank: %s",
   ["Gold of your characters"] = "Gold of your characters",
   ["OPT_INTRO"] = "Replaces the default bags with one window of sorted, collapsible categories, and shows in tooltips what all your characters own.",
   ["OPT_TOOLTIPS"] = "Show in item tooltips how many your characters have, and where",
@@ -62,6 +63,7 @@ local base = {
 
 local frFR = {
   ["Total"] = "Total",
+  ["Guild bank: %s"] = "Banque de guilde : %s",
   ["Gold of your characters"] = "Or de vos personnages",
   ["OPT_INTRO"] = "Remplace les sacs par défaut par une fenêtre unique, triée en catégories repliables, et indique dans les infobulles ce que possèdent tous vos personnages.",
   ["OPT_TOOLTIPS"] = "Indiquer dans les infobulles d'objets combien vos personnages en ont, et où",

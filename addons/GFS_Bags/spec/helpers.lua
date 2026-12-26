@@ -123,11 +123,29 @@ end
 -- A client of Forever with a logged-in character:
 -- { guid, name, surname, class, race, sex, rules = { PvPRuleset = true }, worn = { [slot] = itemID },
 --   secret = value the game keeps secret }
+-- p.guild: a name; p.guildTabs: { { hidden, items = { [slot] = { id, count } } }... }, p.guildTab: the one shown.
+local function setGuild(p)
+  _G.GetGuildInfo = function() return p.guild end
+  _G.IsInGuild = function() return p.guild ~= nil end
+  _G.GetNumGuildBankTabs = function() return #(p.guildTabs or {}) end
+  _G.GetGuildBankTabInfo = function(tab) return "Tab", 0, not p.guildTabs[tab].hidden end
+  _G.GetCurrentGuildBankTab = function() return p.guildTab or 1 end
+  M.askedTabs = {}
+  _G.QueryGuildBankTab = function(tab) M.askedTabs[#M.askedTabs + 1] = tab end
+  _G.GetGuildBankItemLink = function(tab, slot)
+    local item = p.guildTabs[tab].items[slot]
+    return item and "|Hitem:" .. item[1] .. "|h[x]|h"
+  end
+  _G.GetGuildBankItemInfo = function(tab, slot) return 0, p.guildTabs[tab].items[slot][2] end
+end
+
 local function setPlayer(p)
+  setGuild(p)
   _G.Enum = {
     BagIndex = { Characterbanktab = -2, Keyring = -1, CharacterBankTab_1 = 6, CharacterBankTab_2 = 7 },
     GameRule = { HardcoreRuleset = 10, PvPRuleset = 213, RPRuleset = 214 },
     TooltipDataType = { Item = 0 },
+    PlayerInteractionType = { Banker = 8, GuildBanker = 10 },
   }
   _G.C_GameRules = { IsGameRuleActive = function(id)
     for name, on in pairs(p.rules or {}) do if _G.Enum.GameRule[name] == id then return on end end
@@ -171,7 +189,9 @@ function M.load(opts)
   _G.Enum = opts.reagentBag and { BagIndex = { ReagentBag = 5 } } or nil
   for _, name in ipairs({ "C_GameRules", "UnitGUID", "UnitName", "UnitClass", "UnitRace", "UnitSex", "GetInventoryItemID",
     "issecretvalue", "RAID_CLASS_COLORS", "GetRaceAtlas", "C_Texture", "GameTooltip", "ItemRefTooltip",
-    "TooltipDataProcessor" }) do _G[name] = nil end
+    "TooltipDataProcessor", "GetGuildInfo", "IsInGuild", "GetNumGuildBankTabs",
+    "GetGuildBankTabInfo", "GetCurrentGuildBankTab", "QueryGuildBankTab", "GetGuildBankItemLink",
+    "GetGuildBankItemInfo" }) do _G[name] = nil end
   if opts.player then setPlayer(opts.player) end
   M.settings = {}
   _G.Settings = opts.player and {

@@ -22,6 +22,7 @@ local function InitDB()
   end
   -- what each character owns, by GUID (Characters.lua)
   db.characters = type(db.characters) == "table" and db.characters or {}
+  db.guilds = type(db.guilds) == "table" and db.guilds or {} -- GuildBank.lua
   ns.db = db
   GFS_BagsCharDB = type(GFS_BagsCharDB) == "table" and GFS_BagsCharDB or {}
   local char = GFS_BagsCharDB
@@ -89,6 +90,19 @@ handlers.BAG_CONTAINER_UPDATE = ns.Scan.Equipment -- a bag was put on or taken o
 handlers.PLAYERBANKSLOTS_CHANGED = ns.Scan.Bank
 function handlers.BANKFRAME_OPENED() ns.Scan.BankOpened(true) end
 function handlers.BANKFRAME_CLOSED() ns.Scan.BankOpened(false) end
+
+-- The game opens the guild bank's window with this event.
+local function GuildBankChanged(open)
+  return function(kind)
+    local types = Enum and Enum.PlayerInteractionType
+    if types and kind == types.GuildBanker then ns.GuildBank.Opened(open) end
+  end
+end
+handlers.PLAYER_INTERACTION_MANAGER_FRAME_SHOW = GuildBankChanged(true)
+handlers.PLAYER_INTERACTION_MANAGER_FRAME_HIDE = GuildBankChanged(false)
+handlers.GUILDBANKBAGSLOTS_CHANGED = ns.GuildBank.Changed
+handlers.PLAYER_GUILD_UPDATE = ns.GuildBank.Guild
+
 handlers.PLAYER_REGEN_ENABLED = function() ns.UI.PreloadButtons() end
 handlers.QUEST_ACCEPTED = BagsChanged
 handlers.QUEST_REMOVED = BagsChanged
