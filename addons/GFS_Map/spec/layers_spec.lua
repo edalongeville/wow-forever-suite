@@ -26,7 +26,7 @@ describe("layer registry", function()
     end
     assert.is_true(s.layers.vendors.onlyMine)
     assert.is_true(s.layers.transports.kinds.boat)
-    assert.are.equal("vendors", ns.layers[3].id)
+    assert.are.equal("vendors", ns.layers[4].id)
   end)
 
   it("does not share the defaults' tables between saved settings", function()

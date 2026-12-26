@@ -154,21 +154,26 @@ describe("settings page", function()
   it("saves the checkboxes and sliders and redraws the markers", function()
     local ns = H.login({ faction = "Alliance" })
     local boxes, sliders = H.widgets("CheckButton"), H.widgets("Slider")
-    -- checkboxes: continent, regional, Alliance, Horde, Neutral, minimap
-    assert.are.equal(6, #boxes)
+    -- checkboxes: Alliance, Horde, Neutral, Ships, Flight masters, continent, regional, minimap
+    assert.are.equal(8, #boxes)
     assert.are.equal(4, #sliders)
     assert.is_true(boxes[1].checked)
-    assert.is_true(boxes[3].checked)
-    assert.is_false(boxes[4].checked)
+    assert.is_false(boxes[2].checked)
+    assert.is_true(boxes[4].checked)
+    assert.is_true(boxes[5].checked)
 
-    boxes[4].checked = true
-    boxes[4]._scripts.OnClick(boxes[4])
+    boxes[2].checked = true
+    boxes[2]._scripts.OnClick(boxes[2])
     assert.is_true(ns.Player().factions.H)
     assert.is_true(GFS_MapCharDB.factions.H)
     assert.is_true(count(H.pins.world, function(pin) return any(pin, function(p) return p.side == "H" end) end) > 0)
 
-    boxes[6].checked = false
-    boxes[6]._scripts.OnClick(boxes[6])
+    boxes[5].checked = false
+    boxes[5]._scripts.OnClick(boxes[5])
+    assert.is_false(ns.settings.layers.flights.enabled)
+
+    boxes[8].checked = false
+    boxes[8]._scripts.OnClick(boxes[8])
     assert.is_false(ns.settings.minimap.enabled)
     assert.are.equal(0, #H.pins.minimap)
 
@@ -211,7 +216,7 @@ describe("/gfsmap", function()
   it("prints the help for an unknown command", function()
     H.login()
     SlashCmdList.GFSMAP("what")
-    assert.matches("(transports, markers)", H.printed[#H.printed], 1, true)
+    assert.matches("(transports, flights, markers)", H.printed[#H.printed], 1, true)
   end)
 
   it("prints the layer's help for an unknown layer word", function()

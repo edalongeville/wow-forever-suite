@@ -4,7 +4,7 @@ A World of Warcraft: Forever addon (Interface 16001), part of Garzak's Forever S
 
 ## Purpose
 
-Points of interest on the world map, the continent maps and the minimap, grouped in **layers**. The first layer is transports: every boat, zeppelin, skycutter and portal stop of WoW: Forever (not the Deeprun Tram), and where each one goes. Planned layers: flight masters, mount vendors, recipe vendors.
+Points of interest on the world map, the continent maps and the minimap, grouped in **layers**. The first layer is transports: every boat, zeppelin, skycutter and portal stop of WoW: Forever (not the Deeprun Tram), and where each one goes. The second is flight masters. Planned layers: mount vendors, recipe vendors.
 
 No timetable, no timer, no live position of the transports: only where the stops are and their destinations.
 
@@ -45,11 +45,13 @@ Set on one page of the game's Settings panel (Options → AddOns → GFS Map), o
 
 | Setting | Default | Saved |
 | --- | --- | --- |
+| Data frame: factions shown (Alliance, Horde, Neutral) | the character's faction and neutral | character |
+| Data frame: Ships (the transports layer: boats, zeppelins, skycutters, portals) | on | account |
+| Data frame: Flight masters | on | account |
 | Markers size | 28 px (12–48) | account |
 | Markers opacity | 75% (10–100%, steps of 5) | account |
 | Show on continent maps | on | account |
 | Show on regional maps | on | account |
-| Factions shown: Alliance, Horde, Neutral | the character's faction and neutral | character |
 | Markers on the minimap | on | account |
 | Minimap markers size | 30 px (12–48) | account |
 | Minimap markers opacity | 75% | account |
@@ -85,6 +87,17 @@ Id `transports`. Points: `Data/Transports.lua`.
 Each stop: zone map ID, position in percent, kind, faction, the place's AreaTable ID with an English fallback name, the destinations. Positions of the routes the original game had agree between independent public sources and the game's own transport paths; routes new in WoW: Forever (`new = true`, not shown in game: it only marks the positions to check) are checked in game, and a PR changing one says how.
 
 To check in game: stand on the dock and compare with `/run local m=C_Map.GetBestMapForUnit("player") local p=C_Map.GetPlayerMapPosition(m,"player") print(m, p.x*100, p.y*100)`.
+
+## Layer: flight masters
+
+Id `flights`. No data file: `C_TaxiMap.GetTaxiNodesForMap` on every zone of Azeroth (and the zones transports stop in) gives each flight master's position, name, faction and whether the character has discovered it. Read at login, and again on `TAXI_NODE_STATUS_CHANGED` and `TAXIMAP_OPENED`. A node listed by several maps is kept once, on the map at its position.
+
+- Shown discovered or not, for the factions ticked (faction of the node: Alliance, Horde, neutral).
+- Art: a white wing (`Media/flight.tga`, `tools/make_wing.py`).
+- Tooltip: the game's node name, `Flight master`, then `Not discovered yet` when it isn't.
+- Command: `/gfsmap flights` (show or hide).
+
+Not verified in game on the Forever client: that the game lists the nodes of zone maps away from a flight master.
 
 ## Layer: personal markers
 

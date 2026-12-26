@@ -144,6 +144,13 @@ function GFS_Map_OnAddonCompartmentClick()
   ns.OpenOptions()
 end
 
+-- Layers that read their points from the game.
+local function LoadLayers()
+  for _, layer in ipairs(ns.layers) do
+    if layer.Load then layer.Load() end
+  end
+end
+
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("ADDON_LOADED")
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -159,6 +166,13 @@ frame:SetScript("OnEvent", function(_, event, name)
     ns.BuildMapButton()
     ns.BuildMarkerEditor()
     ns.BuildOptions()
+    for _, layer in ipairs(ns.layers) do
+      for _, e in ipairs(layer.events or {}) do ns.Try(frame.RegisterEvent, frame, e) end
+    end
+    LoadLayers()
+    ns.RefreshPins()
+  else
+    LoadLayers()
     ns.RefreshPins()
   end
 end)

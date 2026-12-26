@@ -14,6 +14,8 @@
 --                      against the marker size; kind: the world map shown, nil on the minimap,
 --   OnClick(point, mouseButton) = optional, a click on the icon,
 --   LoadChar(charDB) = optional, takes what the layer saves per character,
+--   Load()           = optional, fills `points` from the game (at login, and on its events),
+--   events           = optional, the game events after which Load runs again,
 --   IsVisible(point, layerSettings, player) = optional, the layer's own filter (after the shared ones),
 --   Art(point)       = optional, texture (file ID or path) on a darkened disc inside the icon's ring;
 --                      without it, the disc alone, in the point's faction colour,

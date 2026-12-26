@@ -19,6 +19,11 @@ local base = {
   ["Portals"] = "Portals",
   ["%s: %s."] = "%s: %s.",
   ["Transports"] = "Transports",
+  ["Flight masters"] = "Flight masters",
+  ["Flight master"] = "Flight master",
+  ["Not discovered yet"] = "Not discovered yet",
+  ["Data"] = "Data",
+  ["Ships"] = "Ships",
   ["Skyborne routes on every character"] = "Skyborne routes on every character",
   ["Settings reset."] = "Settings reset.",
   ["on"] = "on",
@@ -42,11 +47,12 @@ local base = {
   ["Markers on the minimap"] = "Markers on the minimap",
   ["Minimap markers size"] = "Minimap markers size",
   ["Minimap markers opacity"] = "Minimap markers opacity",
-  ["OPTIONS_INTRO"] = "Boats, zeppelins, skycutters and portals on your maps, with where each one goes, and your own markers.",
+  ["OPTIONS_INTRO"] = "Useful places on your world map and minimap, and your own markers.",
   ["The settings page is not available."] = "The settings page is not available.",
   ["The settings page can't open during combat."] = "The settings page can't open during combat.",
   ["HELP"] = "/gfsmap: settings. /gfsmap <layer>: show or hide a layer (%s). /gfsmap transports: more options. "
     .. "/gfsmap reset: default settings.",
+  ["FLIGHTS_HELP"] = "/gfsmap flights: show or hide the flight masters.",
   ["TRANSPORTS_HELP"] = "/gfsmap transports: show or hide. /gfsmap transports skyborne: Skyborne routes on every "
     .. "character. /gfsmap transports boat|zeppelin|skycutter|portal: show or hide a kind.",
 }
@@ -65,6 +71,11 @@ local frFR = {
   ["Portals"] = "Portails",
   ["%s: %s."] = "%s : %s.",
   ["Transports"] = "Transports",
+  ["Flight masters"] = "Maîtres de vol",
+  ["Flight master"] = "Maître de vol",
+  ["Not discovered yet"] = "Pas encore découvert",
+  ["Data"] = "Données",
+  ["Ships"] = "Navires",
   ["Skyborne routes on every character"] = "Liaisons éolides sur tous les personnages",
   ["Settings reset."] = "Réglages réinitialisés.",
   ["on"] = "activé",
@@ -88,11 +99,12 @@ local frFR = {
   ["Markers on the minimap"] = "Marqueurs sur la minicarte",
   ["Minimap markers size"] = "Taille des marqueurs de la minicarte",
   ["Minimap markers opacity"] = "Opacité des marqueurs de la minicarte",
-  ["OPTIONS_INTRO"] = "Les bateaux, zeppelins, navires volants et portails sur vos cartes, avec leurs destinations, et vos propres marqueurs.",
+  ["OPTIONS_INTRO"] = "Les lieux utiles sur votre carte et votre minicarte, et vos propres marqueurs.",
   ["The settings page is not available."] = "La page de réglages n'est pas disponible.",
   ["The settings page can't open during combat."] = "La page de réglages ne peut pas s'ouvrir en combat.",
   ["HELP"] = "/gfsmap : réglages. /gfsmap <calque> : afficher ou masquer un calque (%s). /gfsmap transports : plus "
     .. "d'options. /gfsmap reset : réglages par défaut.",
+  ["FLIGHTS_HELP"] = "/gfsmap flights : afficher ou masquer les maîtres de vol.",
   ["TRANSPORTS_HELP"] = "/gfsmap transports : afficher ou masquer. /gfsmap transports skyborne : liaisons éolides sur "
     .. "tous les personnages. /gfsmap transports boat|zeppelin|skycutter|portal : afficher ou masquer un type.",
 }
