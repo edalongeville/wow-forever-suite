@@ -53,7 +53,8 @@ function layer.Lines(stop)
     lines[#lines + 1] = ns.DoubleLine(RouteText(stop, route), ns.MapName(route.map), 1, 0.82, 0, 0.7, 0.7, 0.7)
   end
   if stop.next then
-    lines[#lines + 1] = ns.Line(L["Then: %s"]:format(ns.AreaName(stop.next.area, stop.next.name)), 0.9, 0.9, 0.9, true)
+    lines[#lines + 1] = ns.Line(L["After %s: %s"]:format(
+      ns.AreaName(stop.to[1].area, stop.to[1].name), ns.AreaName(stop.next.area, stop.next.name)), 0.9, 0.9, 0.9, true)
   end
   return lines
 end
