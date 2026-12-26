@@ -91,8 +91,11 @@ local function buildMinimap(opts)
   cluster.IndicatorFrame = newFrame("Frame", nil, cluster)
   cluster.GetSettingValueBool = function() return opts.under or false end
   cluster.SetHeaderUnderneath = M.noop
+  cluster.UpdateMinimapConfig = function() _G.MinimapCompassTexture:SetAtlas("game") end
   cluster.Layout = function(self) self:SetSize(286, 296) end
   newFrame("Frame", "Minimap")
+  newFrame("Texture", "MinimapCompassTexture"):SetAtlas("game")
+  _G.C_Texture = { GetAtlasInfo = function() return { width = 240, height = 258 } end }
   newFrame("Button", "GameTimeFrame")
   newFrame("Button", "AddonCompartmentFrame")
   newFrame("FontString", "MinimapZoneText"):SetTextColor(1, 0.7, 0)
@@ -106,7 +109,8 @@ local function buildMinimap(opts)
   _G.TimeManagerClockButton, _G.TimeManagerClockTicker = nil, nil
   _G.Minimap_Update, _G.MiniMapIndicatorFrame_UpdatePosition = M.noop, M.noop
   _G.Enum = { EditModeMinimapSetting = { HeaderUnderneath = 0 } }
-  M.region, M.place, M.combat, M.cvars = opts.region or "Stormwind", opts.place or "Stormwind", false, {}
+  M.region, M.place, M.combat = opts.region or "Stormwind", opts.place or "Stormwind", false
+  M.cvars = { rotateMinimap = opts.rotate and "1" or "0" }
   _G.GetZoneText = function() return M.region end
   _G.GetMinimapZoneText = function() return M.place end
   _G.InCombatLockdown = function() return M.combat end

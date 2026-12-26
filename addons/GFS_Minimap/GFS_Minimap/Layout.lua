@@ -34,6 +34,25 @@ local function mapScale()
   return Read(MinimapCluster.MinimapContainer.GetScale, MinimapCluster.MinimapContainer) or 1
 end
 
+local function rotating()
+  return Read(C_CVar.GetCVarBool, "rotateMinimap") or false
+end
+
+local function compute()
+  return G.Compute(mapScale(), under, rotating())
+end
+
+-- North is always up on a fixed map: the game's own ring without the pointer, at the size the game
+-- draws it under the pointer of a rotating map. When the map rotates the pointer says where north is,
+-- and the game's art is left alone.
+local function removePointer()
+  if rotating() then return end
+  local info = Try(C_Texture.GetAtlasInfo, "UI-HUD-Minimap-Frame-Pointer")
+  if not info or not Try(C_Texture.GetAtlasInfo, "UI-HUD-Minimap-Frame-Circle") then return end
+  MinimapCompassTexture:SetAtlas("UI-HUD-Minimap-Frame-Circle")
+  MinimapCompassTexture:SetSize(info.width, info.height)
+end
+
 local function resize(geometry)
   local cluster = MinimapCluster
   -- an action bar snapped to the minimap makes the frame protected: not resized in combat
@@ -50,7 +69,7 @@ local function resize(geometry)
 end
 
 local function placeMail()
-  local g = G.Compute(mapScale(), under)
+  local g = compute()
   place(MinimapCluster.IndicatorFrame, under and "BOTTOMLEFT" or "TOPLEFT", MinimapCluster, "TOP", g.mailX, g.mailY)
 end
 
@@ -71,11 +90,12 @@ end
 function Layout.Apply()
   local cluster = MinimapCluster
   local scale = mapScale()
-  local g = G.Compute(scale, under)
+  local g = compute()
   local bar = cluster.ZoneTextButton
   bar:SetSize(g.barWidth, G.BAR_HEIGHT)
   place(bar, "TOP", cluster, "TOP", 0, g.barTop)
   sliceBar()
+  removePointer()
   ns.ZoneText.SetWidth(g.barWidth - 2 * G.TEXT_PADDING)
   -- by its centre, which is the map's; offsets are in the moved frame's own scale
   place(cluster.MinimapContainer, "CENTER", cluster, "TOP", 0, g.mapCenter / scale)
@@ -93,7 +113,7 @@ function Layout.Apply()
 end
 
 function Layout.CombatEnded()
-  if waiting then resize(G.Compute(mapScale(), under)) end
+  if waiting then resize(compute()) end
 end
 
 function Layout.Build()
@@ -109,8 +129,9 @@ function Layout.Build()
   end)
   hooksecurefunc(cluster, "Layout", function()
     gameWidth, gameHeight = Read(cluster.GetSize, cluster)
-    resize(G.Compute(mapScale(), under))
+    resize(compute())
   end)
+  hooksecurefunc(cluster, "UpdateMinimapConfig", Layout.Apply) -- rotation turned on or off
   hooksecurefunc(cluster.ZoneTextButton, "OnButtonStateChanged", sliceBar)
   if _G.MiniMapIndicatorFrame_UpdatePosition then
     hooksecurefunc("MiniMapIndicatorFrame_UpdatePosition", placeMail)

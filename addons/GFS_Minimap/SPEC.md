@@ -8,7 +8,7 @@ The game cuts long zone names above the minimap (110 units of text, whatever the
 
 ### The bar
 
-- Fixed width (196, more when Edit Mode enlarges the map above 100%) and always two lines high, text centred.
+- Fixed width (196; wider only when Edit Mode enlarges the map beyond the bar and its buttons, above 110%) and always two lines high, text centred.
 - **Region and place** ("Hautes-terres Arathies" / "Refuge de l'Ornière"): region in white, place below it in the game's territory colour (friendly, contested, hostile...) and larger: 14 pixels against 10.
 - **Place too long for one line**: it takes both lines, in 12 pixels to stay inside the bar; the region is left to the tooltip.
 - **No place inside the region**: the region alone, centred in height, in the territory colour, at the size of a place.
@@ -18,6 +18,8 @@ The game cuts long zone names above the minimap (110 units of text, whatever the
 ### Around the map
 
 - Tracking on the left of the bar, calendar on its right, level with its top. The add-on counter is under the calendar, new mail under tracking.
+- The north pointer above the ring is removed and the map moves up by its height: north is always up. With Edit Mode's **rotating minimap**, the pointer is what shows north, so it stays.
+- The map's size is Edit Mode's. At 110% the ring is as wide as the bar with its side buttons.
 - The clock is on a small plate across the bottom of the ring, above the coordinates. Click and alarm are the game's.
 - The frame (what Edit Mode shows and snaps) is trimmed to the bar with its side buttons, the map and the coordinates, and leaves 12 units on each side of the ring for addons' buttons, which stick out of it.
 - With Edit Mode's **header underneath**, the bar goes under the coordinates with its side buttons; the add-on counter and new mail are then above them.

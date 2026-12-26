@@ -119,7 +119,10 @@ describe("the frame", function()
   it("holds the pointer and the coordinates, whatever the size of the game's frame art", function()
     local ns = H.load()
     local G, g = ns.Geometry, ns.Geometry.Compute(1, false)
-    assert.is_true(g.mapCenter + G.MAP_TOP <= -G.BAR_HEIGHT)
+    assert.is_true(g.mapCenter + G.RADIUS <= -G.BAR_HEIGHT)
+    g = G.Compute(1, false, true)
+    assert.is_true(g.mapCenter + G.POINTER_TOP <= -G.BAR_HEIGHT)
+    g = G.Compute(1, false)
     assert.is_true(g.mapCenter - G.MAP_BOTTOM >= -g.height)
     local p = _G.MinimapCluster.MinimapContainer._points[1]
     assert.are.same({ "CENTER", "TOP", 0, g.mapCenter }, { p[1], p[3], p[4], p[5] })
@@ -148,6 +151,39 @@ describe("the frame", function()
     local y = _G.MinimapCluster.ZoneTextButton._points[1][5]
     assert.are.equal(ns.Geometry.Compute(1, true).barTop, y)
     assert.is_true(y < -200)
+  end)
+end)
+
+describe("the round frame", function()
+  it("loses its north pointer, and comes closer to the bar, when the map does not rotate", function()
+    local ns = H.load()
+    assert.are.equal("UI-HUD-Minimap-Frame-Circle", _G.MinimapCompassTexture._atlas)
+    assert.are.equal(9, ns.Geometry.Compute(1, false).mapCenter - ns.Geometry.Compute(1, false, true).mapCenter)
+  end)
+
+  it("keeps the game's pointer when the map rotates, also when that changes in game", function()
+    H.load({ rotate = true })
+    assert.are.equal("game", _G.MinimapCompassTexture._atlas)
+    H.cvars.rotateMinimap = "0"
+    _G.MinimapCluster:UpdateMinimapConfig()
+    assert.are.equal("UI-HUD-Minimap-Frame-Circle", _G.MinimapCompassTexture._atlas)
+  end)
+
+  it("keeps the ring and the day and night disc below the bar at every size", function()
+    local G = H.load().Geometry
+    for step = 5, 20 do
+      local s = step / 10
+      local g = G.Compute(s, false)
+      assert.is_true(g.mapCenter + math.max(G.RADIUS * s, G.MOON_TOP * s + G.MOON_SIZE / 2) <= -G.BAR_HEIGHT + 0.001)
+    end
+  end)
+
+  it("fills the header's width at 110%, without a wider bar", function()
+    local G = H.load().Geometry
+    local g = G.Compute(1.1, false)
+    assert.are.equal(G.BAR_WIDTH, g.barWidth)
+    assert.is_true(g.barWidth + 2 * G.BUTTON - 2 * G.RADIUS * 1.1 < 8)
+    assert.is_true(G.Compute(1.2, false).barWidth > G.BAR_WIDTH)
   end)
 end)
 

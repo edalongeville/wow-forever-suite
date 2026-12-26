@@ -12,9 +12,9 @@ globals = {
 
 -- WoW API used (read only).
 read_globals = {
-  "AddonCompartmentFrame", "C_AddOns", "C_CVar", "CreateColor", "CreateFrame", "Enum", "GameTimeFrame",
+  "AddonCompartmentFrame", "C_AddOns", "C_CVar", "C_Texture", "CreateColor", "CreateFrame", "Enum", "GameTimeFrame",
   "GetAddOnMetadata", "GetLocale", "GetMinimapZoneText", "GetZoneText", "hooksecurefunc", "InCombatLockdown",
-  "issecretvalue", "Minimap", "MinimapCluster", "MinimapZoneText", "Settings", "TimeManagerClockTicker",
+  "issecretvalue", "Minimap", "MinimapCluster", "MinimapCompassTexture", "MinimapZoneText", "Settings", "TimeManagerClockTicker",
 }
 
 files["spec/"] = { std = "+busted", globals = { "_G" } }
