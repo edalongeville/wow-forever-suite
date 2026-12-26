@@ -9,7 +9,7 @@ for _, name in ipairs({
   "SetColorTexture", "SetEnabled", "SetFrameStrata", "SetHighlightFontObject", "SetHighlightTexture",
   "SetJustifyH", "SetMovable", "SetNormalFontObject", "SetNormalTexture", "SetPushedTexture", "SetResizable",
   "SetScrollChild", "SetToplevel", "SetWordWrap", "SetTextColor", "StopMovingOrSizing", "StartSizing",
-  "ClearFocus", "SetDrawLayer", "SetMouseClickEnabled", "SetRotation",
+  "ClearFocus", "SetDrawLayer", "SetMouseClickEnabled", "SetRotation", "SetBlendMode",
 }) do M.NOOP[name] = true end
 local function newFrame(kind, name, parent)
   local f = {

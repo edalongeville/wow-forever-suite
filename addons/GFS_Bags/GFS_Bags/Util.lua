@@ -79,6 +79,7 @@ ns.TEX = {
   LOCK_ON = "Interface\\Buttons\\LockButton-Locked-Up",
   LOCK_OFF = "Interface\\Buttons\\LockButton-Unlocked-Up",
   HIGHLIGHT = "Interface\\Buttons\\ButtonHilight-Square",
+  TOGGLE_HIGHLIGHT = "Interface\\Buttons\\UI-PlusButton-Hilight", -- the game's, for both + and -
   PLUS = "Interface\\Buttons\\UI-PlusButton-Up",
   MINUS = "Interface\\Buttons\\UI-MinusButton-Up",
   TAB_BAGS = "Interface\\Icons\\ui-hud-actionbar-bag",

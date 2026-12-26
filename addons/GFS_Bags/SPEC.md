@@ -32,7 +32,7 @@ The tab left open is the one shown when the bags reopen (per character). The sea
 
 A **+/-** button in the search row collapses every category of the open tab when at least one is open (it shows −), else expands them all (it shows +); while searching, it does the same for the results and the lists.
 
-Each category is titled `Title (<number of slots>)` (for a special bag: its total number of slots) and holds exactly the slots of the items it contains. It has a +/- toggle: clicking the title collapses or expands it. The collapsed state is saved **per character**. A horizontal line separates categories. A category is shown only when at least one slot belongs to it.
+Each category is titled `Title (<number of slots>)` (for a special bag: its total number of slots) and holds exactly the slots of the items it contains. It has a +/- toggle, which lights up while the mouse is over the title: clicking the title collapses or expands it. The collapsed state is saved **per character**. A horizontal line separates categories. A category is shown only when at least one slot belongs to it.
 
 Inside a category, the priority items come first (see [Order inside a category](#order-inside-a-category)); the others are sorted by quality (best first), type, item level, name, then stack size. The categories of the Materials tab (the material subcategories, Materials, its Locked) are sorted by name instead, case ignored, then stack size.
 
