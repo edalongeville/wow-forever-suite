@@ -68,6 +68,7 @@ local layer = {
   help = "FLIGHTS_HELP",
   order = 20,
   button = "flights", -- its own button on the world map
+  pinLevel = "PIN_FRAME_LEVEL_FLIGHT_POINT", -- under the other layers' icons
   noMinimap = true, -- the game already shows them there
   points = points,
   Load = Load,

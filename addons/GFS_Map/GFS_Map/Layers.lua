@@ -16,6 +16,8 @@
 --   LoadChar(charDB) = optional, takes what the layer saves per character,
 --   button           = optional, the key in settings.map of the world map button that hides it
 --                      ("shown" by default),
+--   pinLevel         = optional, the world map's frame level for its icons (the game's points of
+--                      interest level by default),
 --   noMinimap        = optional: never on the minimap,
 --   Load()           = optional, fills `points` from the game (at login, and on its events),
 --   events           = optional, the game events after which Load runs again,

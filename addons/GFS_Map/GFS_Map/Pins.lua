@@ -254,7 +254,8 @@ local function Place(where, force)
       local x, y = group.x / 100, group.y / 100
       if where == "world" then
         -- shown on every map that holds the point; Shown() picks the kinds of map
-        HBDPins:AddWorldMapIconMap(ADDON, Icon(layer, group, "world"), group.map, x, y, HBD_PINS_WORLDMAP_SHOW_WORLD)
+        local icon = Icon(layer, group, "world")
+        HBDPins:AddWorldMapIconMap(ADDON, icon, group.map, x, y, HBD_PINS_WORLDMAP_SHOW_WORLD, layer.pinLevel)
       else
         HBDPins:AddMinimapIconMap(ADDON, Icon(layer, group, "minimap"), group.map, x, y, true, false)
       end

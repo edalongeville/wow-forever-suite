@@ -95,9 +95,9 @@ function M.load(opts)
   local pinsLib = {
     RemoveAllWorldMapIcons = function() M.pins.world = {} end,
     RemoveAllMinimapIcons = function() M.pins.minimap = {} end,
-    AddWorldMapIconMap = function(_, _, icon, map, x, y, flag)
+    AddWorldMapIconMap = function(_, _, icon, map, x, y, flag, level)
       M.pins.world[#M.pins.world + 1] = { stop = icon.group.points[1], group = icon.group, layer = icon.layer, icon = icon,
-        map = map, x = x, y = y, flag = flag }
+        map = map, x = x, y = y, flag = flag, level = level }
     end,
     AddMinimapIconMap = function(_, _, icon, map, x, y)
       M.pins.minimap[#M.pins.minimap + 1] = { stop = icon.group.points[1], group = icon.group, map = map, x = x, y = y }

@@ -60,6 +60,13 @@ describe("flight masters", function()
     for _, pin in ipairs(helpers.pins.world) do assert.are.equal("flights", pin.layer.id) end
   end)
 
+  it("draws under the other layers on the world map", function()
+    helpers.login({ taxi = taxi, zones = { 1439 } })
+    for _, pin in ipairs(helpers.pins.world) do
+      assert.are.equal(pin.layer.id == "flights" and "PIN_FRAME_LEVEL_FLIGHT_POINT" or nil, pin.level)
+    end
+  end)
+
   it("can be turned off", function()
     local ns = helpers.login({ taxi = taxi, zones = { 1439 } })
     ns.Command("flights")
