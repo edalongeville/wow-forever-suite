@@ -50,10 +50,10 @@ function G.Compute(scale, under)
     buttonY = barTop - G.BUTTON / 2,
     trackingX = -side,
     calendarX = side,
-    moonX = -column / 2 - moonSide,
+    moonX = -column / 2 + moonSide,
     moonY = moonY,
-    -- new mail: in the corner between the ring and the bar's right end
-    mailX = barWidth / 2 - G.MAIL_WIDTH,
+    -- new mail: in the corner between the ring and the bar's left end
+    mailX = -width / 2,
     mailY = under and barTop + 1 + G.MAIL_HEIGHT or body - 1,
     mapX = -column / 2,
     mapCenter = mapCenter,

@@ -204,13 +204,13 @@ describe("the corners", function()
         local dx, dy = g.moonX - g.mapX, g.moonY - g.mapCenter
         local overRing = G.RADIUS * s + G.MOON / 2 - math.sqrt(dx * dx + dy * dy)
         assert.is_true(math.abs(overRing - 5) < 0.001, "disc and ring" .. where)
-        assert.is_true(g.moonX - G.MOON / 2 >= -g.width / 2)
+        assert.is_true(g.moonX > g.mapX and g.moonX + G.MOON / 2 <= g.columnX - G.ICON * s / 2)
         assert.are.equal(under and 0 or -G.BAR_HEIGHT + 5, g.moonY + G.MOON / 2)
         assert.is_true(under or g.moonY + G.MOON / 2 < -G.BUTTON) -- below tracking
         -- the mail's corner nearest to the ring
-        local x, y = g.mailX, under and g.mailY or g.mailY - G.MAIL_HEIGHT
+        local x, y = g.mailX + G.MAIL_WIDTH, under and g.mailY or g.mailY - G.MAIL_HEIGHT
         assert.is_true((x - g.mapX) ^ 2 + (y - g.mapCenter) ^ 2 > (G.RADIUS * s) ^ 2, "mail on the ring" .. where)
-        assert.is_true(g.mailX > g.moonX + G.MOON / 2)
+        assert.is_true(x < g.moonX - G.MOON / 2)
       end
     end
   end)
