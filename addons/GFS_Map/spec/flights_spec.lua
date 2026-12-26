@@ -28,6 +28,15 @@ describe("flight masters", function()
     assert.are.equal("Pas encore découvert", lines[2][1])
   end)
 
+  it("uses the game's icon for the node, alone", function()
+    local n = node(1, "Auberdine", 2, false)
+    n.atlasName = "TaxiNode_Alliance"
+    local ns = helpers.login({ taxi = { [1439] = { n } }, zones = { 1439 } })
+    local layer = ns.Layer("flights")
+    local texture, scale, atlas = layer.Icon(layer.points[1])
+    assert.are.same({ "TaxiNode_Alliance", 1, true }, { texture, scale, atlas })
+  end)
+
   it("lists a node once, whatever the number of maps giving it", function()
     local ns = helpers.login({ taxi = { [1439] = taxi[1439], [1440] = taxi[1439] }, zones = { 1439, 1440 } })
     assert.are.equal(3, #ns.Layer("flights").points)

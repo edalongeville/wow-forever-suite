@@ -3,7 +3,7 @@
 local _, ns = ...
 local L = ns.L
 
-local ART = "Interface\\AddOns\\GFS_Map\\Media\\flight"
+local FALLBACK = "Interface\\Minimap\\Tracking\\FlightMaster"
 local WORLD_MAP_ID = 947
 local SIDES = { [0] = "N", [1] = "H", [2] = "A" } -- Enum.FlightPathFaction
 
@@ -43,7 +43,7 @@ local function Load()
         if not old then order[#order + 1] = node.nodeID end
         if not old or (own and not old.own) then
           found[node.nodeID] = { map = map, x = x * 100, y = y * 100, side = SIDES[node.faction] or "N",
-            name = node.name, undiscovered = node.isUndiscovered == true, own = own }
+            name = node.name, atlas = node.atlasName, undiscovered = node.isUndiscovered == true, own = own }
         end
       end
     end
@@ -52,7 +52,7 @@ local function Load()
   for _, id in ipairs(order) do
     local new, point = found[id], byNode[id]
     if point and point.map == new.map and point.x == new.x and point.y == new.y then
-      point.side, point.name, point.undiscovered = new.side, new.name, new.undiscovered
+      point.side, point.name, point.atlas, point.undiscovered = new.side, new.name, new.atlas, new.undiscovered
     else
       point = new
       byNode[id] = point
@@ -72,7 +72,13 @@ local layer = {
   events = { "TAXI_NODE_STATUS_CHANGED", "TAXIMAP_OPENED" },
 }
 
-function layer.Art() return ART end
+-- The game's own flight point icon, as is: the one it gives for the node (faction, discovered or not).
+function layer.Icon(point)
+  if point.atlas and C_Texture and ns.Try(C_Texture.GetAtlasInfo, point.atlas) then
+    return point.atlas, 1, true
+  end
+  return FALLBACK, 1
+end
 
 function layer.Title(point) return point.name or L["Flight masters"] end
 

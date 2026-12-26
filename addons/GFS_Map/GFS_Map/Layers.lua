@@ -11,7 +11,7 @@
 --   commands = optional, { [word] = function(layerSettings) return message end } for /gfsmap <id> <word>,
 --   anyFaction, noMerge = optional: not filtered by faction; icons never merged,
 --   Icon(point, kind) = optional, a texture that is the whole icon (no ring, no disc) and its size
---                      against the marker size; kind: the world map shown, nil on the minimap,
+--                      against the marker size, true for an atlas; kind: the world map shown, nil on the minimap,
 --   OnClick(point, mouseButton) = optional, a click on the icon,
 --   LoadChar(charDB) = optional, takes what the layer saves per character,
 --   Load()           = optional, fills `points` from the game (at login, and on its events),

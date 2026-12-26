@@ -101,8 +101,12 @@ local function Icon(layer, group, where)
   local size = Size(where)
   f:SetAlpha(Alpha(where))
   if layer.Icon then
-    local texture, scale = layer.Icon(group.points[1], where == "world" and ns.ShownMapKind() or nil)
-    f.icon:SetTexture(texture)
+    local texture, scale, atlas = layer.Icon(group.points[1], where == "world" and ns.ShownMapKind() or nil)
+    if atlas then
+      f.icon:SetAtlas(texture)
+    else
+      f.icon:SetTexture(texture)
+    end
     f:SetSize(size * scale, size * scale)
     return f
   end
