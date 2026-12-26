@@ -45,7 +45,7 @@ describe("the two lines", function()
 end)
 
 describe("the group finder's eye", function()
-  -- does a w x h box centred on x, y touch the eye? All from the map's centre.
+  -- does a w x h box centred on x, y (from the map's centre) touch the eye?
   local function touches(G, scale, eyeScale, x, y, w, h)
     local dx = math.max(0, math.abs(x - G.EYE_X * scale) - w / 2)
     local dy = math.max(0, math.abs(y - G.EYE_Y * scale) - h / 2)
@@ -60,11 +60,12 @@ describe("the group finder's eye", function()
         local g = G.Compute(s, under)
         local where = "map at " .. s .. (under and ", header underneath" or "")
         local buttonY = g.buttonY - g.mapCenter
-        assert.is_false(touches(G, s, 1, g.trackingX, buttonY, G.BUTTON, G.BUTTON), "tracking, " .. where)
-        local mailY = g.mailY + (under and 12 or -12) - g.mapCenter -- 32 x 24
-        assert.is_false(touches(G, s, 1, g.mailX + 16, mailY, 32, 24), "mail, " .. where)
+        assert.is_false(touches(G, s, 1, g.trackingX - g.mapX, buttonY, G.BUTTON, G.BUTTON), "tracking, " .. where)
+        assert.is_false(touches(G, s, 1, g.mailX + 16 - g.mapX, g.mailY - 12 - g.mapCenter, 32, 24), "mail, " .. where)
+        local moonX, moonY = g.moonX - g.mapX, g.moonY - g.mapCenter
+        assert.is_false(touches(G, s, 1, moonX, moonY, G.MOON, G.MOON), "day and night, " .. where)
         local barY = g.barTop - G.BAR_HEIGHT / 2 - g.mapCenter
-        assert.is_false(touches(G, s, 1, 0, barY, g.barWidth, G.BAR_HEIGHT), "bar, " .. where)
+        assert.is_false(touches(G, s, 1, -g.mapX, barY, g.barWidth, G.BAR_HEIGHT), "bar, " .. where)
       end
       for _, eye in ipairs({ 0.5, 1, 1.5 }) do
         local x, y = G.Clock(s, eye)
@@ -78,7 +79,7 @@ describe("the group finder's eye", function()
     for step = 5, 20 do
       local s = step / 10
       local g = G.Compute(s, false)
-      assert.is_true(-G.EYE_X * s + G.EYE_SIZE / 2 <= g.width / 2)
+      assert.is_true(-g.mapX - G.EYE_X * s + G.EYE_SIZE / 2 <= g.width / 2)
       assert.is_true(g.mapCenter + G.EYE_Y * s - G.EYE_SIZE / 2 >= -g.height)
     end
   end)
@@ -98,7 +99,7 @@ describe("tracking, calendar and add-ons", function()
         -- the add-ons button (23 x 22) is past the calendar on the map's side: its nearest corner
         local y = under and g.barTop + 21 or g.barTop - 44
         local x = g.calendarX - G.BUTTON / 2
-        assert.is_true(x * x + (y - g.mapCenter) ^ 2 > (G.RADIUS * s) ^ 2, "add-ons on the ring at " .. s)
+        assert.is_true((x - g.mapX) ^ 2 + (y - g.mapCenter) ^ 2 > (G.RADIUS * s) ^ 2, "add-ons on the ring at " .. s)
       end
     end
   end)
@@ -122,7 +123,7 @@ describe("the frame", function()
     assert.is_true(g.mapCenter + G.RADIUS <= -G.BAR_HEIGHT)
     assert.is_true(g.mapCenter - G.MAP_BOTTOM >= -g.height)
     local p = _G.MinimapCluster.MinimapContainer._points[1]
-    assert.are.same({ "CENTER", "TOP", 0, g.mapCenter }, { p[1], p[3], p[4], p[5] })
+    assert.are.same({ "CENTER", "TOP", g.mapX, g.mapCenter }, { p[1], p[3], p[4], p[5] })
   end)
 
   it("gets the game's size back when the option is off", function()
@@ -184,21 +185,95 @@ describe("the round frame", function()
     assert.are.same(before, state())
   end)
 
-  it("keeps the ring and the day and night disc below the bar at every size", function()
+  it("fits under the bar at 100%, with a wider bar only on a larger map", function()
+    local G = H.load().Geometry
+    assert.are.equal(G.BAR_WIDTH, G.Compute(1, false).barWidth)
+    assert.are.equal(G.BAR_WIDTH, G.Compute(0.5, false).barWidth)
+    assert.is_true(G.Compute(1.1, false).barWidth > G.BAR_WIDTH)
+  end)
+end)
+
+describe("the corners", function()
+  it("hold the day and night disc and the mail, clear of the ring, the bar and each other", function()
     local G = H.load().Geometry
     for step = 5, 20 do
       local s = step / 10
-      local g = G.Compute(s, false)
-      assert.is_true(g.mapCenter + math.max(G.RADIUS * s, G.MOON_TOP * s + G.MOON_SIZE / 2) <= -G.BAR_HEIGHT + 0.001)
+      for _, under in ipairs({ false, true }) do
+        local g = G.Compute(s, under)
+        local where = " at " .. s .. (under and " under" or "")
+        local dx, dy = g.moonX - g.mapX, g.moonY - g.mapCenter
+        assert.is_true(math.sqrt(dx * dx + dy * dy) >= G.RADIUS * s + G.MOON / 2, "disc on the ring" .. where)
+        assert.is_true(g.moonX - G.MOON / 2 >= -g.width / 2)
+        assert.is_true(g.moonY + G.MOON / 2 <= (under and 0 or -G.BAR_HEIGHT))
+        -- the mail's corner nearest to the ring
+        local x, y = g.mailX, under and g.mailY or g.mailY - G.MAIL_HEIGHT
+        assert.is_true((x - g.mapX) ^ 2 + (y - g.mapCenter) ^ 2 > (G.RADIUS * s) ^ 2, "mail on the ring" .. where)
+        assert.is_true(g.mailX > g.moonX + G.MOON / 2)
+      end
     end
   end)
 
-  it("fills the header's width at 110%, without a wider bar", function()
+  it("get the game's disc", function()
+    local ns = H.load()
+    local g = ns.Geometry.Compute(1, false)
+    local p = _G.MinimapCluster.DielFrame._points[1]
+    assert.are.same({ "CENTER", "TOP", g.moonX, g.moonY }, { p[1], p[3], p[4], p[5] })
+  end)
+end)
+
+describe("addons' buttons", function()
+  local function at(name)
+    local p = _G["LibDBIcon10_" .. name]._points[1]
+    return p[4], p[5]
+  end
+
+  it("are between the ring and the right edge, below the add-ons button, inside the frame", function()
     local G = H.load().Geometry
-    local g = G.Compute(1.1, false)
-    assert.are.equal(G.BAR_WIDTH, g.barWidth)
-    assert.is_true(g.barWidth + 2 * G.BUTTON - 2 * G.RADIUS * 1.1 < 8)
-    assert.is_true(G.Compute(1.2, false).barWidth > G.BAR_WIDTH)
+    for step = 5, 20 do
+      local s = step / 10
+      for _, under in ipairs({ false, true }) do
+        local g = G.Compute(s, under)
+        local half = G.ICON * s / 2
+        assert.is_true(g.columnX - half >= g.mapX + G.RADIUS * s - 0.001)
+        assert.is_true(g.columnX + half <= g.width / 2 + 0.001)
+        for _, n in ipairs({ 1, 5, 8, 14 }) do
+          local y, gap = G.Column(g, n)
+          assert.is_true(y + half <= (under and 0 or -G.BUTTON - G.COMPARTMENT) + 0.001)
+          assert.is_true(y - (n - 1) * gap - half >= g.columnBottom - 0.001, n .. " at " .. s)
+        end
+      end
+    end
+  end)
+
+  it("are stacked by name, without the hidden ones or anything else on the map", function()
+    local ns = H.load({ icons = { "Zed", "Abe", "Mid" } })
+    local g = ns.Geometry.Compute(1, false)
+    local x, first = at("Abe")
+    assert.are.equal(g.columnX, x)
+    assert.are.equal(first - 26, (select(2, at("Mid"))))
+    assert.are.equal(first - 52, (select(2, at("Zed"))))
+    assert.are.equal(5, _G.SomeMapPin._points[1][4])
+    local mid = _G.LibDBIcon10_Mid
+    mid:Hide()
+    mid._hooks.OnHide(mid)
+    assert.are.equal(first - 26, (select(2, at("Zed"))))
+  end)
+
+  it("come back when their library moves them", function()
+    H.load({ icons = { "Abe" } })
+    local x, y = at("Abe")
+    local button = _G.LibDBIcon10_Abe
+    button:ClearAllPoints()
+    button:SetPoint("CENTER", _G.Minimap, "CENTER", 80, 80)
+    assert.are.same({ x, y }, { at("Abe") })
+  end)
+
+  it("join the column when they are created later", function()
+    H.load({ icons = { "Abe" } })
+    local _, y = at("Abe")
+    H.newFrame("Button", "LibDBIcon10_Bob", _G.Minimap)
+    H.libCallbacks.LibDBIcon_IconCreated("LibDBIcon_IconCreated")
+    assert.are.equal(y - 26, (select(2, at("Bob"))))
   end)
 end)
 

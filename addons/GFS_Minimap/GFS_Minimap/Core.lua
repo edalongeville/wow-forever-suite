@@ -12,6 +12,7 @@ local events = {}
 
 function events.ADDON_LOADED(name)
   if name == "Blizzard_TimeManager" and ns.ready then ns.Layout.PlaceClock() end -- loaded on demand
+  if ns.ready then ns.Buttons.Find() end -- an addon loaded on demand may bring its button
   if name ~= ADDON then return end
   initDB()
   ns.Options.Build()

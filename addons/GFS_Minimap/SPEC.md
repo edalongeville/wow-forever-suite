@@ -8,7 +8,7 @@ The game cuts long zone names above the minimap (110 units of text, whatever the
 
 ### The bar
 
-- Fixed width (196; wider only when Edit Mode enlarges the map beyond the bar and its buttons, above 110%) and always two lines high, text centred.
+- Fixed width (196; wider only when Edit Mode enlarges the map above 100%, to stay as wide as the ring and the column) and always two lines high, text centred.
 - **Region and place** ("Hautes-terres Arathies" / "Refuge de l'Ornière"): region in white, place below it in the game's territory colour (friendly, contested, hostile...) and larger: 14 pixels against 10.
 - **Place too long for one line**: it takes both lines, in 12 pixels to stay inside the bar; the region is left to the tooltip.
 - **No place inside the region**: the region alone, centred in height, in the territory colour, at the size of a place.
@@ -17,14 +17,16 @@ The game cuts long zone names above the minimap (110 units of text, whatever the
 
 ### Around the map
 
-- Tracking on the left of the bar, calendar on its right, level with its top. The add-on counter is under the calendar, new mail under tracking.
+- Tracking on the left of the bar, calendar on its right, level with its top. The add-on counter is under the calendar.
+- The day and night disc is in the empty corner under the left end of the bar, new mail in the one under its right end.
+- **Addons' buttons** are in one column, by name, between the ring and the right edge of the frame, under the add-on counter. The ring is moved to the left by half their width to make room, also when there is none: the map never moves. Up to 8 fit at 100%, more are closer together. Only LibDBIcon's buttons (nearly every addon): others stay where their addon puts them. A button in the column cannot be dragged.
 - The map has the same size and place whether it rotates or not. The game's north pointer, which sticks out of the ring, is replaced:
   - fixed map: nothing, north is always up;
   - Edit Mode's **rotating minimap**: a bronze marker on the ring, pointing inwards, that turns with the map to show north. When north is at the bottom, the clock covers its base, not its tip.
-- The map's size is Edit Mode's. At 110% the ring is as wide as the bar with its side buttons.
+- The map's size is Edit Mode's.
 - The clock is on a small plate across the bottom of the ring, above the coordinates. Click and alarm are the game's.
-- The frame (what Edit Mode shows and snaps) is trimmed to the bar with its side buttons, the map and the coordinates, and leaves 12 units on each side of the ring for addons' buttons, which stick out of it.
-- With Edit Mode's **header underneath**, the bar goes under the coordinates with its side buttons; the add-on counter and new mail are then above them.
+- The frame (what Edit Mode shows and snaps) is trimmed to the bar with its side buttons, the ring, the column and the coordinates.
+- With Edit Mode's **header underneath**, the bar goes under the coordinates with its side buttons; the add-on counter and new mail are then above them, and the disc and the column start at the top of the frame.
 
 ### The group finder's eye
 
@@ -52,7 +54,7 @@ A note says the rest (size, rotation, icons, header underneath, the eye) is in E
 
 ## Not in this addon
 
-Square map, extra zoom, skins, collecting addons' buttons. Points of interest belong to GFS Map.
+Square map, extra zoom, skins, hiding addons' buttons in a menu. Points of interest belong to GFS Map.
 
 ## Strings
 
@@ -60,7 +62,7 @@ English and French, in `GFS_Minimap/Locales.lua`.
 
 ## Implementation notes
 
-- `Geometry.lua`: every position, as plain numbers. `ZoneText.lua`: the two lines. `Layout.lua`: moves the widgets. `Options.lua`, `Core.lua`, `Locales.lua`, `Util.lua`: as in the template.
+- `Geometry.lua`: every position, as plain numbers. `ZoneText.lua`: the two lines. `Layout.lua`: moves the game's widgets. `Buttons.lua`: the column of addons' buttons. `Options.lua`, `Core.lua`, `Locales.lua`, `Util.lua`: as in the template.
 - Measures come from the client's UI source (1.60.1, `Blizzard_Minimap/Camelot`), except the round frame's: its art has a transparent border, so they are measured on a screenshot and the map is placed by its centre.
 - The game places its widgets again on Edit Mode changes: the addon follows with `hooksecurefunc` on `SetHeaderUnderneath` and `Layout`. It writes no field on `MinimapCluster` and never calls its `Layout`, which would taint Edit Mode.
 - The game itself rotates `MinimapCompassTexture`: the marker is our picture (`Media/north.tga`, drawn by `tools/make_north.py`) in that texture, so it needs no `OnUpdate` and works where the player's facing is unknown.

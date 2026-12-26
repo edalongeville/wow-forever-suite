@@ -27,6 +27,9 @@ function FrameMethods.IsShown(self) return self._shown end
 function FrameMethods.SetPoint(self, ...) self._points[#self._points + 1] = { ... } end
 function FrameMethods.ClearAllPoints(self) self._points = {} end
 function FrameMethods.SetAllPoints(self) self._points = { { "ALL" } } end
+function FrameMethods.GetName(self) return self._name end
+function FrameMethods.GetParent(self) return self._parent end
+function FrameMethods.GetChildren(self) return unpack(self._children) end
 function FrameMethods.GetSize(self) return self._w, self._h end
 function FrameMethods.GetWidth(self) return self._w end
 function FrameMethods.GetScale(self) return self._scale or 1 end
@@ -65,7 +68,7 @@ end
 newFrame = function(kind, name, parent)
   local f = {
     _kind = kind, _name = name, _parent = parent, _scripts = {}, _hooks = {}, _shown = true,
-    _points = {}, _textures = {}, _fontStrings = {},
+    _points = {}, _textures = {}, _fontStrings = {}, _children = {},
   }
   setmetatable(f, {
     __index = function(_, k)
@@ -73,6 +76,7 @@ newFrame = function(kind, name, parent)
       if NOOP[k] then return M.noop end
     end,
   })
+  if parent and parent._children then table.insert(parent._children, f) end
   if name then _G[name] = f end
   if kind == "CheckButton" then table.insert(M.checks, f) end
   return f
@@ -90,6 +94,7 @@ local function buildMinimap(opts)
   cluster.MinimapContainer = newFrame("Frame", nil, cluster)
   cluster.MinimapContainer._scale = opts.scale
   cluster.Tracking = newFrame("Frame", nil, cluster)
+  cluster.DielFrame = newFrame("Frame", nil, cluster)
   cluster.IndicatorFrame = newFrame("Frame", nil, cluster)
   cluster.GetSettingValueBool = function() return opts.under or false end
   cluster.SetHeaderUnderneath = M.noop
@@ -98,6 +103,12 @@ local function buildMinimap(opts)
   newFrame("Frame", "Minimap")
   newFrame("Texture", "MinimapCompassTexture"):SetAtlas("game")
   _G.C_Texture = { GetAtlasInfo = function() return { width = 240, height = 258 } end }
+  for _, name in ipairs(opts.icons or {}) do newFrame("Button", "LibDBIcon10_" .. name, _G.Minimap) end
+  newFrame("Button", "SomeMapPin", _G.Minimap):SetPoint("CENTER", _G.Minimap, "CENTER", 5, 5)
+  _G.LibStub = { GetLibrary = function()
+    return { RegisterCallback = function(_, event, fn) M.libCallbacks[event] = fn end }
+  end }
+  M.libCallbacks = {}
   newFrame("Button", "GameTimeFrame")
   newFrame("Button", "AddonCompartmentFrame")
   newFrame("FontString", "MinimapZoneText"):SetTextColor(1, 0.7, 0)

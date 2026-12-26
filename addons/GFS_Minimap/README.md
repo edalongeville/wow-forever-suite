@@ -4,7 +4,8 @@ Part of [Garzak's Forever Suite](../../README.md), quality-of-life addons for Wo
 
 - The bar above the minimap is wider and has two lines: the region in white, the place in its territory colour. Long names are no longer cut.
 - Tracking is on the left of the bar, calendar and add-ons on its right. The clock is on the map's bottom edge.
-- Less empty space around the minimap, and the same map size and place with or without rotation: the north marker, shown when the map rotates, points inwards. For a bigger map, set its size to 110% in Edit Mode: it then fills the width of the bar and its buttons.
+- Less empty space around the minimap, and the same map size and place with or without rotation: the north marker, shown when the map rotates, points inwards.
+- Addons' buttons are in one column on the right of the map, and the day and night disc is in the corner under the bar.
 - The group finder's eye stays where the game (or you, in Edit Mode) put it, never covered.
 
 `/gfsminimap` in game. Behaviour in detail: [SPEC.md](SPEC.md).

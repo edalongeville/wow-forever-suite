@@ -13,6 +13,7 @@ Locales.lua
 Util.lua
 Geometry.lua
 ZoneText.lua
+Buttons.lua
 Layout.lua
 Options.lua
 Core.lua

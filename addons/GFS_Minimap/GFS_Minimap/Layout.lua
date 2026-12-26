@@ -74,7 +74,7 @@ end
 
 local function placeMail()
   local g = compute()
-  place(MinimapCluster.IndicatorFrame, under and "BOTTOMLEFT" or "TOPLEFT", MinimapCluster, "TOP", g.mailX, g.mailY)
+  place(MinimapCluster.IndicatorFrame, "TOPLEFT", MinimapCluster, "TOP", g.mailX, g.mailY)
 end
 
 function Layout.PlaceClock()
@@ -102,7 +102,9 @@ function Layout.Apply()
   northMarker()
   ns.ZoneText.SetWidth(g.barWidth - 2 * G.TEXT_PADDING)
   -- by its centre, which is the map's; offsets are in the moved frame's own scale
-  place(cluster.MinimapContainer, "CENTER", cluster, "TOP", 0, g.mapCenter / scale)
+  place(cluster.MinimapContainer, "CENTER", cluster, "TOP", g.mapX / scale, g.mapCenter / scale)
+  -- the game gives the disc the opposite of the map's scale: its offsets are in the frame's units
+  if cluster.DielFrame then place(cluster.DielFrame, "CENTER", cluster, "TOP", g.moonX, g.moonY) end
   place(cluster.Tracking, "CENTER", cluster, "TOP", g.trackingX, g.buttonY)
   place(GameTimeFrame, "CENTER", cluster, "TOP", g.calendarX, g.buttonY)
   if under then
@@ -112,6 +114,7 @@ function Layout.Apply()
   end
   placeMail()
   Layout.PlaceClock()
+  ns.Buttons.Arrange(g)
   ns.ZoneText.Update()
   resize(g)
 end
@@ -145,4 +148,5 @@ function Layout.Build()
     hooksecurefunc(eye, "UpdateSystemSettingSize", Layout.PlaceClock)
   end
   Layout.Apply()
+  ns.Buttons.Find()
 end
