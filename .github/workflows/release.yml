@@ -14,6 +14,7 @@ on:
           - GFS_Bags
           - GFS_EscortWarning
           - GFS_Map
+          - GFS_Minimap
           - GFS_Nameplates
           - GFS_Roll
 
