@@ -4,7 +4,7 @@
 local _, ns = ...
 
 local G = {
-  BAR_WIDTH = 196, BAR_HEIGHT = 34, -- two lines of GameFontHighlightSmall
+  BAR_WIDTH = 196, BAR_HEIGHT = 34, -- the region and the place under it
   TEXT_PADDING = 8,
   BUTTON = 23,                      -- tracking and calendar
   RADIUS = 107,                     -- the round frame

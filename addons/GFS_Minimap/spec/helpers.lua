@@ -35,6 +35,7 @@ function FrameMethods.SetAlpha(self, a) self._alpha = a end
 function FrameMethods.SetAtlas(self, a) self._atlas = a end
 function FrameMethods.SetTextColor(self, ...) self._textColor = { ... } end
 function FrameMethods.GetTextColor(self) return unpack(self._textColor) end
+function FrameMethods.SetFontObject(self, font) self._template = font end
 function FrameMethods.GetUnboundedStringWidth(self) return 6 * #(self._text or "") end
 function FrameMethods.SetChecked(self, on) self._checked = on end
 function FrameMethods.GetChecked(self) return self._checked end

@@ -9,9 +9,9 @@ The game cuts long zone names above the minimap (110 units of text, whatever the
 ### The bar
 
 - Fixed width (196, more when Edit Mode enlarges the map above 100%) and always two lines high, text centred.
-- **Region and place** ("Hautes-terres Arathies" / "Refuge de l'Ornière"): region in white, place in the game's territory colour (friendly, contested, hostile...).
-- **Place too long for one line**: it takes both lines, the region is left to the tooltip.
-- **No place inside the region**: the region alone, centred in height, in the territory colour.
+- **Region and place** ("Hautes-terres Arathies" / "Refuge de l'Ornière"): region in white, place below it in the game's territory colour (friendly, contested, hostile...) and larger: 14 pixels against 10.
+- **Place too long for one line**: it takes both lines, in 12 pixels to stay inside the bar; the region is left to the tooltip.
+- **No place inside the region**: the region alone, centred in height, in the territory colour, at the size of a place.
 - A region too long for its line, or a place too long for two, ends with "...".
 - Names come from the game, in the client's language. Tooltip and click are the game's.
 

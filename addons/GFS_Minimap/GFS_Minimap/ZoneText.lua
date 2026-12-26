@@ -15,15 +15,21 @@ end
 
 local top, bottom, whole
 
+-- The game's fonts, 10, 14 and 12 pixels high: the place stands out from the region.
+local REGION, PLACE = "GameFontHighlightSmall", "GameFontHighlightMedium"
+local PLACE_WRAPPED = "GameFontHighlight" -- two lines of PLACE would touch the bar's border
+
 function ZoneText.Build(button)
-  local function line(point, y, lines)
-    local fs = button:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  local function line(font, point, y, lines)
+    local fs = button:CreateFontString(nil, "OVERLAY", font)
     fs:SetPoint(point, button, point, 0, y)
     fs:SetJustifyH("CENTER")
     fs:SetMaxLines(lines)
     return fs
   end
-  top, bottom, whole = line("TOP", -5, 1), line("BOTTOM", 6, 1), line("CENTER", 0, 2)
+  top = line(REGION, "TOP", -4, 1)
+  bottom = line(PLACE, "BOTTOM", 4, 1)
+  whole = line(PLACE, "CENTER", 0, 2)
   MinimapZoneText:SetAlpha(0) -- the game keeps filling it, and its colour is read from it
   hooksecurefunc("Minimap_Update", ZoneText.Update)
 end
@@ -34,10 +40,12 @@ end
 
 function ZoneText.Update()
   local width = Read(whole.GetWidth, whole) or G.BAR_WIDTH - 2 * G.TEXT_PADDING
-  local region, place = ZoneText.Lines(Read(GetZoneText), Read(GetMinimapZoneText), function(text)
-    whole:SetText(text)
-    return (Read(whole.GetUnboundedStringWidth, whole) or 0) <= width
-  end)
+  local function fits(text)
+    bottom:SetText(text)
+    return (Read(bottom.GetUnboundedStringWidth, bottom) or 0) <= width
+  end
+  local region, place = ZoneText.Lines(Read(GetZoneText), Read(GetMinimapZoneText), fits)
+  if not region then whole:SetFontObject(fits(place) and PLACE or PLACE_WRAPPED) end
   local r, g, b = MinimapZoneText:GetTextColor()
   top:SetText(region or "")
   bottom:SetText(region and place or "")
