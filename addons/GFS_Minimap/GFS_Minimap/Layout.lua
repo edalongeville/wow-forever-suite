@@ -104,7 +104,10 @@ function Layout.Apply()
   -- by its centre, which is the map's; offsets are in the moved frame's own scale
   place(cluster.MinimapContainer, "CENTER", cluster, "TOP", g.mapX / scale, g.mapCenter / scale)
   -- the game gives the disc the opposite of the map's scale: its offsets are in the frame's units
-  if cluster.DielFrame then place(cluster.DielFrame, "CENTER", cluster, "TOP", g.moonX, g.moonY) end
+  if cluster.DielFrame then
+    place(cluster.DielFrame, "CENTER", cluster, "TOP", g.moonX, g.moonY)
+    cluster.DielFrame:SetFrameLevel(12) -- over the bar (10) and the ring
+  end
   place(cluster.Tracking, "CENTER", cluster, "TOP", g.trackingX, g.buttonY)
   place(GameTimeFrame, "CENTER", cluster, "TOP", g.calendarX, g.buttonY)
   if under then

@@ -8,7 +8,7 @@ local ADDON = "GFS_Minimap"
 M.noop = function() end
 local NOOP = {}
 for _, name in ipairs({
-  "SetFrameStrata", "SetJustifyH", "SetMaxLines", "SetTextureSliceMargins",
+  "SetFrameLevel", "SetFrameStrata", "SetJustifyH", "SetMaxLines", "SetTextureSliceMargins",
 }) do NOOP[name] = true end
 
 local FrameMethods = {}
@@ -33,6 +33,7 @@ function FrameMethods.GetChildren(self) return unpack(self._children) end
 function FrameMethods.GetSize(self) return self._w, self._h end
 function FrameMethods.GetWidth(self) return self._w end
 function FrameMethods.GetScale(self) return self._scale or 1 end
+function FrameMethods.SetScale(self, s) self._scale = s end
 function FrameMethods.IsProtected(self) return self._protected or false end
 function FrameMethods.SetAlpha(self, a) self._alpha = a end
 function FrameMethods.SetAtlas(self, a) self._atlas, self._file, self._coords = a, nil, "atlas" end

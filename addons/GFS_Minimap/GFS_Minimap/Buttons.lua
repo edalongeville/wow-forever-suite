@@ -26,12 +26,13 @@ function Buttons.Arrange(geometry)
   if not column or moving then return end
   moving = true
   local list = shown()
-  local y, step = G.Column(column, #list)
+  local y, step, shrink = G.Column(column, #list)
   for i, button in ipairs(list) do
+    button:SetScale(shrink)
     button:ClearAllPoints()
-    -- a child of the map: offsets are in the map's scale
-    button:SetPoint("CENTER", MinimapCluster, "TOP", column.columnX / column.scale,
-      (y - (i - 1) * step) / column.scale)
+    -- a child of the map: offsets are in the map's scale, and its own
+    local scale = column.scale * shrink
+    button:SetPoint("CENTER", MinimapCluster, "TOP", column.columnX / scale, (y - (i - 1) * step) / scale)
   end
   moving = false
 end

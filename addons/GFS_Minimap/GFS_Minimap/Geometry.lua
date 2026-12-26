@@ -13,7 +13,9 @@ local G = {
   -- transparent border, so its size says nothing about what is seen.
   MAP_BOTTOM = 117,
   MOON = 34,                        -- the day and night disc, as seen (the game does not scale it)
+  MOON_OVERLAP = 5,                 -- how far it goes over the bar and the ring, which hold it
   ICON = 26,                        -- the column of addons' buttons: as wide as one, and from one to the next
+  ICON_MIN = 16,                    -- how small they get when there are many
   COMPARTMENT = 22,                 -- the add-ons button, 1 unit over the calendar
   MAIL_WIDTH = 32, MAIL_HEIGHT = 24,
   MAP_GAP = 2,                      -- below the coordinates
@@ -34,6 +36,10 @@ function G.Compute(scale, under)
   local below = mapCenter - G.MAP_BOTTOM * scale - G.MAP_GAP
   local barTop = under and below or 0
   local side = barWidth / 2 + G.BUTTON / 2
+  -- the disc: against the bar (or the top of the frame), then along it until it is on the ring
+  local moonY = body - G.MOON / 2 + (under and 0 or G.MOON_OVERLAP)
+  local moonToMap = G.RADIUS * scale + G.MOON / 2 - G.MOON_OVERLAP
+  local moonSide = math.sqrt(moonToMap ^ 2 - (moonY - mapCenter) ^ 2)
   local height = -(under and barTop - G.BAR_HEIGHT or below)
   -- the calendar and the add-ons button are above the column, or below it when under
   local header = G.BUTTON + G.COMPARTMENT
@@ -44,10 +50,9 @@ function G.Compute(scale, under)
     buttonY = barTop - G.BUTTON / 2,
     trackingX = -side,
     calendarX = side,
-    -- in the corners between the ring and the bar (or the top of the frame): the disc on the left,
-    -- new mail on the right
-    moonX = -width / 2 + G.MOON / 2,
-    moonY = body - G.MOON / 2,
+    moonX = -column / 2 - moonSide,
+    moonY = moonY,
+    -- new mail: in the corner between the ring and the bar's right end
     mailX = barWidth / 2 - G.MAIL_WIDTH,
     mailY = under and barTop + 1 + G.MAIL_HEIGHT or body - 1,
     mapX = -column / 2,
@@ -60,12 +65,15 @@ function G.Compute(scale, under)
   }
 end
 
--- The column's first centre and the distance to the next one, for count buttons. They get closer when
--- there are too many for the height (more than 8 at 100%).
+-- The column for count buttons, never taller than its place: the first centre, the distance to the
+-- next one, and the buttons' scale. At 100%: 8 buttons at full size, up to 13 smaller, and more than
+-- that overlap (smaller still, they could not be read nor clicked).
 function G.Column(geometry, count)
-  local size = G.ICON * geometry.scale
-  local room = geometry.columnTop - geometry.columnBottom - size
-  return geometry.columnTop - size / 2, math.min(size, room / math.max(1, count - 1))
+  local room = geometry.columnTop - geometry.columnBottom
+  local full = G.ICON * geometry.scale
+  local shrink = math.max(G.ICON_MIN / G.ICON, math.min(1, room / (full * math.max(1, count))))
+  local size = full * shrink
+  return geometry.columnTop - size / 2, math.min(size, (room - size) / math.max(1, count - 1)), shrink
 end
 
 -- The clock's centre from the middle of the map's bottom edge: across the ring, above the

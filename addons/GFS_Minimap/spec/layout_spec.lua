@@ -194,7 +194,7 @@ describe("the round frame", function()
 end)
 
 describe("the corners", function()
-  it("hold the day and night disc and the mail, clear of the ring, the bar and each other", function()
+  it("hold the disc, just over the ring and the bar, and the mail, clear of both", function()
     local G = H.load().Geometry
     for step = 5, 20 do
       local s = step / 10
@@ -202,9 +202,11 @@ describe("the corners", function()
         local g = G.Compute(s, under)
         local where = " at " .. s .. (under and " under" or "")
         local dx, dy = g.moonX - g.mapX, g.moonY - g.mapCenter
-        assert.is_true(math.sqrt(dx * dx + dy * dy) >= G.RADIUS * s + G.MOON / 2, "disc on the ring" .. where)
+        local overRing = G.RADIUS * s + G.MOON / 2 - math.sqrt(dx * dx + dy * dy)
+        assert.is_true(math.abs(overRing - 5) < 0.001, "disc and ring" .. where)
         assert.is_true(g.moonX - G.MOON / 2 >= -g.width / 2)
-        assert.is_true(g.moonY + G.MOON / 2 <= (under and 0 or -G.BAR_HEIGHT))
+        assert.are.equal(under and 0 or -G.BAR_HEIGHT + 5, g.moonY + G.MOON / 2)
+        assert.is_true(under or g.moonY + G.MOON / 2 < -G.BUTTON) -- below tracking
         -- the mail's corner nearest to the ring
         local x, y = g.mailX, under and g.mailY or g.mailY - G.MAIL_HEIGHT
         assert.is_true((x - g.mapX) ^ 2 + (y - g.mapCenter) ^ 2 > (G.RADIUS * s) ^ 2, "mail on the ring" .. where)
@@ -236,8 +238,9 @@ describe("addons' buttons", function()
         local half = G.ICON * s / 2
         assert.is_true(g.columnX - half >= g.mapX + G.RADIUS * s - 0.001)
         assert.is_true(g.columnX + half <= g.width / 2 + 0.001)
-        for _, n in ipairs({ 1, 5, 8, 14 }) do
-          local y, gap = G.Column(g, n)
+        for _, n in ipairs({ 1, 5, 8, 13, 30 }) do
+          local y, gap, shrink = G.Column(g, n)
+          half = G.ICON * s * shrink / 2
           assert.is_true(y + half <= (under and 0 or -G.BUTTON - G.COMPARTMENT) + 0.001)
           assert.is_true(y - (n - 1) * gap - half >= g.columnBottom - 0.001, n .. " at " .. s)
         end
@@ -257,6 +260,32 @@ describe("addons' buttons", function()
     mid:Hide()
     mid._hooks.OnHide(mid)
     assert.are.equal(first - 26, (select(2, at("Zed"))))
+  end)
+
+  it("get smaller before they overlap", function()
+    local G = H.load().Geometry
+    local g = G.Compute(1, false)
+    local _, gap, shrink = G.Column(g, 8)
+    assert.are.same({ 26, 1 }, { gap, shrink })
+    _, gap, shrink = G.Column(g, 13)
+    assert.is_true(shrink < 1 and math.abs(gap - G.ICON * shrink) < 0.001)
+    _, gap, shrink = G.Column(g, 20)
+    assert.are.equal(16 / 26, shrink)
+    assert.is_true(gap < 16)
+  end)
+
+  it("get their size back when there are fewer", function()
+    local names = {}
+    for i = 1, 12 do names[i] = "Icon" .. i end
+    H.load({ icons = names })
+    local first = _G.LibDBIcon10_Icon1
+    assert.is_true(first:GetScale() < 1)
+    for i = 6, 12 do
+      local b = _G["LibDBIcon10_Icon" .. i]
+      b:Hide()
+      b._hooks.OnHide(b)
+    end
+    assert.are.equal(1, first:GetScale())
   end)
 
   it("come back when their library moves them", function()

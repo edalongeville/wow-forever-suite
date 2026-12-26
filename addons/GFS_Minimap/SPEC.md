@@ -18,8 +18,8 @@ The game cuts long zone names above the minimap (110 units of text, whatever the
 ### Around the map
 
 - Tracking on the left of the bar, calendar on its right, level with its top. The add-on counter is under the calendar.
-- The day and night disc is in the empty corner under the left end of the bar, new mail in the one under its right end.
-- **Addons' buttons** are in one column, by name, between the ring and the right edge of the frame, under the add-on counter. The ring is moved to the left by half their width to make room, also when there is none: the map never moves. Up to 8 fit at 100%, more are closer together. Only LibDBIcon's buttons (nearly every addon): others stay where their addon puts them. A button in the column cannot be dragged.
+- The day and night disc is under the left end of the bar, slightly over the bar and the ring. New mail is in the corner under its right end.
+- **Addons' buttons** are in one column, by name, between the ring and the right edge of the frame, under the add-on counter. The ring is moved to the left by half their width to make room, also when there is none: the map never moves. The column is never taller than its place, down to the bottom of the frame: at 100%, 8 buttons at full size, up to 13 smaller ones, and beyond that they overlap. Only LibDBIcon's buttons (nearly every addon): others stay where their addon puts them. A button in the column cannot be dragged.
 - The map has the same size and place whether it rotates or not. The game's north pointer, which sticks out of the ring, is replaced:
   - fixed map: nothing, north is always up;
   - Edit Mode's **rotating minimap**: a bronze marker on the ring, pointing inwards, that turns with the map to show north. When north is at the bottom, the clock covers its base, not its tip.
