@@ -206,8 +206,8 @@ end
 local visibleByLayer = {}
 local shownKey = { world = nil, minimap = nil }
 
--- Whether markers show there now: the minimap setting; or, on the world map frame, its button and
--- the setting for the kind of map shown;
+-- Whether markers show there now: the minimap setting; or, on the world map frame, the setting for
+-- the kind of map shown (each layer's button is applied in Place);
 -- never on the world map of Azeroth. When the world map frame shows no map yet, they are placed,
 -- and checked again when it opens.
 local function Shown(where)
@@ -215,7 +215,7 @@ local function Shown(where)
   if where == "minimap" then return s.minimap.enabled end
   local kind = ns.ShownMapKind()
   if kind == "world" then return false, kind end
-  return s.map.shown and (kind == nil or s.map[kind]), kind
+  return kind == nil or s.map[kind], kind
 end
 
 local function Place(where, force)
@@ -227,7 +227,13 @@ local function Place(where, force)
   if shown then
     local Close = (where == "world" and WorldMapClose() or MinimapClose()) or Never
     for i, layer in ipairs(ns.layers) do
-      local points = not (where == "minimap" and layer.noMinimap) and visibleByLayer[layer] or {}
+      local hidden
+      if where == "minimap" then
+        hidden = layer.noMinimap
+      else
+        hidden = not ns.settings.map[layer.button or "shown"]
+      end
+      local points = not hidden and visibleByLayer[layer] or {}
       grouped[i] = ns.Group(points, layer.noMerge and Never or Close)
       keys[i] = ns.GroupingKey(grouped[i])
     end

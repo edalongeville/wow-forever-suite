@@ -23,7 +23,7 @@ describe("saved settings", function()
       layers = { transports = { minimap = false, kinds = { boat = false } }, gone = { enabled = false } } } })
     local s = db.settings
     assert.is_nil(s.scale) -- test-build setting dropped
-    assert.are.same({ size = 28, alpha = 75, continent = true, zone = false, shown = true }, s.map) -- world map setting dropped
+    assert.are.same({ size = 28, alpha = 75, continent = true, zone = false, shown = true, flights = true }, s.map) -- world map setting dropped
     assert.are.same({ enabled = true, size = 30, alpha = 75 }, s.minimap)
     assert.is_nil(s.layers.transports.minimap)
     assert.is_false(s.layers.transports.kinds.boat)

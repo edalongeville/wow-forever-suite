@@ -48,6 +48,18 @@ describe("flight masters", function()
     assert.is_truthy(next((flights())))
   end)
 
+  it("has its own world map button", function()
+    local ns = helpers.login({ taxi = taxi, zones = { 1439 } })
+    ns.settings.map.flights = false
+    ns.RefreshPins()
+    assert.is_nil(next((flights())))
+    assert.is_true(#helpers.pins.world > 0)
+    ns.settings.map.flights, ns.settings.map.shown = true, false
+    ns.RefreshPins()
+    assert.is_truthy(next((flights())))
+    for _, pin in ipairs(helpers.pins.world) do assert.are.equal("flights", pin.layer.id) end
+  end)
+
   it("can be turned off", function()
     local ns = helpers.login({ taxi = taxi, zones = { 1439 } })
     ns.Command("flights")

@@ -4,14 +4,14 @@ local L = ns.L
 
 -- Account-wide settings (GFS_MapDB.settings):
 --   map     = { size (px), alpha (%), continent, zone (shown on those map kinds; never the world map),
---               shown (the button on the world map) }
+--               shown, flights (the two buttons on the world map) }
 --   minimap = { enabled, size (px), alpha (%) }
 --   layers  = { [layer id] = { enabled, <layer's own> } }
 -- Per character (GFS_MapCharDB): factions = { A, H, N = shown }, by default the character's
 -- own faction and neutral.
 ns.LIMITS = { size = { 12, 48 }, alpha = { 10, 100 } }
 local DEFAULTS = {
-  map = { size = 28, alpha = 75, continent = true, zone = true, shown = true },
+  map = { size = 28, alpha = 75, continent = true, zone = true, shown = true, flights = true },
   minimap = { enabled = true, size = 30, alpha = 75 },
 }
 

@@ -31,9 +31,9 @@ Each point joins the first group whose first point it overlaps, in data order. A
 - Only the factions ticked for this character: by default its own faction and neutral (all three for a character with no faction). The choice is saved per character.
 - Then the layer's own filters.
 
-### Button on the world map
+### Buttons on the world map
 
-A round button in the top left corner of the world map, right of the game's map pin button, in the style of the minimap's buttons (a gold compass rose, `Media/compass.tga`, made by `tools/make_compass.py`, inside the tracking border). A click hides or shows every layer's markers on the world map frame; the minimap keeps its own setting. While they are hidden its icon is greyed. The choice is saved for the account. The button is only there on maps that can have markers: not on the world map of Azeroth, nor on a kind of map unticked in the settings. Its tooltip: `GFS Map` and what a click does.
+Two round buttons in the top left corner of the world map, one under the other, below the game's map pin button, in the style of the minimap's buttons. The first (a gold compass rose, `Media/compass.tga`, made by `tools/make_compass.py`) hides or shows the markers of every layer but the flight masters (ships, zeppelins, portals, personal markers) on the world map frame; the second (the game's flight master icon) does the same for the flight masters alone. The minimap keeps its own setting. A button's icon is greyed while its markers are hidden. The choices are saved for the account. The buttons are only there on maps that can have markers: not on the world map of Azeroth, nor on a kind of map unticked in the settings; the flight masters' one also goes when the layer is off. Tooltip: `GFS Map` and what a click does.
 
 ### Tooltip
 
