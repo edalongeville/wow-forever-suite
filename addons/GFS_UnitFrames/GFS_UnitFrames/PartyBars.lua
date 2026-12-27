@@ -2,7 +2,7 @@
 -- numbers fit inside.
 --
 -- The frame's art is one picture, portrait ring included. It is replaced by pieces of itself: the
--- bars' part stretched, and over it the ring at its own size, cut out by a round mask. The game's
+-- bars' part stretched, and over it the ring, larger but not stretched, cut out by a round mask. The game's
 -- picture is only made transparent.
 --
 -- The game lays a member's frame out again when the group changes, in combat too, where an addon may
@@ -24,6 +24,13 @@ local UP = 7 -- the name and the bars go up, to stay level with the portrait
 local UPRIGHT, FROM, TO = 45.5, 48, 112
 local TOP, BOTTOM = 20, 38
 local RING = { x = 23, y = 23.7, radius = 22 }
+-- The portrait and its ring are this much larger, as large next to the bars as on the player's frame.
+-- The ring's left edge stays where it was, and the rest of the frame goes right to make room.
+local LARGER = 1.4
+local PLACE = { x = RING.x - RING.radius + RING.radius * LARGER, y = 22.5 } -- the ring's centre
+local RIGHT = 17
+PartyBars.RIGHT = RIGHT
+local PORTRAIT = { x = 7, y = 6, size = 37 }
 local GLOW = 3 -- how much further than the ring the glows around the frame go
 
 -- The game's layout (Camelot's PartyMemberFrameMixin.ArtLayoutInfo.Player), y downwards.
@@ -31,6 +38,9 @@ local HEALTH = { x = 47, y = 20, w = 70, h = 10, maskX = -30, maskY = 3 }
 local MANA = { x = 44, y = 31, w = 74, h = 7, maskX = 16, maskY = 26 }
 local NAME, ROLE = { x = 48, y = -7, w = 55 }, { x = -5, y = -7 }
 local PET, AWAY = { 23, -43 }, { 2, -2 }
+local PVP = { x = 24, y = -68, scale = 0.6 } -- the crest, its place in units of its own scale
+local LEADER, OFFLINE = { x = -10, y = -6 }, { x = -7, y = -1, size = 64 }
+local HEIGHT = 53
 local BUTTON = 26 -- the "not here" icon goes past the dispel button, at the end of the longer bars
 local HEALTH_MASK = "UI-HUD-UnitFrame-Party-PortraitOn-Bar-Health-Mask"
 local MANA_MASK = "UI-HUD-UnitFrame-Party-PortraitOn-Bar-Mana-Mask"
@@ -38,14 +48,19 @@ local SMALLEST = 70 -- % of its size, for a name still too long
 
 -- Where a point of the game's frame goes.
 local function X(x)
-  if x <= FROM then return x end
-  if x >= TO then return x + LONGER end
-  return FROM + (x - FROM) * (TO - FROM + LONGER) / (TO - FROM)
+  if x <= FROM then return x + RIGHT end
+  if x >= TO then return x + RIGHT + LONGER end
+  return FROM + RIGHT + (x - FROM) * (TO - FROM + LONGER) / (TO - FROM)
 end
 local function Y(y)
   if y <= TOP then return y - UP end
   if y >= BOTTOM then return y - UP + (BOTTOM - TOP) * (TALLER - 1) end
   return TOP - UP + (y - TOP) * TALLER
+end
+
+-- The same for what is on the portrait: larger, around the ring's centre.
+local function onPortrait(x, y)
+  return PLACE.x + (x - RING.x) * LARGER, PLACE.y + (y - RING.y) * LARGER
 end
 
 local function atlasInfo(name)
@@ -77,9 +92,9 @@ local function cut(picture, host, x, y, low, lowLevel, radius, noEnd)
   local right = x + w
   -- { from, to, where it goes }: a column taken from right to left is mirrored
   local columns = {
-    { UPRIGHT, FROM, UPRIGHT, FROM }, { FROM, TO, X(FROM), X(TO) }, { TO, right, X(TO), X(right) },
+    { UPRIGHT, FROM, X(UPRIGHT), X(FROM) }, { FROM, TO, X(FROM), X(TO) }, { TO, right, X(TO), X(right) },
   }
-  if not noEnd then columns[4] = { right, TO, UPRIGHT - (right - TO), UPRIGHT } end
+  if not noEnd then columns[4] = { right, TO, X(UPRIGHT) - (right - TO), X(UPRIGHT) } end
   local rows = { y, TOP, BOTTOM, y + h }
   for _, c in ipairs(columns) do
     for r = 1, 3 do
@@ -90,11 +105,13 @@ local function cut(picture, host, x, y, low, lowLevel, radius, noEnd)
   local left = math.max(x, RING.x - radius)
   right = math.min(right, RING.x + radius)
   local top, bottom = math.max(y, RING.y - radius), math.min(y + h, RING.y + radius)
-  local ring = piece("ARTWORK", 2, left, right, top, bottom, left, right, top, bottom)
+  local toLeft, toTop = onPortrait(left, top)
+  local toRight, toBottom = onPortrait(right, bottom)
+  local ring = piece("ARTWORK", 2, left, right, top, bottom, toLeft, toRight, toTop, toBottom)
   local mask = host:CreateMaskTexture()
   mask:SetAtlas("CircleMask", false, nil, nil, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-  mask:SetSize(radius * 2, radius * 2)
-  mask:SetPoint("CENTER", host, "TOPLEFT", RING.x, -RING.y)
+  mask:SetSize(radius * 2 * LARGER, radius * 2 * LARGER)
+  mask:SetPoint("CENTER", host, "TOPLEFT", PLACE.x, -PLACE.y)
   ring:AddMaskTexture(mask)
   return pieces
 end
@@ -129,6 +146,34 @@ local function fitName(frame)
   end
 end
 
+-- The portrait and what the game puts on it, larger or as the game has them. Pictures only: allowed in
+-- combat.
+local function setPortrait(frame, large)
+  local overlay, size = frame.PartyMemberOverlay, large and LARGER or 1
+  local x, y = PORTRAIT.x, PORTRAIT.y
+  if large then x, y = onPortrait(x, y) end
+  frame.Portrait:SetSize(PORTRAIT.size * size, PORTRAIT.size * size)
+  frame.Portrait:SetPoint("TOPLEFT", frame, "TOPLEFT", x, -y)
+
+  local scale = PVP.scale
+  x, y = PVP.x * scale, -PVP.y * scale
+  if large then
+    x, y = onPortrait(x, y)
+    scale = scale * 1.2
+  end
+  overlay.PVPIcon:SetScale(scale)
+  overlay.PVPIcon:SetPoint("CENTER", overlay, "TOPLEFT", x / scale, -y / scale)
+
+  x, y = OFFLINE.x + OFFLINE.size / 2, HEIGHT / 2 - OFFLINE.y -- its centre
+  if large then x, y = onPortrait(x, y) end
+  overlay.Disconnect:SetSize(OFFLINE.size * size, OFFLINE.size * size)
+  overlay.Disconnect:SetPoint("LEFT", overlay, "LEFT", x - OFFLINE.size * size / 2, HEIGHT / 2 - y)
+
+  for _, icon in ipairs({ overlay.LeaderIcon, overlay.GuideIcon }) do -- on the edge above the name
+    icon:SetPoint("BOTTOM", overlay, "TOP", LEADER.x + (large and RIGHT or 0), LEADER.y + (large and UP or 0))
+  end
+end
+
 local function setPictures(look, wide)
   look.wide = wide
   for _, art in ipairs(look.pictures) do
@@ -142,23 +187,24 @@ local function widen(frame)
   local health, mana = frame.HealthBarContainer, frame.ManaBar
   local w, h = HEALTH.w + LONGER, HEALTH.h * TALLER
   health:SetSize(w, h)
-  health:SetPoint("TOPLEFT", frame, "TOPLEFT", HEALTH.x, -Y(HEALTH.y))
+  health:SetPoint("TOPLEFT", frame, "TOPLEFT", X(HEALTH.x), -Y(HEALTH.y))
   health.HealthBar:SetSize(w, h)
   health.HealthBarMask:SetSize(look.healthMask.width * w / HEALTH.w, look.healthMask.height * TALLER)
   health.HealthBarMask:SetPoint("TOPLEFT", HEALTH.maskX * w / HEALTH.w, HEALTH.maskY * TALLER)
   local longer = (MANA.w + LONGER) / MANA.w
   mana:SetSize(MANA.w + LONGER, MANA.h * TALLER)
-  mana:SetPoint("TOPLEFT", frame, "TOPLEFT", MANA.x, -Y(MANA.y))
+  mana:SetPoint("TOPLEFT", frame, "TOPLEFT", X(MANA.x), -Y(MANA.y))
   mana.ManaBarMask:SetSize(look.manaMask.width * longer, look.manaMask.height * TALLER)
-  mana.ManaBarMask:SetPoint("TOPLEFT", frame, "TOPLEFT", MANA.x + (MANA.maskX - MANA.x) * longer,
+  mana.ManaBarMask:SetPoint("TOPLEFT", frame, "TOPLEFT", X(MANA.x) + (MANA.maskX - MANA.x) * longer,
     -(Y(MANA.y) + (MANA.maskY - MANA.y) * TALLER))
   local lower = Y(BOTTOM) - BOTTOM
   frame.Name:SetWidth(NAME.w + LONGER)
-  frame.Name:SetPoint("TOPLEFT", frame, "TOPLEFT", NAME.x, NAME.y + UP)
+  frame.Name:SetPoint("TOPLEFT", frame, "TOPLEFT", X(NAME.x), NAME.y + UP)
   frame.PartyMemberOverlay.RoleIcon:SetPoint("TOPRIGHT", frame.PartyMemberOverlay, "TOPRIGHT",
-    ROLE.x + LONGER, ROLE.y + UP)
-  frame.PetFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", PET[1], PET[2] - lower)
-  frame.NotPresentIcon:SetPoint("LEFT", frame, "RIGHT", AWAY[1] + LONGER + BUTTON, AWAY[2])
+    ROLE.x + LONGER + RIGHT, ROLE.y + UP)
+  frame.PetFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", PET[1] + RIGHT, PET[2] - lower)
+  frame.NotPresentIcon:SetPoint("LEFT", frame, "RIGHT", AWAY[1] + LONGER + RIGHT + BUTTON, AWAY[2])
+  setPortrait(frame, true)
   setPictures(look, true)
   fitName(frame)
 end
@@ -167,6 +213,7 @@ end
 local function laidOut(frame)
   if not InCombatLockdown() then return widen(frame) end
   setPictures(looks[frame], false)
+  setPortrait(frame, false)
   Try(frame.Name.SetTextScale, frame.Name, 1)
   frame.NotPresentIcon:SetPoint("LEFT", frame, "RIGHT", AWAY[1], AWAY[2])
 end
@@ -176,6 +223,7 @@ local function create(frame)
   local complete = health and health.HealthBar and health.HealthBarMask and mana and mana.ManaBarMask
     and overlay and overlay.RoleIcon and overlay.Status and frame.Texture and frame.Flash and frame.Name
     and frame.AuraFrameContainer and frame.PetFrame and frame.NotPresentIcon and frame.ToPlayerArt
+    and frame.Portrait and overlay.PVPIcon and overlay.Disconnect and overlay.LeaderIcon and overlay.GuideIcon
   if not complete then return false end
   local healthMask, manaMask = atlasInfo(HEALTH_MASK), atlasInfo(MANA_MASK)
   if not healthMask or not manaMask then return false end

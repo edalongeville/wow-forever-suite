@@ -42,7 +42,7 @@ local PARTY = {
 
 -- With the longer bars of PartyBars.lua: the dispel button over the bottom right corner, under the
 -- debuffs, and the slots first in the row of buffs (PartyAuras.lua).
-local PARTY_WIDE = { name = PARTY.name, dispel = { 161, -41, 20 }, row = true }
+local PARTY_WIDE = { name = PARTY.name, dispel = { 161 + ns.PartyBars.RIGHT, -41, 20 }, row = true }
 
 -- One button for the name's box and the health and mana bars.
 local function barsButton(unitFrame, health, mana, nameHeight)

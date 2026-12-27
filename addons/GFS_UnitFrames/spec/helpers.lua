@@ -47,6 +47,7 @@ function FrameMethods.SetTexture(self, t) self._texture = t end
 function FrameMethods.SetDesaturated(self, on) self._grey = on end
 function FrameMethods.AddMaskTexture(self, mask) self._mask = mask end
 function FrameMethods.CreateMaskTexture(self) return newFrame("MaskTexture", nil, self) end
+function FrameMethods.SetScale(self, n) self._scale = n end
 function FrameMethods.SetWidth(self, w) self._w = w end
 function FrameMethods.GetWidth(self) return self._w end
 function FrameMethods.ClearAllPoints(self) self._points = {} end
@@ -176,8 +177,12 @@ local function partyFrame(unit)
   health.HealthBar, health.HealthBarMask = newFrame("StatusBar"), newFrame("MaskTexture")
   mana.ManaBarMask = newFrame("MaskTexture")
   f.Texture, f.Flash, f.Name = picture("art"), picture("flash"), newFrame("FontString")
+  f.Portrait = newFrame("Texture", nil, f)
   f.PartyMemberOverlay = newFrame("Frame", nil, f)
   f.PartyMemberOverlay.Status, f.PartyMemberOverlay.RoleIcon = picture("status"), newFrame("Texture")
+  for _, icon in ipairs({ "PVPIcon", "Disconnect", "LeaderIcon", "GuideIcon" }) do
+    f.PartyMemberOverlay[icon] = newFrame("Texture", nil, f.PartyMemberOverlay)
+  end
   f.AuraFrameContainer, f.PetFrame = newFrame("Frame"), newFrame("Button")
   f.NotPresentIcon = newFrame("Frame")
   function f.ToPlayerArt()

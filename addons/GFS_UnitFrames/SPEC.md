@@ -52,7 +52,7 @@ Centred vertically in its box; the game writes it 1.5 units too low.
 
 ### Party frames' size
 - The health and mana bars of the four party frames are 35 units longer (the health bar goes from 70 to 105) and 80 % taller. They and the name go up by 7, so that the frame stays level with the portrait. The name's box grows with them: names show in full; one still too long is written smaller, down to 70 %, then cut.
-- The frame's art follows: its bars' part is stretched, the portrait and its ring keep their size. So do the red glow of a member under attack and the debuffs' coloured one.
+- The frame's art follows: its bars' part is stretched. The portrait, its ring and the PvP crest are 40 % larger (the crest 20 %), as large next to the bars as on the player's frame; the bars go right to make room. So do the red glow of a member under attack and the debuffs' coloured one.
 - The role icon, the pet and the "not here" icon move accordingly. The frame itself keeps its size for the game: in Edit Mode its box is shorter than what shows.
 - **The size of the whole is the game's own setting**: Edit Mode, party frames, Frame Size (100 to 200 %). The buttons, slots and buffs are inside and follow, in combat too. The addon adds no second one, which would fight with it; the settings page tells where it is.
 - **More room between the frames**: 22 units more than the game's, for the row under each. Not a setting; in Edit Mode the box is shorter than what shows. When the group changes in combat, the game stacks them closer until the fight ends.
