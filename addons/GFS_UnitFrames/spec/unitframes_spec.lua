@@ -627,10 +627,12 @@ describe("the party's longer bars", function()
     assert.is_true(math.abs((c[4] - c[3]) / 0.25 * 49 - pieces[10]._h) < 1e-6)
   end)
 
-  it("move the dispel button to the new corner", function()
-    local at = H.load().Frames.overlays[H.party[1]].dispel.button._points[1]
-    assert.are.equal(157, at[4])
-    assert.is_true(math.abs(-45.6 - at[5]) < 1e-6)
+  it("have the dispel button at their end, under the debuffs", function()
+    local button = H.load().Frames.overlays[H.party[1]].dispel.button
+    local at = button._points[1]
+    assert.is_true(at[4] - button._w / 2 >= 153) -- where the bars end
+    assert.is_true(at[5] + button._h / 2 < -4 - 15) -- the debuffs are 15 high
+    assert.is_true(H.party[1].NotPresentIcon._points[1][4] + 120 > at[4] + button._w / 2)
   end)
 
   it("come back after the game lays the frame out, at the end of the fight if in combat", function()
@@ -680,22 +682,63 @@ describe("the party's longer bars", function()
 end)
 
 describe("the party members' buffs", function()
-  local function row(ns, i) return ns.Frames.overlays[H.party[i or 1]].auras.container end
+  local BOOK = { { 19740, "Blessing of Might", "Rank 1", true } }
+  local function row(ns, i) return ns.Frames.overlays[H.party[i or 1]].auras end
+  local function last(frame) return frame._points[#frame._points] end
+  local function look(r) r.zone._scripts.OnUpdate(r.zone, 0.2) end
 
-  it("are drawn by the game in a row under each frame", function()
-    local ns = H.load()
+  it("are drawn by the game under each frame: the player's, then the others' on hover", function()
+    local ns = H.load({ book = {} })
     for i = 1, 4 do
-      local container = row(ns, i)
+      local container = row(ns, i).container
       assert.are.equal("party" .. i, container._unit)
-      assert.are.equal("HELPFUL", container._group.filter)
-      assert.are.equal(ns.PartyAuras.MOST, container._group.options.maxFrameCount)
-      assert.are.equal(-47, container._points[1][5])
+      local mine, others = container._groups.mine, container._groups.others
+      assert.are.same({ "HELPFUL", "HELPFUL" }, { mine.filter, others.filter })
+      assert.are.same({ true, false }, { mine.filters.isFromPlayerOrPlayerPet, others.filters.isFromPlayerOrPlayerPet })
+      assert.are.same({ true, false }, { mine.enabled, others.enabled })
+      assert.is_true(mine.options.layout.layoutIndex < others.options.layout.layoutIndex)
+      assert.is_true(mine.button._w > others.button._w)
+      assert.is_truthy(mine.button._icon and mine.button._cooldown and mine.button._count and mine.button._time)
+      assert.is_nil(others.button._time)
+      assert.are.same({ 48, -44 }, { last(container)[4], last(container)[5] })
     end
-    local button = row(ns)._group.button
-    assert.is_truthy(button._icon and button._cooldown and button._count)
-    -- before the dispel button
-    assert.is_true(48 + ns.PartyAuras.MOST * 14.5 <= 157 - 7)
     assert.is_nil(ns.Frames.overlays[_G.PlayerFrame].auras)
+  end)
+
+  it("show the others' while the mouse is over the bars, then over the row, in combat too", function()
+    local ns = H.load()
+    local r, bars = row(ns), ns.Frames.overlays[H.party[1]].bars
+    local others = r.container._groups.others
+    H.combat = true
+    H.over = r.zone
+    look(r)
+    assert.is_false(others.enabled) -- the row alone does not open them
+    H.over = bars
+    look(r)
+    assert.is_true(others.enabled)
+    assert.is_false(row(ns, 2).container._groups.others.enabled)
+    H.over = r.zone
+    look(r)
+    assert.is_true(others.enabled)
+    H.over = H.party[1] -- the portrait
+    look(r)
+    assert.is_false(others.enabled)
+  end)
+
+  it("come after the slots, and leave out what these show", function()
+    local ns = H.load({ book = BOOK, units = { party1 = { "Laure", "PRIEST" } },
+      db = { buffs = { blessing = { players = { Laure = "might" }, classes = {} } } } })
+    local container, slot = row(ns).container, ns.Frames.overlays[H.party[1]].buffs[1]
+    for _, key in ipairs({ "mine", "others" }) do
+      local without = container._groups[key].filters.excludeSpellIDs
+      assert.is_true(without[19740] and without[25916])
+      assert.is_nil(without[19742]) -- another paladin's
+    end
+    assert.is_false(container._groups.others.filters.isFromPlayerOrPlayerPet)
+    assert.is_nil(next(row(ns, 2).container._groups.mine.filters.excludeSpellIDs)) -- nothing chosen
+    local at = last(slot.button)
+    assert.is_true(at[4] - slot.size / 2 >= 48 and at[4] + slot.size / 2 <= last(container)[4])
+    assert.is_truthy(slot.container._slots.buff.frame._time)
   end)
 
   it("replace the game's box for the members, not for the player's pet", function()
@@ -707,10 +750,11 @@ describe("the party members' buffs", function()
     assert.is_true(box:IsShown())
   end)
 
-  it("send the game's debuffs to the right, and go under the pet when it is shown", function()
+  it("send the game's debuffs to the right, and go under the pet with the slots when it is shown", function()
     local ns = H.load({ cvars = { showPartyPets = "1" } })
-    assert.are.same({ "TOPLEFT", 160, -4 }, H.party[1].AuraFrameContainer._points[1])
-    assert.are.equal(-68, row(ns)._points[1][5])
+    assert.are.same({ "TOPLEFT", 159, -4 }, H.party[1].AuraFrameContainer._points[1])
+    assert.are.equal(-65, last(row(ns).container)[5])
+    assert.are.equal(-53 - 21, last(ns.Frames.overlays[H.party[1]].buffs[1].button)[5])
   end)
 
   it("leave the game's box on a client without aura containers", function()
@@ -718,7 +762,18 @@ describe("the party members' buffs", function()
     assert.is_nil(ns.Frames.overlays[H.party[1]].auras)
     _G.PartyMemberBuffTooltip:UpdateTooltip(H.party[1])
     assert.is_true(_G.PartyMemberBuffTooltip:IsShown())
-    assert.are.equal(0, #H.party[1].AuraFrameContainer._points)
+  end)
+end)
+
+describe("the player's slots", function()
+  it("are under the bars, or around the portrait where the game shows something there", function()
+    local function y(class, id)
+      local ns = H.load({ class = class, book = { { id, "Buff", "Rank 1", true } } })
+      return ns.Frames.overlays[_G.PlayerFrame].buffs[1].button._points[1][4]
+    end
+    assert.are.equal(100, y("PALADIN", 19740))
+    assert.are.equal(58, y("WARLOCK", 5697))
+    assert.are.equal(58, y("DRUID", 467))
   end)
 end)
 

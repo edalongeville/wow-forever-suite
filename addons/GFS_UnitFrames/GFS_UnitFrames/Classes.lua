@@ -16,6 +16,9 @@
 --   needed: every ally should have one of the slot's buffs, so choosing none still blinks.
 --   onSelf: cast on the player, it covers the group around.
 --
+-- underBars: the game shows something under the player's bars (pet, totems, mana in a form): the slots
+--   of the player's own frame stay around the portrait.
+--
 -- focus: the buff kept on one ally at a time, watched on the focus frame. ids: every rank.
 local _, ns = ...
 
@@ -52,6 +55,7 @@ ns.Classes = {
   },
 
   DRUID = {
+    underBars = true,
     dispels = {
       left = { spells = { 2782 } }, -- Remove Curse
       right = { spells = { 2893, 8946 }, types = { Poison = true } }, -- Abolish, Cure Poison
@@ -67,6 +71,7 @@ ns.Classes = {
   },
 
   SHAMAN = {
+    underBars = true,
     dispels = {
       left = { spells = { 526 } }, -- Cure Poison
       right = { spells = { 2870 }, types = { Disease = true } }, -- Cure Disease
@@ -93,6 +98,7 @@ ns.Classes = {
   },
 
   WARLOCK = {
+    underBars = true,
     dispels = { -- the felhunter's Devour Magic
       left = { spells = { 19736, 19734, 19731, 19505 }, types = { Magic = true }, pet = true },
     },
@@ -113,6 +119,7 @@ ns.Classes = {
   },
 
   HUNTER = {
+    underBars = true,
     buffs = {
       { key = "trueshot", wanted = "trueshot", buffs = { -- Trueshot Aura
         { key = "trueshot", ids = { 1299346, 1299348, 19506, 20905, 20906 }, onSelf = true },

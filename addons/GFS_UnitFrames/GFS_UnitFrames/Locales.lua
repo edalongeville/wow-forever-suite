@@ -8,9 +8,10 @@ ns.L = L
 local enUS = {
   OPT_INTRO = "Casts your spells when you click the name, health or mana of your frame, your party's "
     .. "and your focus's when it is an ally. "
-    .. "Portraits keep the game's clicks. The button on the bottom right corner dispels: its spell lights "
-    .. "up when it can remove a debuff. The slots around the portrait hold your class's buffs: blinking "
-    .. "red when missing or not chosen, a click applies or chooses them.",
+    .. "Portraits keep the game's clicks. The round button at the end of the bars dispels: its spell lights "
+    .. "up when it can remove a debuff. The round slots hold your class's buffs: blinking red when missing "
+    .. "or not chosen, a click applies or chooses them. Under your party's bars are the buffs you cast; those "
+    .. "of the others show while the mouse is over the name or the bars.",
   OPTIONS = "Options",
   OPT_BARS = "Clicks on the name and the bars",
   OPT_LEFT = "Left click",
@@ -29,6 +30,9 @@ local enUS = {
   BUFF = "Buff",
   NO_BUFF = "None",
   CHOOSE = "choose",
+  OPT_SIZE = "Party frames' size",
+  OPT_SIZE_HINT = "It is a setting of the game: in Edit Mode, select the party frames and move \"Frame Size\". "
+    .. "The buttons and buffs follow.",
   OPT_ALERT = "Alert",
   OPT_SOUND = "Ring a bell when you or a party member gets a debuff you can dispel",
   OPT_SOUND_HINT = "In combat, the bell only rings for debuffs already seen out of combat or at the end of a fight, "
@@ -41,9 +45,10 @@ local enUS = {
 
 local frFR = {
   OPT_INTRO = "Lance vos sorts quand vous cliquez sur le nom, la vie ou le mana de votre cadre, de ceux "
-    .. "de votre groupe et de votre focalisation si c'est un allié. Les portraits gardent les clics du jeu. Le bouton en bas à droite dissipe : son "
-    .. "sort s'allume quand il peut retirer un affaiblissement. Les emplacements autour du portrait "
-    .. "portent les buffs de votre classe : rouges et clignotants quand ils manquent ou ne sont pas choisis, un clic les applique ou les choisit.",
+    .. "de votre groupe et de votre focalisation si c'est un allié. Les portraits gardent les clics du jeu. Le bouton rond au bout des barres dissipe : son "
+    .. "sort s'allume quand il peut retirer un affaiblissement. Les emplacements ronds "
+    .. "portent les buffs de votre classe : rouges et clignotants quand ils manquent ou ne sont pas choisis, un clic les applique ou les choisit. "
+    .. "Sous les barres du groupe se trouvent les buffs que vous lancez ; ceux des autres se montrent quand la souris est sur le nom ou les barres.",
   OPTIONS = "Options",
   OPT_BARS = "Clics sur le nom et les barres",
   OPT_LEFT = "Clic gauche",
@@ -62,6 +67,9 @@ local frFR = {
   BUFF = "Buff",
   NO_BUFF = "Aucun",
   CHOOSE = "choisir",
+  OPT_SIZE = "Taille des cadres du groupe",
+  OPT_SIZE_HINT = "C'est un réglage du jeu : en mode Édition, sélectionnez les cadres du groupe et changez leur taille. "
+    .. "Les boutons et les buffs suivent.",
   OPT_ALERT = "Alerte",
   OPT_SOUND = "Sonner une cloche quand vous ou un membre du groupe recevez un affaiblissement que vous pouvez dissiper",
   OPT_SOUND_HINT = "En combat, la cloche ne sonne que pour les affaiblissements déjà vus hors combat ou à la fin d'un combat, "

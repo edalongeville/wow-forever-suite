@@ -1,4 +1,4 @@
--- The buff slots around the portrait: the buff chosen for that player, blinking in red when it is
+-- The buff slots under the bars: the buff chosen for that player, blinking in red when it is
 -- missing, applied by a click. The slots of each class are in Classes.lua.
 local _, ns = ...
 local L = ns.L
@@ -16,7 +16,7 @@ local function knownBuffs(slot)
   return known
 end
 
--- The class's slots with at least one known buff: they fill the places around the portrait in order.
+-- The class's slots with at least one known buff: they fill the places in order.
 function Buffs.Slots()
   local slots = {}
   for _, slot in ipairs(Spells.Class().buffs or {}) do
@@ -140,6 +140,17 @@ function Buffs.Apply(round, slot)
     local texture = Spells.Texture(buff.ids[1])
     round.idle:SetTexture(texture)
     Buttons.Blink(round, texture)
-    Buttons.Light(round, "buff", "HELPFUL", { includeSpellIDs = auraIDs(buff) }, nil, 1)
+    Buttons.Light(round, "buff", "HELPFUL", { includeSpellIDs = auraIDs(buff) }, nil, 1, true)
   end
+end
+
+-- The auras that these places show: { [spellID] = true }.
+function Buffs.Shown(rounds)
+  local set = {}
+  for _, round in ipairs(rounds) do
+    if round.buff then
+      for id in pairs(auraIDs(round.buff)) do set[id] = true end
+    end
+  end
+  return set
 end

@@ -88,6 +88,26 @@ function Buttons.Round(unitFrame, at)
   return round
 end
 
+-- Puts the button elsewhere, at its size. Out of combat only.
+function Buttons.Move(round, at)
+  for _, frame in ipairs({ round.back, round.button, round.container }) do
+    frame:SetPoint("CENTER", round.unitFrame, "TOPLEFT", at[1], at[2])
+  end
+end
+
+-- The time left of the aura that one of the game's buttons shows, in figures on its bottom edge. The
+-- game writes it.
+function Buttons.TimeLeft(auraButton, level)
+  Try(function()
+    local holder = CreateFrame("Frame", nil, auraButton) -- above the shade, and the ring of a round one
+    holder:SetAllPoints(auraButton)
+    holder:SetFrameLevel(level)
+    local text = holder:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
+    text:SetPoint("CENTER", auraButton, "BOTTOM", 0, 1)
+    auraButton:SetDurationText(text)
+  end)
+end
+
 -- What blinks in red on the button, over its idle icon: the texture of a missing buff, "?" on a red
 -- disc that fills the button when nothing is chosen, nil for nothing.
 function Buttons.Blink(round, what)
@@ -145,8 +165,9 @@ end
 
 -- Lights the button while its unit has an aura that passes filter (the game's aura filter) and
 -- candidates (its candidate filters). key names the light, to change it later. texture: the icon
--- shown; nil for the aura's own. level: 1 or 2, the highest is on top of the others.
-function Buttons.Light(round, key, filter, candidates, texture, level)
+-- shown; nil for the aura's own. level: 1 or 2, the highest is on top of the others. timed: also writes
+-- the time left.
+function Buttons.Light(round, key, filter, candidates, texture, level, timed)
   local container = round.container
   if not container then return end
   local light = round.lights[key]
@@ -160,6 +181,7 @@ function Buttons.Light(round, key, filter, candidates, texture, level)
         frame:SetFrameLevel(container:GetFrameLevel() + level)
         light.icon = roundIcon(frame, round.size)
         if not texture then frame:SetIcon(light.icon) end
+        if timed then Buttons.TimeLeft(frame, round.unitFrame:GetFrameLevel() + 27) end
       end,
     })
     if not ok then round.error, light = err, false end

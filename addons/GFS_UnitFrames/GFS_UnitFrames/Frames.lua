@@ -19,14 +19,17 @@ local pending = false
 -- name: the height of the name's box, above the health bar.
 local PLAYER = {
   name = 18,
-  dispel = { 215, -75.5, 22.4 }, -- on the bottom right corner, clear of the mana numbers
+  dispel = { 227, -59, 24 }, -- at the end of the bars
   gear = { 211.5, -27.5, 14 }, -- on the top right corner, by the name
-  buffs = { -- on the portrait's ring
-    { 58, -79.5, 28 }, -- right of the level
-    { 24, -43, 24 }, -- left, above the PvP crest
-    { 37.5, -24, 24 }, -- top left
-  },
+  buffs = { { 100, -85, 24 }, { 126, -85, 24 }, { 152, -85, 24 } }, -- under the bars
 }
+-- For the classes whose pet, totems or second bar the game shows under the player's bars.
+local RING = {
+  { 58, -79.5, 28 }, -- on the portrait's ring, right of the level
+  { 24, -43, 24 }, -- left, above the PvP crest
+  { 37.5, -24, 24 }, -- top left
+}
+-- A party frame that the addon could not lengthen.
 local PARTY = {
   name = 13,
   dispel = { 122, -42, 16 }, -- on the bottom right corner
@@ -37,12 +40,9 @@ local PARTY = {
   },
 }
 
--- The same with the longer bars of PartyBars.lua: only the corner moves.
-local PARTY_WIDE = {
-  name = PARTY.name,
-  dispel = { ns.PartyBars.X(PARTY.dispel[1]), -ns.PartyBars.Y(-PARTY.dispel[2]), PARTY.dispel[3] },
-  buffs = PARTY.buffs,
-}
+-- With the longer bars of PartyBars.lua: the dispel button at their end, under the debuffs, and the
+-- slots first in the row of buffs (PartyAuras.lua).
+local PARTY_WIDE = { name = PARTY.name, dispel = { 169, -31.5, 20 }, row = true }
 
 -- One button for the name's box and the health and mana bars.
 local function barsButton(unitFrame, health, mana, nameHeight)
@@ -64,7 +64,7 @@ local function attach(unitFrame, health, mana, at)
   }
   -- only the places the class can fill
   for i = 1, #(Spells.Class().buffs or {}) do
-    overlay.buffs[i] = ns.Buffs.Create(unitFrame, at.buffs[i])
+    overlay.buffs[i] = ns.Buffs.Create(unitFrame, at.row and ns.PartyAuras.SlotAt(i) or at.buffs[i])
   end
   overlays[unitFrame] = overlay
 end
@@ -88,14 +88,23 @@ end
 local function attachAll()
   attachFocus()
   if PlayerFrame then
+    if Spells.Class().underBars then PLAYER.buffs = RING end
     attach(PlayerFrame, Try(PlayerFrame_GetHealthBarContainer), Try(PlayerFrame_GetManaBar), PLAYER)
   end
   local pool = PartyFrame and PartyFrame.PartyMemberFramePool
   if not pool then return end
+  local slots = #ns.Buffs.Slots()
   for frame in pool:EnumerateActive() do
     ns.PartyBars.Widen(frame)
-    attach(frame, frame.HealthBarContainer, frame.ManaBar, ns.PartyBars.Has(frame) and PARTY_WIDE or PARTY)
-    if overlays[frame] then overlays[frame].auras = ns.PartyAuras.Attach(frame) end
+    local wide = ns.PartyBars.Has(frame)
+    attach(frame, frame.HealthBarContainer, frame.ManaBar, wide and PARTY_WIDE or PARTY)
+    local overlay = overlays[frame]
+    if overlay then
+      overlay.auras = ns.PartyAuras.Attach(frame, overlay.bars, slots)
+      if wide then -- lower when the members' pets show
+        for i, round in ipairs(overlay.buffs) do Buttons.Move(round, ns.PartyAuras.SlotAt(i)) end
+      end
+    end
   end
 end
 
@@ -131,6 +140,7 @@ function Frames.Update()
     if overlay.dispel then ns.Dispel.Apply(overlay.dispel) end
     if overlay.focus then ns.Focus.Apply(overlay.focus) end
     for i, round in ipairs(overlay.buffs) do ns.Buffs.Apply(round, slots[i]) end
+    if overlay.auras then ns.PartyAuras.Without(overlay.auras, ns.Buffs.Shown(overlay.buffs)) end
   end
   return true
 end

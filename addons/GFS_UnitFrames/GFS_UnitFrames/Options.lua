@@ -108,6 +108,12 @@ local function build()
   notice:SetWidth(WIDTH)
   y = y - 26
 
+  label(L.OPT_SIZE, 16, "GameFontNormal")
+  y = y - 18
+  local size = label(L.OPT_SIZE_HINT, 16)
+  size:SetWidth(WIDTH)
+  y = y - math.max(14, Try(size.GetStringHeight, size) or 14) - 14
+
   label(L.OPT_ALERT, 16, "GameFontNormal")
   y = y - 22
   local sound = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")

@@ -39,6 +39,7 @@ function FrameMethods.IsVisible(self)
   end
   return true
 end
+function FrameMethods.IsMouseOver(self) return M.over == self end
 function FrameMethods.SetPoint(self, ...) self._points[#self._points + 1] = { ... } end
 function FrameMethods.SetSize(self, w, h) self._w, self._h = w, h end
 function FrameMethods.SetTexture(self, t) self._texture = t end
@@ -94,10 +95,15 @@ function FrameMethods.AddAuraGroup(self, key, filter, options)
   assert(self._kind == "AuraContainer")
   local button = newFrame("AuraButton", nil, self)
   function button.SetDurationCooldown(_, cooldown) button._cooldown = cooldown end
+  function button.SetDurationText(_, text) button._time = text end
   function button.SetApplicationCount(_, count) button._count = count end
   options.initializeFrame(button)
-  self._group = { key = key, filter = filter, options = options, button = button }
+  self._groups = self._groups or {}
+  self._groups[key] = { filter = filter, options = options, button = button, enabled = true,
+    filters = options.candidateFilters }
 end
+function FrameMethods.SetAuraGroupEnabled(self, key, on) self._groups[key].enabled = on end
+function FrameMethods.SetAuraGroupCandidateFilters(self, key, filters) self._groups[key].filters = filters end
 function FrameMethods.CreateAnimationGroup(self)
   local group = { playing = false }
   function group.SetLooping(_, mode) group.looping = mode end
@@ -113,6 +119,7 @@ end
 function FrameMethods.AddAuraSlot(self, key, filter, options)
   assert(self._kind == "AuraContainer")
   local slot = newFrame("AuraButton", nil, self)
+  function slot.SetDurationText(_, text) slot._time = text end
   self._slots = self._slots or {}
   self._slots[key] = { filter = filter, frame = slot, filters = options.candidateFilters }
   options.initializeFrame(slot)
@@ -338,6 +345,7 @@ function M.load(opts)
   M.events = {}
   M.frames = {}
   M.combat = false
+  M.over = nil -- the frame the mouse is over
   M.game(opts)
   M.auras()
   M.printed = {}

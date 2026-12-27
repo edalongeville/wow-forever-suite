@@ -28,6 +28,7 @@ local HEALTH = { x = 47, y = 20, w = 70, h = 10, maskX = -30, maskY = 3 }
 local MANA = { x = 44, y = 31, w = 74, h = 7, maskX = 16, maskY = 26 }
 local NAME, ROLE = 55, { x = -5, y = -7 }
 local PET, AWAY = { 23, -43 }, { 2, -2 }
+local BUTTON = 26 -- the "not here" icon goes past the dispel button, at the end of the longer bars
 local HEALTH_MASK = "UI-HUD-UnitFrame-Party-PortraitOn-Bar-Health-Mask"
 local MANA_MASK = "UI-HUD-UnitFrame-Party-PortraitOn-Bar-Mana-Mask"
 local SMALLEST = 0.75 -- the scale of a name still too long
@@ -43,7 +44,6 @@ local function Y(y)
   if y >= BOTTOM then return y + (BOTTOM - TOP) * (TALLER - 1) end
   return TOP + (y - TOP) * TALLER
 end
-PartyBars.X, PartyBars.Y = X, Y
 
 local function atlasInfo(name)
   local info = name and Try(C_Texture.GetAtlasInfo, name)
@@ -148,7 +148,7 @@ local function widen(frame)
   frame.Name:SetWidth(NAME + LONGER)
   frame.PartyMemberOverlay.RoleIcon:SetPoint("TOPRIGHT", frame.PartyMemberOverlay, "TOPRIGHT", ROLE.x + LONGER, ROLE.y)
   frame.PetFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", PET[1], PET[2] - lower)
-  frame.NotPresentIcon:SetPoint("LEFT", frame, "RIGHT", AWAY[1] + LONGER, AWAY[2])
+  frame.NotPresentIcon:SetPoint("LEFT", frame, "RIGHT", AWAY[1] + LONGER + BUTTON, AWAY[2])
   setPictures(look, true)
   fitName(frame)
 end

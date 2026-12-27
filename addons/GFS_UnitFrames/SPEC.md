@@ -18,7 +18,7 @@ A click that casts does nothing but show the game's "Out of range" message when 
 Unchanged: every click outside the name, the bars and the round buttons is the game's.
 
 ### Dispel button
-- A round button on the bottom right corner of the frame, by the mana bar. It is always there for a character that knows a dispel, hidden for the others.
+- A round button at the end of the bars, on the right; on the party's frames, under the debuffs. It is always there for a character that knows a dispel, hidden for the others.
 - It shows the icon of the left click's spell, in grey. When its unit has a debuff the player can remove, it shows in colour the spell that removes it: the left click's or the right click's. With debuffs for both, the left one first.
 - A click casts the class's dispel on the unit:
 
@@ -52,16 +52,21 @@ Centred vertically in its box; the game writes it 1.5 units too low.
 - The health and mana bars of the four party frames are 35 units longer (the health bar goes from 70 to 105) and 20 % taller. The name's box grows with them: names show in full; one still too long is written smaller, down to 75 %, then cut.
 - The frame's art follows: its bars' part is stretched, the portrait and its ring keep their size. So do the red glow of a member under attack and the debuffs' coloured one.
 - The role icon, the pet and the "not here" icon move accordingly. The frame itself keeps its size for the game: in Edit Mode its box is shorter than what shows.
-- Not a setting. When the group changes in combat, the game lays the frames out again and an addon may not resize them: they have the game's size until the fight ends.
+- **The size of the whole is the game's own setting**: Edit Mode, party frames, Frame Size (100 to 200 %). The buttons, slots and buffs are inside and follow, in combat too. The addon adds no second one, which would fight with it; the settings page tells where it is.
+- The longer bars are not a setting. When the group changes in combat, the game lays the frames out again and an addon may not resize them: they have the game's size until the fight ends.
 
 ### Party members' buffs
-- Always shown in a row under each party frame, with their time left and charges; the game's tooltip opens on each. At most 7, those that fit before the dispel button.
-- The box that the game opens with them when the mouse is over the frame is not shown any more. The player's pet keeps its own.
-- The debuffs that the game shows under the frame go to its right.
-- With the game's party pets shown, the row goes under the pet.
+In a row under each party frame, after the buff slots:
+- **the player's own**, always shown, with a gold edge, their time left (a shade and figures) and charges; at most 5;
+- **everyone else's**, smaller, after them, only while the mouse is over the name or the bars, then over the row, to read their tooltips; at most 8. Nothing moves when they show. Over the portrait, nothing happens.
+- The buffs that the slots show are left out, whoever cast them.
+- The box that the game opens with the buffs when the mouse is over the frame is not shown any more. The player's pet keeps its own.
+- The debuffs that the game shows under the frame go to the right of the bars, always shown.
+- With the game's party pets shown, the row and the slots go under the pet.
+- The player's own buffs and debuffs stay where the game shows them.
 
 ### Buff slots
-Up to three round slots on the portrait's ring, for the buffs the class gives to allies. On the player's frame: right of the level, then left and top left of the portrait. On the party's: bottom right of the portrait, then its left side.
+Up to three round slots under the bars, for the buffs the class gives to allies. On the party's frames they come first in the row of buffs. On the player's own frame, a druid, hunter, shaman or warlock has them around the portrait: the game shows a pet, totems or a second bar under the bars.
 
 | Class | Slots | Without a choice |
 |---|---|---|
@@ -80,7 +85,7 @@ Up to three round slots on the portrait's ring, for the buffs the class gives to
 | Rogue | none | |
 
 - A slot shows once the character knows one of its buffs. The known slots fill the places in that order.
-- The slot **blinks in red while the unit does not have the buff** it should have, over the grey icon, and shows the buff's icon when it does, whoever cast it, at any rank, group version included. It works in combat.
+- The slot **blinks in red while the unit does not have the buff** it should have, over the grey icon, and shows the buff's icon and its time left when it does, whoever cast it, at any rank, group version included. It works in combat.
 - Left click casts the buff on the unit, at the highest rank known. Battle Shout and Trueshot Aura are cast on the player: they cover the group around.
 - **The whole slot blinks in red, with a "?"**, where nothing was chosen. Choosing "None" stops it: the slot then stays empty and still. Except for the paladin's blessing: every ally should have one, so "None" brings the "?" back. So does a mana buff's slot on a warrior or a rogue.
 - Right click opens the choice: none, or one of the slot's known buffs. Left click opens it too while the slot is empty.
@@ -111,7 +116,7 @@ The game lets no addon create or change a secure button in combat, nor know whic
 
 A page in the game's Settings panel (Options → AddOns → GFS UnitFrames), also opened by `/gfsunitframes` and by the addon's entry in the game's add-on menu by the minimap. It starts with the suite's header (CHARTER.md §3): **GFS UnitFrames <version>**, a separator, what the addon does, a separator. Then **Clicks on the name and the bars**: one menu per click (left, wheel, right), with the game's own action first, then the spells of the spellbook that can be cast on an ally: helpful, with a range, and those that heal an ally or hurt an enemy (Holy Shock, Penance). Left out: spells for oneself (auras, seals, shields), for the player's pet, and those that already have their button, the dispels, the buffs of the slots and the focus's. A spell with several ranks opens a list: highest rank, then each rank.
 
-Then **Alert**: a checkbox for the bell, which rings when it is ticked.
+Then **Party frames' size**: where the game's own setting is. Then **Alert**: a checkbox for the bell, which rings when it is ticked.
 
 Saved for the account in `GFS_UnitFramesDB`: `sound`, and `debuffs`, `{ [spellID] = type }`. Saved per character in `GFS_UnitFramesCharDB.spells`, by click: `{ id = spellID, rank = true for an exact rank }`. The buffs are in `GFS_UnitFramesCharDB.buffs`, by slot: `players` by name (`false` for none), `classes` for the last choice of each class. The page does not open in combat.
 
@@ -138,6 +143,6 @@ English and French, in `GFS_UnitFrames/Locales.lua`. Spell names and ranks come 
 - A container handed the unit it already has does nothing: `Buttons.SetUnit` also has it read the auras again, for a new focus or a party that changed.
 - `Buttons.Blink`: an animation of the game, no `OnUpdate`.
 - `PartyBars.lua`: the party's longer bars. The art is cut from the game's own atlas (`C_Texture.GetAtlasInfo`), its original made transparent; a post-hook on each frame's `ToPlayerArt` does it again after the game. `ArtLayoutInfo` is never written: the game would read it in combat and be blocked.
-- `PartyAuras.lua`: the members' buffs, an aura group of the game's container. The box is hidden by a post-hook on `PartyMemberBuffTooltip.UpdateTooltip`, not by the game's global `HIDE_PARTY_MEMBER_BUFF_TOOLTIP`, whose value would taint what reads it.
+- `PartyAuras.lua`: the members' buffs, two aura groups of the game's container, told apart by its candidate filter `isFromPlayerOrPlayerPet`; `excludeSpellIDs` leaves out the slots' (allowed for buffs on group members, in combat too). The others' group is enabled and disabled as the mouse comes and goes, looked at ten times a second: a guard shown over the button may take the mouse, so its `OnEnter` cannot be relied on. The box is hidden by a post-hook on `PartyMemberBuffTooltip.UpdateTooltip`, not by the game's global `HIDE_PARTY_MEMBER_BUFF_TOOLTIP`, whose value would taint what reads it.
 - `Frames.lua`: where everything goes, and when to create and update it.
 - `Menus.lua`: the spell choices of the settings page, and the gear. `PlayerName.lua`: the name's place, set again after the game's own `PlayerFrame_UpdatePlayerNameTextAnchor`. `Options.lua`: the settings page. `Core.lua`: events, saved variables, slash command. `Util.lua`: `ns.Try`, `ns.Plain`, `ns.Read`, `ns.Print`. `Locales.lua`: strings.
