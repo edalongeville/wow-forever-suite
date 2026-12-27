@@ -589,6 +589,94 @@ describe("blinking", function()
   end)
 end)
 
+describe("the party's longer bars", function()
+  local function sizes(frame)
+    local h, m = frame.HealthBarContainer.HealthBar, frame.ManaBar
+    return { h._w, h._h, m._w, m._h, frame.Name._w }
+  end
+  local WIDE, GAME = { 105, 12, 109, 7 * 1.2, 90 }, { 70, 10, 74, 7, 55 }
+
+  it("are half as long again and a fifth taller, on the four frames", function()
+    local ns = H.load()
+    for _, frame in ipairs(H.party) do
+      assert.are.same(WIDE, sizes(frame))
+      assert.are.equal(0, frame.Texture._alpha)
+      for _, piece in ipairs(ns.PartyBars.looks[frame].pictures[1].pieces) do assert.is_true(piece:IsShown()) end
+    end
+    assert.is_nil(_G.PlayerFrame.HealthBarContainer._w) -- the party's only
+  end)
+
+  it("stretch the art without a gap, the ring keeping its size", function()
+    local ns = H.load()
+    local pieces = ns.PartyBars.looks[H.party[1]].pictures[1].pieces
+    assert.are.equal(10, #pieces) -- three columns by three rows, and the ring
+    local right, bottom, area = 0, 0, 0
+    for i = 1, 9 do
+      local p = pieces[i]
+      right = math.max(right, p._points[1][4] + p._w)
+      bottom = math.max(bottom, -p._points[1][5] + p._h)
+      area = area + p._w * p._h
+    end
+    assert.are.equal(121 + 35, right)
+    assert.is_true(math.abs(51 + 3.6 - bottom) < 1e-6)
+    assert.is_true(math.abs(area - (right - 34) * (bottom - 2)) < 1e-6)
+    assert.are.same({ 120, 49 }, { pieces[10]._w, pieces[10]._h })
+    assert.is_truthy(pieces[10]._mask)
+    assert.are.same({ 0, 0.5, 0, 0.25 }, pieces[10]._coords)
+  end)
+
+  it("move the dispel button to the new corner", function()
+    local at = H.load().Frames.overlays[H.party[1]].dispel.button._points[1]
+    assert.are.equal(157, at[4])
+    assert.is_true(math.abs(-45.6 - at[5]) < 1e-6)
+  end)
+
+  it("come back after the game lays the frame out, at the end of the fight if in combat", function()
+    local ns = H.load()
+    local frame = H.party[1]
+    frame:ToPlayerArt()
+    assert.are.same(WIDE, sizes(frame))
+    H.combat = true
+    frame:ToPlayerArt()
+    assert.are.same(GAME, sizes(frame))
+    assert.are.equal(1, frame.Texture._alpha)
+    assert.is_false(ns.PartyBars.looks[frame].pictures[1].pieces[1]:IsShown())
+    H.combat = false
+    H.fire("PLAYER_REGEN_ENABLED")
+    assert.are.same(WIDE, sizes(frame))
+    assert.are.equal(0, frame.Texture._alpha)
+  end)
+
+  it("have the glows follow the game's", function()
+    local ns = H.load()
+    local frame = H.party[1]
+    local glow = ns.PartyBars.looks[frame].pictures[2].pieces[1]
+    assert.is_false(glow:IsShown())
+    frame.Flash:SetVertexColor(1, 0, 0)
+    frame.Flash:Show()
+    assert.is_true(glow:IsShown())
+    assert.are.same({ 1, 0, 0 }, glow._vertex)
+    frame.Flash:Hide()
+    assert.is_false(glow:IsShown())
+  end)
+
+  it("write a name still too long smaller, and the next one at its size", function()
+    H.load()
+    local name = H.party[1].Name
+    name:SetText("Garzak Barbecuivre")
+    assert.is_true(name._textScale < 1 and name._textScale >= 0.75)
+    name:SetText("Panda Moisi")
+    assert.are.equal(1, name._textScale)
+  end)
+
+  it("are left to the game on a client whose frame is made otherwise", function()
+    local ns = H.load({ noAtlas = true })
+    assert.is_nil(H.party[1].HealthBarContainer._w)
+    assert.is_nil(H.party[1].Texture._alpha)
+    assert.are.equal(122, ns.Frames.overlays[H.party[1]].dispel.button._points[1][4])
+  end)
+end)
+
 describe("a unit out of reach", function()
   local BOOK = { { 635, "Holy Light", "Rank 1", true }, { 19740, "Blessing of Might", "Rank 1", true },
     { 1152, "Purify", "", true }, { 1328548, "Oath of Light", "", true } }

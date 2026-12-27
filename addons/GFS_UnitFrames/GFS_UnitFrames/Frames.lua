@@ -1,6 +1,6 @@
 -- Puts the buttons over the game's own unit frames: the player's, the party's with portraits, and
--- the focus's. The game's frames are never changed. The buttons are their children: they show, hide
--- and move with them, in combat too.
+-- the focus's. The buttons are children of the game's frames: they show, hide and move with them, in
+-- combat too.
 local _, ns = ...
 local Try = ns.Try
 local Buttons, Spells = ns.Buttons, ns.Spells
@@ -34,6 +34,13 @@ local PARTY = {
     { 3.5, -27, 16 }, -- on its left, above the PvP crest
     { 3.5, -10, 16 },
   },
+}
+
+-- The same with the longer bars of PartyBars.lua: only the corner moves.
+local PARTY_WIDE = {
+  name = PARTY.name,
+  dispel = { ns.PartyBars.X(PARTY.dispel[1]), -ns.PartyBars.Y(-PARTY.dispel[2]), PARTY.dispel[3] },
+  buffs = PARTY.buffs,
 }
 
 -- One button for the name's box and the health and mana bars.
@@ -84,7 +91,10 @@ local function attachAll()
   end
   local pool = PartyFrame and PartyFrame.PartyMemberFramePool
   if not pool then return end
-  for frame in pool:EnumerateActive() do attach(frame, frame.HealthBarContainer, frame.ManaBar, PARTY) end
+  for frame in pool:EnumerateActive() do
+    ns.PartyBars.Widen(frame)
+    attach(frame, frame.HealthBarContainer, frame.ManaBar, ns.PartyBars.Has(frame) and PARTY_WIDE or PARTY)
+  end
 end
 
 -- Whose auras each button watches. Allowed in combat.
@@ -123,5 +133,6 @@ function Frames.Update()
 end
 
 function Frames.CombatEnded()
+  ns.PartyBars.CombatEnded()
   if pending then Frames.Update() end
 end

@@ -40,6 +40,12 @@ function FrameMethods.CreateMaskTexture(self) return newFrame("MaskTexture", nil
 function FrameMethods.SetWidth(self, w) self._w = w end
 function FrameMethods.GetWidth(self) return self._w end
 function FrameMethods.ClearAllPoints(self) self._points = {} end
+function FrameMethods.SetAlpha(self, a) self._alpha = a end
+function FrameMethods.SetTexCoord(self, ...) self._coords = { ... } end
+function FrameMethods.GetAtlas(self) return self._atlas end
+function FrameMethods.GetVertexColor(self) return unpack(self._vertex or { 1, 1, 1, 1 }) end
+function FrameMethods.SetTextScale(self, n) self._textScale = n end
+function FrameMethods.GetUnboundedStringWidth(self) return #(self._text or "") * 6 end
 function FrameMethods.SetVertexColor(self, ...) self._vertex = { ... } end
 function FrameMethods.SetIcon(self, texture) self._icon = texture end
 function FrameMethods.SetAuraSlotCandidateFilters(self, key, filters)
@@ -134,6 +140,31 @@ local function unitFrame(unit)
   return f
 end
 
+-- A party member's, with what the longer bars use. ToPlayerArt: the game lays it out.
+local function partyFrame(unit)
+  local f = unitFrame(unit)
+  local health, mana = f.HealthBarContainer, f.ManaBar
+  local function picture(atlas)
+    local t = newFrame("Texture", nil, f)
+    t._atlas, t._shown = atlas, false
+    return t
+  end
+  health.HealthBar, health.HealthBarMask = newFrame("StatusBar"), newFrame("MaskTexture")
+  mana.ManaBarMask = newFrame("MaskTexture")
+  f.Texture, f.Flash, f.Name = picture("art"), picture("flash"), newFrame("FontString")
+  f.PartyMemberOverlay = newFrame("Frame", nil, f)
+  f.PartyMemberOverlay.Status, f.PartyMemberOverlay.RoleIcon = picture("status"), newFrame("Texture")
+  f.AuraFrameContainer, f.PetFrame = newFrame("Frame"), newFrame("Button")
+  f.NotPresentIcon = newFrame("Frame")
+  function f.ToPlayerArt()
+    health:SetSize(70, 10)
+    health.HealthBar:SetSize(70, 10)
+    mana:SetSize(74, 7)
+    f.Name:SetWidth(55)
+  end
+  return f
+end
+
 -- The spellbook: { id, name, rank text, helpful, passive, range (default 30) }
 M.BOOK = {
   { 635, "Holy Light", "Rank 1", true }, { 639, "Holy Light", "Rank 2", true },
@@ -200,10 +231,16 @@ function M.game(opts)
     _G.PlayerName:ClearAllPoints()
     _G.PlayerName:SetPoint("CENTER", _G.PlayerFrame, "TOPLEFT", 149, -37)
   end
-  _G.hooksecurefunc = function(name, fn)
-    local original = _G[name]
-    _G[name] = function(...) original(...) fn(...) end
+  _G.hooksecurefunc = function(owner, name, fn)
+    if type(owner) == "string" then owner, name, fn = _G, owner, name end
+    local original = owner[name]
+    owner[name] = function(...) original(...) fn(...) end
   end
+  _G.C_Texture = { GetAtlasInfo = function(name)
+    if opts.noAtlas then return nil end
+    return { file = name, width = 120, height = 49, leftTexCoord = 0, rightTexCoord = 0.5,
+      topTexCoord = 0, bottomTexCoord = 0.25 }
+  end }
   _G.InCombatLockdown = function() return M.combat end
   _G.PlayerFrame = unitFrame("player")
   _G.PlayerFrame.PlayerFrameContent = { PlayerFrameContentMain = newFrame("Frame") }
@@ -219,7 +256,7 @@ function M.game(opts)
   _G.FocusFrame.TargetFrameContent = { TargetFrameContentMain = {
     HealthBarsContainer = newFrame("Frame"), ManaBar = newFrame("StatusBar") } }
   M.party = {}
-  for i = 1, opts.party or 4 do M.party[i] = unitFrame("party" .. i) end
+  for i = 1, opts.party or 4 do M.party[i] = partyFrame("party" .. i) end
   _G.PartyFrame = newFrame("Frame")
   _G.PartyFrame.PartyMemberFramePool = {
     EnumerateActive = function()

@@ -5,6 +5,7 @@ Part of [Garzak's Forever Suite](../../README.md), quality-of-life addons for Wo
 Heal, dispel and buff straight from the game's own unit frames, with any class, portraits included:
 
 - **Bars**: a left, right or middle click on the name or the health and mana bars casts the spell you chose.
+- **Party frames**: bars half as long again and a fifth taller, so that names show in full.
 - **Portrait**: unchanged, left click to target, right click for the menu.
 - **Dispel button** on the frame's corner: click it to dispel. Its spell is grey, and lights up when it can remove a debuff.
 - **Bell** when you or a party member gets a debuff you can dispel. In combat, it rings for the debuffs the addon has already seen.
