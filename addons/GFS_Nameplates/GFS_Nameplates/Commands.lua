@@ -278,7 +278,7 @@ local function SlashStatus()
   for _ in pairs(hidden) do
     c = c + 1
   end
-  Print(string.format("compact %s (other friendly players: name only), %d plate(s) compact",
+  Print(string.format("compact %s (friendly players: name only at full health), %d plate(s) compact",
     db.compact and "on" or "off", c))
   Print(string.format("class colour %s (other friendly players' names), %d plate(s) coloured",
     Flag("classcolor") and "on" or "off", classes))
@@ -568,7 +568,7 @@ local function SlashDebug(arg)
     driverHooks.release and "on" or "off", driverHooks.releaseCalls, driverHooks.added and "on" or "off",
     driverHooks.addedCalls, P.RestoreFailures()))
   HealthDebug(type(unit) == "string" and unit or "target", uf)
-  -- The target itself is never compact, so also list what compact mode would hide on it:
+  -- Not a compact plate: also list what compact mode would hide on it:
   -- that is how the plate's parts on this client can be checked in game.
   local rec = hidden[uf]
   local parts, verb = rec and rec.list, "hidden"

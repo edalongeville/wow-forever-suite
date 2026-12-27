@@ -1026,8 +1026,8 @@ describe("GFS Nameplates Core", function()
       end
     end)
 
-    it("shows the target's full plate, but keeps a member target marked", function()
-      assert.are.equal("default", mode(world("nameplate2"), "nameplate2"))
+    it("gives the target the plate it has untargeted", function()
+      assert.are.equal("compact", mode(world("nameplate2"), "nameplate2"))
       assert.are.equal("compact", mode(world("nameplate1"), "nameplate2"))
       assert.are.equal("member", mode(world("nameplate1"), "nameplate1"))
     end)
@@ -1072,7 +1072,7 @@ describe("GFS Nameplates Core", function()
     it("only counts exact booleans", function()
       local info = { member = false, player = true, self = false, friend = true, target = false }
       assert.are.equal("compact", Core.PlateMode(info, on))
-      for _, k in ipairs({ "member", "player", "self", "friend", "target" }) do
+      for _, k in ipairs({ "member", "player", "self", "friend" }) do
         local copy = {}
         for kk, v in pairs(info) do
           copy[kk] = v
@@ -1308,9 +1308,9 @@ describe("GFS Nameplates Core", function()
       assert.are.equal("unit", info.guildSource)
     end)
 
-    it("keeps the mark on a targeted guildmate, with the full plate", function()
-      assert.are.same({ "friend", "guild" }, mode(world("nameplate2"), "nameplate2"))
-      assert.are.same({ "friend", "friend" }, mode(world("nameplate3"), "nameplate3"))
+    it("keeps the mark on a targeted guildmate", function()
+      assert.are.same({ "compact", "guild" }, mode(world("nameplate2"), "nameplate2"))
+      assert.are.same({ "compact", "friend" }, mode(world("nameplate3"), "nameplate3"))
       assert.are.same({ "member", "member" }, mode(world("nameplate1"), "nameplate1"))
     end)
 
@@ -1336,7 +1336,7 @@ describe("GFS Nameplates Core", function()
       assert.are.same({ "compact" }, mode(api, "nameplate2"))
       api.UnitIsInMyGuild = nil
       assert.are.same({ "compact" }, mode(api, "nameplate2"))
-      -- An unknown target keeps a guildmate's full plate (never compact).
+      -- An unknown target changes nothing.
       api = world(nil)
       local isUnit = api.UnitIsUnit
       api.UnitIsUnit = function(a, b)
@@ -1345,7 +1345,7 @@ describe("GFS Nameplates Core", function()
         end
         return isUnit(a, b)
       end
-      assert.are.same({ "friend", "guild" }, mode(api, "nameplate2"))
+      assert.are.same({ "compact", "guild" }, mode(api, "nameplate2"))
     end)
   end)
 
@@ -1398,11 +1398,11 @@ describe("GFS Nameplates Core", function()
       assert.are.equal("bnet", Core.UnitInfo(api, "nameplate3", on).source)
     end)
 
-    it("keeps the colour on a friend who is the target, with the full plate", function()
-      assert.are.same({ "friend", "friend" }, mode(world("nameplate2"), "nameplate2"))
-      assert.are.same({ "friend", "friend" }, mode(world("nameplate3"), "nameplate3"))
+    it("keeps the colour on a friend who is the target", function()
+      assert.are.same({ "compact", "friend" }, mode(world("nameplate2"), "nameplate2"))
+      assert.are.same({ "compact", "friend" }, mode(world("nameplate3"), "nameplate3"))
       assert.are.same({ "member", "member" }, mode(world("nameplate1"), "nameplate1"))
-      assert.are.same({ "default" }, mode(world("nameplate4"), "nameplate4"))
+      assert.are.same({ "compact" }, mode(world("nameplate4"), "nameplate4"))
     end)
 
     it("follows compact off", function()
@@ -1444,7 +1444,7 @@ describe("GFS Nameplates Core", function()
       local api = world(nil)
       api.IsFriend, api.GetAccountInfoByGUID = nil, nil
       assert.are.equal("missing", Core.UnitInfo(api, "nameplate2", on).source)
-      -- An unknown target keeps a friend's full plate (never compact).
+      -- An unknown target changes nothing.
       api = world(nil)
       local isUnit = api.UnitIsUnit
       api.UnitIsUnit = function(a, b)
@@ -1453,7 +1453,7 @@ describe("GFS Nameplates Core", function()
         end
         return isUnit(a, b)
       end
-      assert.are.same({ "friend", "friend" }, mode(api, "nameplate2"))
+      assert.are.same({ "compact", "friend" }, mode(api, "nameplate2"))
       -- An unknown membership is never a friend.
       api = world(nil)
       api.UnitInParty = function() error("boom") end
@@ -1509,9 +1509,9 @@ describe("GFS Nameplates Core", function()
       assert.is_true(sizes(api, "nameplate4")) -- friendly player
       assert.is_false(sizes(api, "nameplate5")) -- enemy player
       assert.is_false(sizes(api, "nameplate6")) -- the player
-      -- The target is a full plate with compact on: still the friendlies' sizes.
+      -- The target too.
       local target = world("nameplate4")
-      assert.are.same({ "default" }, mode(target, "nameplate4"))
+      assert.are.same({ "compact" }, mode(target, "nameplate4"))
       assert.is_true(sizes(target, "nameplate4"))
       assert.is_true(sizes(world("nameplate2"), "nameplate2"))
       local compactOff = { enabled = true, compact = false, bnetfriends = true }
@@ -1762,11 +1762,11 @@ describe("GFS Nameplates Core", function()
 
     it("colours other friendlies, compact on or off, target or not", function()
       assert.are.same({ "compact", nil, "class" }, decide(other(), settings()))
-      assert.are.same({ "class", nil, "class" }, decide(other({ target = true }), settings()))
+      assert.are.same({ "compact", nil, "class" }, decide(other({ target = true }), settings()))
       assert.are.same({ "class", nil, "class" }, decide(other(), settings({ compact = false })))
       assert.are.same({ "class", nil, "class" }, decide(other({ target = true }), settings({ compact = false })))
-      -- An unknown target is never compact: the full plate, in the class colour.
-      assert.are.same({ "class", nil, "class" }, decide(other(nil, { "target" }), settings()))
+      -- An unknown target changes nothing.
+      assert.are.same({ "compact", nil, "class" }, decide(other(nil, { "target" }), settings()))
     end)
 
     it("never applies to members, and friends keep the friend colour", function()
@@ -1776,7 +1776,7 @@ describe("GFS Nameplates Core", function()
       local friend = other({ listed = true, source = "list" })
       assert.are.same({ "compact", "friend", "friend" }, decide(friend, settings()))
       assert.are.same({ "friend", "friend", "friend" }, decide(friend, settings({ compact = false })))
-      assert.are.same({ "friend", "friend", "friend" }, decide(other({ listed = true, source = "list", target = true }),
+      assert.are.same({ "compact", "friend", "friend" }, decide(other({ listed = true, source = "list", target = true }),
         settings()))
       -- A Battle.net friend with bnetfriends off is just another friendly: the class colour.
       local bnet = other({ listed = true, source = "bnet" })
@@ -1786,7 +1786,7 @@ describe("GFS Nameplates Core", function()
     it("keeps the colour the name would have without the setting", function()
       for _, s in ipairs({ settings({ classcolor = false }), settings({ classcolor = "on" }) }) do
         assert.are.same({ "compact" }, decide(other(), s))
-        assert.are.same({ "default" }, decide(other({ target = true }), s))
+        assert.are.same({ "compact" }, decide(other({ target = true }), s))
         assert.are.same({ "default" }, decide(other(), settings({ compact = false, classcolor = s.classcolor })))
       end
       -- Unknown class or colour.
@@ -1795,7 +1795,7 @@ describe("GFS Nameplates Core", function()
         local over = c ~= false and { classColor = c } or nil
         local info = other(over, unset)
         info.target = true
-        assert.are.same({ "default" }, decide(info, settings()), tostring(c))
+        assert.are.same({ "compact" }, decide(info, settings()), tostring(c))
         assert.are.same({ "compact" }, decide(other(over, unset), settings()), tostring(c))
       end
       -- Addon off.
