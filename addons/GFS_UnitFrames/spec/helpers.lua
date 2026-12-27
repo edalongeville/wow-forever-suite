@@ -55,7 +55,7 @@ function FrameMethods.SetTexCoord(self, ...) self._coords = { ... } end
 function FrameMethods.GetAtlas(self) return self._atlas end
 function FrameMethods.GetVertexColor(self) return unpack(self._vertex or { 1, 1, 1, 1 }) end
 function FrameMethods.SetTextScale(self, n) self._textScale = n end
-function FrameMethods.GetUnboundedStringWidth(self) return #(self._text or "") * 6 end
+function FrameMethods.IsTruncated(self) return #(self._text or "") * 6 * (self._textScale or 1) > (self._w or 1e9) end
 function FrameMethods.SetVertexColor(self, ...) self._vertex = { ... } end
 function FrameMethods.SetIcon(self, texture) self._icon = texture end
 function FrameMethods.SetAuraSlotCandidateFilters(self, key, filters)

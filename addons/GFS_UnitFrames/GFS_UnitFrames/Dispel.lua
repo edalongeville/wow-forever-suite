@@ -1,4 +1,4 @@
--- The dispel button at the end of the bars: the icon of the spell it casts, grey, and in colour when
+-- The dispel button on the frame's corner: the icon of the spell it casts, grey, and in colour when
 -- the unit has a debuff that spell removes. The clicks and their spells are in Classes.lua.
 local _, ns = ...
 local L = ns.L

@@ -8,7 +8,7 @@ ns.L = L
 local enUS = {
   OPT_INTRO = "Casts your spells when you click the name, health or mana of your frame, your party's "
     .. "and your focus's when it is an ally. "
-    .. "Portraits keep the game's clicks. The round button at the end of the bars dispels: its spell lights "
+    .. "Portraits keep the game's clicks. The round button on the bottom right corner dispels: its spell lights "
     .. "up when it can remove a debuff. The round slots hold your class's buffs: blinking red when missing "
     .. "or not chosen, a click applies or chooses them. Under your party's bars are the buffs you cast; those "
     .. "of the others show while the mouse is over the name or the bars.",
@@ -45,7 +45,7 @@ local enUS = {
 
 local frFR = {
   OPT_INTRO = "Lance vos sorts quand vous cliquez sur le nom, la vie ou le mana de votre cadre, de ceux "
-    .. "de votre groupe et de votre focalisation si c'est un allié. Les portraits gardent les clics du jeu. Le bouton rond au bout des barres dissipe : son "
+    .. "de votre groupe et de votre focalisation si c'est un allié. Les portraits gardent les clics du jeu. Le bouton rond en bas à droite dissipe : son "
     .. "sort s'allume quand il peut retirer un affaiblissement. Les emplacements ronds "
     .. "portent les buffs de votre classe : rouges et clignotants quand ils manquent ou ne sont pas choisis, un clic les applique ou les choisit. "
     .. "Sous les barres du groupe se trouvent les buffs que vous lancez ; ceux des autres se montrent quand la souris est sur le nom ou les barres.",

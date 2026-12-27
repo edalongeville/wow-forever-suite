@@ -15,10 +15,10 @@ local MINE = { size = 18, most = 5 }
 local OTHERS = { size = 14, most = 8 }
 local GOLD = { 1, 0.82, 0 }
 local LINE = { before = 4, width = 1.5, after = 4 } -- between the two
-local LEFT, TOP = 48, -44 -- of the row, from the frame's top left corner: right under the bars
+local LEFT, TOP = 48, -51 -- of the row, from the frame's top left corner: right under the bars
 local SLOT = { size = 20, step = 21 } -- the buff slots come first in it
 local PETS = 21 -- lower when the game shows the members' pets, which are there
-local DEBUFFS = { 159, -4 } -- right of the bars, above the dispel button
+local DEBUFFS = { 159, 0 } -- right of the bars, above the dispel button
 local INTERVAL = 0.1 -- seconds between two looks at the mouse
 
 -- party frame -> { container = the player's buffs, others = { container = }, line =, zone =, over = } or false

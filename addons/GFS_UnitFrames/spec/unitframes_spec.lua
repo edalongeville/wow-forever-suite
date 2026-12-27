@@ -594,9 +594,9 @@ describe("the party's longer bars", function()
     local h, m = frame.HealthBarContainer.HealthBar, frame.ManaBar
     return { h._w, h._h, m._w, m._h, frame.Name._w }
   end
-  local WIDE, GAME = { 105, 12, 109, 7 * 1.2, 90 }, { 70, 10, 74, 7, 55 }
+  local WIDE, GAME = { 105, 18, 109, 7 * 1.8, 90 }, { 70, 10, 74, 7, 55 }
 
-  it("are half as long again and a fifth taller, on the four frames", function()
+  it("are half as long again and nearly twice as tall, on the four frames", function()
     local ns = H.load()
     for _, frame in ipairs(H.party) do
       assert.are.same(WIDE, sizes(frame))
@@ -609,29 +609,57 @@ describe("the party's longer bars", function()
   it("stretch the art without a gap, the ring keeping its size", function()
     local ns = H.load()
     local pieces = ns.PartyBars.looks[H.party[1]].pictures[1].pieces
-    assert.are.equal(10, #pieces) -- three columns by three rows, and the ring
-    local right, bottom, area = 0, 0, 0
-    for i = 1, 9 do
+    assert.are.equal(13, #pieces) -- four columns by three rows, and the ring
+    local left, right, top, bottom, area = 99, 0, 99, 0, 0
+    for i = 1, 12 do
       local p = pieces[i]
+      left = math.min(left, p._points[1][4])
       right = math.max(right, p._points[1][4] + p._w)
+      top = math.min(top, -p._points[1][5])
       bottom = math.max(bottom, -p._points[1][5] + p._h)
       area = area + p._w * p._h
     end
     assert.are.equal(121 + 35, right)
-    assert.is_true(math.abs(51 + 3.6 - bottom) < 1e-6)
-    assert.is_true(math.abs(area - (right - 34) * (bottom - 2)) < 1e-6)
-    assert.is_true(pieces[10]._w <= 44 and pieces[10]._h <= 44) -- the ring's square, at its size
-    assert.is_truthy(pieces[10]._mask)
-    local c = pieces[10]._coords
-    assert.is_true(math.abs((c[2] - c[1]) / 0.5 * 120 - pieces[10]._w) < 1e-6)
-    assert.is_true(math.abs((c[4] - c[3]) / 0.25 * 49 - pieces[10]._h) < 1e-6)
+    assert.are.equal(2 - 7, top)
+    assert.is_true(math.abs(51 + 18 * 0.8 - 7 - bottom) < 1e-6)
+    assert.is_true(math.abs(area - (right - left) * (bottom - top)) < 1e-6)
+    assert.is_true(left > 23 and left < 45) -- it ends behind the portrait
+    assert.is_true(pieces[13]._w <= 44 and pieces[13]._h <= 44) -- the ring's square, at its size
+    assert.is_truthy(pieces[13]._mask)
+    local c = pieces[13]._coords
+    assert.is_true(math.abs((c[2] - c[1]) / 0.5 * 120 - pieces[13]._w) < 1e-6)
+    assert.is_true(math.abs((c[4] - c[3]) / 0.25 * 49 - pieces[13]._h) < 1e-6)
   end)
 
-  it("have the dispel button at their end, under the debuffs", function()
+  it("take nothing of the ring but the ring, and mirror the right end on the left", function()
+    local ns = H.load()
+    local looks = ns.PartyBars.looks[H.party[1]].pictures
+    local pieces = looks[1].pieces
+    for i = 1, 12 do -- the ring ends at 45
+      local c = pieces[i]._coords
+      assert.is_true(math.min(c[1], c[2]) / 0.5 * 120 + 1 >= 45)
+    end
+    local right, left = pieces[7], pieces[10]
+    assert.are.same({ right._coords[2], right._coords[1] }, { left._coords[1], left._coords[2] })
+    assert.are.equal(10, #looks[3].pieces) -- the glow above the portrait goes without it
+  end)
+
+  it("stay level with the portrait", function()
+    H.load()
+    local frame = H.party[1]
+    local health, mana = frame.HealthBarContainer, frame.ManaBar
+    assert.are.equal(-13, health._points[#health._points][5])
+    local top, bottom = -5, -mana._points[#mana._points][5] + mana._h + 3
+    assert.is_true(math.abs((top + bottom) / 2 - 23.7) < 3)
+  end)
+
+  it("have the dispel button over their corner, under the debuffs and clear of the row", function()
     local button = H.load().Frames.overlays[H.party[1]].dispel.button
     local at = button._points[1]
-    assert.is_true(at[4] - button._w / 2 >= 153) -- where the bars end
-    assert.is_true(at[5] + button._h / 2 < -4 - 15) -- the debuffs are 15 high
+    local left, top, bottom = at[4] - button._w / 2, at[5] + button._h / 2, at[5] - button._h / 2
+    assert.is_true(left < 156 and left > 147) -- the art ends at 156
+    assert.is_true(top < -15) -- the debuffs are 15 high
+    assert.is_true(bottom >= -51) -- where the row starts
     assert.is_true(H.party[1].NotPresentIcon._points[1][4] + 120 > at[4] + button._w / 2)
   end)
 
@@ -702,7 +730,7 @@ describe("the party members' buffs", function()
       assert.is_nil(others.button._time)
       assert.are.equal(1, #mine.button._textures) -- the icon alone, no border
       assert.are.equal(1, #others.button._textures)
-      assert.are.same({ 48, -44 }, { last(r.container)[4], last(r.container)[5] })
+      assert.are.same({ 48, -51 }, { last(r.container)[4], last(r.container)[5] })
       -- both follow the player's buffs, however many
       for _, f in ipairs({ r.line, r.others.container }) do
         assert.are.same({ "TOPLEFT", "TOPRIGHT" }, { last(f)[1], last(f)[3] })
@@ -757,9 +785,9 @@ describe("the party members' buffs", function()
 
   it("send the game's debuffs to the right, and go under the pet with the slots when it is shown", function()
     local ns = H.load({ cvars = { showPartyPets = "1" } })
-    assert.are.same({ "TOPLEFT", 159, -4 }, H.party[1].AuraFrameContainer._points[1])
-    assert.are.equal(-65, last(row(ns).container)[5])
-    assert.are.equal(-53 - 21, last(ns.Frames.overlays[H.party[1]].buffs[1].button)[5])
+    assert.are.same({ "TOPLEFT", 159, 0 }, H.party[1].AuraFrameContainer._points[1])
+    assert.are.equal(-72, last(row(ns).container)[5])
+    assert.are.equal(-60 - 21, last(ns.Frames.overlays[H.party[1]].buffs[1].button)[5])
   end)
 
   it("leave the game's box on a client without aura containers", function()

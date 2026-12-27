@@ -19,7 +19,7 @@ local pending = false
 -- name: the height of the name's box, above the health bar.
 local PLAYER = {
   name = 18,
-  dispel = { 227, -59, 24 }, -- at the end of the bars
+  dispel = { 215, -75.5, 22.4 }, -- on the bottom right corner, clear of the mana numbers
   gear = { 211.5, -27.5, 14 }, -- on the top right corner, by the name
   buffs = { { 100, -85, 24 }, { 126, -85, 24 }, { 152, -85, 24 } }, -- under the bars
 }
@@ -40,9 +40,9 @@ local PARTY = {
   },
 }
 
--- With the longer bars of PartyBars.lua: the dispel button at their end, under the debuffs, and the
--- slots first in the row of buffs (PartyAuras.lua).
-local PARTY_WIDE = { name = PARTY.name, dispel = { 169, -31.5, 20 }, row = true }
+-- With the longer bars of PartyBars.lua: the dispel button over the bottom right corner, under the
+-- debuffs, and the slots first in the row of buffs (PartyAuras.lua).
+local PARTY_WIDE = { name = PARTY.name, dispel = { 161, -41, 20 }, row = true }
 
 -- One button for the name's box and the health and mana bars.
 local function barsButton(unitFrame, health, mana, nameHeight)
