@@ -95,7 +95,6 @@ local function tooltip(slot)
   if blessing then
     GameTooltip:AddLine(L.LEFT_CLICK:format(Blessings.Name(blessing) or "?"), 1, 1, 1)
     GameTooltip:AddLine(L.RIGHT_CLICK:format(L.CHOOSE), 1, 1, 1)
-    GameTooltip:AddLine(L.RED_MISSING, 1, 0.3, 0.3)
   else
     GameTooltip:AddLine(L.LEFT_CLICK:format(L.CHOOSE), 1, 1, 1)
   end

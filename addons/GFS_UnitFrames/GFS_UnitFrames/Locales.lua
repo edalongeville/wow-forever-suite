@@ -27,7 +27,6 @@ local enUS = {
   BLESSING = "Blessing",
   NO_BLESSING = "None",
   CHOOSE = "choose the blessing",
-  RED_MISSING = "Red: missing",
   OPT_UNAVAILABLE = "The options page could not be opened.",
   HELP = "/gfsunitframes: options\n/gfsunitframes help: this help",
 }
@@ -54,7 +53,6 @@ local frFR = {
   BLESSING = "Bénédiction",
   NO_BLESSING = "Aucune",
   CHOOSE = "choisir la bénédiction",
-  RED_MISSING = "Rouge : manquante",
   OPT_UNAVAILABLE = "La page d'options n'a pas pu s'ouvrir.",
   HELP = "/gfsunitframes : options\n/gfsunitframes help : cette aide",
 }

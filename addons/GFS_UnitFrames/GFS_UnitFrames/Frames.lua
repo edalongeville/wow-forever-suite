@@ -35,7 +35,7 @@ end
 local PLAYER = {
   badge = { 215, -75.5, 22.4 }, -- on the bottom right corner, clear of the mana numbers
   gear = { 211.5, -27.5, 14 }, -- on the top right corner, by the name
-  blessing = { 58, -77, 28 }, -- on the portrait's ring, right of the level
+  blessing = { 58, -79.5, 28 }, -- on the portrait's ring, right of the level
 }
 local PARTY = {
   badge = { 122, -42, 16 }, -- on the bottom right corner
