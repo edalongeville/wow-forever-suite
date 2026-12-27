@@ -543,6 +543,24 @@ function Pets.Refused(why, kind)
   return NPC_PLATES_REFUSED[why] or tostring(why)
 end
 
+-- ---------------------------------------------------------------------------------------
+-- The game's "only show the name" option for friendly players removes their health bar, hurt or not:
+-- the addon, which shows it while they are hurt, needs it off. While the addon is on, it is kept at
+-- 0 (asked by the owner, so it is not an option); a change refused in combat is made at its end.
+
+local FriendlyBars = { cvar = "nameplateShowOnlyNameForFriendlyPlayerUnits" }
+
+function FriendlyBars.Sync()
+  if not P.Enabled() or Try(InCombatLockdown) == true then
+    return
+  end
+  local value = Try(Field(C_CVar, "GetCVar"), FriendlyBars.cvar)
+  if value ~= nil and value ~= "0" then
+    Try(Field(C_CVar, "SetCVar"), FriendlyBars.cvar, "0")
+  end
+end
+
+P.FriendlyBars = FriendlyBars
 P.Pets = Pets
 P.EnemyMinions = EnemyMinions
 P.GameBits = GameBits

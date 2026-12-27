@@ -1776,8 +1776,8 @@ local function Compact(plate, uf, unit, level, bar, subtitle, light)
   end
   -- Before the parts are listed: our icons are kept out of the fade.
   local raid = RaidIcon.Place(plate, uf, unit)
-  -- Players only (no bar given): a friendly NPC's name always carries its level.
-  local levelBox = bar == nil
+  -- Players only: a friendly NPC's name always carries its level.
+  local levelBox = not (labels[plate] and labels[plate].keepLevel)
   local parts = CompactParts(plate, uf, hurt, levelBox, raid)
   if not parts then
     RaidIcon.Hide(plate)
@@ -1967,8 +1967,12 @@ local function Apply(uf, unit, restore)
       Compact(uf, uf, unit, level, nil, nil, light)
     end
   elseif mode == "member" then
-    Uncompact(uf)
     Mark(uf, uf, WithGuild(MemberStyle(), guild))
+    if ModeSettings().compact == true then
+      Compact(uf, uf, unit, nil, Factor("barsize"))
+    else
+      Uncompact(uf)
+    end
   elseif mode == "quest" then
     -- A hostile unit tied to a quest: full plate, our name and single chevron in the hostile colour.
     Uncompact(uf)
@@ -2132,6 +2136,7 @@ local function RefreshAll()
   SafeCall("floating names", function()
     FloatingNames.Sync(FloatingNames.Wanted())
   end)
+  SafeCall("friendly bars", ns.Plate.FriendlyBars.Sync)
   local seen = {}
   if type(C_NamePlate) == "table" then
     local plates = Try(C_NamePlate.GetNamePlates)
@@ -2287,6 +2292,13 @@ function handlers.PLAYER_ENTERING_WORLD()
   RefreshAll()
 end
 
+-- The game's own option, or another addon, turned the friendly players' health bars off again.
+function handlers.CVAR_UPDATE(name)
+  if Readable(name) == ns.Plate.FriendlyBars.cvar then
+    ns.Plate.FriendlyBars.Sync()
+  end
+end
+
 -- Entering or leaving a capital changes the other players' plates.
 function handlers.ZONE_CHANGED_NEW_AREA()
   RefreshAll()
@@ -2310,7 +2322,7 @@ function handlers.PLAYER_REGEN_ENABLED()
   RefreshAll()
 end
 
--- The old and the new target both change mode (a non-member target shows its full plate).
+-- The target's plate is looked at again: the game redraws it.
 function handlers.PLAYER_TARGET_CHANGED()
   RefreshAll()
 end
@@ -2360,7 +2372,7 @@ local function OnHealth(unit)
   end
   local info = Info(unit)
   local mode = Core.PlateMode(info, ModeSettings())
-  if mode == "compact" then
+  if mode == "compact" or mode == "member" then
     Compact(uf, uf, unit, Level(unit, info), rec.bar, GuildLine(unit, info))
   elseif mode == "npc" and Flag("npccompact") and marks[uf] then
     Compact(uf, uf, unit, nil, Core.DEFAULT_FACTOR)

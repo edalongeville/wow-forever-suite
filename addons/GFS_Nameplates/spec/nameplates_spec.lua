@@ -569,7 +569,7 @@ describe("GFS Nameplates", function()
     env.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
     assert.is_false(ch.shown)
     assert.are.same({ 1, 0, 0, 1 }, plate.UnitFrame.name.color)
-    -- One chevron frame and one name frame per plate, reused.
+    -- One chevron, one name and one raid icon frame per plate, reused.
     env.world.party.nameplate1 = true
     env.fire("GROUP_ROSTER_UPDATE")
     local n = 0
@@ -578,7 +578,7 @@ describe("GFS Nameplates", function()
         n = n + 1
       end
     end
-    assert.are.equal(2, n)
+    assert.are.equal(3, n)
   end)
 
   it("handles /gfsnameplates", function()
@@ -1212,15 +1212,18 @@ describe("GFS Nameplates", function()
         env.fire("UNIT_HEALTH", "nameplate2")
         assert.are.same({ 0, 0, 0 }, alphas(plate))
 
-        -- Targeted: the full plate, every part (the bar included) back at 1; OnShow leaves it.
+        -- Targeted at full health: no bar either. Compact off: every part back at 1; OnShow leaves it.
         env.world.target = "nameplate2"
         env.fire("PLAYER_TARGET_CHANGED")
+        assert.are.same({ 0, 0, 0 }, alphas(plate))
+        env.slash("compact off")
         assert.are.same({ 1, 1, 1 }, alphas(plate))
         show(uf.HealthBarsContainer)
         env.fire("UNIT_HEALTH", "nameplate2")
         assert.are.same({ 1, 1, 1 }, alphas(plate))
 
-        -- Untargeted: compact again; then compact off.
+        -- Compact on again, untargeted; then off.
+        env.slash("compact on")
         env.world.target = nil
         env.fire("PLAYER_TARGET_CHANGED")
         assert.are.same({ 0, 0, 0 }, alphas(plate))
@@ -1387,15 +1390,13 @@ describe("GFS Nameplates", function()
         assert.are.same({ 1, 0, 0 }, alphas(plate))
         assert.are.same({ NAME .. " (19)" }, visible())
 
-        -- Targeted: the full plate, our name without the level (Blizzard's bar shows it); level
+        -- Compact off: the full plate, our name without the level (Blizzard's bar shows it); level
         -- off: never a suffix.
-        env.world.target = "nameplate2"
-        env.fire("PLAYER_TARGET_CHANGED")
+        env.slash("compact off")
         assert.is_true(holder.shown)
         assert.are.same({ NAME }, visible())
         assert.are.equal(0, plate.UnitFrame.name.alpha)
-        env.world.target = nil
-        env.fire("PLAYER_TARGET_CHANGED")
+        env.slash("compact on")
         env.slash("level off")
         env.world.health.nameplate2 = { 100, 100 }
         env.fire("UNIT_HEALTH", "nameplate2")
@@ -1594,7 +1595,71 @@ describe("GFS Nameplates", function()
       assert.are.same({}, alphas(npc))
     end)
 
-    it("shows the full plate of the target and of members, never keeping a hidden part", function()
+    it("shows a group member's health bar only while hurt, the target included, with Blizzard's level", function()
+      local env = load({ saved = { barsize = 1.5 } })
+      local plate = newTreePlate("nameplate2")
+      local uf = plate.UnitFrame
+      uf.LevelFrame = env.CreateFrame("Frame", nil, uf)
+      friend(env, plate)
+      env.world.party.nameplate2 = true
+      for _, target in ipairs({ false, "nameplate2" }) do
+        env.world.target = target or nil
+        env.world.health.nameplate2 = { 100, 100 }
+        env.fire("GROUP_ROSTER_UPDATE")
+        assert.are.same({ 0, 0, 0 }, alphas(plate))
+        env.world.health.nameplate2 = { 99, 100 }
+        env.fire("UNIT_HEALTH", "nameplate2")
+        assert.are.same({ 1, 0, 0 }, alphas(plate))
+        assert.are.equal("#FF4FD8", hex(uf.name.color))
+        assert.is_true(env.chevron(plate).shown)
+        assert.are.equal(1.5, uf.HealthBarsContainer.scale)
+        env.world.health.nameplate2 = { 100, 100 }
+        env.fire("UNIT_HEALTH", "nameplate2")
+        assert.are.same({ 0, 0, 0 }, alphas(plate))
+      end
+      env.slash("compact off")
+      assert.are.same({ 1, 1, 1 }, alphas(plate))
+      assert.is_false(printedContains(env, "error in"))
+    end)
+
+    it("keeps the game's name-only option off while the addon is on, never in combat", function()
+      local cvar = "nameplateShowOnlyNameForFriendlyPlayerUnits"
+      local cvars, combat, writes = { [cvar] = "1" }, false, 0
+      local env = load({ overrides = {
+        InCombatLockdown = function() return combat end,
+        C_CVar = {
+          GetCVar = function(name) return cvars[name] end,
+          SetCVar = function(name, value)
+            assert(not combat)
+            if name == cvar then writes = writes + 1 end
+            cvars[name] = value
+          end,
+        },
+      } })
+      env.fire("PLAYER_ENTERING_WORLD")
+      assert.are.equal("0", cvars[cvar])
+      assert.are.equal(1, writes)
+      env.fire("CVAR_UPDATE", cvar, "0") -- nothing left to do
+      assert.are.equal(1, writes)
+      cvars[cvar] = "1"
+      env.fire("CVAR_UPDATE", cvar, "1")
+      assert.are.equal("0", cvars[cvar])
+      combat, cvars[cvar] = true, "1"
+      env.fire("CVAR_UPDATE", cvar, "1")
+      assert.are.equal("1", cvars[cvar])
+      combat = false
+      env.fire("PLAYER_REGEN_ENABLED")
+      assert.are.equal("0", cvars[cvar])
+      env.slash("off")
+      cvars[cvar] = "1"
+      env.fire("CVAR_UPDATE", cvar, "1")
+      assert.are.equal("1", cvars[cvar]) -- the addon is off: the player's
+      env.slash("on")
+      assert.are.equal("0", cvars[cvar])
+      assert.is_false(printedContains(env, "error in"))
+    end)
+
+    it("keeps the target and members compact, and never a hidden part with compact off", function()
       local env = load()
       local plate = newTreePlate("nameplate2")
       friend(env, plate)
@@ -1602,25 +1667,28 @@ describe("GFS Nameplates", function()
 
       env.world.target = "nameplate2"
       env.fire("PLAYER_TARGET_CHANGED")
+      assert.are.same({ 0, 0, 0 }, alphas(plate))
+      env.slash("compact off")
       assert.are.same({ 1, 1, 1 }, alphas(plate))
       show(cast) -- the hook does nothing once the plate left compact mode
       assert.are.equal(1, cast.alpha)
       env.hooks.CompactUnitFrame_UpdateName(plate.UnitFrame)
       assert.are.same({ 1, 1, 1 }, alphas(plate))
 
+      env.slash("compact on")
       env.world.target = nil
       env.fire("PLAYER_TARGET_CHANGED")
       assert.are.same({ 0, 0, 0 }, alphas(plate))
 
-      -- Joins the group: full plate, pink name, chevron.
+      -- Joins the group: name only at full health, pink name, chevron.
       env.world.party.nameplate2 = true
       env.fire("GROUP_ROSTER_UPDATE")
-      assert.are.same({ 1, 1, 1 }, alphas(plate))
+      assert.are.same({ 0, 0, 0 }, alphas(plate))
       assert.are.equal("#FF4FD8", hex(plate.UnitFrame.name.color))
       local ch = env.chevron(plate)
       assert.is_true(ch.shown)
       show(cast)
-      assert.are.equal(1, cast.alpha)
+      assert.are.equal(0, cast.alpha)
 
       -- Leaves: name only again, the chevron hidden but never faded, the colour back.
       env.world.party.nameplate2 = nil
@@ -1631,10 +1699,11 @@ describe("GFS Nameplates", function()
       assert.are.same(BLUE, plate.UnitFrame.name.color)
       untouchedAncestry(env, plate)
 
-      -- A member's name update hook switches a compact plate back at once.
+      -- A member's name update hook gives the member look at once, still compact.
       env.world.party.nameplate2 = true
       env.hooks.CompactUnitFrame_UpdateName(plate.UnitFrame)
-      assert.are.same({ 1, 1, 1 }, alphas(plate))
+      assert.are.same({ 0, 0, 0 }, alphas(plate))
+      assert.are.equal("#FF4FD8", hex(plate.UnitFrame.name.color))
     end)
 
     it("cleans a UnitFrame that comes back from Blizzard's pool under another plate (enemies without a name)",
@@ -1975,7 +2044,7 @@ describe("GFS Nameplates", function()
       friend(env, plate)
 
       env.slash("")
-      assert.is_true(printedContains(env, "compact on (other friendly players: name only), 1 plate(s) compact"))
+      assert.is_true(printedContains(env, "compact on (friendly players: name only at full health), 1 plate(s) compact"))
       assert.is_true(printedContains(env, "compact on|off"))
       env.slash("compact")
       assert.is_true(printedContains(env, "compact on (on or off, default on)"))
@@ -2020,9 +2089,8 @@ describe("GFS Nameplates", function()
       assert.is_true(printedContains(env, "castBar (StatusBar)"))
       assert.is_true(printedContains(env, "classificationIndicator (Texture)"))
 
-      -- The target itself is shown in full: debug lists what compact would hide.
-      env.world.target = "nameplate2"
-      env.fire("PLAYER_TARGET_CHANGED")
+      -- Compact off, the plate is shown in full: debug lists what compact would hide.
+      env.slash("compact off")
       env.slash("debug")
       assert.is_true(printedContains(env, "debug: mode default"))
       assert.is_true(printedContains(env, "debug: compact would hide 4 part(s)"))
@@ -2087,16 +2155,16 @@ describe("GFS Nameplates", function()
       assert.are.equal(0, plate.UnitFrame.castBar.alpha)
     end)
 
-    it("keeps the colour and chevron on a friend who is the target, with the full plate", function()
+    it("keeps the colour and chevron on a friend who is the target", function()
       local env = load()
       local plate = newTreePlate("nameplate2")
       friend(env, plate)
       env.world.target = "nameplate2"
       env.fire("PLAYER_TARGET_CHANGED")
-      assert.are.same({ 1, 1, 1 }, alphas(plate))
+      assert.are.same({ 0, 0, 0 }, alphas(plate))
       looksFriend(env, plate, "#3FA7FF", true)
       show(plate.UnitFrame.castBar)
-      assert.are.equal(1, plate.UnitFrame.castBar.alpha)
+      assert.are.equal(0, plate.UnitFrame.castBar.alpha)
       env.world.target = nil
       env.fire("PLAYER_TARGET_CHANGED")
       assert.are.same({ 0, 0, 0 }, alphas(plate))
@@ -2166,7 +2234,7 @@ describe("GFS Nameplates", function()
       friend(env, plate)
       env.world.party.nameplate2 = true
       env.fire("GROUP_ROSTER_UPDATE")
-      assert.are.same({ 1, 1, 1 }, alphas(plate))
+      assert.are.same({ 0, 0, 0 }, alphas(plate))
       looksFriend(env, plate, "#FF4FD8", true)
       assert.are.equal(1.5, plate.UnitFrame.HealthBarsContainer.scale)
       -- Blizzard's update hook (no colour restore) on the way back keeps Blizzard's colour known.
@@ -2339,7 +2407,7 @@ describe("GFS Nameplates", function()
       env.fire("PLAYER_TARGET_CHANGED")
       env.slash("debug")
       assert.is_true(printedContains(env, "debug: target friend: yes (character list)"))
-      assert.is_true(printedContains(env, "debug: mode friend"))
+      assert.is_true(printedContains(env, "debug: mode compact"))
       env.world.flist.nameplate2, env.world.bnet.nameplate2 = nil, true
       env.slash("debug")
       assert.is_true(printedContains(env, "debug: target friend: yes (Battle.net)"))
@@ -2482,7 +2550,7 @@ describe("GFS Nameplates", function()
       assert.is_nil(plate.UnitFrame.HealthBarsContainer.scale)
     end)
 
-    it("sizes a targeted friendly's full plate with othersize and otherbarsize (compact on)", function()
+    it("sizes a targeted friendly's plate with othersize and otherbarsize (compact on)", function()
       local env = load({ saved = { othersize = 2, otherbarsize = 1.5, showlevel = false } })
       local plate = newTreePlate("nameplate2")
       local uf = plate.UnitFrame
@@ -2494,10 +2562,10 @@ describe("GFS Nameplates", function()
       assert.are.equal(2, holder.scale)
       assert.are.equal(1.5, uf.HealthBarsContainer.scale)
 
-      -- Targeted: the full plate, the same sizes (no jump either way).
+      -- Targeted: the same look, the same sizes (no jump either way).
       env.world.target = "nameplate2"
       env.fire("PLAYER_TARGET_CHANGED")
-      assert.are.same({ 1, 1, 1 }, alphas(plate))
+      assert.are.same({ 0, 0, 0 }, alphas(plate))
       assert.are.equal(NAME, shown(env, plate))
       assert.are.equal(2, holder.scale)
       assert.are.equal(1.5, uf.HealthBarsContainer.scale)
@@ -2560,14 +2628,17 @@ describe("GFS Nameplates", function()
       assert.are.equal(1, holder.scale)
     end)
 
-    it("leaves the level out on a friendly target, and shows friends' in their colour under the chevron", function()
+    it("keeps the level on a friendly target, not on a full plate, and colours a friend", function()
       local env = load()
       local plate = newTreePlate("nameplate2")
       friendly(env, plate, 19)
       assert.are.equal(NAME .. " (19)", shown(env, plate))
-      -- The target's full plate: Blizzard's bar shows the level, so our name goes without it.
+      -- The target at full health: the same.
       env.world.target = "nameplate2"
       env.fire("PLAYER_TARGET_CHANGED")
+      assert.are.equal(NAME .. " (19)", shown(env, plate))
+      -- A full plate: Blizzard's bar shows the level, so our name goes without it.
+      env.slash("compact off")
       assert.are.same({ 1, 1, 1 }, alphas(plate))
       assert.are.equal(NAME, shown(env, plate))
 
@@ -2582,6 +2653,7 @@ describe("GFS Nameplates", function()
       local ch = env.chevron(plate)
       assert.is_true(ch.shown)
       assert.are.same({ "BOTTOM", label, "TOP", 0, 2 }, ch.points[1])
+      env.slash("compact on")
       env.world.target = nil
       env.fire("PLAYER_TARGET_CHANGED")
       assert.are.same({ 0, 0, 0 }, alphas(plate))
@@ -2722,7 +2794,7 @@ describe("GFS Nameplates", function()
       looks(env, plate, "#40FF40", true)
       env.world.target = "nameplate2"
       env.fire("PLAYER_TARGET_CHANGED")
-      assert.are.same({ 1, 1, 1 }, alphas(plate))
+      assert.are.same({ 0, 0, 0 }, alphas(plate))
       looks(env, plate, "#40FF40", true)
     end)
 
@@ -2927,10 +2999,10 @@ describe("GFS Nameplates", function()
       assert.are.same({ 1, 0, 0 }, alphas(plate))
       looksClass(env, plate, "#00FFFF")
 
-      -- The target: full plate, still in the class colour, at othersize.
+      -- The target: the bar while hurt, still in the class colour, at othersize.
       env.world.target = "nameplate2"
       env.fire("PLAYER_TARGET_CHANGED")
-      assert.are.same({ 1, 1, 1 }, alphas(plate))
+      assert.are.same({ 1, 0, 0 }, alphas(plate))
       looksClass(env, plate, "#00FFFF")
       assert.are.equal(2, holder.scale)
       env.world.target = nil
@@ -2943,11 +3015,11 @@ describe("GFS Nameplates", function()
       assert.are.same({ 1, 0, 0 }, alphas(plate))
       assert.are.same(BLUE, plate.UnitFrame.name.color)
       assert.are.same(BLUE, env.label(plate).color)
-      -- And the target with the setting off: Blizzard's plate, the name in Blizzard's colour
+      -- And the target with the setting off: the same plate, the name in Blizzard's colour
       -- at othersize.
       env.world.target = "nameplate2"
       env.fire("PLAYER_TARGET_CHANGED")
-      assert.are.same({ 1, 1, 1 }, alphas(plate))
+      assert.are.same({ 1, 0, 0 }, alphas(plate))
       looksSized(env, plate, 2)
     end)
 
@@ -3097,7 +3169,7 @@ describe("GFS Nameplates", function()
       env.slash("debug")
       assert.is_true(printedContains(env,
         "debug: class MAGE, class colour #00FFFF (classcolor on), name colour: class #00FFFF"))
-      assert.is_true(printedContains(env, "debug: mode class"))
+      assert.is_true(printedContains(env, "debug: mode compact"))
       env.slash("classcolor off")
       env.slash("debug")
       assert.is_true(printedContains(env,
@@ -6345,6 +6417,7 @@ describe("GFS Nameplates nameplate pooling model", function()
         local blizzard = plate.UnitFrame.RaidTargetFrame
         env.world.plates.nameplate1 = plate
         if kind == "party" then
+          env.slash("compact off") -- else the bar comes and goes, and the icon with it
           env.world.players.nameplate1, env.world.party.nameplate1 = true, true
         else
           env.world.attackable.nameplate1 = true

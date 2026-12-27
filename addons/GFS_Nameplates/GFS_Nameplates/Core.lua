@@ -2092,14 +2092,15 @@ end
 -- PlateMode decides how a nameplate is drawn, from info (see UnitInfo) and settings (the
 -- saved db: enabled, compact, bnetfriends, classcolor). It returns the mode and the relation
 -- (see Relation; nil when the plate is not marked):
---   "member"  : a group member: pink name and chevron, full plate (relation "member");
---   "friend"  : a friend outside the group who is the target, or any friend with compact off:
+--   "member"  : a group member: pink name and chevron (relation "member"); with compact on, the
+--               health bar only while hurt (the glue decides), else the full plate;
+--   "friend"  : a friend outside the group, with compact off:
 --               full plate, name in the friend colour, optional chevron (relation "friend");
---   "compact" : a friendly player who is not a member, not the player and not the current
---               target, with compact on: name only (relation "friend" for a friend: the name
+--   "compact" : a friendly player who is not a member and not the player, the target included,
+--               with compact on: name only at full health (relation "friend" for a friend: the name
 --               in the friend colour with the optional chevron, else nil: the name in the
 --               class colour when NameColor says "class", else in Blizzard's);
---   "class"   : another friendly player (not a friend) who is the target, or any with compact
+--   "class"   : another friendly player (not a friend), with compact
 --               off, whose name gets the class colour (NameColor "class"): full plate, name in
 --               the class colour, no chevron (relation nil);
 --   "quest"   : a hostile (attackable) unit tied to one of the player's active quests
@@ -2112,10 +2113,9 @@ end
 --               Blizzard's colour at npcsize, the game's cursor icon above it when it has one
 --               (ServiceNPC), name only when settings.npccompact is on (the glue decides); no
 --               relation (nil). Such a unit is never a player.
---   "default" : everything else (addon off, compact off, other enemies, NPCs, the target,
+--   "default" : everything else (addon off, compact off, other enemies, NPCs,
 --               anything unknown): the plate as the game draws it.
--- Only the exact boolean answers count, so an unknown or secret value gives "default" (or, for
--- a friend whose target state is unknown, the full "friend" plate: never compact).
+-- Only the exact boolean answers count, so an unknown or secret value gives "default".
 function Core.PlateMode(info, settings)
   if type(info) ~= "table" or type(settings) ~= "table" or settings.enabled ~= true then
     return "default", nil
@@ -2134,7 +2134,7 @@ function Core.PlateMode(info, settings)
     return "member", relation
   end
   if relation == "friend" or relation == "guild" then
-    if settings.compact == true and info.target == false then
+    if settings.compact == true then
       return "compact", relation
     end
     return "friend", relation
@@ -2142,7 +2142,7 @@ function Core.PlateMode(info, settings)
   if not friendly(info) then
     return "default", nil
   end
-  if settings.compact == true and info.target == false then
+  if settings.compact == true then
     return "compact", nil
   end
   if Core.NameColor(info, settings, nil) == "class" then
