@@ -764,7 +764,7 @@ describe("a unit out of reach", function()
     assert.is_nil(b.guards[2])
   end)
 
-  it("is told by the range of each spell, and checked again while the mouse stays", function()
+  it("is told by the range of each spell, and checked again without the mouse", function()
     local ns = load({ db = { spells = { left = { id = 635 }, right = { id = 1152 } } } })
     local bars = ns.Frames.overlays[H.party[1]].bars
     H.noRange["Holy Light:party1"] = true
@@ -779,8 +779,27 @@ describe("a unit out of reach", function()
     assert.is_true(watcher:IsShown())
     watcher._scripts.OnUpdate(watcher, 0.2)
     assert.is_false(stopped(bars, 1))
-    bars._hooks.OnLeave(bars)
-    assert.is_false(watcher:IsShown())
+  end)
+
+  it("lets go of a unit that came back, the mouse never seen over the button", function()
+    local ns = load()
+    local bars = ns.Frames.overlays[H.party[1]].bars
+    H.far = { party1 = true }
+    ns.Frames.Update()
+    assert.is_true(stopped(bars, 1))
+    H.far = {}
+    for _, f in ipairs(H.frames) do
+      if f._parent == bars and f._scripts.OnUpdate then f._scripts.OnUpdate(f, 0.3) end
+    end
+    assert.is_false(stopped(bars, 1))
+  end)
+
+  it("is explained by /gfsunitframes range", function()
+    load()
+    H.noRange["Holy Light:party1"] = true
+    H.slash("range")
+    local text = table.concat(H.printed, "\n")
+    assert.truthy(text:find("party1, click 1, Holy Light: stopped false, seen true, in range false", 1, true))
   end)
 
   it("does not stop a click without a spell any more, nor a buff cast on oneself", function()

@@ -31,6 +31,14 @@ end
 function FrameMethods.Show(self) self._shown = true end
 function FrameMethods.Hide(self) self._shown = false end
 function FrameMethods.IsShown(self) return self._shown end
+function FrameMethods.IsVisible(self)
+  local f = self
+  while f do
+    if not f._shown then return false end
+    f = f._parent
+  end
+  return true
+end
 function FrameMethods.SetPoint(self, ...) self._points[#self._points + 1] = { ... } end
 function FrameMethods.SetSize(self, w, h) self._w, self._h = w, h end
 function FrameMethods.SetTexture(self, t) self._texture = t end

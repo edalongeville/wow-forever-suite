@@ -34,7 +34,9 @@ local enUS = {
   OPT_SOUND_HINT = "In combat, the bell only rings for debuffs already seen out of combat or at the end of a fight, "
     .. "by any of your characters: the game does not show the others to addons.",
   OPT_UNAVAILABLE = "The options page could not be opened.",
-  HELP = "/gfsunitframes: options\n/gfsunitframes help: this help",
+  RANGE_LINE = "%s, click %d, %s: stopped %s, seen %s, in range %s",
+  RANGE_NONE = "No click that casts a spell on screen.",
+  HELP = "/gfsunitframes: options\n/gfsunitframes range: why a click is out of range\n/gfsunitframes help: this help",
 }
 
 local frFR = {
@@ -65,7 +67,9 @@ local frFR = {
   OPT_SOUND_HINT = "En combat, la cloche ne sonne que pour les affaiblissements déjà vus hors combat ou à la fin d'un combat, "
     .. "par n'importe lequel de vos personnages : le jeu ne montre pas les autres aux addons.",
   OPT_UNAVAILABLE = "La page d'options n'a pas pu s'ouvrir.",
-  HELP = "/gfsunitframes : options\n/gfsunitframes help : cette aide",
+  RANGE_LINE = "%s, clic %d, %s : bloqué %s, visible %s, à portée %s",
+  RANGE_NONE = "Aucun clic qui lance un sort à l'écran.",
+  HELP = "/gfsunitframes : options\n/gfsunitframes range : pourquoi un clic est hors de portée\n/gfsunitframes help : cette aide",
 }
 
 ns.Locales = { enUS = enUS, frFR = frFR }

@@ -77,5 +77,11 @@ end
 SLASH_GFSUNITFRAMES1 = "/gfsunitframes"
 SlashCmdList.GFSUNITFRAMES = function(msg)
   local cmd = (msg or ""):lower():match("^%s*(%S*)")
-  if cmd == "" then ns.Options.Open() else ns.Print("\n" .. L.HELP) end
+  if cmd == "" then
+    ns.Options.Open()
+  elseif cmd == "range" then
+    ns.Guard.Report()
+  else
+    ns.Print("\n" .. L.HELP)
+  end
 end

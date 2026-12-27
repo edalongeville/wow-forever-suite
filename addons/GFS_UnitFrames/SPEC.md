@@ -118,6 +118,7 @@ Saved for the account in `GFS_UnitFramesDB`: `sound`, and `debuffs`, `{ [spellID
 ## Commands
 
 - `/gfsunitframes`: opens the options.
+- `/gfsunitframes range`: prints, for each click that casts and is on screen, its unit, its spell, whether it is stopped, and what the game answers for sight and range.
 - `/gfsunitframes help` (or anything else): shows the help.
 
 ## Strings
@@ -129,7 +130,7 @@ English and French, in `GFS_UnitFrames/Locales.lua`. Spell names and ranks come 
 - `Classes.lua`: what each class can do, as data: dispels by click, buff slots, special cases. **A spell to add or fix goes there and nowhere else.** The spell IDs are Forever's, every rank: the game's container filters auras by ID.
 - `Spells.lua`: the player's class and spellbook, the spells offered for the clicks.
 - `Buttons.lua`: the secure buttons and the round ones. They are children of the game's frames and read their unit from them (`useparent-unit`), so they show, hide and change unit with them, in combat too. No field is written on the game's frames. A round button is above its icons, so that it gets the clicks. `Buttons.Light` adds an aura slot of the game's `CustomAuraContainerTemplate`: the game shows the slot's icon, over the idle one, while the unit has an aura that passes the filter.
-- `Guard.lua`: the clicks out of reach. A plain invisible frame over the secure button takes the click: showing it is allowed in combat, changing the button is not. Checked only while the mouse is over the button, with `UnitIsVisible` and `C_Spell.IsSpellInRange` (`UnitInRange` is secret). For a pet's dispel, `UnitIsVisible` alone.
+- `Guard.lua`: the clicks out of reach. A plain invisible frame over the secure button takes the click: showing it is allowed in combat, changing the button is not. Checked five times a second while the button is on screen, never only on hover (a guard already shown may take the mouse and never go away), with `UnitIsVisible` and `C_Spell.IsSpellInRange` (`UnitInRange` is secret). For a pet's dispel, `UnitIsVisible` alone.
 - `Dispel.lua`: lit by `HARMFUL|RAID`, the debuffs the player can remove. The game decides, which leaves room for Forever's new types (banes). A class with two dispels names the right click's types, the left click has the rest. A pet's dispel names its types, and does without `RAID`.
 - `Alert.lua`: the bell, the debuffs learned and the sounds handed to the game. No list of debuffs is shipped (charter §7).
 - `Buffs.lua`: lit by `HELPFUL` and the buff's spell IDs.

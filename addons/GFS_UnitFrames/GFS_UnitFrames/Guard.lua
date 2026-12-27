@@ -11,7 +11,8 @@ local Guard = {}
 ns.Guard = Guard
 
 local MOUSE = { "LeftButton", "RightButton", "MiddleButton", "Button4", "Button5" }
-local INTERVAL = 0.1 -- seconds between two checks, while the mouse is over the button
+local INTERVAL = 0.2 -- seconds between two checks
+local watched = {} -- every button with a guard, in the order they were made
 
 local function outOfReach(button, spell)
   local unit = button:GetParent():GetAttribute("unit")
@@ -31,23 +32,20 @@ local function refused()
   Try(function() UIErrorsFrame:AddExternalErrorMessage(SPELL_FAILED_OUT_OF_RANGE) end)
 end
 
--- Checks when the mouse comes over the button, then regularly until it leaves: the game has no event
--- for a unit that comes into view, nor for the range of a spell.
+-- Checks regularly while the button is on screen: the game has no event for a unit that comes into
+-- view, nor for the range of a spell. This must not wait for the mouse to come over the button: a
+-- guard already shown may be what the mouse is over, and would then stay there for good.
 local function watch(button)
   button.guards = {}
+  watched[#watched + 1] = button
   local watcher, elapsed = CreateFrame("Frame", nil, button), 0
-  watcher:Hide()
   watcher:SetScript("OnUpdate", function(_, passed)
     elapsed = elapsed + passed
     if elapsed < INTERVAL then return end
     elapsed = 0
     check(button)
   end)
-  button:HookScript("OnEnter", function()
-    check(button)
-    watcher:Show()
-  end)
-  button:HookScript("OnLeave", function() watcher:Hide() end)
+  button:HookScript("OnEnter", function() check(button) end)
 end
 
 local function create(button, n)
@@ -75,4 +73,20 @@ function Guard.Set(button, n, spell)
   button.guards[n] = guard
   guard.spell = spell
   check(button)
+end
+
+-- Prints what the game answers for each click on screen, to find out why one is stopped.
+function Guard.Report()
+  local none = true
+  for _, button in ipairs(watched) do
+    local unit = button:GetParent():GetAttribute("unit")
+    for n, guard in pairs(button.guards) do
+      if unit and guard.spell and button:IsVisible() then
+        none = false
+        ns.Print(ns.L.RANGE_LINE:format(unit, n, tostring(guard.spell), tostring(guard:IsShown()),
+          tostring(Read(UnitIsVisible, unit)), tostring(Read(C_Spell.IsSpellInRange, guard.spell, unit))))
+      end
+    end
+  end
+  if none then ns.Print(ns.L.RANGE_NONE) end
 end
