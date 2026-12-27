@@ -38,7 +38,7 @@ It must be fully visible while the player is queued:
 
 ## Options
 
-A page in the game's Settings panel (Options → AddOns → GFS Minimap), also opened by `/gfsminimap`. It starts with the suite's header (CHARTER.md §3). Then:
+A page in the game's Settings panel (Options → AddOns → GFS Minimap), also opened by `/gfsminimap` and by the addon's entry in the game's add-on menu by the minimap (not in combat: the game blocks it). It starts with the suite's header (CHARTER.md §3). Then:
 
 | Setting | Default | Saved |
 |---|---|---|

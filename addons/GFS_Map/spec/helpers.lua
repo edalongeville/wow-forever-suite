@@ -79,6 +79,8 @@ function M.load(opts)
   _G.SlashCmdList = {}
   _G.GFS_MapDB = opts.saved
   _G.GFS_MapCharDB = opts.charSaved
+  M.combat = false
+  _G.InCombatLockdown = function() return M.combat end
   -- the game's Settings panel
   M.settings = { opened = nil, category = nil }
   _G.Settings = {

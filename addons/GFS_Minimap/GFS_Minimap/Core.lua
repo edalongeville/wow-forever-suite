@@ -31,6 +31,12 @@ local frame = CreateFrame("Frame")
 frame:SetScript("OnEvent", function(_, event, ...) events[event](...) end)
 for event in pairs(events) do frame:RegisterEvent(event) end
 
+-- A click on the addon's entry in the game's add-on menu by the minimap (## AddonCompartmentFunc
+-- in the .toc, which can only name a global).
+function GFS_Minimap_OnAddonCompartmentClick()
+  ns.Options.Open()
+end
+
 SLASH_GFSMINIMAP1 = "/gfsminimap"
 SlashCmdList.GFSMINIMAP = function(msg)
   local cmd = (msg or ""):lower():match("^%s*(%S*)")

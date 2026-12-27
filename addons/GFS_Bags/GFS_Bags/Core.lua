@@ -215,6 +215,12 @@ end
 ------------------------------------------------------------------------------------------------
 -- /gfsbags
 
+-- A click on the addon's entry in the game's add-on menu by the minimap (## AddonCompartmentFunc
+-- in the .toc, which can only name a global).
+function GFS_Bags_OnAddonCompartmentClick()
+  ns.Options.Open()
+end
+
 SLASH_GFSBAGS1 = "/gfsbags"
 SlashCmdList.GFSBAGS = function(msg)
   local cmd, arg = (msg or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")

@@ -6,12 +6,14 @@ self = false
 -- Globals the addon defines.
 globals = {
   "__ADDON__DB", -- SavedVariables
+  "__ADDON___OnAddonCompartmentClick", -- named by the .toc
   "SlashCmdList",
   "SLASH___UPPER__1",
 }
 
 -- WoW API used (read only).
 read_globals = {
+  "InCombatLockdown",
   "C_AddOns", "CreateColor", "CreateFrame", "GetAddOnMetadata", "GetLocale", "issecretvalue", "Settings",
 }
 

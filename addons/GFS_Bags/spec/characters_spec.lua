@@ -397,6 +397,19 @@ describe("what the characters own, in game", function()
     assert.is_false(gold:IsShown())
   end)
 
+  it("opens its settings from the game's add-on menu by the minimap, but not in combat", function()
+    twoCharacters()
+    local toc = assert(io.open("GFS_Bags/GFS_Bags.toc")):read("*a")
+    local click = _G[toc:match("## AddonCompartmentFunc: (%S+)")]
+    H.combat = true
+    click()
+    assert.is_nil(H.settings.opened)
+    assert.matches(ns.L["OPT_COMBAT"], H.printed[#H.printed], 1, true)
+    H.combat = false
+    click()
+    assert.equal("GFS Bags", H.settings.opened)
+  end)
+
   it("has a settings page: tooltips on or off, forget a character but not the current one", function()
     twoCharacters()
     SlashCmdList.GFSBAGS("options")

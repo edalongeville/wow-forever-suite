@@ -68,6 +68,8 @@ M.newFrame = newFrame
 function M.load(opts)
   opts = opts or {}
   M.events = {}
+  M.combat = false
+  _G.InCombatLockdown = function() return M.combat end
   M.printed = {}
   M.settings = { registered = nil, opened = nil }
   _G[ADDON .. "DB"] = nil

@@ -96,6 +96,7 @@ M.FrameMethods = {
 function M.load(opts)
   opts = opts or {}
   M.registry = {}
+  M.combat = false
   M.printed = {}
   M.timers = {}
   local env = {
@@ -158,6 +159,7 @@ function M.load(opts)
     GetBuildInfo = function() return "1.60.1", "12345", "Nov 2026", 16001 end,
     UnitName = function(u) if u == "player" then return "Panda" end end,
     UnitClass = function() return "Mage", "MAGE" end,
+    InCombatLockdown = function() return M.combat end,
     IsInRaid = function() return false end,
     GetNumGroupMembers = function() return 0 end,
     GetItemInfo = function() return nil end,

@@ -25,6 +25,19 @@ describe("loading", function()
 end)
 
 describe("settings page", function()
+  it("opens from the game's add-on menu by the minimap, but not in combat", function()
+    local ns = H.load()
+    local toc = assert(io.open("GFS_Minimap/GFS_Minimap.toc")):read("*a")
+    local click = _G[toc:match("## AddonCompartmentFunc: (%S+)")]
+    H.combat = true
+    click()
+    assert.is_nil(H.settings.opened)
+    assert.truthy(H.printed[#H.printed]:find(ns.L.OPT_COMBAT, 1, true))
+    H.combat = false
+    click()
+    assert.are.equal(H.settings.registered, H.settings.opened)
+  end)
+
   it("is registered under the addon's title and opens with /gfsminimap", function()
     H.load()
     assert.are.equal("GFS Minimap", H.settings.registered.name)

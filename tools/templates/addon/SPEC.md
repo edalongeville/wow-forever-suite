@@ -10,7 +10,7 @@ TODO: what the player sees and does, case by case. Say what the addon does not d
 
 ## Options
 
-A page in the game's Settings panel (Options → AddOns → GFS __NAME__), also opened by `/gfs__LOWER__`. It starts with the suite's header (CHARTER.md §3): **GFS __NAME__ <version>**, a separator, what the addon does, a separator. Then:
+A page in the game's Settings panel (Options → AddOns → GFS __NAME__), also opened by `/gfs__LOWER__` and by the addon's entry in the game's add-on menu by the minimap (not in combat: the game blocks it). It starts with the suite's header (CHARTER.md §3): **GFS __NAME__ <version>**, a separator, what the addon does, a separator. Then:
 
 TODO: the settings, or "None yet." Saved in `__ADDON__DB` (account-wide).
 

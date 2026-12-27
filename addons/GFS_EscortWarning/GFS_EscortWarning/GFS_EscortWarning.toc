@@ -3,10 +3,11 @@
 ## Notes: Warns before you accept an escort quest and asks to confirm, with your group's readiness. /gfsescortwarning
 ## Notes-frFR: Avertit avant d'accepter une quête d'escorte et demande confirmation, avec l'état du groupe. /gfsescortwarning
 ## Category: Garzak's Forever Suite
-## Version: 1.0.1
+## Version: 1.1.0
 ## Author: Garzak
 ## X-License: MIT
 ## IconTexture: Interface\GossipFrame\AvailableQuestIcon
+## AddonCompartmentFunc: GFS_EscortWarning_OnAddonCompartmentClick
 ## SavedVariables: GFS_EscortWarningDB
 
 Locales.lua

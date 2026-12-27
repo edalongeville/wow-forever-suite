@@ -205,12 +205,17 @@ function ns.BuildOptions()
 end
 
 function ns.OpenOptions()
+  -- the game blocks its settings panel in combat, with an error popup
+  if InCombatLockdown() then
+    ns.Print(L["The settings page can't open during combat."])
+    return
+  end
   if not category or type(Settings) ~= "table" or type(Settings.OpenToCategory) ~= "function" then
     ns.Print(L["The settings page is not available."])
     return
   end
   local id = category.GetID and category:GetID()
   if id == nil or not pcall(Settings.OpenToCategory, id) then
-    ns.Print(L["The settings page can't open during combat."])
+    ns.Print(L["The settings page is not available."])
   end
 end

@@ -18,6 +18,12 @@ local frame = CreateFrame("Frame")
 frame:SetScript("OnEvent", function(_, event, ...) events[event](...) end)
 for event in pairs(events) do frame:RegisterEvent(event) end
 
+-- A click on the addon's entry in the game's add-on menu by the minimap (## AddonCompartmentFunc
+-- in the .toc, which can only name a global).
+function __ADDON___OnAddonCompartmentClick()
+  ns.Options.Open()
+end
+
 SLASH___UPPER__1 = "/gfs__LOWER__"
 SlashCmdList.__UPPER__ = function(msg)
   local cmd = (msg or ""):lower():match("^%s*(%S*)")

@@ -82,6 +82,8 @@ end
 -- opts.quest: { title, objectives }
 function M.load(opts)
   opts = opts or {}
+  M.combat = false
+  _G.InCombatLockdown = function() return M.combat end
   M.events, M.printed, M.popups, M.sounds, M.notices, M.accepted = {}, {}, {}, {}, {}, 0
   M.units = opts.units or { player = { name = "Garzak", hp = 100, hpMax = 100, powerType = 1 } }
   M.quest = opts.quest or {}
