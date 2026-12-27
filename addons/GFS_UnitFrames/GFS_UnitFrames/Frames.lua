@@ -18,9 +18,10 @@ function Frames.SetClick(button, n, spell)
   button:SetAttribute("*spell" .. n, spell)
 end
 
-local function barsButton(unitFrame, health, mana)
+-- nameHeight: how far the name's box goes above the health bar.
+local function barsButton(unitFrame, health, mana, nameHeight)
   local button = CreateFrame("Button", nil, unitFrame, "SecureActionButtonTemplate")
-  button:SetPoint("TOPLEFT", health, "TOPLEFT")
+  button:SetPoint("TOPLEFT", health, "TOPLEFT", 0, nameHeight)
   button:SetPoint("BOTTOMRIGHT", mana, "BOTTOMRIGHT")
   button:SetFrameLevel(unitFrame:GetFrameLevel() + 20)
   button:RegisterForClicks("AnyUp")
@@ -32,12 +33,15 @@ local function barsButton(unitFrame, health, mana)
 end
 
 -- Where things go, from the top left corner of the game's frame: { x, y, size } of their centre.
+-- name: the height of the name's box, above the health bar.
 local PLAYER = {
+  name = 18,
   badge = { 215, -75.5, 22.4 }, -- on the bottom right corner, clear of the mana numbers
   gear = { 211.5, -27.5, 14 }, -- on the top right corner, by the name
   blessing = { 58, -79.5, 28 }, -- on the portrait's ring, right of the level
 }
 local PARTY = {
+  name = 13,
   badge = { 122, -42, 16 }, -- on the bottom right corner
   blessing = { 35, -43, 20 }, -- on the portrait's bottom right
 }
@@ -45,7 +49,7 @@ local PARTY = {
 local function attach(unitFrame, health, mana, at)
   if overlays[unitFrame] or not health or not mana then return end
   overlays[unitFrame] = {
-    bars = barsButton(unitFrame, health, mana),
+    bars = barsButton(unitFrame, health, mana, at.name),
     badge = ns.Badge.Create(unitFrame, unpack(at.badge)),
     blessing = ns.Blessings.Create(unitFrame, unpack(at.blessing)),
     gear = at.gear and ns.Menus.CreateGear(unitFrame, unpack(at.gear)),

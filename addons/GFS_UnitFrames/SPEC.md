@@ -7,12 +7,12 @@ It lets a player heal and dispel by clicking the game's own unit frames: the pla
 ## Behaviour
 
 ### Bars
-- One button covers the health and mana bars. Left, right and middle clicks each cast the spell chosen in the options on that frame's unit, on release.
+- One button covers the name's box and the health and mana bars. Left, right and middle clicks each cast the spell chosen in the options on that frame's unit, on release.
 - A click with no spell does what the game does: left targets, right opens the unit's menu, middle does nothing. This is the case of all three when the addon is installed.
 - A spell is cast at the highest rank known, or at an exact rank when one was picked.
 
 ### Portrait
-Unchanged: every click outside the bars and the round buttons is the game's.
+Unchanged: every click outside the name, the bars and the round buttons is the game's.
 
 ### Dispel button
 - A round button on the bottom right corner of the frame, by the mana bar. It is always there for a character that knows a dispel, hidden for the others.
@@ -57,7 +57,7 @@ The game lets no addon create or change a secure button in combat, nor know whic
 
 ## Options
 
-A page in the game's Settings panel (Options → AddOns → GFS UnitFrames), also opened by `/gfsunitframes` and by the addon's entry in the game's add-on menu by the minimap. It starts with the suite's header (CHARTER.md §3): **GFS UnitFrames <version>**, a separator, what the addon does, a separator. Then **Clicks on the bars**: one menu per click (left, wheel, right), with the game's own action first, then the spells of the spellbook that can be cast on an ally: helpful, with a range, and those that heal an ally or hurt an enemy (Holy Shock, Penance). Spells for oneself (auras, seals, shields) are left out, and so are the blessings of the blessing slot. A spell with several ranks opens a list: highest rank, then each rank.
+A page in the game's Settings panel (Options → AddOns → GFS UnitFrames), also opened by `/gfsunitframes` and by the addon's entry in the game's add-on menu by the minimap. It starts with the suite's header (CHARTER.md §3): **GFS UnitFrames <version>**, a separator, what the addon does, a separator. Then **Clicks on the name and the bars**: one menu per click (left, wheel, right), with the game's own action first, then the spells of the spellbook that can be cast on an ally: helpful, with a range, and those that heal an ally or hurt an enemy (Holy Shock, Penance). Spells for oneself (auras, seals, shields) are left out, and so are the blessings of the blessing slot. A spell with several ranks opens a list: highest rank, then each rank.
 
 Saved per character in `GFS_UnitFramesCharDB.spells`, by click: `{ id = spellID, rank = true for an exact rank }`. The blessings are in `GFS_UnitFramesCharDB.blessings`: `players` by name (`false` for none), `classes` for the last choice of each class. The page does not open in combat.
 

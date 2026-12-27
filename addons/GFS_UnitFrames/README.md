@@ -4,7 +4,7 @@ Part of [Garzak's Forever Suite](../../README.md), quality-of-life addons for Wo
 
 Heal and dispel straight from the game's own unit frames, portraits included:
 
-- **Bars**: a left, right or middle click on the health and mana bars casts the spell you chose.
+- **Bars**: a left, right or middle click on the name or the health and mana bars casts the spell you chose.
 - **Portrait**: unchanged, left click to target, right click for the menu.
 - **Dispel button** on the frame's corner: click it to dispel. Its spell is grey, and lights up when it can remove a debuff.
 - **Gear** on the corner of your own frame: opens the settings, where you choose the spells.

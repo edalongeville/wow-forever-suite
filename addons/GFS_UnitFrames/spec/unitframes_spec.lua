@@ -42,10 +42,10 @@ describe("bars", function()
     end
   end)
 
-  it("cover the health and mana bars, not the portrait", function()
+  it("cover the name and the health and mana bars, not the portrait", function()
     local ns = H.load()
     local points = ns.Frames.overlays[H.party[1]].bars._points
-    assert.are.equal(H.party[1].HealthBarContainer, points[1][2])
+    assert.are.same({ "TOPLEFT", H.party[1].HealthBarContainer, "TOPLEFT", 0, 13 }, points[1])
     assert.are.equal(H.party[1].ManaBar, points[2][2])
   end)
 
