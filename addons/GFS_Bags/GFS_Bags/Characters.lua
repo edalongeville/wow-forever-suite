@@ -34,20 +34,37 @@ function Characters.List(all, currentGUID)
   return list
 end
 
--- The banks that have the item among the guilds of these characters, by name: { name, count }.
-function Characters.GuildBanks(all, guilds, itemID, currentGUID)
-  local seen, banks = {}, {}
+-- The guilds these characters are in, each once, by name.
+function Characters.Guilds(all, guilds, currentGUID)
+  local seen, list = {}, {}
   for _, entry in ipairs(Characters.List(all, currentGUID)) do
     local key = entry.char.guild
-    local guild = key and not seen[key] and guilds[key]
-    if guild then
+    if key and guilds[key] and not seen[key] then
       seen[key] = true
-      local n = 0
-      for _, tab in pairs(guild.tabs) do n = n + (tab[itemID] or 0) end
-      if n > 0 then banks[#banks + 1] = { name = guild.name, count = n } end
+      list[#list + 1] = guilds[key]
     end
   end
-  table.sort(banks, function(a, b) return a.name < b.name end)
+  table.sort(list, function(a, b) return a.name < b.name end)
+  return list
+end
+
+-- What a guild's bank holds, all tabs together: [itemID] = count.
+function Characters.GuildItems(guild)
+  local counts = {}
+  for _, tab in pairs(guild.tabs) do
+    for itemID, n in pairs(tab) do counts[itemID] = (counts[itemID] or 0) + n end
+  end
+  return counts
+end
+
+-- The banks that have the item among the guilds of these characters, by name: { name, count }.
+function Characters.GuildBanks(all, guilds, itemID, currentGUID)
+  local banks = {}
+  for _, guild in ipairs(Characters.Guilds(all, guilds, currentGUID)) do
+    local n = 0
+    for _, tab in pairs(guild.tabs) do n = n + (tab[itemID] or 0) end
+    if n > 0 then banks[#banks + 1] = { name = guild.name, count = n } end
+  end
   return banks
 end
 
@@ -58,22 +75,28 @@ function Characters.DropGuilds(all, guilds)
   for key in pairs(guilds) do if not used[key] then guilds[key] = nil end end
 end
 
--- The characters that have the item, by name, and the total:
--- { guid, char, current, count, places = { { place, count }, ... } }.
+-- What one character of the list has of the item in these places: its entry with
+-- count, places = { { place, count }, ... }.
+function Characters.Owned(entry, itemID, places)
+  local owned = { guid = entry.guid, char = entry.char, current = entry.current, count = 0, places = {} }
+  for _, place in ipairs(places) do
+    local n = entry.char[place] and entry.char[place][itemID] or 0
+    if n > 0 then
+      owned.count = owned.count + n
+      owned.places[#owned.places + 1] = { place = place, count = n }
+    end
+  end
+  return owned
+end
+
+-- The characters that have the item, by name (Characters.Owned), and the total.
 function Characters.Owners(all, itemID, currentGUID)
   local owners, total = {}, 0
   for _, entry in ipairs(Characters.List(all, currentGUID)) do
-    entry.count, entry.places = 0, {}
-    for _, place in ipairs(Characters.PLACES) do
-      local n = entry.char[place] and entry.char[place][itemID] or 0
-      if n > 0 then
-        entry.count = entry.count + n
-        entry.places[#entry.places + 1] = { place = place, count = n }
-      end
-    end
-    if entry.count > 0 then
-      owners[#owners + 1] = entry
-      total = total + entry.count
+    local owned = Characters.Owned(entry, itemID, Characters.PLACES)
+    if owned.count > 0 then
+      owners[#owners + 1] = owned
+      total = total + owned.count
     end
   end
   return owners, total

@@ -43,6 +43,10 @@ function Owners.Counts(entry)
   return text
 end
 
+function Owners.GuildCount(count)
+  return GUILD_ICON .. " " .. count
+end
+
 function Owners.AddItemLines(tooltip, itemID)
   if not ns.db.settings.tooltips then return end
   local owners, total = Characters.Owners(ns.db.characters, itemID, ns.guid)
@@ -55,7 +59,7 @@ function Owners.AddItemLines(tooltip, itemID)
   if #owners > 1 then tooltip:AddDoubleLine(L["Total"], total, 1, 0.82, 0, 1, 1, 1) end
   -- the guild's items are not only the player's: below the total, never in it
   for _, bank in ipairs(banks) do
-    local name, count = L["Guild bank: %s"]:format(bank.name), GUILD_ICON .. " " .. bank.count
+    local name, count = L["Guild bank: %s"]:format(bank.name), Owners.GuildCount(bank.count)
     tooltip:AddDoubleLine(name, count, 0.25, 1, 0.25, 1, 1, 1)
   end
 end

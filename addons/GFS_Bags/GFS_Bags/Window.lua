@@ -170,7 +170,10 @@ local function CreateSearchRow(f, look)
   local fold = IconButton(f, 18, 18)
   fold:SetPoint("RIGHT", sort:IsShown() and sort or f, sort:IsShown() and "LEFT" or "RIGHT", -6, 0)
   fold:SetNormalTexture(TEX.MINUS)
-  fold:SetScript("OnClick", function() UI:ToggleAll() end)
+  fold:SetScript("OnClick", function(self)
+    UI:ToggleAll()
+    if self:IsMouseOver() then self:GetScript("OnEnter")(self) end -- its tooltip says what the next click does
+  end)
   ns.Tooltip(fold, function() return UI:AnyExpanded() and L["Collapse all"] or L["Expand all"] end)
   f.fold = fold
 

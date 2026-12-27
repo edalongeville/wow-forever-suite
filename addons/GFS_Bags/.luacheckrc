@@ -17,7 +17,7 @@ read_globals = {
   "GetCursorPosition", "IsMouseButtonDown",
   "GetCurrentGuildBankTab", "GetGuildBankItemInfo",
   "GetGuildBankItemLink", "GetGuildBankTabInfo", "GetGuildInfo",
-  "GetNumGuildBankTabs", "IsInGuild",
+  "GetNumGuildBankTabs", "IsInGuild", "ITEM_QUALITY_COLORS",
   "QueryGuildBankTab",
   "C_GameRules", "C_Texture", "CreateColor", "GetAddOnMetadata", "GetInventoryItemID", "GetRaceAtlas", "issecretvalue",
   "RAID_CLASS_COLORS", "Settings", "TooltipDataProcessor", "UnitClass", "UnitGUID", "UnitRace", "UnitSex",

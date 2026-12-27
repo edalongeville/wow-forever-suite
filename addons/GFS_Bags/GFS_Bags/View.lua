@@ -116,7 +116,8 @@ end
 ------------------------------------------------------------------------------------------------
 -- Search. The game's bag search (C_Container.SetItemSearch) marks the items that do not match
 -- (GetContainerItemInfo().isFiltered) and fires INVENTORY_SEARCH_UPDATE; without it, the item
--- name is matched here. While searching, only the matching items are shown (ShownCategories).
+-- name is matched here. While searching, only the matching items are shown (ShownCategories), then the
+-- lists of the bank, the other characters and the guild bank (Search.lua).
 
 function UI:SearchText()
   local box = self.searchBox
@@ -139,6 +140,35 @@ function UI:SearchUpdated()
   if self.frame and self.frame:IsShown() and self.cats then
     if self:SearchText() ~= "" then self:Relayout() else self:UpdateButtons() end
   end
+end
+
+local function ItemName(itemID)
+  return (ns.Try(ns.ItemAPI("GetItemInfo"), itemID)) -- asks the game for it when it is not loaded
+end
+
+-- The lists below the results: { key, title, total, slots = {}, rows }, only those with a row.
+function UI:ElsewhereCategories()
+  local bank, others, guild, missing =
+    ns.Search.Elsewhere(ns.db.characters, ns.db.guilds, ns.guid, self:SearchText(), ItemName)
+  self.missingNames = missing
+  local cats = {}
+  local function add(key, title, rows)
+    if #rows > 0 then cats[#cats + 1] = { key = key, title = title, total = #rows, slots = {}, rows = rows } end
+  end
+  add("searchBank", L["Bank"], bank)
+  add("searchOthers", L["Other characters"], others)
+  add("searchGuild", L["Guild bank"], guild)
+  return cats
+end
+
+-- The game loaded an item: search again, once after a series, when names were missing.
+function UI:ItemNamesArrived()
+  if not self.missingNames or self.namesQueued then return end
+  self.namesQueued = true
+  C_Timer.After(0.2, function()
+    self.namesQueued = false
+    if self.frame:IsShown() and self:SearchText() ~= "" then self:Relayout() end
+  end)
 end
 
 ------------------------------------------------------------------------------------------------
@@ -225,7 +255,8 @@ local function WithoutEmptySlots(cats)
 end
 
 -- The categories to show and their collapsed state: those of the open tab, or while searching
--- one "Results (n)" category with only the matching items of every tab, in the usual order.
+-- one "Results (n)" category with only the matching items of every tab, in the usual order, and the
+-- lists of the items that are elsewhere.
 function UI:ShownCategories()
   if self:SearchText() == "" then
     local cats = Categories.InTab(self.cats, self:Tab())
@@ -239,34 +270,39 @@ function UI:ShownCategories()
       if info and not UI.Filtered(info) then results[#results + 1] = rec end
     end
   end
-  return { { key = "search", title = L["Results"], slots = results } }, {}
+  local cats = { { key = "search", title = L["Results"], slots = results } }
+  for _, cat in ipairs(self:ElsewhereCategories()) do cats[#cats + 1] = cat end
+  return cats, self.searchCollapsed
 end
 
 ------------------------------------------------------------------------------------------------
 -- Collapsing: a category title toggles its category; the +/- button collapses every category of
--- the open tab when at least one is open, else expands them all. Not while searching.
+-- the open tab when at least one is open, else expands them all. While searching, the same for the
+-- results and the lists: what is collapsed stays so until the search field is cleared.
+
+UI.searchCollapsed = {}
 
 function UI:AnyExpanded()
   if not self.cats then return false end
-  for _, cat in ipairs(Categories.InTab(self.cats, self:Tab())) do
-    if not ns.collapsed[cat.key] then return true end
+  local cats, collapsed = self:ShownCategories()
+  for _, cat in ipairs(cats) do
+    if not collapsed[cat.key] then return true end
   end
   return false
 end
 
 function UI:ToggleAll()
-  if not self.cats or self:SearchText() ~= "" then return end
+  if not self.cats then return end
   local collapse = self:AnyExpanded()
-  for _, cat in ipairs(Categories.InTab(self.cats, self:Tab())) do
-    ns.collapsed[cat.key] = collapse or nil
+  local cats, collapsed = self:ShownCategories()
+  for _, cat in ipairs(cats) do
+    collapsed[cat.key] = collapse or nil
   end
   self:Relayout()
 end
 
 local function UpdateFoldButton()
-  local fold = UI.frame.fold
-  fold:SetNormalTexture(UI:AnyExpanded() and TEX.MINUS or TEX.PLUS)
-  fold:SetEnabled(UI:SearchText() == "")
+  UI.frame.fold:SetNormalTexture(UI:AnyExpanded() and TEX.MINUS or TEX.PLUS)
 end
 
 -- Category titles: +/- toggle, "Title (n)", the trash value on the right, a separator line above.
@@ -278,6 +314,11 @@ local function NewHeader()
   h.toggle = h:CreateTexture(nil, "ARTWORK")
   h.toggle:SetSize(14, 14)
   h.toggle:SetPoint("LEFT", 0, 0)
+  -- the game shows the HIGHLIGHT layer while the mouse is over the title: all of it can be clicked
+  h.glow = h:CreateTexture(nil, "HIGHLIGHT")
+  h.glow:SetTexture(TEX.TOGGLE_HIGHLIGHT)
+  h.glow:SetBlendMode("ADD")
+  h.glow:SetAllPoints(h.toggle)
   h.text = h:CreateFontString(nil, "ARTWORK", "GameFontNormal")
   h.text:SetPoint("LEFT", h.toggle, "RIGHT", 4, 0)
   h.text:SetJustifyH("LEFT")
@@ -289,8 +330,8 @@ local function NewHeader()
   h:SetScript("OnReceiveDrag", function() ns.PlaceCursorItem() end)
   h:SetScript("OnClick", function(self)
     if ns.PlaceCursorItem() then return end
-    if self.key == "search" then return end -- the results cannot be collapsed
-    ns.collapsed[self.key] = (not ns.collapsed[self.key]) or nil
+    local collapsed = UI:SearchText() == "" and ns.collapsed or UI.searchCollapsed
+    collapsed[self.key] = (not collapsed[self.key]) or nil
     UI:Relayout()
   end)
   return h
@@ -305,6 +346,7 @@ end
 
 function UI:Relayout(resizing)
   if not self.cats or not self.frame then return end
+  if self:SearchText() == "" then self.searchCollapsed = {} end
   local f = self.frame
   local width = f:GetWidth() - 2 * K.PAD
   local view = f:GetHeight() - K.TITLE_H - K.FOOTER_H
@@ -354,6 +396,7 @@ function UI:Relayout(resizing)
     headers[i]:Hide()
     headers[i].sep:Hide()
   end
+  self:LayoutRows(lay.blocks, lay.width, resizing)
   for _, b in pairs(UI.Buttons()) do
     if not used[b] then b:Hide() end
   end

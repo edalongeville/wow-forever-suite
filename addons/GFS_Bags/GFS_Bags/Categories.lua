@@ -269,17 +269,18 @@ function C.Build(bags, slots)
     end
   end
 
-  -- Material subclasses with a single slot go back to the plain Materials category.
-  local subs = {}
+  -- Material subclasses with a single slot go back to the plain Materials category. Moved after the
+  -- loop: a table that gets a new key while pairs() walks it can give a group twice, or never.
+  local subs, singles = {}, {}
   for key, g in pairs(groups) do
     if isSub(key) then
-      if #g.slots == 1 then
-        add("materials", C.TITLES.materials, g.slots[1])
-        groups[key] = nil
-      else
-        subs[#subs + 1] = g
-      end
+      local list = #g.slots == 1 and singles or subs
+      list[#list + 1] = g
     end
+  end
+  for _, g in ipairs(singles) do
+    add("materials", C.TITLES.materials, g.slots[1])
+    groups[g.key] = nil
   end
   table.sort(subs, function(a, b)
     local ta, tb = a.title:lower(), b.title:lower()

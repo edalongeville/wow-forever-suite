@@ -9,7 +9,7 @@ for _, name in ipairs({
   "SetColorTexture", "SetEnabled", "SetFrameStrata", "SetHighlightFontObject", "SetHighlightTexture",
   "SetJustifyH", "SetMovable", "SetNormalFontObject", "SetNormalTexture", "SetPushedTexture", "SetResizable",
   "SetScrollChild", "SetToplevel", "SetWordWrap", "SetTextColor", "StopMovingOrSizing", "StartSizing",
-  "ClearFocus", "SetDrawLayer", "SetMouseClickEnabled", "SetRotation",
+  "ClearFocus", "SetDrawLayer", "SetMouseClickEnabled", "SetRotation", "SetBlendMode",
 }) do M.NOOP[name] = true end
 local function newFrame(kind, name, parent)
   local f = {
@@ -112,6 +112,7 @@ function FrameMethods.GetStringHeight() return 14 end
 function M.newTooltip()
   local t = { lines = {} }
   function t:SetOwner() self.lines = {} end
+  function t:SetItemByID(id) self.itemID = id end
   function t:SetText(text) self.lines = { { text } } end
   function t:AddLine(text) self.lines[#self.lines + 1] = { text } end
   function t:AddDoubleLine(left, right) self.lines[#self.lines + 1] = { left, tostring(right) } end
@@ -323,7 +324,9 @@ function M.load(opts)
   }
   -- items by id: { classID, subclassID, quality, ilvl, sellPrice, name }
   local db = opts.items or {}
+  _G.ITEM_QUALITY_COLORS = { [1] = { hex = "|cffffffff" }, [2] = { hex = "|cff1eff00" } }
   _G.C_Item = {
+    GetItemIconByID = function(id) return 100 + id end,
     GetItemInfoInstant = function(id)
       local d = db[id]
       if d then return id, "", "", "", 0, d.classID, d.subclassID or 0 end
