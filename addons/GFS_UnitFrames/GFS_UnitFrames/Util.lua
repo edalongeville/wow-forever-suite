@@ -25,6 +25,9 @@ function ns.Read(fn, ...)
   return ns.Plain(a), ns.Plain(b)
 end
 
+-- Whether a unit is known to be offline. Unknown is no: nothing is held back on a doubt.
+function ns.Offline(unit) return unit ~= nil and ns.Read(UnitIsConnected, unit) == false end
+
 ns.TITLE = "GFS UnitFrames" -- the name players see: Settings page, chat prefix
 
 function ns.Print(...)

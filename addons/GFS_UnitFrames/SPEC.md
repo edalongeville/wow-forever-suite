@@ -16,6 +16,8 @@ A click on a buff slot or on the oath does nothing but show the game's "Out of r
 
 **The bars and the dispel button are never stopped**: a heal held back wrongly can kill. There the game alone decides, and may cast on a friendly target when the unit is out of reach.
 
+**Offline**: no click casts anything on a member the game says is offline, bars and dispel included; it shows the game's "Offline" instead. The game would cast on the player. Where the game does not say, nothing is held back.
+
 ### Portrait
 Unchanged: every click outside the name, the bars and the round buttons is the game's.
 
@@ -90,6 +92,7 @@ Up to three round slots under the bars, for the buffs the class gives to allies.
 - A slot shows once the character knows one of its buffs. The known slots fill the places in that order.
 - The slot **blinks in red while the unit does not have the buff** it should have, over the grey icon, and shows the buff's icon and its time left when it does, whoever cast it, at any rank, group version included. It works in combat.
 - Left click casts the buff on the unit, at the highest rank known. Battle Shout and Trueshot Aura are cast on the player: they cover the group around.
+- Nothing blinks for someone offline.
 - **The whole slot blinks in red, with a "?"**, where nothing was chosen. Choosing "None" stops it: the slot then stays empty and still. Except for the paladin's blessing: every ally should have one, so "None" brings the "?" back. So does a mana buff's slot on a warrior or a rogue.
 - Right click opens the choice: none, or one of the slot's known buffs. Left click opens it too while the slot is empty.
 - The choice is saved by player name. Someone never chosen for gets the last buff chosen for their class, else what the table says.

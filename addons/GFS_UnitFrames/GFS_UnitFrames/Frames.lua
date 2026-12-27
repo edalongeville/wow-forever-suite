@@ -116,14 +116,29 @@ function Frames.UpdateUnits()
     local unit = unitFrame:GetAttribute("unit")
     if unit then
       if overlay.dispel then Buttons.SetUnit(overlay.dispel, unit) end
-      if overlay.focus then Buttons.SetUnit(overlay.focus, unit) end
+      if overlay.focus then
+        Buttons.SetUnit(overlay.focus, unit)
+        Buttons.UpdateBlink(overlay.focus)
+      end
       if overlay.auras then
         Buttons.SetUnit(overlay.auras, unit)
         Buttons.SetUnit(overlay.auras.others, unit)
       end
-      for _, round in ipairs(overlay.buffs) do Buttons.SetUnit(round, unit) end
+      for _, round in ipairs(overlay.buffs) do
+        Buttons.SetUnit(round, unit)
+        Buttons.UpdateBlink(round)
+      end
     end
   end
+end
+
+-- Someone went offline or came back. Allowed in combat.
+function Frames.ConnectionChanged()
+  for _, overlay in pairs(overlays) do
+    if overlay.focus then Buttons.UpdateBlink(overlay.focus) end
+    for _, round in ipairs(overlay.buffs) do Buttons.UpdateBlink(round) end
+  end
+  ns.Guard.Check()
 end
 
 -- Creates the missing buttons and applies the chosen spells. The game forbids it in combat: it is

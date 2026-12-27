@@ -29,12 +29,12 @@ end
 
 -- What a click casts: a spell's name or ID, or nil for nothing. Out of combat only, like every
 -- change to a secure button. onSelf: on the player, not on the frame's unit. guarded: nothing is cast
--- while the unit is out of reach (Guard.lua).
+-- while the unit is too far away (Guard.lua); nothing ever is while it is offline.
 function Buttons.Cast(button, n, spell, onSelf, guarded)
   button:SetAttribute("*type" .. n, spell and "spell" or nil)
   button:SetAttribute("*spell" .. n, spell)
   button:SetAttribute("*unit" .. n, spell and onSelf and "player" or nil)
-  if guarded then ns.Guard.Set(button, n, not onSelf and spell or nil) end
+  ns.Guard.Set(button, n, not onSelf and spell or nil, not guarded)
 end
 
 -- The same, a click without a spell doing what the game's frames do: target on the left button, the
@@ -112,9 +112,16 @@ function Buttons.TimeLeft(auraButton, level)
 end
 
 -- What blinks in red on the button, over its idle icon: the texture of a missing buff, "?" on a red
--- disc that fills the button when nothing is chosen, nil for nothing.
+-- disc that fills the button when nothing is chosen, nil for nothing. Still while the unit is offline.
 function Buttons.Blink(round, what)
-  local blink = round.blink
+  round.missing = what
+  Buttons.UpdateBlink(round)
+end
+
+-- The same, after the unit changed, went offline or came back. Allowed in combat.
+function Buttons.UpdateBlink(round)
+  local blink, what = round.blink, round.missing
+  if ns.Offline(round.unitFrame:GetAttribute("unit")) then what = nil end
   if not blink then
     if not what then return end
     blink = CreateFrame("Frame", nil, round.back)

@@ -224,6 +224,9 @@ function M.game(opts)
     IsSpellHelpful = function(id) return byID[id] ~= nil and byID[id][4] end,
   }
   M.far, M.noRange, M.errors = {}, {}, {} -- units not visible; "spell:unit" out of range; messages
+  M.offline = {}
+  _G.UnitIsConnected = function(unit) return not M.offline[unit] end
+  _G.PLAYER_OFFLINE = "Offline"
   _G.UnitIsVisible = function(unit) return not M.far[unit] end
   _G.C_Spell.IsSpellInRange = function(spell, unit) return not M.noRange[spell .. ":" .. unit] end
   _G.SPELL_FAILED_OUT_OF_RANGE = "Out of range."

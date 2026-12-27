@@ -562,6 +562,22 @@ describe("blinking", function()
     assert.is_nil(blinking(s))
   end)
 
+  it("is still for someone offline, and starts again when they come back, in combat too", function()
+    local ns = H.load({ book = BOOK, units = UNITS })
+    local none, chosen = slot(ns, H.party[1]), slot(ns, H.party[2])
+    choose(chosen, "Blessing of Might")
+    H.combat = true
+    H.offline = { party1 = true, party2 = true }
+    H.fire("UNIT_CONNECTION", "party1", false)
+    assert.is_nil(blinking(none))
+    assert.is_nil(blinking(chosen))
+    assert.is_true(chosen.idle:IsShown()) -- the grey icon stays
+    H.offline = {}
+    H.fire("UNIT_CONNECTION", "party1", true)
+    assert.are.equal("?", blinking(none))
+    assert.are.equal("icon19740", blinking(chosen))
+  end)
+
   it("spares a warrior's slot for a mana buff", function()
     local ns = H.load({ class = "PRIEST", book = { { 14752, "Divine Spirit", "Rank 1", true } }, units = UNITS })
     assert.are.equal("icon14752", blinking(slot(ns, H.party[1])))
@@ -926,14 +942,34 @@ describe("a unit out of reach", function()
       assert.is_true(stopped(b, 1))
       assert.is_true(b.guards[1]:GetFrameLevel() > b:GetFrameLevel())
     end
-    buffs[1].guards[1]:GetScript("OnMouseUp")()
+    buffs[1].guards[1]:GetScript("OnMouseUp")(buffs[1].guards[1])
     assert.are.same({ "Out of range." }, H.errors)
     for _, b in ipairs({ party.bars, party.dispel.button, focus.bars }) do
-      assert.is_nil(b.guards)
-      for _, f in ipairs(H.frames) do -- nothing of the addon's lies over them
-        assert.is_false(f._parent == b and f._scripts.OnMouseUp ~= nil)
-      end
+      hover(b)
+      for n = 1, 3 do assert.is_false(stopped(b, n)) end
     end
+  end)
+
+  it("stops every spell for someone offline, whom the game would replace by the player", function()
+    local ns = load({ db = { spells = { left = { id = 635 } },
+      buffs = { blessing = { players = { Laure = "might" }, classes = {} } } } })
+    local party, other = ns.Frames.overlays[H.party[1]], ns.Frames.overlays[H.party[2]]
+    H.combat = true
+    H.offline = { party1 = true }
+    H.fire("UNIT_CONNECTION", "party1", false)
+    for _, b in ipairs({ party.bars, party.dispel.button, party.buffs[1].button }) do
+      assert.is_true(stopped(b, 1))
+    end
+    assert.is_false(stopped(party.bars, 2)) -- the menu
+    assert.is_false(stopped(other.bars, 1))
+    party.bars.guards[1]:GetScript("OnMouseUp")(party.bars.guards[1])
+    assert.are.same({ "Offline" }, H.errors)
+    H.offline = {}
+    H.fire("UNIT_CONNECTION", "party1", true)
+    assert.is_false(stopped(party.bars, 1))
+    _G.UnitIsConnected = function() return nil end -- unknown: nothing is held back
+    hover(party.bars)
+    assert.is_false(stopped(party.bars, 1))
   end)
 
   it("lets the other mouse buttons through: menu, choice of a buff", function()
