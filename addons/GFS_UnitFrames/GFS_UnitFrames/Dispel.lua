@@ -61,6 +61,7 @@ function Dispel.Apply(round)
   local known = Dispel.Known()
   Buttons.SetShown(round, known ~= nil, true)
   if not known then return end
+  round.button.byPet = Dispel.IsPet()
   for _, click in ipairs(CLICKS) do
     local id = known[click.key]
     Buttons.CastOrGame(round.button, click.n, id and Spells.Name(id))

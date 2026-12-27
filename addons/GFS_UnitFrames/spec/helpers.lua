@@ -10,6 +10,7 @@ local NOOP = {}
 for _, name in ipairs({
   "SetFrameStrata", "SetJustifyH", "SetBlendMode", "SetAllPoints", "RegisterForClicks",
   "SetPropagateMouseMotion", "SetAtlas", "SetFont", "SetTextColor",
+  "SetMouseClickEnabled", "SetMouseMotionEnabled",
 }) do NOOP[name] = true end
 
 local FrameMethods = {}
@@ -21,6 +22,11 @@ function FrameMethods.HookScript(self, n, fn) self._hooks[n] = fn end
 function FrameMethods.RegisterEvent(self, e)
   M.events[e] = M.events[e] or {}
   table.insert(M.events[e], self)
+end
+function FrameMethods.SetPassThroughButtons(self, ...)
+  assert(not M.combat, "ADDON_ACTION_BLOCKED")
+  self._through = {}
+  for _, name in ipairs({ ... }) do self._through[name] = true end
 end
 function FrameMethods.Show(self) self._shown = true end
 function FrameMethods.Hide(self) self._shown = false end
@@ -157,6 +163,11 @@ function M.game(opts)
     GetSpellTexture = function(id) return "icon" .. id end,
     IsSpellHelpful = function(id) return byID[id] ~= nil and byID[id][4] end,
   }
+  M.far, M.noRange, M.errors = {}, {}, {} -- units not visible; "spell:unit" out of range; messages
+  _G.UnitIsVisible = function(unit) return not M.far[unit] end
+  _G.C_Spell.IsSpellInRange = function(spell, unit) return not M.noRange[spell .. ":" .. unit] end
+  _G.SPELL_FAILED_OUT_OF_RANGE = "Out of range."
+  _G.UIErrorsFrame = { AddExternalErrorMessage = function(_, text) M.errors[#M.errors + 1] = text end }
   _G.C_SpellBook = {
     IsSpellKnown = function(id, bank)
       if bank == 1 then return M.pet[id] == true end -- the pet's

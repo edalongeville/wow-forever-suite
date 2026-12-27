@@ -32,6 +32,7 @@ function Buttons.Cast(button, n, spell, onSelf)
   button:SetAttribute("*type" .. n, spell and "spell" or nil)
   button:SetAttribute("*spell" .. n, spell)
   button:SetAttribute("*unit" .. n, spell and onSelf and "player" or nil)
+  ns.Guard.Set(button, n, not onSelf and spell or nil)
 end
 
 -- The same, a click without a spell doing what the game's frames do: target on the left button, the

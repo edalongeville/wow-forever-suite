@@ -17,8 +17,8 @@ read_globals = {
   "C_AddOns", "C_RestrictedActions", "C_Secrets", "C_Spell", "C_SpellBook", "C_UnitAuras", "CreateColor", "CreateFrame", "Enum", "FocusFrame", "GameTooltip",
   "GetAddOnMetadata", "GetFlyoutInfo", "GetFlyoutSlotInfo", "GetLocale", "InCombatLockdown",
   "hooksecurefunc", "issecretvalue", "MenuUtil", "PartyFrame", "PlayerFrame", "PlayerFrame_GetHealthBarContainer",
-  "PlayerFrame_GetManaBar", "PlayerFrame_UpdatePlayerNameTextAnchor", "PlayerName", "PlaySoundFile", "RegisterStateDriver", "Settings", "STANDARD_TEXT_FONT",
-  "UnitClass", "UnitExists", "UnitName",
+  "PlayerFrame_GetManaBar", "PlayerFrame_UpdatePlayerNameTextAnchor", "PlayerName", "PlaySoundFile", "RegisterStateDriver", "Settings", "SPELL_FAILED_OUT_OF_RANGE", "STANDARD_TEXT_FONT", "UIErrorsFrame",
+  "UnitClass", "UnitExists", "UnitIsVisible", "UnitName",
 }
 
 files["spec/"] = { std = "+busted", globals = { "_G" } }

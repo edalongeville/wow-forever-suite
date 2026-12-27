@@ -1,0 +1,78 @@
+-- Stops a click whose unit cannot be reached. The game would cast the spell on the player's target
+-- instead of the button's unit when that unit is too far away.
+--
+-- In combat an addon cannot change what a secure button does, but it may show a plain frame of its
+-- own. So each click that casts has a guard: an invisible frame over the button, shown while the unit
+-- is out of reach, which takes that mouse button only and lets the others through.
+local _, ns = ...
+local Read, Try = ns.Read, ns.Try
+
+local Guard = {}
+ns.Guard = Guard
+
+local MOUSE = { "LeftButton", "RightButton", "MiddleButton", "Button4", "Button5" }
+local INTERVAL = 0.1 -- seconds between two checks, while the mouse is over the button
+
+local function outOfReach(button, spell)
+  local unit = button:GetParent():GetAttribute("unit")
+  if not unit then return false end
+  if Read(UnitIsVisible, unit) == false then return true end -- too far for the game to know them
+  -- the game measures the range of the player's spells, not of the pet's
+  return not button.byPet and Read(C_Spell.IsSpellInRange, spell, unit) == false
+end
+
+local function check(button)
+  for _, guard in pairs(button.guards) do
+    guard:SetShown(guard.spell ~= nil and outOfReach(button, guard.spell))
+  end
+end
+
+local function refused()
+  Try(function() UIErrorsFrame:AddExternalErrorMessage(SPELL_FAILED_OUT_OF_RANGE) end)
+end
+
+-- Checks when the mouse comes over the button, then regularly until it leaves: the game has no event
+-- for a unit that comes into view, nor for the range of a spell.
+local function watch(button)
+  button.guards = {}
+  local watcher, elapsed = CreateFrame("Frame", nil, button), 0
+  watcher:Hide()
+  watcher:SetScript("OnUpdate", function(_, passed)
+    elapsed = elapsed + passed
+    if elapsed < INTERVAL then return end
+    elapsed = 0
+    check(button)
+  end)
+  button:HookScript("OnEnter", function()
+    check(button)
+    watcher:Show()
+  end)
+  button:HookScript("OnLeave", function() watcher:Hide() end)
+end
+
+local function create(button, n)
+  local guard = CreateFrame("Frame", nil, button)
+  guard:Hide()
+  guard:SetAllPoints(button)
+  guard:SetFrameLevel(button:GetFrameLevel() + n)
+  guard:SetMouseClickEnabled(true)
+  guard:SetMouseMotionEnabled(false) -- the button keeps its tooltip
+  local others = {}
+  for i, name in ipairs(MOUSE) do
+    if i ~= n then others[#others + 1] = name end
+  end
+  guard:SetPassThroughButtons(unpack(others))
+  guard:SetScript("OnMouseUp", refused)
+  return guard
+end
+
+-- spell: what click n casts on the button's unit, nil when there is nothing to guard. Out of combat
+-- only. Called after the button's own scripts are set: they would replace the hooks.
+function Guard.Set(button, n, spell)
+  if not spell and not (button.guards and button.guards[n]) then return end
+  if not button.guards then watch(button) end
+  local guard = button.guards[n] or create(button, n)
+  button.guards[n] = guard
+  guard.spell = spell
+  check(button)
+end

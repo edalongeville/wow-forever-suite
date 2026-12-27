@@ -11,6 +11,9 @@ It lets a player of any class cast on allies, dispel, and keep the group's buffs
 - A click with no spell does what the game does: left targets, right opens the unit's menu, middle does nothing. This is the case of all three when the addon is installed.
 - A spell is cast at the highest rank known, or at an exact rank when one was picked.
 
+### Out of reach
+A click that casts does nothing but show the game's "Out of range" message when its unit is too far away, in combat too: bars, dispel, buff slots and oath. Without this the game was seen to cast a blessing on the player's target instead. The clicks without a spell (target, menu, choice of a buff) still work.
+
 ### Portrait
 Unchanged: every click outside the name, the bars and the round buttons is the game's.
 
@@ -114,6 +117,7 @@ English and French, in `GFS_UnitFrames/Locales.lua`. Spell names and ranks come 
 - `Classes.lua`: what each class can do, as data: dispels by click, buff slots, special cases. **A spell to add or fix goes there and nowhere else.** The spell IDs are Forever's, every rank: the game's container filters auras by ID.
 - `Spells.lua`: the player's class and spellbook, the spells offered for the clicks.
 - `Buttons.lua`: the secure buttons and the round ones. They are children of the game's frames and read their unit from them (`useparent-unit`), so they show, hide and change unit with them, in combat too. Nothing is written on the game's frames. A round button is above its icons, so that it gets the clicks. `Buttons.Light` adds an aura slot of the game's `CustomAuraContainerTemplate`: the game shows the slot's icon, over the idle one, while the unit has an aura that passes the filter.
+- `Guard.lua`: the clicks out of reach. A plain invisible frame over the secure button takes the click: showing it is allowed in combat, changing the button is not. Checked only while the mouse is over the button, with `UnitIsVisible` and `C_Spell.IsSpellInRange` (`UnitInRange` is secret). For a pet's dispel, `UnitIsVisible` alone.
 - `Dispel.lua`: lit by `HARMFUL|RAID`, the debuffs the player can remove. The game decides, which leaves room for Forever's new types (banes). A class with two dispels names the right click's types, the left click has the rest. A pet's dispel names its types, and does without `RAID`.
 - `Alert.lua`: the bell, the debuffs learned and the sounds handed to the game. No list of debuffs is shipped (charter §7).
 - `Buffs.lua`: lit by `HELPFUL` and the buff's spell IDs.

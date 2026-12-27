@@ -589,6 +589,92 @@ describe("blinking", function()
   end)
 end)
 
+describe("a unit out of reach", function()
+  local BOOK = { { 635, "Holy Light", "Rank 1", true }, { 19740, "Blessing of Might", "Rank 1", true },
+    { 1152, "Purify", "", true }, { 1328548, "Oath of Light", "", true } }
+  local function load(opts)
+    opts = opts or {}
+    opts.book = opts.book or BOOK
+    opts.units = { party1 = { "Laure", "PRIEST" } }
+    opts.db = opts.db or { spells = { left = { id = 635 } },
+      buffs = { blessing = { players = { Laure = "might" }, classes = {} } } }
+    return H.load(opts)
+  end
+  local function hover(button) button._hooks.OnEnter(button) end
+  local function stopped(button, n)
+    local guard = button.guards and button.guards[n]
+    return guard ~= nil and guard:IsShown()
+  end
+
+  it("stops every click that casts, in combat too", function()
+    local ns = load()
+    local party, focus = ns.Frames.overlays[H.party[1]], ns.Frames.focus
+    local buttons = { party.bars, party.buffs[1].button, party.dispel.button, focus.bars, focus.focus.button }
+    for _, b in ipairs(buttons) do
+      hover(b)
+      assert.is_false(stopped(b, 1))
+    end
+    H.combat = true
+    H.far = { party1 = true, focus = true }
+    for _, b in ipairs(buttons) do
+      hover(b)
+      assert.is_true(stopped(b, 1))
+      assert.is_true(b.guards[1]:GetFrameLevel() > b:GetFrameLevel())
+    end
+    party.bars.guards[1]:GetScript("OnMouseUp")()
+    assert.are.same({ "Out of range." }, H.errors)
+  end)
+
+  it("lets the other mouse buttons through: menu, choice of a buff", function()
+    local b = load().Frames.overlays[H.party[1]].buffs[1].button
+    assert.are.same({ RightButton = true, MiddleButton = true, Button4 = true, Button5 = true }, b.guards[1]._through)
+    assert.is_nil(b.guards[2])
+  end)
+
+  it("is told by the range of each spell, and checked again while the mouse stays", function()
+    local ns = load({ db = { spells = { left = { id = 635 }, right = { id = 1152 } } } })
+    local bars = ns.Frames.overlays[H.party[1]].bars
+    H.noRange["Holy Light:party1"] = true
+    hover(bars)
+    assert.is_true(stopped(bars, 1))
+    assert.is_false(stopped(bars, 2))
+    H.noRange = {}
+    local watcher
+    for _, f in ipairs(H.frames) do
+      if f._parent == bars and f._scripts.OnUpdate then watcher = f end
+    end
+    assert.is_true(watcher:IsShown())
+    watcher._scripts.OnUpdate(watcher, 0.2)
+    assert.is_false(stopped(bars, 1))
+    bars._hooks.OnLeave(bars)
+    assert.is_false(watcher:IsShown())
+  end)
+
+  it("does not stop a click without a spell any more, nor a buff cast on oneself", function()
+    local ns = load()
+    local bars = ns.Frames.overlays[H.party[1]].bars
+    H.far = { party1 = true }
+    hover(bars)
+    assert.is_true(stopped(bars, 1))
+    ns.db.spells.left = nil
+    ns.Frames.Update()
+    assert.is_false(stopped(bars, 1)) -- targets again
+    ns = load({ class = "WARRIOR", book = { { 6673, "Battle Shout", "Rank 1", true, false, 0 } }, db = {} })
+    assert.is_nil(ns.Frames.overlays[H.party[1]].buffs[1].button.guards)
+  end)
+
+  it("goes by sight alone for a pet's dispel", function()
+    local ns = load({ class = "WARLOCK", book = {}, pet = { [19505] = true }, db = {} })
+    local b = ns.Frames.overlays[H.party[1]].dispel.button
+    H.noRange["Spell 19505:party1"] = true
+    hover(b)
+    assert.is_false(stopped(b, 1))
+    H.far = { party1 = true }
+    hover(b)
+    assert.is_true(stopped(b, 1))
+  end)
+end)
+
 describe("focus", function()
   local OATH = { 1328548, "Oath of Light", "", true }
   local HOLY = { 635, "Holy Light", "Rank 1", true }
