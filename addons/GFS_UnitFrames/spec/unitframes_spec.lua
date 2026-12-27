@@ -174,6 +174,123 @@ describe("spell menus", function()
   end)
 end)
 
+describe("gear on the player's frame", function()
+  it("chooses the spell of each click, left, wheel, right", function()
+    local ns = H.load({ db = { spells = { left = { id = 1152 } } } })
+    local overlay = ns.Frames.overlays[_G.PlayerFrame]
+    overlay.gear:GetScript("OnClick")(overlay.gear)
+    assert.is_truthy(H.context["Left click: Purify"])
+    assert.is_truthy(H.context["Right click: Menu"])
+    H.context["Middle click: Nothing"].items["Holy Light"].items["Highest rank"].pick()
+    assert.are.same({ "spell", "Holy Light" }, { click(overlay.bars, 3) })
+  end)
+
+  it("says in chat that a choice made in combat comes later", function()
+    local ns = H.load()
+    local gear = ns.Frames.overlays[_G.PlayerFrame].gear
+    H.combat = true
+    gear:GetScript("OnClick")(gear)
+    H.context["Left click: Target"].items.Purify.pick()
+    assert.truthy(H.printed[1]:find(ns.L.AFTER_COMBAT, 1, true))
+  end)
+
+  it("is not on the party's frames", function()
+    local ns = H.load()
+    assert.is_nil(ns.Frames.overlays[H.party[1]].gear)
+  end)
+end)
+
+describe("player's name", function()
+  it("is centred in its box, also after the game sets its place again", function()
+    H.load()
+    assert.are.equal(-35.5, _G.PlayerName._points[1][5])
+    _G.PlayerFrame_UpdatePlayerNameTextAnchor()
+    assert.are.equal(1, #_G.PlayerName._points)
+    assert.are.equal(-35.5, _G.PlayerName._points[1][5])
+  end)
+end)
+
+describe("blessing slot", function()
+  local BOOK = { { 19740, "Blessing of Might", "Rank 1", true }, { 19742, "Blessing of Wisdom", "Rank 1", true } }
+  local UNITS = { party1 = { "Laure", "PRIEST" }, party2 = { "Brom", "HUNTER" }, party3 = { "Anna", "PRIEST" } }
+  local ns
+  local function slot(frame) return ns.Frames.overlays[frame].blessing end
+  local function press(s, mouse) s.button:GetScript("PostClick")(s.button, mouse) end
+  local function choose(s, name)
+    press(s, "RightButton")
+    H.context[name].pick()
+  end
+  before_each(function() ns = H.load({ book = BOOK, units = UNITS }) end)
+
+  it("is empty at first, and its click opens the choice", function()
+    local s = slot(H.party[1])
+    assert.is_true(s.button:IsShown())
+    assert.is_false(s.missing:IsShown())
+    assert.is_nil((click(s.button, 1)))
+    press(s, "LeftButton")
+    assert.is_true(H.context.None.selected())
+    assert.is_nil(H.context["Blessing of Kings"]) -- not known
+  end)
+
+  it("casts the chosen blessing, red under what the game shows of it", function()
+    local s = slot(H.party[1])
+    choose(s, "Blessing of Wisdom")
+    assert.are.same({ "spell", "Blessing of Wisdom" }, { click(s.button, 1) })
+    assert.is_true(s.missing:IsShown())
+    assert.are.same({ 1, 0.15, 0.15 }, s.missing._vertex)
+    assert.are.equal("party1", s.container._unit)
+    assert.are.equal("HELPFUL", s.container._slot.filter)
+    local ids = s.container._slot.filters.includeSpellIDs
+    assert.is_true(ids[25290] and ids[25918]) -- any rank, and the greater blessing
+    assert.is_nil(ids[19740])
+    assert.is_true(s.container:GetFrameLevel() > s.back:GetFrameLevel())
+    assert.is_true(s.button:GetFrameLevel() > s.container:GetFrameLevel() + 1)
+    choose(s, "Blessing of Might")
+    assert.is_true(s.container._slot.filters.includeSpellIDs[19740])
+  end)
+
+  it("is chosen per player, the last choice for a class serving its other players", function()
+    choose(slot(H.party[1]), "Blessing of Wisdom")
+    assert.is_nil(slot(H.party[2]).blessing) -- a hunter
+    assert.are.equal("wisdom", slot(H.party[3]).blessing.key) -- another priest
+    choose(slot(H.party[3]), "Blessing of Might")
+    assert.are.equal("wisdom", slot(H.party[1]).blessing.key) -- its own choice stays
+    choose(slot(H.party[3]), "None")
+    assert.is_nil(slot(H.party[3]).blessing)
+    assert.are.equal("wisdom", slot(H.party[1]).blessing.key)
+  end)
+
+  it("follows the player when the party changes", function()
+    choose(slot(H.party[1]), "Blessing of Wisdom")
+    choose(slot(H.party[2]), "Blessing of Might")
+    H.units.party1, H.units.party2 = H.units.party2, H.units.party1
+    H.fire("GROUP_ROSTER_UPDATE")
+    assert.are.equal("might", slot(H.party[1]).blessing.key)
+    assert.are.equal("wisdom", slot(H.party[2]).blessing.key)
+  end)
+
+  it("is on the player's own frame too", function()
+    choose(slot(_G.PlayerFrame), "Blessing of Might")
+    assert.are.same({ "spell", "Blessing of Might" }, { click(slot(_G.PlayerFrame).button, 1) })
+  end)
+
+  it("keeps a choice made in combat for its end", function()
+    local s = slot(H.party[1])
+    H.combat = true
+    choose(s, "Blessing of Might")
+    assert.is_nil(s.blessing)
+    H.combat = false
+    H.fire("PLAYER_REGEN_ENABLED")
+    assert.are.equal("might", s.blessing.key)
+  end)
+
+  it("is hidden for a character without blessings", function()
+    ns = H.load({ class = "MAGE", book = {} })
+    assert.is_false(slot(_G.PlayerFrame).button:IsShown())
+    assert.is_false(slot(_G.PlayerFrame).back:IsShown())
+  end)
+end)
+
 describe("settings page", function()
   it("opens from the game's add-on menu by the minimap", function()
     H.load()

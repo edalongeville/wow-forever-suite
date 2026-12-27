@@ -9,7 +9,7 @@ M.noop = function() end
 local NOOP = {}
 for _, name in ipairs({
   "SetFrameStrata", "SetJustifyH", "SetTexture", "SetBlendMode", "SetAllPoints", "RegisterForClicks",
-  "SetPropagateMouseMotion",
+  "SetPropagateMouseMotion", "SetAtlas", "SetDesaturated",
 }) do NOOP[name] = true end
 
 local FrameMethods = {}
@@ -28,6 +28,14 @@ function FrameMethods.IsShown(self) return self._shown end
 function FrameMethods.SetPoint(self, ...) self._points[#self._points + 1] = { ... } end
 function FrameMethods.SetSize(self, w, h) self._w, self._h = w, h end
 function FrameMethods.SetWidth(self, w) self._w = w end
+function FrameMethods.GetWidth(self) return self._w end
+function FrameMethods.ClearAllPoints(self) self._points = {} end
+function FrameMethods.SetVertexColor(self, ...) self._vertex = { ... } end
+function FrameMethods.SetIcon(self, texture) self._icon = texture end
+function FrameMethods.SetAuraSlotCandidateFilters(self, key, filters)
+  assert(self._slot and self._slot.key == key, "aura slot was not found")
+  self._slot.filters = filters
+end
 function FrameMethods.SetText(self, t) self._text = t end
 function FrameMethods.GetText(self) return self._text end
 function FrameMethods.GetStringHeight() return 28 end
@@ -55,7 +63,7 @@ function FrameMethods.AddAuraSlot(self, key, filter, options)
   assert(self._kind == "AuraContainer")
   local slot = newFrame("AuraButton", nil, self)
   slot._dispelTextures = {}
-  self._slot = { key = key, filter = filter, frame = slot }
+  self._slot = { key = key, filter = filter, frame = slot, filters = options.candidateFilters }
   options.initializeFrame(slot)
   return slot
 end
@@ -122,6 +130,7 @@ function M.game(opts)
   _G.C_Spell = {
     GetSpellName = function(id) return byID[id] and byID[id][2] end,
     GetSpellSubtext = function(id) return byID[id] and byID[id][3] end,
+    GetSpellTexture = function(id) return "icon" .. id end,
     IsSpellHelpful = function(id) return byID[id] ~= nil and byID[id][4] end,
   }
   _G.C_SpellBook = {
@@ -133,9 +142,30 @@ function M.game(opts)
       return { itemType = 1, spellID = s[1], actionID = s[1], name = s[2], subName = s[3], isPassive = s[5] or false }
     end,
   }
-  _G.UnitClass = function() return "x", opts.class or "PALADIN" end
+  -- opts.units: { unit = { name, class } }; the player's class is opts.class
+  M.units = opts.units or {}
+  _G.UnitClass = function(unit)
+    if unit == "player" then return "x", opts.class or "PALADIN" end
+    return "x", M.units[unit] and M.units[unit][2]
+  end
+  _G.UnitName = function(unit)
+    if unit == "player" then return "Garzak" end
+    return M.units[unit] and M.units[unit][1]
+  end
+  _G.MenuUtil = { CreateContextMenu = function(owner, generator) M.context = M.menu(owner, generator) end }
+  _G.GameTooltip = newFrame("GameTooltip")
+  _G.PlayerName = newFrame("FontString")
+  _G.PlayerFrame_UpdatePlayerNameTextAnchor = function()
+    _G.PlayerName:ClearAllPoints()
+    _G.PlayerName:SetPoint("CENTER", _G.PlayerFrame, "TOPLEFT", 149, -37)
+  end
+  _G.hooksecurefunc = function(name, fn)
+    local original = _G[name]
+    _G[name] = function(...) original(...) fn(...) end
+  end
   _G.InCombatLockdown = function() return M.combat end
   _G.PlayerFrame = unitFrame("player")
+  _G.PlayerFrame.PlayerFrameContent = { PlayerFrameContentMain = newFrame("Frame") }
   _G.PlayerFrame_GetHealthBarContainer = function() return _G.PlayerFrame.HealthBarContainer end
   _G.PlayerFrame_GetManaBar = function() return _G.PlayerFrame.ManaBar end
   M.party = {}
@@ -208,10 +238,11 @@ function M.fire(event, ...)
 end
 
 -- The entries of a dropdown's menu, by text; submenus under their parent's text.
-function M.menu(dropdown)
+function M.menu(dropdown, generator)
   local function description()
     local d = { items = {} }
     function d.SetScrollMode() end
+    function d.CreateTitle() end
     function d:CreateRadio(text, isSelected, choose, data)
       self.items[text] = {
         selected = function() return isSelected(data) end, pick = function() choose(data) end,
@@ -224,7 +255,8 @@ function M.menu(dropdown)
     return d
   end
   local root = description()
-  dropdown._menu(dropdown, root)
+  local fill = generator or dropdown._menu
+  fill(dropdown, root)
   return root.items
 end
 

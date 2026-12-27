@@ -7,7 +7,7 @@ ns.Spells = Spells
 
 -- The clicks, in the order of the settings page: the key saved, and the button's number in the
 -- game's secure attributes.
-Spells.CLICKS = { { key = "left", n = 1 }, { key = "right", n = 2 }, { key = "middle", n = 3 } }
+Spells.CLICKS = { { key = "left", n = 1 }, { key = "middle", n = 3 }, { key = "right", n = 2 } }
 
 -- Class spells that remove a debuff from an ally, by click on the badge. In each list, the best
 -- spell first: the first one the character knows is used. An addon cannot read a debuff's type in
@@ -24,7 +24,7 @@ function Spells.Name(id)
   return id and Try(C_Spell and C_Spell.GetSpellName, id) or nil
 end
 
-local function known(id)
+function Spells.Known(id)
   return Try(C_SpellBook and C_SpellBook.IsSpellKnown, id) == true
 end
 
@@ -35,7 +35,7 @@ function Spells.Dispels()
   local found
   for click, ids in pairs(Spells.DISPELS[class] or {}) do
     for _, id in ipairs(ids) do
-      if known(id) then
+      if Spells.Known(id) then
         found = found or {}
         found[click] = id
         break

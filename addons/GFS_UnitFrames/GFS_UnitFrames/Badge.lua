@@ -44,6 +44,14 @@ local function tooltip(button)
   GameTooltip:Show()
 end
 
+-- The ring of the minimap's buttons around a round button.
+function Badge.Ring(button, size)
+  local ring = button:CreateTexture(nil, "OVERLAY")
+  ring:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+  ring:SetSize(size * 53 / 31, size * 53 / 31)
+  ring:SetPoint("TOPLEFT", button, "TOPLEFT", -size * 0.06, size * 0.06)
+end
+
 -- Adds the badge to a unit frame, its centre at x, y from the frame's top left corner.
 function Badge.Create(unitFrame, x, y, size)
   local level = unitFrame:GetFrameLevel()
@@ -78,10 +86,7 @@ function Badge.Create(unitFrame, x, y, size)
   button:RegisterForClicks("AnyUp")
   button:SetAttribute("useOnKeyDown", false)
   button:SetAttribute("useparent-unit", true)
-  local ring = button:CreateTexture(nil, "OVERLAY")
-  ring:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
-  ring:SetSize(size * 53 / 31, size * 53 / 31)
-  ring:SetPoint("TOPLEFT", button, "TOPLEFT", -size * 0.06, size * 0.06)
+  Badge.Ring(button, size)
   button:SetScript("OnEnter", tooltip)
   button:SetScript("OnLeave", function() GameTooltip:Hide() end)
   badge.button = button

@@ -7,7 +7,7 @@ local Try = ns.Try
 local Frames = {}
 ns.Frames = Frames
 
-local overlays = {} -- unit frame -> { bars = button, badge = badge }
+local overlays = {} -- unit frame -> { bars = button, badge = badge, blessing = slot, gear = button }
 local pending = false
 
 -- What a click does on a secure button: cast the spell, or with none what the game's frames do
@@ -31,11 +31,24 @@ local function barsButton(unitFrame, health, mana)
   return button
 end
 
-local function attach(unitFrame, health, mana, x, y, size)
+-- Where things go, from the top left corner of the game's frame: { x, y, size } of their centre.
+local PLAYER = {
+  badge = { 24, -52, 22 }, -- on the portrait's ring, above the level
+  gear = { 32, -26, 18 }, -- on the portrait's top left
+  blessing = { 232, -49, 24 }, -- right of the frame
+}
+local PARTY = {
+  badge = { 12, -11, 16 }, -- on the portrait's top left
+  blessing = { 131, -25, 20 }, -- right of the frame
+}
+
+local function attach(unitFrame, health, mana, at)
   if overlays[unitFrame] or not health or not mana then return end
   overlays[unitFrame] = {
     bars = barsButton(unitFrame, health, mana),
-    badge = ns.Badge.Create(unitFrame, x, y, size),
+    badge = ns.Badge.Create(unitFrame, unpack(at.badge)),
+    blessing = ns.Blessings.Create(unitFrame, unpack(at.blessing)),
+    gear = at.gear and ns.Menus.CreateGear(unitFrame, unpack(at.gear)),
   }
 end
 
@@ -48,7 +61,10 @@ end
 local function updateUnits()
   for unitFrame, overlay in pairs(overlays) do
     local unit = unitFrame:GetAttribute("unit")
-    if unit then ns.Badge.SetUnit(overlay.badge, unit) end
+    if unit then
+      ns.Badge.SetUnit(overlay.badge, unit)
+      ns.Blessings.SetUnit(overlay.blessing, unit)
+    end
   end
 end
 
@@ -62,10 +78,10 @@ function Frames.Update()
   end
   pending = false
   if PlayerFrame then
-    attach(PlayerFrame, Try(PlayerFrame_GetHealthBarContainer), Try(PlayerFrame_GetManaBar), 32, -27, 22)
+    attach(PlayerFrame, Try(PlayerFrame_GetHealthBarContainer), Try(PlayerFrame_GetManaBar), PLAYER)
   end
   partyFrames(function(frame)
-    attach(frame, frame.HealthBarContainer, frame.ManaBar, 12, -11, 16)
+    attach(frame, frame.HealthBarContainer, frame.ManaBar, PARTY)
   end)
   updateUnits()
   for _, overlay in pairs(overlays) do
@@ -73,6 +89,7 @@ function Frames.Update()
       Frames.SetClick(overlay.bars, click.n, ns.Spells.Cast(ns.db.spells[click.key]))
     end
     ns.Badge.Apply(overlay.badge)
+    ns.Blessings.Apply(overlay.blessing)
   end
   return true
 end

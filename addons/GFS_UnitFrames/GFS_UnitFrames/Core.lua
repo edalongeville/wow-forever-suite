@@ -6,6 +6,8 @@ local L = ns.L
 local function initDB()
   GFS_UnitFramesCharDB = GFS_UnitFramesCharDB or {}
   GFS_UnitFramesCharDB.spells = GFS_UnitFramesCharDB.spells or {}
+  -- by player name (false: none, on purpose), and the last choice for each class
+  GFS_UnitFramesCharDB.blessings = GFS_UnitFramesCharDB.blessings or { players = {}, classes = {} }
   ns.db = GFS_UnitFramesCharDB
 end
 
@@ -24,6 +26,7 @@ end
 
 function events.PLAYER_LOGIN()
   ready = true
+  ns.PlayerNameText.Build()
   update()
   -- the game sets its party frames up again each time they show
   if PartyFrame then PartyFrame:HookScript("OnShow", update) end

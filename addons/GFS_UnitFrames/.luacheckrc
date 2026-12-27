@@ -15,8 +15,9 @@ globals = {
 read_globals = {
   "C_AddOns", "C_Spell", "C_SpellBook", "CreateColor", "CreateFrame", "Enum", "GameTooltip",
   "GetAddOnMetadata", "GetFlyoutInfo", "GetFlyoutSlotInfo", "GetLocale", "InCombatLockdown",
-  "issecretvalue", "PartyFrame", "PlayerFrame", "PlayerFrame_GetHealthBarContainer",
-  "PlayerFrame_GetManaBar", "Settings", "UnitClass",
+  "hooksecurefunc", "issecretvalue", "MenuUtil", "PartyFrame", "PlayerFrame", "PlayerFrame_GetHealthBarContainer",
+  "PlayerFrame_GetManaBar", "PlayerFrame_UpdatePlayerNameTextAnchor", "PlayerName", "Settings",
+  "UnitClass", "UnitName",
 }
 
 files["spec/"] = { std = "+busted", globals = { "_G" } }

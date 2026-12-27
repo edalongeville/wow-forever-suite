@@ -60,56 +60,18 @@ end
 
 local notice
 
--- The menu that chooses the spell of a click: the game's own action, then the spells that can be
--- cast on an ally. A spell with several ranks opens a list of them, the highest known first.
 local function spellDropdown(panel, click, y)
   local dropdown = CreateFrame("DropdownButton", nil, panel, "WowStyle1DropdownTemplate")
   dropdown:SetPoint("TOPLEFT", panel, "TOPLEFT", 160, y + 6)
   dropdown:SetWidth(260)
-  local none = L["NONE_" .. click.key:upper()]
-
-  local function selected(data)
-    local choice = ns.db.spells[click.key]
-    if not data or not choice then return not data and not choice end
-    if data.rank or choice.rank then return data.rank == choice.rank and data.id == choice.id end
-    return ns.Spells.Name(data.id) == ns.Spells.Name(choice.id)
-  end
-  local function choose(data)
-    ns.db.spells[click.key] = data and { id = data.id, rank = data.rank } or nil
-    notice:SetText(ns.Frames.Update() and "" or L.AFTER_COMBAT)
-    Options.ShowChoice(dropdown, click)
-  end
-
+  local function show() dropdown:OverrideText(ns.Menus.Text(click)) end
   dropdown:SetupMenu(function(_, root)
-    root:SetScrollMode(400)
-    root:CreateRadio(none, function() return selected(nil) end, function() choose(nil) end)
-    for _, spell in ipairs(ns.Spells.Helpful()) do
-      local best = { id = spell.id }
-      if #spell.ranks < 2 then
-        root:CreateRadio(spell.name, selected, choose, best)
-      else
-        local sub = root:CreateButton(spell.name)
-        sub:CreateRadio(L.HIGHEST_RANK, selected, choose, best)
-        for i = #spell.ranks, 1, -1 do
-          local rank = spell.ranks[i]
-          sub:CreateRadio(rank.text, selected, choose, { id = rank.id, rank = true })
-        end
-      end
-    end
+    ns.Menus.AddSpells(root, click, function(applied)
+      notice:SetText(applied and "" or L.AFTER_COMBAT)
+      show()
+    end)
   end)
-  refreshers[#refreshers + 1] = function() Options.ShowChoice(dropdown, click) end
-end
-
--- The text of a closed menu: the spell, with its rank when an exact one was chosen.
-function Options.ShowChoice(dropdown, click)
-  local choice = ns.db.spells[click.key]
-  local text = L["NONE_" .. click.key:upper()]
-  if choice then
-    text = ns.Spells.Name(choice.id) or "?"
-    local rank = choice.rank and Try(C_Spell.GetSpellSubtext, choice.id)
-    if rank and rank ~= "" then text = text .. " (" .. rank .. ")" end
-  end
-  dropdown:OverrideText(text)
+  refreshers[#refreshers + 1] = show
 end
 
 local function build()

@@ -15,7 +15,7 @@ It lets a player heal and dispel by clicking the game's own unit frames: the pla
 Unchanged: every click outside the bars and the badge is the game's.
 
 ### Badge
-- A small round button on the portrait's top left corner. It is always there, for a character that knows a dispel; hidden for the others.
+- A small round button on the portrait's edge: above the level on the player's frame, top left on the party's. It is always there, for a character that knows a dispel; hidden for the others.
 - When its unit has a debuff the player can remove, the symbol of the debuff's type (magic, curse, disease, poison) and a halo of its colour show in it. A type without a symbol of its own shows the halo alone.
 - A click casts the class's dispel on the unit:
 
@@ -29,11 +29,25 @@ Unchanged: every click outside the bars and the badge is the game's.
 
 - Its tooltip says what each click casts.
 
+### Gear
+On the player's frame only, on the portrait's top left. It opens a small menu with one entry per click on the bars (left, wheel, right), showing what the click does and opening the same choices as the settings page.
+
+### Player's name
+Centred vertically in its box; the game writes it 1.5 units too low.
+
+### Blessing slot
+For a paladin who knows a blessing, right of the player's frame and of each party frame.
+- Right click opens the choice: none, or one of the known lasting blessings (Might, Wisdom, Kings: the others are gone from Forever or last seconds). Left click opens it too while none is chosen.
+- With a blessing chosen, the slot is **red while the unit does not have it**, and shows its icon when it does, whoever cast it, at any rank, greater version included. It works in combat.
+- Left click casts it on the unit, at the highest rank known.
+- The choice is saved by player name. Someone never chosen for gets the last blessing chosen for their class.
+
 ### Combat
 The game lets no addon create or change a secure button in combat, nor know which debuffs a unit has. So:
-- a change of spell, or a party frame that appears for the first time, waits for the end of combat;
+- a change of spell or blessing, or a party frame that appears for the first time, waits for the end of combat;
 - the spell is never picked from the debuff: a class with two dispels has one per click;
-- the symbol is drawn by the game's aura container, which tells the addon nothing.
+- the symbol is drawn by the game's aura container, which tells the addon nothing;
+- the blessing slot is always red underneath, and the same kind of container draws the blessing's icon over it.
 
 ## Not included
 - Raid frames and raid-style party frames: they have no portrait, and the game's click casting already works on them.
@@ -43,9 +57,9 @@ The game lets no addon create or change a secure button in combat, nor know whic
 
 ## Options
 
-A page in the game's Settings panel (Options → AddOns → GFS UnitFrames), also opened by `/gfsunitframes` and by the addon's entry in the game's add-on menu by the minimap. It starts with the suite's header (CHARTER.md §3): **GFS UnitFrames <version>**, a separator, what the addon does, a separator. Then **Clicks on the bars**: one menu per click (left, right, middle), with the game's own action first, then the spells of the spellbook that can be cast on an ally. A spell with several ranks opens a list: highest rank, then each rank.
+A page in the game's Settings panel (Options → AddOns → GFS UnitFrames), also opened by `/gfsunitframes` and by the addon's entry in the game's add-on menu by the minimap. It starts with the suite's header (CHARTER.md §3): **GFS UnitFrames <version>**, a separator, what the addon does, a separator. Then **Clicks on the bars**: one menu per click (left, wheel, right), with the game's own action first, then the spells of the spellbook that can be cast on an ally. A spell with several ranks opens a list: highest rank, then each rank.
 
-Saved per character in `GFS_UnitFramesCharDB.spells`, by click: `{ id = spellID, rank = true for an exact rank }`. The page does not open in combat.
+Saved per character in `GFS_UnitFramesCharDB.spells`, by click: `{ id = spellID, rank = true for an exact rank }`. The blessings are in `GFS_UnitFramesCharDB.blessings`: `players` by name (`false` for none), `classes` for the last choice of each class. The page does not open in combat.
 
 ## Commands
 
@@ -61,4 +75,5 @@ English and French, in `GFS_UnitFrames/Locales.lua`. Spell names and ranks come 
 - `Spells.lua`: the spellbook's helpful spells, the dispels by class.
 - `Frames.lua`: the buttons over the bars, and when to create and update them. The buttons are children of the game's frames and read their unit from them (`useparent-unit`), so they show, hide and change unit with them, in combat too. Nothing is written on the game's frames.
 - `Badge.lua`: the badge. Its button is above the symbol so that it gets the clicks. The symbol is an aura slot of the game's `CustomAuraContainerTemplate` with the filter `HARMFUL|RAID` (debuffs the player can dispel): the game decides, which leaves room for Forever's new types (banes).
+- `Menus.lua`: the spell choices, used by the settings page and the gear. `Blessings.lua`: the slot; `Blessings.LIST` has every rank's spell ID, since the game's container filters buffs by ID. `PlayerName.lua`: the name's place, set again after the game's own `PlayerFrame_UpdatePlayerNameTextAnchor`.
 - `Options.lua`: the settings page. `Core.lua`: events, saved variables, slash command. `Util.lua`: `ns.Try`, `ns.Plain`, `ns.Print`. `Locales.lua`: strings.
