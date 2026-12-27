@@ -28,6 +28,10 @@ local enUS = {
   BUFF = "Buff",
   NO_BUFF = "None",
   CHOOSE = "choose",
+  OPT_ALERT = "Alert",
+  OPT_SOUND = "Ring a bell when you or a party member gets a debuff you can dispel",
+  OPT_SOUND_HINT = "In combat, the bell only rings for debuffs already seen out of combat or at the end of a fight, "
+    .. "by any of your characters: the game does not show the others to addons.",
   OPT_UNAVAILABLE = "The options page could not be opened.",
   HELP = "/gfsunitframes: options\n/gfsunitframes help: this help",
 }
@@ -55,6 +59,10 @@ local frFR = {
   BUFF = "Buff",
   NO_BUFF = "Aucun",
   CHOOSE = "choisir",
+  OPT_ALERT = "Alerte",
+  OPT_SOUND = "Sonner une cloche quand vous ou un membre du groupe recevez un affaiblissement que vous pouvez dissiper",
+  OPT_SOUND_HINT = "En combat, la cloche ne sonne que pour les affaiblissements déjà vus hors combat ou à la fin d'un combat, "
+    .. "par n'importe lequel de vos personnages : le jeu ne montre pas les autres aux addons.",
   OPT_UNAVAILABLE = "La page d'options n'a pas pu s'ouvrir.",
   HELP = "/gfsunitframes : options\n/gfsunitframes help : cette aide",
 }

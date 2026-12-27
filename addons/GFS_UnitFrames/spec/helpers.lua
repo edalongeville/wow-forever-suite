@@ -56,6 +56,8 @@ function FrameMethods.SetAttribute(self, k, v)
   self._attributes[k] = v
 end
 function FrameMethods.GetAttribute(self, k) return self._attributes[k] end
+function FrameMethods.SetChecked(self, on) self._checked = on end
+function FrameMethods.GetChecked(self) return self._checked end
 function FrameMethods.SetupMenu(self, fn) self._menu = fn end
 function FrameMethods.OverrideText(self, t) self._text = t end
 -- the game's aura container and its slot's button
@@ -191,6 +193,49 @@ function M.game(opts)
   }
 end
 
+-- Debuffs: M.debuffs[unit] = { { spellId, dispelName, removable } }. M.secret: auras cannot be read;
+-- M.restricted: no sound can be handed over. M.sounds: those the game holds, by ID; M.played: how
+-- many times the addon rang by itself.
+function M.auras()
+  M.debuffs, M.sounds, M.played, M.secret, M.restricted = {}, {}, 0, false, false
+  local count = 0
+  _G.Enum.UnitAuraSoundTrigger = { Added = 0 }
+  _G.Enum.AddOnRestrictionType = { Combat = 0, Encounter = 1, ChallengeMode = 2, PvPMatch = 3, Map = 4 }
+  _G.C_RestrictedActions = {
+    IsAddOnRestrictionActive = function(kind) return kind == 4 and M.restricted or kind == 0 and M.combat end,
+  }
+  _G.C_Secrets = { ShouldAurasBeSecret = function() return M.secret or M.combat end }
+  _G.UnitExists = function(unit) return unit == "player" or M.units[unit] ~= nil end
+  _G.PlaySoundFile = function() M.played = M.played + 1 end
+  _G.C_UnitAuras = {
+    GetUnitAuras = function(unit, filter)
+      assert(not (M.secret or M.combat), "secret auras read")
+      local found = {}
+      for _, d in ipairs(M.debuffs[unit] or {}) do
+        if filter == "HARMFUL" or d[3] then found[#found + 1] = { spellId = d[1], dispelName = d[2] } end
+      end
+      return found
+    end,
+    AddAuraSound = function(trigger, info)
+      if M.combat or M.restricted then M.blocked = true error("ADDON_ACTION_BLOCKED") end
+      assert(trigger == 0 and info.soundFileID)
+      count = count + 1
+      M.sounds[count] = info.unitToken .. ":" .. info.spellID
+      return count
+    end,
+    RemoveAuraSound = function(id) M.sounds[id] = nil end,
+  }
+  M.blocked = false
+end
+
+-- The sounds the game holds, sorted: { "party1:123", ... }
+function M.held()
+  local list = {}
+  for _, s in pairs(M.sounds) do list[#list + 1] = s end
+  table.sort(list)
+  return list
+end
+
 -- Loads the addon's files in .toc order with a fresh game state.
 -- opts.locale: the client language (default "enUS").
 -- opts.settings: false for a client without the game's Settings panel.
@@ -200,9 +245,11 @@ function M.load(opts)
   M.frames = {}
   M.combat = false
   M.game(opts)
+  M.auras()
   M.printed = {}
   M.settings = { registered = nil, opened = nil }
   _G.GFS_UnitFramesCharDB = opts.db
+  _G.GFS_UnitFramesDB = opts.account
   _G.SlashCmdList = {}
   _G.CreateFrame = function(kind, ...)
     if kind == "AuraContainer" and opts.noContainer then error("unknown frame type") end

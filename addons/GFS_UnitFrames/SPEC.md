@@ -31,6 +31,14 @@ Unchanged: every click outside the name, the bars and the round buttons is the g
 
 - Its tooltip says what each click casts.
 
+### Alert sound
+- The game's small bell (`Sound/Spells/ShaysBell.ogg`) rings when the player or a party member gets a debuff the character can dispel. On by default, for a character that knows a dispel.
+- In combat the game hides debuffs from addons. It can ring by itself, but only for a unit and a spell ID handed over before (`C_UnitAuras.AddAuraSound`). So the addon learns: each debuff with a type, seen on the group while auras can be read (out of combat, or still there when a fight ends), is remembered for the whole account, whatever the character's class.
+- A debuff seen for the first time while auras can be read rings at once. **One never seen before that lands in combat is silent**; the dispel button still lights up. If it is still there at the end of the fight, it rings then and is learned.
+- What the character can dispel: the types its spells remove (`ns.CURES`), and the types the game was seen to call removable by it, which covers Forever's new ones.
+- It tells that a debuff landed, not that the unit is in range or the dispel ready.
+- Sounds are handed over only while no addon restriction is active. Someone who joins in combat is covered once it ends.
+
 ### Gear
 On the player's frame only, on the frame's top right corner, by the name: a bare yellow gear, without ring or background. It opens the settings page (not in combat: the game blocks it, a chat message says so).
 
@@ -80,7 +88,9 @@ The game lets no addon create or change a secure button in combat, nor know whic
 
 A page in the game's Settings panel (Options → AddOns → GFS UnitFrames), also opened by `/gfsunitframes` and by the addon's entry in the game's add-on menu by the minimap. It starts with the suite's header (CHARTER.md §3): **GFS UnitFrames <version>**, a separator, what the addon does, a separator. Then **Clicks on the name and the bars**: one menu per click (left, wheel, right), with the game's own action first, then the spells of the spellbook that can be cast on an ally: helpful, with a range, and those that heal an ally or hurt an enemy (Holy Shock, Penance). Left out: spells for oneself (auras, seals, shields), for the player's pet, and those that already have their button, the dispels and the buffs of the slots. A spell with several ranks opens a list: highest rank, then each rank.
 
-Saved per character in `GFS_UnitFramesCharDB.spells`, by click: `{ id = spellID, rank = true for an exact rank }`. The buffs are in `GFS_UnitFramesCharDB.buffs`, by slot: `players` by name (`false` for none), `classes` for the last choice of each class. The page does not open in combat.
+Then **Alert**: a checkbox for the bell, which rings when it is ticked.
+
+Saved for the account in `GFS_UnitFramesDB`: `sound`, and `debuffs`, `{ [spellID] = type }`. Saved per character in `GFS_UnitFramesCharDB.spells`, by click: `{ id = spellID, rank = true for an exact rank }`. The buffs are in `GFS_UnitFramesCharDB.buffs`, by slot: `players` by name (`false` for none), `classes` for the last choice of each class. The page does not open in combat.
 
 ## Commands
 
@@ -97,6 +107,7 @@ English and French, in `GFS_UnitFrames/Locales.lua`. Spell names and ranks come 
 - `Spells.lua`: the player's class and spellbook, the spells offered for the clicks.
 - `Buttons.lua`: the secure buttons and the round ones. They are children of the game's frames and read their unit from them (`useparent-unit`), so they show, hide and change unit with them, in combat too. Nothing is written on the game's frames. A round button is above its icons, so that it gets the clicks. `Buttons.Light` adds an aura slot of the game's `CustomAuraContainerTemplate`: the game shows the slot's icon, over the idle one, while the unit has an aura that passes the filter.
 - `Dispel.lua`: lit by `HARMFUL|RAID`, the debuffs the player can remove. The game decides, which leaves room for Forever's new types (banes). A class with two dispels names the right click's types, the left click has the rest. A pet's dispel names its types, and does without `RAID`.
+- `Alert.lua`: the bell, the debuffs learned and the sounds handed to the game. No list of debuffs is shipped (charter §7).
 - `Buffs.lua`: lit by `HELPFUL` and the buff's spell IDs.
 - `Frames.lua`: where everything goes, and when to create and update it.
 - `Menus.lua`: the spell choices of the settings page, and the gear. `PlayerName.lua`: the name's place, set again after the game's own `PlayerFrame_UpdatePlayerNameTextAnchor`. `Options.lua`: the settings page. `Core.lua`: events, saved variables, slash command. `Util.lua`: `ns.Try`, `ns.Plain`, `ns.Read`, `ns.Print`. `Locales.lua`: strings.

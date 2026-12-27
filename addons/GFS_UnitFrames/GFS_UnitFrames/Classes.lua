@@ -119,6 +119,17 @@ ns.Classes = {
   ROGUE = {}, -- nothing to cast on an ally
 }
 
+-- The debuff types each dispel removes, for the alert sound: one line per spell of the dispels above.
+-- Forever's new types are not here: the addon notes them when the game says they can be removed.
+ns.CURES = {
+  [4987] = { "Magic", "Poison", "Disease" }, [1152] = { "Poison", "Disease" },
+  [988] = { "Magic" }, [527] = { "Magic" }, [552] = { "Disease" }, [528] = { "Disease" },
+  [2782] = { "Curse" }, [2893] = { "Poison" }, [8946] = { "Poison" },
+  [526] = { "Poison" }, [2870] = { "Disease" },
+  [475] = { "Curse" },
+  [19736] = { "Magic" }, [19734] = { "Magic" }, [19731] = { "Magic" }, [19505] = { "Magic" },
+}
+
 ns.NO_MANA = { WARRIOR = true, ROGUE = true }
 
 -- Spells that heal an ally or hurt an enemy: the game does not call them helpful. One rank of each,

@@ -106,6 +106,19 @@ local function build()
   end
   notice = label("", 16, "GameFontDisable")
   notice:SetWidth(WIDTH)
+  y = y - 26
+
+  label(L.OPT_ALERT, 16, "GameFontNormal")
+  y = y - 22
+  local sound = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
+  sound:SetPoint("TOPLEFT", panel, "TOPLEFT", 16, y)
+  sound:SetScript("OnClick", function(self) ns.Alert.SetEnabled(self:GetChecked() and true or false) end)
+  refreshers[#refreshers + 1] = function() sound:SetChecked(ns.account.sound) end
+  y = y - 9
+  label(L.OPT_SOUND, 50)
+  y = y - 26
+  local hint = label(L.OPT_SOUND_HINT, 16, "GameFontDisableSmall")
+  hint:SetWidth(WIDTH)
 
   category = Settings.RegisterCanvasLayoutCategory(panel, ns.TITLE)
   Settings.RegisterAddOnCategory(category)

@@ -2,11 +2,17 @@
 local ADDON, ns = ...
 local L = ns.L
 
--- Per character: the spells depend on the class.
+-- Per character: the spells depend on the class. For the account: the alert sound and the debuffs
+-- it knows, { [spellID] = type }.
 local function initDB()
+  GFS_UnitFramesDB = GFS_UnitFramesDB or {}
+  GFS_UnitFramesDB.debuffs = GFS_UnitFramesDB.debuffs or {}
+  if GFS_UnitFramesDB.sound == nil then GFS_UnitFramesDB.sound = true end
+  ns.account = GFS_UnitFramesDB
   GFS_UnitFramesCharDB = GFS_UnitFramesCharDB or {}
   GFS_UnitFramesCharDB.spells = GFS_UnitFramesCharDB.spells or {}
   GFS_UnitFramesCharDB.buffs = GFS_UnitFramesCharDB.buffs or {}
+  GFS_UnitFramesCharDB.cures = GFS_UnitFramesCharDB.cures or {} -- debuff types seen to be removable
   ns.db = GFS_UnitFramesCharDB
 end
 
@@ -20,7 +26,9 @@ function events.ADDON_LOADED(name)
 end
 
 local function update()
-  if ready then ns.Frames.Update() end
+  if not ready then return end
+  ns.Frames.Update()
+  ns.Alert.Update()
 end
 
 function events.PLAYER_LOGIN()
@@ -39,7 +47,18 @@ function events.UNIT_PET(unit) -- a warlock's dispel is the felhunter's
 end
 
 function events.PLAYER_REGEN_ENABLED()
-  if ready then ns.Frames.CombatEnded() end
+  if not ready then return end
+  ns.Frames.CombatEnded()
+  ns.Alert.Update()
+end
+
+-- the game allows or forbids again to read auras and to hand it sounds
+function events.ADDON_RESTRICTION_STATE_CHANGED()
+  if ready then ns.Alert.Update() end
+end
+
+function events.UNIT_AURA(...)
+  if ready then ns.Alert.AurasChanged(...) end
 end
 
 local frame = CreateFrame("Frame")

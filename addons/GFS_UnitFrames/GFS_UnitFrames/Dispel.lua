@@ -22,6 +22,12 @@ function Dispel.Known()
   return found
 end
 
+-- Whether the class's dispel is its pet's.
+function Dispel.IsPet()
+  local dispels = Spells.Class().dispels
+  return dispels ~= nil and dispels.left.pet == true
+end
+
 -- The debuffs that light a click: the game's aura filter, and its candidate filters. RAID keeps the
 -- debuffs the player can remove: the game decides, so Forever's new types (banes) are covered.
 local function filters(click)

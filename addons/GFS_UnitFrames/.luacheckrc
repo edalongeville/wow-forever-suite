@@ -5,6 +5,7 @@ self = false
 
 -- Globals the addon defines.
 globals = {
+  "GFS_UnitFramesDB", -- SavedVariables
   "GFS_UnitFramesCharDB", -- SavedVariablesPerCharacter
   "GFS_UnitFrames_OnAddonCompartmentClick", -- named by the .toc
   "SlashCmdList",
@@ -13,11 +14,11 @@ globals = {
 
 -- WoW API used (read only).
 read_globals = {
-  "C_AddOns", "C_Spell", "C_SpellBook", "CreateColor", "CreateFrame", "Enum", "GameTooltip",
+  "C_AddOns", "C_RestrictedActions", "C_Secrets", "C_Spell", "C_SpellBook", "C_UnitAuras", "CreateColor", "CreateFrame", "Enum", "GameTooltip",
   "GetAddOnMetadata", "GetFlyoutInfo", "GetFlyoutSlotInfo", "GetLocale", "InCombatLockdown",
   "hooksecurefunc", "issecretvalue", "MenuUtil", "PartyFrame", "PlayerFrame", "PlayerFrame_GetHealthBarContainer",
-  "PlayerFrame_GetManaBar", "PlayerFrame_UpdatePlayerNameTextAnchor", "PlayerName", "Settings",
-  "UnitClass", "UnitName",
+  "PlayerFrame_GetManaBar", "PlayerFrame_UpdatePlayerNameTextAnchor", "PlayerName", "PlaySoundFile", "Settings",
+  "UnitClass", "UnitExists", "UnitName",
 }
 
 files["spec/"] = { std = "+busted", globals = { "_G" } }
