@@ -55,7 +55,7 @@ Centred vertically in its box; the game writes it 1.5 units too low.
 - **The frame is drawn from the art of the player's own frame**, in the same style and larger: the party's own is small and blurs once stretched. The edges keep their thickness, only the plain parts between them stretch. The portrait and its ring are 40 % larger than the game's (the PvP crest 20 %), as large next to the bars as on the player's frame; the bars go right to make room. The red glow of a member under attack and the debuffs' coloured one follow.
 - The role icon, the pet and the "not here" icon move accordingly. The frame itself keeps its size for the game: in Edit Mode its box is shorter than what shows.
 - **The size of the whole is the game's own setting**: Edit Mode, party frames, Frame Size (100 to 200 %). The buttons, slots and buffs are inside and follow, in combat too. The addon adds no second one, which would fight with it; the settings page tells where it is.
-- **More room between the frames**: 28 units more than the game's, for the row under each. Not a setting; in Edit Mode the box is shorter than what shows. When the group changes in combat, the game stacks them closer until the fight ends.
+- **More room between the frames**: 25 units more than the game's, for the row under each. Not a setting; in Edit Mode the box is shorter than what shows. When the group changes in combat, the game stacks them closer until the fight ends.
 - The longer bars are not a setting. When the group changes in combat, the game lays the frames out again and an addon may not resize them: they have the game's size until the fight ends.
 
 ### Party members' buffs

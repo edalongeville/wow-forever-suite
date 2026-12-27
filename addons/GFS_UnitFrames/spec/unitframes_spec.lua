@@ -772,7 +772,8 @@ describe("the party members' buffs", function()
       assert.is_nil(others.button._time)
       assert.are.equal(1, #mine.button._textures) -- the icon alone, no border
       assert.are.equal(1, #others.button._textures)
-      assert.are.same({ 65, -56 }, { last(r.container)[4], last(r.container)[5] })
+      assert.are.equal(65, last(r.container)[4])
+      assert.is_true(math.abs(-52.8 - last(r.container)[5]) < 1e-6)
       -- both follow the player's buffs, however many
       for _, f in ipairs({ r.line, r.others.container }) do
         assert.are.same({ "TOPLEFT", "TOPRIGHT" }, { last(f)[1], last(f)[3] })
@@ -828,8 +829,8 @@ describe("the party members' buffs", function()
   it("send the game's debuffs to the right, and go under the pet with the slots when it is shown", function()
     local ns = H.load({ cvars = { showPartyPets = "1" } })
     assert.are.same({ "TOPLEFT", 188, 0 }, H.party[1].AuraFrameContainer._points[1])
-    assert.are.equal(-77, last(row(ns).container)[5])
-    assert.are.equal(-65 - 21, last(ns.Frames.overlays[H.party[1]].buffs[1].button)[5])
+    assert.is_true(math.abs(-52.8 - 21 - last(row(ns).container)[5]) < 1e-6)
+    assert.is_true(math.abs(-61.8 - 21 - last(ns.Frames.overlays[H.party[1]].buffs[1].button)[5]) < 1e-6)
   end)
 
   it("leave the game's box on a client without aura containers", function()
