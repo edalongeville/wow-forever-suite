@@ -45,6 +45,7 @@ read_globals = {
   "StaticPopup_Show",
   "YES",
   "hooksecurefunc",
+  "InCombatLockdown",
   "IsInRaid",
   "NEED",
   "NUM_GROUP_LOOT_FRAMES",

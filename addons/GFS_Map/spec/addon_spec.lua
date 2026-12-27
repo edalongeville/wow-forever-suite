@@ -151,6 +151,17 @@ describe("settings page", function()
     assert.matches("## AddonCompartmentFunc: GFS_Map_OnAddonCompartmentClick", toc, 1, true)
   end)
 
+  it("says in chat that it cannot open in combat, where the game blocks its panel", function()
+    local ns = H.login()
+    H.combat = true
+    _G.GFS_Map_OnAddonCompartmentClick("GFS_Map", "LeftButton")
+    assert.is_nil(H.settings.opened)
+    assert.truthy(H.printed[#H.printed]:find(ns.L["The settings page can't open during combat."], 1, true))
+    H.combat = false
+    SlashCmdList.GFSMAP("")
+    assert.are.equal(42, H.settings.opened)
+  end)
+
   it("saves the checkboxes and sliders and redraws the markers", function()
     local ns = H.login({ faction = "Alliance" })
     local boxes, sliders = H.widgets("CheckButton"), H.widgets("Slider")

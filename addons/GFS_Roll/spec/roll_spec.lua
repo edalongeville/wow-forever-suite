@@ -473,6 +473,16 @@ describe("options panel", function()
     assert.is_true(env.GFS_RollHistoryFrame:IsShown())
   end)
 
+  it("says in chat that the options cannot open in combat, where the game blocks its panel", function()
+    H.combat = true
+    env.GFS_Roll_OnAddonCompartmentClick("GFS_Roll", "LeftButton")
+    assert.is_nil(H.opened)
+    assert.truthy(H.printed[#H.printed]:find(ns.L.OPT_COMBAT, 1, true))
+    H.combat = false
+    env.SlashCmdList.GFSROLL("")
+    assert.are.equal(42, H.opened)
+  end)
+
   it("/gfsroll opens the options", function()
     env.SlashCmdList.GFSROLL("")
     assert.are.equal(42, H.opened)
