@@ -30,7 +30,7 @@ Unchanged: every click outside the bars and the badge is the game's.
 - Its tooltip says what each click casts.
 
 ### Gear
-On the player's frame only, on the portrait's top left. It opens a small menu with one entry per click on the bars (left, wheel, right), showing what the click does and opening the same choices as the settings page.
+On the player's frame only, on the top right corner of the health bar: a bare gear, without ring or background. It opens a small menu with one entry per click on the bars (left, wheel, right), showing what the click does and opening the same choices as the settings page.
 
 ### Player's name
 Centred vertically in its box; the game writes it 1.5 units too low.

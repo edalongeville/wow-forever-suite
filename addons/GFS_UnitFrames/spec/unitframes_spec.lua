@@ -194,6 +194,12 @@ describe("gear on the player's frame", function()
     assert.truthy(H.printed[1]:find(ns.L.AFTER_COMBAT, 1, true))
   end)
 
+  it("is above the bars' button, and is a bare icon", function()
+    local overlay = H.load().Frames.overlays[_G.PlayerFrame]
+    assert.is_true(overlay.gear:GetFrameLevel() > overlay.bars:GetFrameLevel())
+    assert.are.equal(2, #overlay.gear._textures) -- the gear and its highlight
+  end)
+
   it("is not on the party's frames", function()
     local ns = H.load()
     assert.is_nil(ns.Frames.overlays[H.party[1]].gear)

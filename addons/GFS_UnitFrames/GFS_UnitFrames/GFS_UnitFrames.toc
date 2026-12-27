@@ -3,7 +3,7 @@
 ## Notes: Click the health and mana bars of your group to cast your spells, and a badge on the portrait to dispel. /gfsunitframes
 ## Notes-frFR: Cliquez sur les barres de vie et de mana de votre groupe pour lancer vos sorts, et sur une pastille du portrait pour dissiper. /gfsunitframes
 ## Category: Garzak's Forever Suite
-## Version: 0.3.0
+## Version: 0.3.1
 ## Author: Garzak
 ## X-License: MIT
 ## IconTexture: Interface\Icons\Spell_Holy_FlashHeal
