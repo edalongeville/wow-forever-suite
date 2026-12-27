@@ -30,7 +30,7 @@ Unchanged: every click outside the bars and the round buttons is the game's.
 - Its tooltip says what each click casts.
 
 ### Gear
-On the player's frame only, on the frame's top right corner, by the name: a bare yellow gear, without ring or background. It opens a small menu, on the right of the frame, with one entry per click on the bars (left, wheel, right), showing what the click does and opening the same choices as the settings page.
+On the player's frame only, on the frame's top right corner, by the name: a bare yellow gear, without ring or background. It opens the settings page (not in combat: the game blocks it, a chat message says so).
 
 ### Player's name
 Centred vertically in its box; the game writes it 1.5 units too low.
@@ -76,5 +76,5 @@ English and French, in `GFS_UnitFrames/Locales.lua`. Spell names and ranks come 
 - `Frames.lua`: the buttons over the bars, and when to create and update them. The buttons are children of the game's frames and read their unit from them (`useparent-unit`), so they show, hide and change unit with them, in combat too. Nothing is written on the game's frames.
 - `Badge.lua`: the dispel button, above its icons so that it gets the clicks. Each click's coloured icon is a texture in an aura slot of the game's `CustomAuraContainerTemplate`, with the filter `HARMFUL|RAID` (debuffs the player can dispel): the game decides, which leaves room for Forever's new types (banes). A class with two dispels names the right click's types (`Spells.RIGHT_TYPES`); the left click has the rest.
 - `Round.lua`: the round icon, ring and disc.
-- `Menus.lua`: the spell choices, used by the settings page and the gear. `Blessings.lua`: the slot; `Blessings.LIST` has every rank's spell ID, since the game's container filters buffs by ID. `PlayerName.lua`: the name's place, set again after the game's own `PlayerFrame_UpdatePlayerNameTextAnchor`.
+- `Menus.lua`: the spell choices, used by the settings page, and the gear. `Blessings.lua`: the slot; `Blessings.LIST` has every rank's spell ID, since the game's container filters buffs by ID. `PlayerName.lua`: the name's place, set again after the game's own `PlayerFrame_UpdatePlayerNameTextAnchor`.
 - `Options.lua`: the settings page. `Core.lua`: events, saved variables, slash command. `Util.lua`: `ns.Try`, `ns.Plain`, `ns.Print`. `Locales.lua`: strings.

@@ -1,5 +1,5 @@
--- The menus that choose the spell of a click on the bars: in the settings page, and behind the
--- gear on the player's frame.
+-- The menus of the settings page that choose the spell of a click on the bars, and the gear on the
+-- player's frame that opens that page.
 local _, ns = ...
 local L = ns.L
 local Try = ns.Try
@@ -56,8 +56,8 @@ function Menus.Done(applied)
   if not applied then ns.Print(L.AFTER_COMBAT) end
 end
 
--- The gear on the player's frame, its centre at x, y from the frame's top left corner. Its menu
--- has one entry per click, with what the click does.
+-- The gear on the player's frame, its centre at x, y from the frame's top left corner: opens
+-- the settings page.
 function Menus.CreateGear(unitFrame, x, y, size)
   local gear = CreateFrame("Button", nil, unitFrame)
   gear:SetSize(size, size)
@@ -72,27 +72,10 @@ function Menus.CreateGear(unitFrame, x, y, size)
   light:SetAtlas("questlog-icon-setting")
   light:SetBlendMode("ADD")
   light:SetAllPoints(gear)
-  gear:SetScript("OnClick", function()
-    GameTooltip:Hide()
-    local menu = MenuUtil.CreateContextMenu(gear, function(_, root)
-      root:CreateTitle(L.OPT_BARS)
-      for _, click in ipairs(ns.Spells.CLICKS) do
-        local text = L.CLICK_IS:format(L["OPT_" .. click.key:upper()], Menus.Text(click))
-        Menus.AddSpells(root:CreateButton(text), click, Menus.Done)
-      end
-    end)
-    -- the game opens it under the cursor, over the frame: put it on the frame's right instead,
-    -- clear of the dispel button
-    if menu then
-      Try(function()
-        menu:ClearAllPoints()
-        menu:SetPoint("TOPLEFT", gear, "TOPRIGHT", 12, 0)
-      end)
-    end
-  end)
+  gear:SetScript("OnClick", function() ns.Options.Open() end)
   gear:SetScript("OnEnter", function()
     GameTooltip:SetOwner(gear, "ANCHOR_RIGHT")
-    GameTooltip:SetText(L.OPT_BARS)
+    GameTooltip:SetText(L.OPTIONS)
     GameTooltip:Show()
   end)
   gear:SetScript("OnLeave", function() GameTooltip:Hide() end)

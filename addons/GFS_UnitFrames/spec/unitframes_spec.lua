@@ -204,35 +204,22 @@ describe("spell menus", function()
 end)
 
 describe("gear on the player's frame", function()
-  it("chooses the spell of each click, left, wheel, right", function()
-    local ns = H.load({ db = { spells = { left = { id = 1152 } } } })
-    local overlay = ns.Frames.overlays[_G.PlayerFrame]
-    overlay.gear:GetScript("OnClick")(overlay.gear)
-    assert.is_truthy(H.context["Left click: Purify"])
-    assert.is_truthy(H.context["Right click: Menu"])
-    H.context["Middle click: Nothing"].items["Holy Light"].items["Highest rank"].pick()
-    assert.are.same({ "spell", "Holy Light" }, { click(overlay.bars, 3) })
-  end)
-
-  it("says in chat that a choice made in combat comes later", function()
+  it("opens the settings page, and in combat says it cannot", function()
     local ns = H.load()
     local gear = ns.Frames.overlays[_G.PlayerFrame].gear
     H.combat = true
     gear:GetScript("OnClick")(gear)
-    H.context["Left click: Target"].items.Purify.pick()
-    assert.truthy(H.printed[1]:find(ns.L.AFTER_COMBAT, 1, true))
+    assert.is_nil(H.settings.opened)
+    assert.truthy(H.printed[1]:find(ns.L.OPT_COMBAT, 1, true))
+    H.combat = false
+    gear:GetScript("OnClick")(gear)
+    assert.are.equal(H.settings.registered, H.settings.opened)
   end)
 
   it("is above the bars' button, and is a bare icon", function()
     local overlay = H.load().Frames.overlays[_G.PlayerFrame]
     assert.is_true(overlay.gear:GetFrameLevel() > overlay.bars:GetFrameLevel())
     assert.are.equal(2, #overlay.gear._textures) -- the gear and its highlight
-  end)
-
-  it("opens its menu beside the frame, not over it", function()
-    local gear = H.load().Frames.overlays[_G.PlayerFrame].gear
-    gear:GetScript("OnClick")(gear)
-    assert.are.same({ "TOPLEFT", gear, "TOPRIGHT", 12, 0 }, H.contextFrame._points[1])
   end)
 
   it("is not on the party's frames", function()

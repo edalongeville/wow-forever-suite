@@ -10,6 +10,7 @@ local enUS = {
     .. "party's. Portraits keep the game's clicks. The button on a frame's corner dispels: its spell "
     .. "lights up when it can remove a debuff. Paladins also get a blessing slot, red when "
     .. "the blessing is missing.",
+  OPTIONS = "Options",
   OPT_BARS = "Clicks on the bars",
   OPT_LEFT = "Left click",
   OPT_RIGHT = "Right click",
@@ -23,7 +24,6 @@ local enUS = {
   BADGE = "Dispel",
   LEFT_CLICK = "Left click: %s",
   RIGHT_CLICK = "Right click: %s",
-  CLICK_IS = "%s: %s",
   BLESSING = "Blessing",
   NO_BLESSING = "None",
   CHOOSE = "choose the blessing",
@@ -36,6 +36,7 @@ local frFR = {
     .. "de ceux de votre groupe. Les portraits gardent les clics du jeu. Le bouton dans le coin "
     .. "d'un cadre dissipe : son sort s'allume quand il peut retirer un affaiblissement. Les "
     .. "paladins ont aussi un emplacement de bénédiction, rouge quand elle manque.",
+  OPTIONS = "Options",
   OPT_BARS = "Clics sur les barres",
   OPT_LEFT = "Clic gauche",
   OPT_RIGHT = "Clic droit",
@@ -49,7 +50,6 @@ local frFR = {
   BADGE = "Dissiper",
   LEFT_CLICK = "Clic gauche : %s",
   RIGHT_CLICK = "Clic droit : %s",
-  CLICK_IS = "%s : %s",
   BLESSING = "Bénédiction",
   NO_BLESSING = "Aucune",
   CHOOSE = "choisir la bénédiction",
