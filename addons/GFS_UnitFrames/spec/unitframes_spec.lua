@@ -594,9 +594,9 @@ describe("the party's longer bars", function()
     local h, m = frame.HealthBarContainer.HealthBar, frame.ManaBar
     return { h._w, h._h, m._w, m._h, frame.Name._w }
   end
-  local WIDE, GAME = { 105, 18, 109, 7 * 1.8, 90 }, { 70, 10, 74, 7, 55 }
+  local WIDE, GAME = { 117, 15.3, 121, 15.3, 102 }, { 70, 10, 74, 7, 55 }
 
-  it("are half as long again and nearly twice as tall, on the four frames", function()
+  it("are longer, taller and of the same height, on the four frames", function()
     local ns = H.load()
     for _, frame in ipairs(H.party) do
       assert.are.same(WIDE, sizes(frame))
@@ -609,9 +609,9 @@ describe("the party's longer bars", function()
   it("stretch the art without a gap, the ring larger but not stretched", function()
     local ns = H.load()
     local pieces = ns.PartyBars.looks[H.party[1]].pictures[1].pieces
-    assert.are.equal(13, #pieces) -- four columns by three rows, and the ring
+    assert.are.equal(21, #pieces) -- four columns by five rows, and the ring
     local left, right, top, bottom, area = 99, 0, 99, 0, 0
-    for i = 1, 12 do
+    for i = 1, 20 do
       local p = pieces[i]
       left = math.min(left, p._points[1][4])
       right = math.max(right, p._points[1][4] + p._w)
@@ -619,29 +619,29 @@ describe("the party's longer bars", function()
       bottom = math.max(bottom, -p._points[1][5] + p._h)
       area = area + p._w * p._h
     end
-    assert.are.equal(121 + 35 + 17, right)
+    assert.are.equal(121 + 47 + 17, right)
     assert.are.equal(2 - 7, top)
-    assert.is_true(math.abs(51 + 18 * 0.8 - 7 - bottom) < 1e-6)
+    assert.is_true(math.abs(13 + 15.3 * 2 + 1.8 + 13 - bottom) < 1e-6)
     assert.is_true(math.abs(area - (right - left) * (bottom - top)) < 1e-6)
     assert.is_true(left > 32 and left < 62) -- it ends behind the portrait
-    assert.is_true(pieces[13]._w <= 44 * 1.4 + 1e-6 and pieces[13]._h <= 44 * 1.4 + 1e-6) -- the ring's square
-    assert.is_truthy(pieces[13]._mask)
-    local c = pieces[13]._coords
-    assert.is_true(math.abs((c[2] - c[1]) / 0.5 * 120 * 1.4 - pieces[13]._w) < 1e-6)
-    assert.is_true(math.abs((c[4] - c[3]) / 0.25 * 49 * 1.4 - pieces[13]._h) < 1e-6)
+    assert.is_true(pieces[21]._w <= 44 * 1.4 + 1e-6 and pieces[21]._h <= 44 * 1.4 + 1e-6) -- the ring's square
+    assert.is_truthy(pieces[21]._mask)
+    local c = pieces[21]._coords
+    assert.is_true(math.abs((c[2] - c[1]) / 0.5 * 120 * 1.4 - pieces[21]._w) < 1e-6)
+    assert.is_true(math.abs((c[4] - c[3]) / 0.25 * 49 * 1.4 - pieces[21]._h) < 1e-6)
   end)
 
   it("take nothing of the ring but the ring, and mirror the right end on the left", function()
     local ns = H.load()
     local looks = ns.PartyBars.looks[H.party[1]].pictures
     local pieces = looks[1].pieces
-    for i = 1, 12 do -- the ring ends at 45
+    for i = 1, 20 do -- the ring ends at 45
       local c = pieces[i]._coords
       assert.is_true(math.min(c[1], c[2]) / 0.5 * 120 + 1 >= 45)
     end
-    local right, left = pieces[7], pieces[10]
+    local right, left = pieces[11], pieces[16]
     assert.are.same({ right._coords[2], right._coords[1] }, { left._coords[1], left._coords[2] })
-    assert.are.equal(10, #looks[3].pieces) -- the glow above the portrait goes without it
+    assert.are.equal(16, #looks[3].pieces) -- the glow above the portrait goes without it
   end)
 
   it("stay level with the portrait", function()
@@ -662,7 +662,7 @@ describe("the party's longer bars", function()
     end
     local x, y = centre(frame.Portrait)
     assert.is_true(math.abs(frame.Portrait._w - 37 * 1.4) < 1e-6)
-    local ring = ns.PartyBars.looks[frame].pictures[1].pieces[13]
+    local ring = ns.PartyBars.looks[frame].pictures[1].pieces[21]
     local ringX, ringY = centre(ring)
     assert.is_true(math.abs(x - ringX) < 4 and math.abs(y - ringY) < 4)
     H.combat = true
@@ -679,7 +679,7 @@ describe("the party's longer bars", function()
     local button = H.load().Frames.overlays[H.party[1]].dispel.button
     local at = button._points[1]
     local left, top, bottom = at[4] - button._w / 2, at[5] + button._h / 2, at[5] - button._h / 2
-    assert.is_true(left < 173 and left > 164) -- the art ends at 173
+    assert.is_true(left < 185 and left > 176) -- the art ends at 185
     assert.is_true(top < -15) -- the debuffs are 15 high
     assert.is_true(bottom >= -51) -- where the row starts
     assert.is_true(H.party[1].NotPresentIcon._points[1][4] + 120 > at[4] + button._w / 2)
@@ -752,7 +752,7 @@ describe("the party members' buffs", function()
       assert.is_nil(others.button._time)
       assert.are.equal(1, #mine.button._textures) -- the icon alone, no border
       assert.are.equal(1, #others.button._textures)
-      assert.are.same({ 65, -51 }, { last(r.container)[4], last(r.container)[5] })
+      assert.are.same({ 65, -54 }, { last(r.container)[4], last(r.container)[5] })
       -- both follow the player's buffs, however many
       for _, f in ipairs({ r.line, r.others.container }) do
         assert.are.same({ "TOPLEFT", "TOPRIGHT" }, { last(f)[1], last(f)[3] })
@@ -807,9 +807,9 @@ describe("the party members' buffs", function()
 
   it("send the game's debuffs to the right, and go under the pet with the slots when it is shown", function()
     local ns = H.load({ cvars = { showPartyPets = "1" } })
-    assert.are.same({ "TOPLEFT", 176, 0 }, H.party[1].AuraFrameContainer._points[1])
-    assert.are.equal(-72, last(row(ns).container)[5])
-    assert.are.equal(-60 - 21, last(ns.Frames.overlays[H.party[1]].buffs[1].button)[5])
+    assert.are.same({ "TOPLEFT", 188, 0 }, H.party[1].AuraFrameContainer._points[1])
+    assert.are.equal(-75, last(row(ns).container)[5])
+    assert.are.equal(-63 - 21, last(ns.Frames.overlays[H.party[1]].buffs[1].button)[5])
   end)
 
   it("leave the game's box on a client without aura containers", function()
@@ -864,7 +864,7 @@ describe("the player's slots", function()
       local ns = H.load({ class = class, book = { { id, "Buff", "Rank 1", true } } })
       return ns.Frames.overlays[_G.PlayerFrame].buffs[1].button._points[1][4]
     end
-    assert.are.equal(100, y("PALADIN", 19740))
+    assert.are.equal(102, y("PALADIN", 19740))
     assert.are.equal(58, y("WARLOCK", 5697))
     assert.are.equal(58, y("DRUID", 467))
   end)

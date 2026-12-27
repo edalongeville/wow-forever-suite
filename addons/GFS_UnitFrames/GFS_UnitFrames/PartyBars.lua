@@ -13,8 +13,8 @@ local Try, Plain = ns.Try, ns.Plain
 local PartyBars = {}
 ns.PartyBars = PartyBars
 
-local LONGER = 35 -- the health bar is 70 long: half as much again
-local TALLER = 1.8
+local LONGER = 47 -- the health bar is 70 long: "Cover Copperhead" fits at its size
+local TALL = 15.3 -- both bars, 10 and 7 in the game
 local UP = 7 -- the name and the bars go up, to stay level with the portrait
 
 -- Places in the game's frame, from its top left corner, y downwards. The bars' part of the art: the
@@ -30,6 +30,7 @@ local LARGER = 1.4
 local PLACE = { x = RING.x - RING.radius + RING.radius * LARGER, y = 22.5 } -- the ring's centre
 local RIGHT = 17
 PartyBars.RIGHT = RIGHT
+PartyBars.MORE = RIGHT + LONGER -- how far right the end of the bars went
 local PORTRAIT = { x = 7, y = 6, size = 37 }
 local GLOW = 3 -- how much further than the ring the glows around the frame go
 
@@ -52,10 +53,19 @@ local function X(x)
   if x >= TO then return x + RIGHT + LONGER end
   return FROM + RIGHT + (x - FROM) * (TO - FROM + LONGER) / (TO - FROM)
 end
+local HEALTH_TALLER, MANA_TALLER = TALL / HEALTH.h, TALL / MANA.h
+local LINE = 1.8 -- how much thicker the line between the bars
+-- { from, its new place, how much taller what follows is }: name, health, line, mana, lower edge
+local ROWS = { { 0, -UP, 1 }, { TOP, TOP - UP, HEALTH_TALLER } }
+ROWS[3] = { HEALTH.y + HEALTH.h, ROWS[2][2] + TALL, LINE }
+ROWS[4] = { MANA.y, ROWS[3][2] + (MANA.y - ROWS[3][1]) * LINE, MANA_TALLER }
+ROWS[5] = { BOTTOM, ROWS[4][2] + TALL, 1 }
 local function Y(y)
-  if y <= TOP then return y - UP end
-  if y >= BOTTOM then return y - UP + (BOTTOM - TOP) * (TALLER - 1) end
-  return TOP - UP + (y - TOP) * TALLER
+  local row = ROWS[1]
+  for _, r in ipairs(ROWS) do
+    if y >= r[1] then row = r end
+  end
+  return row[2] + (y - row[1]) * row[3]
 end
 
 -- The same for what is on the portrait: larger, around the ring's centre.
@@ -95,9 +105,9 @@ local function cut(picture, host, x, y, low, lowLevel, radius, noEnd)
     { UPRIGHT, FROM, X(UPRIGHT), X(FROM) }, { FROM, TO, X(FROM), X(TO) }, { TO, right, X(TO), X(right) },
   }
   if not noEnd then columns[4] = { right, TO, X(UPRIGHT) - (right - TO), X(UPRIGHT) } end
-  local rows = { y, TOP, BOTTOM, y + h }
+  local rows = { y, TOP, ROWS[3][1], ROWS[4][1], BOTTOM, y + h }
   for _, c in ipairs(columns) do
-    for r = 1, 3 do
+    for r = 1, #rows - 1 do
       piece(low, lowLevel, c[1], c[2], rows[r], rows[r + 1], c[3], c[4], Y(rows[r]), Y(rows[r + 1]))
     end
   end
@@ -185,18 +195,18 @@ end
 local function widen(frame)
   local look = looks[frame]
   local health, mana = frame.HealthBarContainer, frame.ManaBar
-  local w, h = HEALTH.w + LONGER, HEALTH.h * TALLER
+  local w, h = HEALTH.w + LONGER, TALL
   health:SetSize(w, h)
   health:SetPoint("TOPLEFT", frame, "TOPLEFT", X(HEALTH.x), -Y(HEALTH.y))
   health.HealthBar:SetSize(w, h)
-  health.HealthBarMask:SetSize(look.healthMask.width * w / HEALTH.w, look.healthMask.height * TALLER)
-  health.HealthBarMask:SetPoint("TOPLEFT", HEALTH.maskX * w / HEALTH.w, HEALTH.maskY * TALLER)
+  health.HealthBarMask:SetSize(look.healthMask.width * w / HEALTH.w, look.healthMask.height * HEALTH_TALLER)
+  health.HealthBarMask:SetPoint("TOPLEFT", HEALTH.maskX * w / HEALTH.w, HEALTH.maskY * HEALTH_TALLER)
   local longer = (MANA.w + LONGER) / MANA.w
-  mana:SetSize(MANA.w + LONGER, MANA.h * TALLER)
+  mana:SetSize(MANA.w + LONGER, TALL)
   mana:SetPoint("TOPLEFT", frame, "TOPLEFT", X(MANA.x), -Y(MANA.y))
-  mana.ManaBarMask:SetSize(look.manaMask.width * longer, look.manaMask.height * TALLER)
+  mana.ManaBarMask:SetSize(look.manaMask.width * longer, look.manaMask.height * MANA_TALLER)
   mana.ManaBarMask:SetPoint("TOPLEFT", frame, "TOPLEFT", X(MANA.x) + (MANA.maskX - MANA.x) * longer,
-    -(Y(MANA.y) + (MANA.maskY - MANA.y) * TALLER))
+    -(Y(MANA.y) + (MANA.maskY - MANA.y) * MANA_TALLER))
   local lower = Y(BOTTOM) - BOTTOM
   frame.Name:SetWidth(NAME.w + LONGER)
   frame.Name:SetPoint("TOPLEFT", frame, "TOPLEFT", X(NAME.x), NAME.y + UP)

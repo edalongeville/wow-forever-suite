@@ -16,9 +16,10 @@ local OTHERS = { size = 14, most = 8 }
 local GOLD = { 1, 0.82, 0 }
 local LINE = { before = 4, width = 1.5, after = 4 } -- between the two
 local LEFT, TOP = 48 + ns.PartyBars.RIGHT, -51 -- of the row, from the frame's top left corner: right under the bars
-local SLOT = { size = 20, step = 21 } -- the buff slots come first in it
+local SLOT = { size = 26, step = 27 } -- the buff slots come first in it, the buffs level with their middle
+local BUFFS = TOP + 1 - (SLOT.size - MINE.size) / 2
 local PETS = 21 -- lower when the game shows the members' pets, which are there
-local DEBUFFS = { 159 + ns.PartyBars.RIGHT, 0 } -- right of the bars, above the dispel button
+local DEBUFFS = { 124 + ns.PartyBars.MORE, 0 } -- right of the bars, above the dispel button
 local INTERVAL = 0.1 -- seconds between two looks at the mouse
 
 -- party frame -> { container = the player's buffs, others = { container = }, line =, zone =, over = } or false
@@ -106,7 +107,7 @@ local function watch(frame, row, bars)
   local zone = CreateFrame("Frame", nil, frame) -- where the row is; its own size is not for addons to know
   row.zone = zone
   zone:SetSize(3 * SLOT.step + MINE.most * (MINE.size + GAP) + 10
-    + OTHERS.most * (OTHERS.size + GAP), MINE.size + 6)
+    + OTHERS.most * (OTHERS.size + GAP), SLOT.size + 6)
   local elapsed = 0
   zone:SetScript("OnUpdate", function(_, passed)
     elapsed = elapsed + passed
@@ -149,7 +150,7 @@ function PartyAuras.Attach(frame, bars, slots)
   end
   local row = rows[frame]
   if not row then return nil end
-  row.container:SetPoint("TOPLEFT", frame, "TOPLEFT", LEFT + slots * SLOT.step, TOP - drop())
+  row.container:SetPoint("TOPLEFT", frame, "TOPLEFT", LEFT + slots * SLOT.step, BUFFS - drop())
   row.zone:SetPoint("TOPLEFT", frame, "TOPLEFT", LEFT, TOP + 4 - drop())
   return row
 end
