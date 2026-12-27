@@ -116,6 +116,8 @@ M.BOOK = {
   { 635, "Holy Light", "Rank 1", true }, { 639, "Holy Light", "Rank 2", true },
   { 1152, "Purify", "", true }, { 853, "Hammer of Justice", "Rank 1", false },
   { 9999, "Some Passive", "", true, true }, { 465, "Devotion Aura", "Rank 1", true, false, 0 },
+  { 20154, "Seal of Righteousness", "Rank 1", true, false, 0 }, { 19740, "Blessing of Might", "Rank 1", true },
+  { 19834, "Blessing of Might", "Rank 2", true }, { 1044, "Blessing of Freedom", "", true },
 }
 
 -- opts.class (default "PALADIN"), opts.book, opts.party: how many party frames (default 4),

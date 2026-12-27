@@ -34,6 +34,18 @@ end
 
 function Blessings.Name(blessing) return ns.Spells.Name(blessing.ids[1]) end
 
+-- Whether a spell is one of the slot's blessings, any rank: the clicks on the bars leave them out.
+function Blessings.Has(id)
+  for _, blessing in ipairs(Blessings.LIST) do
+    for _, ids in ipairs({ blessing.ids, blessing.greater }) do
+      for _, blessingID in ipairs(ids) do
+        if blessingID == id then return true end
+      end
+    end
+  end
+  return false
+end
+
 local function spellIDs(blessing)
   local set = {}
   for _, ids in ipairs({ blessing.ids, blessing.greater }) do

@@ -174,6 +174,9 @@ describe("spell menus", function()
     assert.is_nil(items["Hammer of Justice"])
     assert.is_nil(items["Some Passive"])
     assert.is_nil(items["Devotion Aura"])
+    assert.is_nil(items["Seal of Righteousness"])
+    assert.is_nil(items["Blessing of Might"]) -- the blessing slot's
+    assert.is_truthy(items["Blessing of Freedom"]) -- not in the slot
     assert.is_true(items.Target.selected())
   end)
 
