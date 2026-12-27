@@ -62,11 +62,12 @@ local function addNames(set, ids)
 end
 
 -- The names of the spells left out of the clicks on the bars: the pet's, and those that have their
--- own button, the dispels and the buffs.
+-- own button, the dispels, the buffs and the focus frame's.
 local function excluded()
   local set, class = {}, Spells.Class()
   addNames(set, ns.PET_ONLY)
   for _, dispel in pairs(class.dispels or {}) do addNames(set, dispel.spells) end
+  addNames(set, class.focus and class.focus.ids)
   for _, slot in ipairs(class.buffs or {}) do
     for _, buff in ipairs(slot.buffs) do
       addNames(set, buff.ids)

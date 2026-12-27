@@ -1,6 +1,6 @@
--- Puts the buttons over the game's own unit frames: the player's, and the party's with portraits.
--- The game's frames are never changed. The buttons are their children: they show, hide and move
--- with them, in combat too.
+-- Puts the buttons over the game's own unit frames: the player's, the party's with portraits, and
+-- the focus's. The game's frames are never changed. The buttons are their children: they show, hide
+-- and move with them, in combat too.
 local _, ns = ...
 local Try = ns.Try
 local Buttons, Spells = ns.Buttons, ns.Spells
@@ -8,7 +8,8 @@ local Buttons, Spells = ns.Buttons, ns.Spells
 local Frames = {}
 ns.Frames = Frames
 
--- unit frame -> { bars = secure button, dispel = round button, buffs = { round buttons }, gear = button }
+-- unit frame -> { bars = secure button, dispel = round button, buffs = { round buttons },
+-- gear = button, focus = round button }. The focus has its bars and focus only, the others no focus.
 local overlays = {}
 Frames.overlays = overlays
 local pending = false
@@ -60,7 +61,24 @@ local function attach(unitFrame, health, mana, at)
   overlays[unitFrame] = overlay
 end
 
+local FOCUS_NAME = 18 -- the height of the name's box
+local focusHolder
+
+local function attachFocus()
+  if focusHolder or not FocusFrame then return end
+  local health, mana = ns.Focus.Bars(FocusFrame)
+  if not health or not mana then return end
+  focusHolder = ns.Focus.CreateHolder(FocusFrame)
+  overlays[focusHolder] = {
+    bars = barsButton(focusHolder, health, mana, FOCUS_NAME),
+    focus = Spells.Class().focus and ns.Focus.Create(focusHolder),
+    buffs = {},
+  }
+  Frames.focus = overlays[focusHolder]
+end
+
 local function attachAll()
+  attachFocus()
   if PlayerFrame then
     attach(PlayerFrame, Try(PlayerFrame_GetHealthBarContainer), Try(PlayerFrame_GetManaBar), PLAYER)
   end
@@ -69,11 +87,13 @@ local function attachAll()
   for frame in pool:EnumerateActive() do attach(frame, frame.HealthBarContainer, frame.ManaBar, PARTY) end
 end
 
-local function updateUnits()
+-- Whose auras each button watches. Allowed in combat.
+function Frames.UpdateUnits()
   for unitFrame, overlay in pairs(overlays) do
     local unit = unitFrame:GetAttribute("unit")
     if unit then
-      Buttons.SetUnit(overlay.dispel, unit)
+      if overlay.dispel then Buttons.SetUnit(overlay.dispel, unit) end
+      if overlay.focus then Buttons.SetUnit(overlay.focus, unit) end
       for _, round in ipairs(overlay.buffs) do Buttons.SetUnit(round, unit) end
     end
   end
@@ -83,19 +103,20 @@ end
 -- then done when combat ends. Returns whether it was done.
 function Frames.Update()
   if InCombatLockdown() then
-    updateUnits()
+    Frames.UpdateUnits()
     pending = true
     return false
   end
   pending = false
   attachAll()
-  updateUnits()
+  Frames.UpdateUnits()
   local slots = ns.Buffs.Slots()
   for _, overlay in pairs(overlays) do
     for _, click in ipairs(Spells.CLICKS) do
       Buttons.CastOrGame(overlay.bars, click.n, Spells.Cast(ns.db.spells[click.key]))
     end
-    ns.Dispel.Apply(overlay.dispel)
+    if overlay.dispel then ns.Dispel.Apply(overlay.dispel) end
+    if overlay.focus then ns.Focus.Apply(overlay.focus) end
     for i, round in ipairs(overlay.buffs) do ns.Buffs.Apply(round, slots[i]) end
   end
   return true

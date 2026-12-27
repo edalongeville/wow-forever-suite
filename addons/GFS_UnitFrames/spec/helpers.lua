@@ -9,7 +9,7 @@ M.noop = function() end
 local NOOP = {}
 for _, name in ipairs({
   "SetFrameStrata", "SetJustifyH", "SetBlendMode", "SetAllPoints", "RegisterForClicks",
-  "SetPropagateMouseMotion", "SetAtlas",
+  "SetPropagateMouseMotion", "SetAtlas", "SetFont", "SetTextColor",
 }) do NOOP[name] = true end
 
 local FrameMethods = {}
@@ -64,6 +64,22 @@ function FrameMethods.OverrideText(self, t) self._text = t end
 function FrameMethods.SetUnit(self, unit)
   assert(self._kind == "AuraContainer", "SetUnit on a " .. self._kind)
   self._unit = unit
+end
+function FrameMethods.UpdateAllAuras(self)
+  assert(self._kind == "AuraContainer")
+  self._reads = (self._reads or 0) + 1
+end
+function FrameMethods.CreateAnimationGroup(self)
+  local group = { playing = false }
+  function group.SetLooping(_, mode) group.looping = mode end
+  function group.Play() group.playing = true end
+  function group.Stop() group.playing = false end
+  function group.CreateAnimation(_, kind)
+    assert(kind == "Alpha")
+    return { SetFromAlpha = M.noop, SetToAlpha = M.noop, SetDuration = M.noop, SetSmoothing = M.noop }
+  end
+  self._animation = group
+  return group
 end
 function FrameMethods.AddAuraSlot(self, key, filter, options)
   assert(self._kind == "AuraContainer")
@@ -182,6 +198,15 @@ function M.game(opts)
   _G.PlayerFrame.PlayerFrameContent = { PlayerFrameContentMain = newFrame("Frame") }
   _G.PlayerFrame_GetHealthBarContainer = function() return _G.PlayerFrame.HealthBarContainer end
   _G.PlayerFrame_GetManaBar = function() return _G.PlayerFrame.ManaBar end
+  _G.STANDARD_TEXT_FONT = "font"
+  _G.RegisterStateDriver = function(frame, state, values)
+    assert(not M.combat, "state driver in combat")
+    frame._drivers = { [state] = values }
+  end
+  _G.FocusFrame = newFrame("Button")
+  _G.FocusFrame._attributes.unit = "focus"
+  _G.FocusFrame.TargetFrameContent = { TargetFrameContentMain = {
+    HealthBarsContainer = newFrame("Frame"), ManaBar = newFrame("StatusBar") } }
   M.party = {}
   for i = 1, opts.party or 4 do M.party[i] = unitFrame("party" .. i) end
   _G.PartyFrame = newFrame("Frame")

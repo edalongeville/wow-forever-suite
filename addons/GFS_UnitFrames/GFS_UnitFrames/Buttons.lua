@@ -3,7 +3,8 @@
 --
 -- In combat an addon may neither know which auras a unit has nor change what a click does. So a
 -- round button never changes: its idle icon is always there, and the game's own aura container
--- draws another icon over it while the unit has a given aura, without telling the addon.
+-- draws another icon over it while the unit has a given aura, without telling the addon. For the
+-- same reason a missing buff blinks all the time, under the icon that hides it when it is there.
 local _, ns = ...
 local Try = ns.Try
 
@@ -11,6 +12,8 @@ local Buttons = {}
 ns.Buttons = Buttons
 
 local HOLE = 0.72 -- the inside of the minimap buttons' ring, for a button of size 1
+local RED = { 1, 0.15, 0.15 }
+local BLINK = 0.6 -- seconds from red to faded, and back
 
 -- A secure button whose unit is the one of the game's frame, whoever that frame shows.
 function Buttons.Secure(unitFrame, level)
@@ -71,10 +74,10 @@ function Buttons.Round(unitFrame, at)
 
   -- without the container the button still casts, it only keeps its idle icon
   round.container = Try(CreateFrame, "AuraContainer", nil, unitFrame, "CustomAuraContainerTemplate")
-  if round.container then place(round.container, 21) end
+  if round.container then place(round.container, 22) end -- 21 is what blinks
 
   -- above the icons, so that it gets the clicks; it only draws the ring
-  round.button = Buttons.Secure(unitFrame, 25)
+  round.button = Buttons.Secure(unitFrame, 26)
   place(round.button)
   local ring = round.button:CreateTexture(nil, "OVERLAY")
   ring:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
@@ -83,9 +86,49 @@ function Buttons.Round(unitFrame, at)
   return round
 end
 
--- Whose auras light the button. Allowed in combat: the container is not a protected frame.
+-- What blinks in red on the button, over its idle icon: the texture of a missing buff, "?" when
+-- nothing is chosen, nil for nothing.
+function Buttons.Blink(round, what)
+  local blink = round.blink
+  if not blink then
+    if not what then return end
+    blink = CreateFrame("Frame", nil, round.back)
+    blink:SetAllPoints(round.back)
+    blink:SetFrameLevel(round.unitFrame:GetFrameLevel() + 21)
+    blink.icon = roundIcon(blink, round.size)
+    blink.icon:SetDesaturated(true)
+    blink.icon:SetVertexColor(unpack(RED))
+    blink.mark = blink:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    blink.mark:SetFont(STANDARD_TEXT_FONT, round.size * 0.6, "OUTLINE")
+    blink.mark:SetPoint("CENTER", blink, "CENTER")
+    blink.mark:SetTextColor(unpack(RED))
+    blink.mark:SetText("?")
+    local group = blink:CreateAnimationGroup()
+    group:SetLooping("BOUNCE")
+    local fade = group:CreateAnimation("Alpha")
+    fade:SetFromAlpha(1)
+    fade:SetToAlpha(0.1)
+    fade:SetDuration(BLINK)
+    fade:SetSmoothing("IN_OUT")
+    -- the game stops the animations of a hidden frame
+    blink:SetScript("OnShow", function() group:Play() end)
+    blink:SetScript("OnHide", function() group:Stop() end)
+    group:Play()
+    round.blink = blink
+  end
+  blink:SetShown(what ~= nil)
+  blink.mark:SetShown(what == "?")
+  blink.icon:SetShown(what ~= nil and what ~= "?")
+  if what and what ~= "?" then blink.icon:SetTexture(what) end
+end
+
+-- Whose auras light the button. Allowed in combat: the container is not a protected frame. It reads
+-- them again even for the same unit, which can be someone else: a new focus, a party that changed.
 function Buttons.SetUnit(round, unit)
-  if round.container then Try(round.container.SetUnit, round.container, unit) end
+  local container = round.container
+  if not container then return end
+  Try(container.SetUnit, container, unit)
+  Try(container.UpdateAllAuras, container)
 end
 
 -- lit: whether the game may light it; false for a button that has nothing to watch.
@@ -97,7 +140,7 @@ end
 
 -- Lights the button while its unit has an aura that passes filter (the game's aura filter) and
 -- candidates (its candidate filters). key names the light, to change it later. texture: the icon
--- shown; nil for the aura's own. level: 1 to 3, the highest is on top of the others.
+-- shown; nil for the aura's own. level: 1 or 2, the highest is on top of the others.
 function Buttons.Light(round, key, filter, candidates, texture, level)
   local container = round.container
   if not container then return end

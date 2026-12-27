@@ -2,7 +2,7 @@
 
 A World of Warcraft: Forever addon (Interface 16001), part of Garzak's Forever Suite. It follows the suite's [charter](../../CHARTER.md).
 
-It lets a player of any class cast on allies, dispel, and keep the group's buffs up from the game's own unit frames: the player's frame and the four party frames with portraits. The frames keep the game's look, position (Edit Mode) and behaviour; the addon only puts buttons over them.
+It lets a player of any class cast on allies, dispel, and keep the group's buffs up from the game's own unit frames: the player's frame, the four party frames with portraits, and the focus frame when the focus is an ally. The frames keep the game's look, position (Edit Mode) and behaviour; the addon only puts buttons over them.
 
 ## Behaviour
 
@@ -65,28 +65,36 @@ Up to three round slots on the portrait's ring, for the buffs the class gives to
 | Rogue | none | |
 
 - A slot shows once the character knows one of its buffs. The known slots fill the places in that order.
-- The slot is **red while the unit does not have the buff** it should have, and shows the buff's icon when it does, whoever cast it, at any rank, group version included. It works in combat.
+- The slot **blinks in red while the unit does not have the buff** it should have, over the grey icon, and shows the buff's icon when it does, whoever cast it, at any rank, group version included. It works in combat.
 - Left click casts the buff on the unit, at the highest rank known. Battle Shout and Trueshot Aura are cast on the player: they cover the group around.
+- **A red "?" blinks** in a slot where nothing was chosen. Choosing "None" stops it: the slot then stays empty and still. So does a mana buff's slot on a warrior or a rogue.
 - Right click opens the choice: none, or one of the slot's known buffs. Left click opens it too while the slot is empty.
 - The choice is saved by player name. Someone never chosen for gets the last buff chosen for their class, else what the table says.
+
+### Focus
+While the focus is an ally the player can help (the player included), in combat too:
+- its name and bars have the same clicks as the other frames;
+- a paladin who knows **Oath of Light** has one round button at the bottom of the portrait, left of the level. It shows the spell's icon in colour while the paladin's own oath is on the focus; else the grey icon blinks in red. Left click casts it, also to refresh it.
+
+No dispel button, buff slot or gear there. On an enemy focus nothing is added: every click is the game's.
 
 ### Combat
 The game lets no addon create or change a secure button in combat, nor know which debuffs a unit has. So:
 - a change of spell or buff, or a party frame that appears for the first time, waits for the end of combat;
 - the spell is never picked from the debuff: a class with two dispels has one per click;
 - the coloured dispel icon is drawn over the grey one by the game's aura container, which tells the addon nothing;
-- a buff slot is always red underneath, and the same kind of container draws the buff's icon over it.
+- a missing buff always blinks underneath, and the same kind of container draws the buff's icon over it.
 
 ## Not included
 - Raid frames and raid-style party frames: they have no portrait, and the game's click casting already works on them.
-- Target, focus and pet frames.
+- Target and pet frames.
 - The shaman's totems and the paladin's auras: they follow their caster, not a unit.
 - Casting a buff's group version (Prayer of Fortitude, Greater Blessings...).
 - Automatic choice of a spell, a rank or a target (charter §1).
 
 ## Options
 
-A page in the game's Settings panel (Options → AddOns → GFS UnitFrames), also opened by `/gfsunitframes` and by the addon's entry in the game's add-on menu by the minimap. It starts with the suite's header (CHARTER.md §3): **GFS UnitFrames <version>**, a separator, what the addon does, a separator. Then **Clicks on the name and the bars**: one menu per click (left, wheel, right), with the game's own action first, then the spells of the spellbook that can be cast on an ally: helpful, with a range, and those that heal an ally or hurt an enemy (Holy Shock, Penance). Left out: spells for oneself (auras, seals, shields), for the player's pet, and those that already have their button, the dispels and the buffs of the slots. A spell with several ranks opens a list: highest rank, then each rank.
+A page in the game's Settings panel (Options → AddOns → GFS UnitFrames), also opened by `/gfsunitframes` and by the addon's entry in the game's add-on menu by the minimap. It starts with the suite's header (CHARTER.md §3): **GFS UnitFrames <version>**, a separator, what the addon does, a separator. Then **Clicks on the name and the bars**: one menu per click (left, wheel, right), with the game's own action first, then the spells of the spellbook that can be cast on an ally: helpful, with a range, and those that heal an ally or hurt an enemy (Holy Shock, Penance). Left out: spells for oneself (auras, seals, shields), for the player's pet, and those that already have their button, the dispels, the buffs of the slots and the focus's. A spell with several ranks opens a list: highest rank, then each rank.
 
 Then **Alert**: a checkbox for the bell, which rings when it is ticked.
 
@@ -109,5 +117,8 @@ English and French, in `GFS_UnitFrames/Locales.lua`. Spell names and ranks come 
 - `Dispel.lua`: lit by `HARMFUL|RAID`, the debuffs the player can remove. The game decides, which leaves room for Forever's new types (banes). A class with two dispels names the right click's types, the left click has the rest. A pet's dispel names its types, and does without `RAID`.
 - `Alert.lua`: the bell, the debuffs learned and the sounds handed to the game. No list of debuffs is shipped (charter §7).
 - `Buffs.lua`: lit by `HELPFUL` and the buff's spell IDs.
+- `Focus.lua`: the focus frame's buttons hang from a secure frame of the addon, shown by the game's state driver `[@focus,help]`: an addon may not show or hide them in combat. The oath is lit by `HELPFUL|PLAYER` and its spell ID.
+- A container handed the unit it already has does nothing: `Buttons.SetUnit` also has it read the auras again, for a new focus or a party that changed.
+- `Buttons.Blink`: an animation of the game, no `OnUpdate`.
 - `Frames.lua`: where everything goes, and when to create and update it.
 - `Menus.lua`: the spell choices of the settings page, and the gear. `PlayerName.lua`: the name's place, set again after the game's own `PlayerFrame_UpdatePlayerNameTextAnchor`. `Options.lua`: the settings page. `Core.lua`: events, saved variables, slash command. `Util.lua`: `ns.Try`, `ns.Plain`, `ns.Read`, `ns.Print`. `Locales.lua`: strings.

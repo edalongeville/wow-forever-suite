@@ -14,6 +14,8 @@
 --   wanted: the buff everyone gets until the player chooses otherwise; without it the slot starts
 --     empty. manaOnly: not for the classes without mana.
 --   onSelf: cast on the player, it covers the group around.
+--
+-- focus: the buff kept on one ally at a time, watched on the focus frame. ids: every rank.
 local _, ns = ...
 
 ns.Classes = {
@@ -27,6 +29,7 @@ ns.Classes = {
         { key = "kings", ids = { 20217 }, group = { 25898 } },
       } },
     },
+    focus = { ids = { 1328548 } }, -- Oath of Light, a talent
   },
 
   PRIEST = {

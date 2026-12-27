@@ -6,10 +6,11 @@ local L = setmetatable({}, { __index = function(_, k) return k end })
 ns.L = L
 
 local enUS = {
-  OPT_INTRO = "Casts your spells when you click the name, health or mana of your frame and your party's. "
+  OPT_INTRO = "Casts your spells when you click the name, health or mana of your frame, your party's "
+    .. "and your focus's when it is an ally. "
     .. "Portraits keep the game's clicks. The button on the bottom right corner dispels: its spell lights "
-    .. "up when it can remove a debuff. The slots around the portrait hold your class's buffs: red when "
-    .. "missing, a click applies them.",
+    .. "up when it can remove a debuff. The slots around the portrait hold your class's buffs: blinking "
+    .. "red when missing or not chosen, a click applies or chooses them.",
   OPTIONS = "Options",
   OPT_BARS = "Clicks on the name and the bars",
   OPT_LEFT = "Left click",
@@ -37,10 +38,10 @@ local enUS = {
 }
 
 local frFR = {
-  OPT_INTRO = "Lance vos sorts quand vous cliquez sur le nom, la vie ou le mana de votre cadre et de ceux "
-    .. "de votre groupe. Les portraits gardent les clics du jeu. Le bouton en bas à droite dissipe : son "
+  OPT_INTRO = "Lance vos sorts quand vous cliquez sur le nom, la vie ou le mana de votre cadre, de ceux "
+    .. "de votre groupe et de votre focalisation si c'est un allié. Les portraits gardent les clics du jeu. Le bouton en bas à droite dissipe : son "
     .. "sort s'allume quand il peut retirer un affaiblissement. Les emplacements autour du portrait "
-    .. "portent les buffs de votre classe : rouges quand ils manquent, un clic les applique.",
+    .. "portent les buffs de votre classe : rouges et clignotants quand ils manquent ou ne sont pas choisis, un clic les applique ou les choisit.",
   OPTIONS = "Options",
   OPT_BARS = "Clics sur le nom et les barres",
   OPT_LEFT = "Clic gauche",

@@ -41,6 +41,9 @@ end
 
 events.PLAYER_ENTERING_WORLD = update
 events.GROUP_ROSTER_UPDATE = update
+function events.PLAYER_FOCUS_CHANGED()
+  if ready then ns.Frames.UpdateUnits() end
+end
 events.SPELLS_CHANGED = update -- a spell was learned
 function events.UNIT_PET(unit) -- a warlock's dispel is the felhunter's
   if unit == "player" then update() end

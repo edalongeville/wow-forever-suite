@@ -19,6 +19,15 @@ end)
 
 local function click(button, n) return button._attributes["*type" .. n], button._attributes["*spell" .. n] end
 
+-- What blinks in red on a round button: a texture, "?", or nil.
+local function blinking(round)
+  local blink = round.blink
+  if not blink or not blink:IsShown() then return nil end
+  assert(blink._animation.playing and blink._animation.looping == "BOUNCE")
+  assert(blink.icon:IsShown() ~= blink.mark:IsShown())
+  return blink.mark:IsShown() and blink.mark._text or blink.icon._texture
+end
+
 describe("bars", function()
   it("keep the game's clicks until a spell is chosen", function()
     local ns = H.load()
@@ -395,7 +404,8 @@ describe("blessing slot (paladin)", function()
     choose(s, "Blessing of Wisdom")
     assert.are.same({ "spell", "Blessing of Wisdom" }, { click(s.button, 1) })
     assert.is_true(s.idle:IsShown())
-    assert.are.same({ 1, 0.15, 0.15 }, s.idle._vertex)
+    assert.is_true(s.idle._grey)
+    assert.are.equal("icon19742", blinking(s))
     assert.are.equal("party1", s.container._unit)
     assert.are.equal("HELPFUL", s.container._slots.buff.filter)
     local ids = s.container._slots.buff.filters.includeSpellIDs
@@ -514,6 +524,121 @@ describe("buff slots of the other classes", function()
     assert.are.equal(0, #overlay.buffs)
     assert.is_false(overlay.dispel.button:IsShown())
     assert.are.equal("target", (click(overlay.bars, 1)))
+  end)
+end)
+
+describe("blinking", function()
+  local BOOK = { { 19740, "Blessing of Might", "Rank 1", true } }
+  local UNITS = { party1 = { "Laure", "PRIEST" }, party2 = { "Brom", "WARRIOR" } }
+  local function slot(ns, frame, i) return ns.Frames.overlays[frame].buffs[i or 1] end
+  local function choose(s, name)
+    s.button:GetScript("PostClick")(s.button, "RightButton")
+    H.context[name].pick()
+  end
+
+  it("is a question mark until something is chosen, None included", function()
+    local ns = H.load({ book = BOOK, units = UNITS })
+    local s = slot(ns, _G.PlayerFrame)
+    assert.are.equal("?", blinking(s))
+    choose(s, "Blessing of Might")
+    assert.are.equal("icon19740", blinking(s))
+    choose(s, "None")
+    assert.is_nil(blinking(s))
+    assert.are.equal("?", blinking(slot(ns, H.party[1])))
+  end)
+
+  it("spares a warrior's slot for a mana buff", function()
+    local ns = H.load({ class = "PRIEST", book = { { 14752, "Divine Spirit", "Rank 1", true } }, units = UNITS })
+    assert.are.equal("icon14752", blinking(slot(ns, H.party[1])))
+    assert.is_nil(blinking(slot(ns, H.party[2])))
+  end)
+
+  it("is under the game's icon, itself under the button", function()
+    local ns = H.load({ book = BOOK, units = UNITS })
+    local s = slot(ns, _G.PlayerFrame)
+    choose(s, "Blessing of Might")
+    local lit = s.container._slots.buff.frame
+    assert.is_true(s.back:GetFrameLevel() < s.blink:GetFrameLevel())
+    assert.is_true(s.blink:GetFrameLevel() < lit:GetFrameLevel())
+    assert.is_true(lit:GetFrameLevel() < s.button:GetFrameLevel())
+  end)
+
+  it("starts again when the frame shows, and never touches the dispel button", function()
+    local ns = H.load({ units = UNITS })
+    local blink = slot(ns, _G.PlayerFrame).blink
+    blink:GetScript("OnHide")(blink)
+    assert.is_false(blink._animation.playing)
+    blink:GetScript("OnShow")(blink)
+    assert.is_true(blink._animation.playing)
+    assert.is_nil(ns.Frames.overlays[_G.PlayerFrame].dispel.blink)
+  end)
+end)
+
+describe("focus", function()
+  local OATH = { 1328548, "Oath of Light", "", true }
+  local HOLY = { 635, "Holy Light", "Rank 1", true }
+
+  it("has the clicks on its bars, and no slot, dispel or gear", function()
+    local ns = H.load({ book = { HOLY, OATH }, db = { spells = { left = { id = 635 } } } })
+    local focus = ns.Frames.focus
+    assert.are.same({ "spell", "Holy Light" }, { click(focus.bars, 1) })
+    assert.are.equal("togglemenu", (click(focus.bars, 2)))
+    assert.are.equal("focus", focus.bars._parent._attributes.unit)
+    assert.are.same({ 0, nil, nil }, { #focus.buffs, focus.dispel, focus.gear })
+    assert.are.same({ unit = "focus" }, _G.FocusFrame._attributes) -- the game's frame is untouched
+  end)
+
+  it("shows them for an ally only, which the game decides, in combat too", function()
+    local focus = H.load({ book = { OATH } }).Frames.focus
+    local holder = focus.bars._parent
+    assert.are.equal("[@focus,help] show; hide", holder._drivers.visibility)
+    for _, part in ipairs({ focus.focus.button, focus.focus.back, focus.focus.container }) do
+      assert.are.equal(holder, part._parent)
+    end
+  end)
+
+  it("watches the paladin's own oath, grey and blinking without it, cast by a click", function()
+    local oath = H.load({ book = { OATH } }).Frames.focus.focus
+    assert.are.same({ "spell", "Oath of Light" }, { click(oath.button, 1) })
+    assert.are.equal("icon1328548", oath.idle._texture)
+    assert.is_true(oath.idle._grey)
+    assert.are.equal("icon1328548", blinking(oath))
+    assert.are.equal("focus", oath.container._unit)
+    local slot = oath.container._slots.focus
+    assert.are.equal("HELPFUL|PLAYER", slot.filter)
+    assert.are.same({ includeSpellIDs = { [1328548] = true } }, slot.filters)
+    assert.is_nil(slot.frame._textures[1]._grey)
+  end)
+
+  it("has no oath until the talent is learned", function()
+    local ns = H.load({ book = { HOLY } })
+    local oath = ns.Frames.focus.focus
+    assert.is_false(oath.button:IsShown())
+    assert.is_nil((click(oath.button, 1)))
+    H.byID[1328548] = OATH
+    H.fire("SPELLS_CHANGED")
+    assert.is_true(oath.button:IsShown())
+    assert.is_nil(H.load({ class = "MAGE", book = {} }).Frames.focus.focus)
+  end)
+
+  it("reads the auras again when it changes, in combat too", function()
+    local container = H.load({ book = { OATH } }).Frames.focus.focus.container
+    local before = container._reads
+    H.combat = true
+    H.fire("PLAYER_FOCUS_CHANGED")
+    assert.are.equal(before + 1, container._reads)
+  end)
+
+  it("keeps the oath out of the clicks' list", function()
+    local list = H.load({ book = { HOLY, OATH } }).Spells.Helpful()
+    assert.are.equal(1, #list)
+    assert.are.equal("Holy Light", list[1].name)
+  end)
+
+  it("is left alone on a client without the frame's parts", function()
+    local ns = H.load()
+    _G.FocusFrame.TargetFrameContent = nil
+    assert.is_nil(ns.Focus.Bars(_G.FocusFrame))
   end)
 end)
 

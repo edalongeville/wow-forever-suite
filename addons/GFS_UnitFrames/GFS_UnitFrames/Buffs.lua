@@ -1,5 +1,5 @@
--- The buff slots around the portrait: the buff chosen for that player, in red when it is missing,
--- applied by a click. The slots of each class are in Classes.lua.
+-- The buff slots around the portrait: the buff chosen for that player, blinking in red when it is
+-- missing, applied by a click. The slots of each class are in Classes.lua.
 local _, ns = ...
 local L = ns.L
 local Buttons, Spells = ns.Buttons, ns.Spells
@@ -53,16 +53,20 @@ local function saved(slot)
 end
 
 -- The buff a unit should have: the one chosen for that player, else the last one chosen for someone
--- of the same class, else the one the slot wants for everyone. nil for none.
+-- of the same class, else the one the slot wants for everyone. nil for none; the second result then
+-- tells whether that was decided (none chosen, or a mana buff on a class without mana).
 function Buffs.For(slot, unit)
   local name, class = identity(unit)
   local choices = saved(slot)
   local key = name and choices.players[name]
   if key == nil and class then key = choices.classes[class] end
-  if key == nil and not (slot.manaOnly and ns.NO_MANA[class or ""]) then key = slot.wanted end
+  if key == nil then
+    if slot.manaOnly and ns.NO_MANA[class or ""] then key = false else key = slot.wanted end
+  end
   for _, buff in ipairs(knownBuffs(slot)) do
     if buff.key == key then return buff end
   end
+  return nil, key == false
 end
 
 -- key: a buff's, or false for none.
@@ -110,7 +114,6 @@ end
 
 function Buffs.Create(unitFrame, at)
   local round = Buttons.Round(unitFrame, at)
-  round.idle:SetVertexColor(1, 0.15, 0.15)
   round.button:SetScript("PostClick", function(_, mouse)
     if mouse == "RightButton" or not round.buff then openMenu(round) end
   end)
@@ -120,16 +123,21 @@ function Buffs.Create(unitFrame, at)
 end
 
 -- Gives a place one of the class's slots, nil for none, and arms the buff its unit should have. The
--- red icon is always there; the game draws the buff's own over it. Out of combat only.
+-- blinking icon is always there; the game draws the buff's own over it. Out of combat only.
 function Buffs.Apply(round, slot)
   local unit = round.unitFrame:GetAttribute("unit")
-  local buff = slot and unit and Buffs.For(slot, unit) or nil
+  local buff, decided
+  if slot and unit then buff, decided = Buffs.For(slot, unit) end
   round.slot, round.buff = slot, buff
   Buttons.SetShown(round, slot ~= nil, buff ~= nil)
   Buttons.Cast(round.button, 1, buff and Buffs.Name(buff), buff and buff.onSelf)
   round.idle:SetShown(buff ~= nil)
-  if buff then
-    round.idle:SetTexture(Spells.Texture(buff.ids[1]))
+  if not buff then
+    Buttons.Blink(round, not decided and "?" or nil)
+  else
+    local texture = Spells.Texture(buff.ids[1])
+    round.idle:SetTexture(texture)
+    Buttons.Blink(round, texture)
     Buttons.Light(round, "buff", "HELPFUL", { includeSpellIDs = auraIDs(buff) }, nil, 1)
   end
 end
