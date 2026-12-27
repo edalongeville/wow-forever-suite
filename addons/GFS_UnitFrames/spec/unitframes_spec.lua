@@ -690,17 +690,25 @@ describe("the party members' buffs", function()
   it("are drawn by the game under each frame: the player's, then the others' on hover", function()
     local ns = H.load({ book = {} })
     for i = 1, 4 do
-      local container = row(ns, i).container
-      assert.are.equal("party" .. i, container._unit)
-      local mine, others = container._groups.mine, container._groups.others
-      assert.are.same({ "HELPFUL", "HELPFUL" }, { mine.filter, others.filter })
-      assert.are.same({ true, false }, { mine.filters.isFromPlayerOrPlayerPet, others.filters.isFromPlayerOrPlayerPet })
-      assert.are.same({ true, false }, { mine.enabled, others.enabled })
-      assert.is_true(mine.options.layout.layoutIndex < others.options.layout.layoutIndex)
+      local r = row(ns, i)
+      local mine, others = r.container._groups.buffs, r.others.container._groups.buffs
+      assert.are.same({ "party" .. i, "party" .. i }, { r.container._unit, r.others.container._unit })
+      -- the player's own, not any player's
+      assert.are.same({ "HELPFUL|PLAYER", "HELPFUL|!PLAYER" }, { mine.filter, others.filter })
+      assert.is_nil(mine.filters.isFromPlayerOrPlayerPet)
+      assert.are.same({ true, false, false }, { r.container:IsShown(), r.others.container:IsShown(), r.line:IsShown() })
       assert.is_true(mine.button._w > others.button._w)
       assert.is_truthy(mine.button._icon and mine.button._cooldown and mine.button._count and mine.button._time)
       assert.is_nil(others.button._time)
-      assert.are.same({ 48, -44 }, { last(container)[4], last(container)[5] })
+      assert.are.equal(2, #mine.button._textures) -- the gold edge, the icon
+      assert.are.equal(1, #others.button._textures)
+      assert.are.same({ 48, -44 }, { last(r.container)[4], last(r.container)[5] })
+      -- both follow the player's buffs, however many
+      for _, f in ipairs({ r.line, r.others.container }) do
+        assert.are.same({ "TOPLEFT", "TOPRIGHT" }, { last(f)[1], last(f)[3] })
+        assert.are.equal(r.container, last(f)[2])
+      end
+      assert.is_true(last(r.line)[4] + r.line._w < last(r.others.container)[4])
     end
     assert.is_nil(ns.Frames.overlays[_G.PlayerFrame].auras)
   end)
@@ -708,36 +716,33 @@ describe("the party members' buffs", function()
   it("show the others' while the mouse is over the bars, then over the row, in combat too", function()
     local ns = H.load()
     local r, bars = row(ns), ns.Frames.overlays[H.party[1]].bars
-    local others = r.container._groups.others
+    local function open(over, n)
+      H.over = over
+      look(r)
+      local x = row(ns, n or 1)
+      assert.are.equal(x.others.container:IsShown(), x.line:IsShown())
+      return x.others.container:IsShown()
+    end
     H.combat = true
-    H.over = r.zone
-    look(r)
-    assert.is_false(others.enabled) -- the row alone does not open them
-    H.over = bars
-    look(r)
-    assert.is_true(others.enabled)
-    assert.is_false(row(ns, 2).container._groups.others.enabled)
-    H.over = r.zone
-    look(r)
-    assert.is_true(others.enabled)
-    H.over = H.party[1] -- the portrait
-    look(r)
-    assert.is_false(others.enabled)
+    assert.is_false(open(r.zone)) -- the row alone does not open them
+    assert.is_true(open(bars))
+    assert.is_false(open(bars, 2))
+    assert.is_true(open(r.zone))
+    assert.is_false(open(H.party[1])) -- the portrait
   end)
 
   it("come after the slots, and leave out what these show", function()
     local ns = H.load({ book = BOOK, units = { party1 = { "Laure", "PRIEST" } },
       db = { buffs = { blessing = { players = { Laure = "might" }, classes = {} } } } })
-    local container, slot = row(ns).container, ns.Frames.overlays[H.party[1]].buffs[1]
-    for _, key in ipairs({ "mine", "others" }) do
-      local without = container._groups[key].filters.excludeSpellIDs
+    local r, slot = row(ns), ns.Frames.overlays[H.party[1]].buffs[1]
+    for _, container in ipairs({ r.container, r.others.container }) do
+      local without = container._groups.buffs.filters.excludeSpellIDs
       assert.is_true(without[19740] and without[25916])
       assert.is_nil(without[19742]) -- another paladin's
     end
-    assert.is_false(container._groups.others.filters.isFromPlayerOrPlayerPet)
-    assert.is_nil(next(row(ns, 2).container._groups.mine.filters.excludeSpellIDs)) -- nothing chosen
+    assert.is_nil(next(row(ns, 2).container._groups.buffs.filters.excludeSpellIDs)) -- nothing chosen
     local at = last(slot.button)
-    assert.is_true(at[4] - slot.size / 2 >= 48 and at[4] + slot.size / 2 <= last(container)[4])
+    assert.is_true(at[4] - slot.size / 2 >= 48 and at[4] + slot.size / 2 <= last(r.container)[4])
     assert.is_truthy(slot.container._slots.buff.frame._time)
   end)
 
@@ -762,6 +767,44 @@ describe("the party members' buffs", function()
     assert.is_nil(ns.Frames.overlays[H.party[1]].auras)
     _G.PartyMemberBuffTooltip:UpdateTooltip(H.party[1])
     assert.is_true(_G.PartyMemberBuffTooltip:IsShown())
+  end)
+end)
+
+describe("the room between the party's frames", function()
+  local function y(i) return H.party[i]._points[#H.party[i]._points][5] end
+
+  it("is larger than the game's, also after it stacks them again", function()
+    local more = H.load().PartySpacing.MORE
+    for _ = 1, 2 do
+      for i = 1, 4 do assert.are.equal(-(63 + more) * (i - 1), y(i)) end
+      _G.PartyFrame:Layout()
+    end
+    assert.is_nil(_G.PartyFrame.spacing) -- never written
+  end)
+
+  it("does not add up on a hidden frame, which the game leaves in place", function()
+    local more = H.load().PartySpacing.MORE
+    H.party[3]:Hide()
+    for _ = 1, 3 do _G.PartyFrame:Layout() end
+    assert.are.equal(-2 * (63 + more), y(3))
+    H.party[3]:Show()
+    _G.PartyFrame:Layout()
+    assert.are.equal(-2 * (63 + more), y(3))
+  end)
+
+  it("comes back at the end of the fight when the group changed in combat", function()
+    local more = H.load().PartySpacing.MORE
+    H.combat = true
+    _G.PartyFrame:Layout()
+    assert.are.equal(-63, y(2))
+    H.combat = false
+    H.fire("PLAYER_REGEN_ENABLED")
+    assert.are.equal(-(63 + more), y(2))
+  end)
+
+  it("is the game's where the addon does not lengthen the frames", function()
+    H.load({ noAtlas = true })
+    assert.are.equal(-63, y(2))
   end)
 end)
 

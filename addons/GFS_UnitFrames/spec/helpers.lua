@@ -40,6 +40,7 @@ function FrameMethods.IsVisible(self)
   return true
 end
 function FrameMethods.IsMouseOver(self) return M.over == self end
+function FrameMethods.GetPoint(self, i) return unpack(self._points[i] or {}) end
 function FrameMethods.SetPoint(self, ...) self._points[#self._points + 1] = { ... } end
 function FrameMethods.SetSize(self, w, h) self._w, self._h = w, h end
 function FrameMethods.SetTexture(self, t) self._texture = t end
@@ -99,10 +100,9 @@ function FrameMethods.AddAuraGroup(self, key, filter, options)
   function button.SetApplicationCount(_, count) button._count = count end
   options.initializeFrame(button)
   self._groups = self._groups or {}
-  self._groups[key] = { filter = filter, options = options, button = button, enabled = true,
+  self._groups[key] = { filter = filter, options = options, button = button,
     filters = options.candidateFilters }
 end
-function FrameMethods.SetAuraGroupEnabled(self, key, on) self._groups[key].enabled = on end
 function FrameMethods.SetAuraGroupCandidateFilters(self, key, filters) self._groups[key].filters = filters end
 function FrameMethods.CreateAnimationGroup(self)
   local group = { playing = false }
@@ -286,6 +286,17 @@ function M.game(opts)
   M.party = {}
   for i = 1, opts.party or 4 do M.party[i] = partyFrame("party" .. i) end
   _G.PartyFrame = newFrame("Frame")
+  -- the game stacks the frames, 63 apart
+  function _G.PartyFrame.Layout()
+    for i, f in ipairs(M.party) do
+      f.layoutIndex = i
+      if f:IsShown() then -- like the game, which leaves the hidden ones
+        f:ClearAllPoints()
+        f:SetPoint("TOPLEFT", _G.PartyFrame, "TOPLEFT", 0, -63 * (i - 1))
+      end
+    end
+  end
+  _G.PartyFrame.Layout()
   _G.PartyFrame.PartyMemberFramePool = {
     EnumerateActive = function()
       local i = 0

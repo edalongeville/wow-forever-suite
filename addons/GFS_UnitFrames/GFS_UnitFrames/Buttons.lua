@@ -14,6 +14,7 @@ ns.Buttons = Buttons
 local HOLE = 0.72 -- the inside of the minimap buttons' ring, for a button of size 1
 local RED = { 1, 0.15, 0.15 }
 local DARK_RED = { 0.5, 0, 0 } -- behind the "?", which stays readable on it
+local TIME_SIZE = 8 -- "36 m" no wider than a buff, so that two neighbours do not touch
 local BLINK = 0.6 -- seconds from red to faded, and back
 
 -- A secure button whose unit is the one of the game's frame, whoever that frame shows.
@@ -103,6 +104,7 @@ function Buttons.TimeLeft(auraButton, level)
     holder:SetAllPoints(auraButton)
     holder:SetFrameLevel(level)
     local text = holder:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
+    text:SetFont(STANDARD_TEXT_FONT, TIME_SIZE, "OUTLINE")
     text:SetPoint("CENTER", auraButton, "BOTTOM", 0, 1)
     auraButton:SetDurationText(text)
   end)

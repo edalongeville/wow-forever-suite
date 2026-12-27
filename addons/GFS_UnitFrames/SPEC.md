@@ -53,12 +53,13 @@ Centred vertically in its box; the game writes it 1.5 units too low.
 - The frame's art follows: its bars' part is stretched, the portrait and its ring keep their size. So do the red glow of a member under attack and the debuffs' coloured one.
 - The role icon, the pet and the "not here" icon move accordingly. The frame itself keeps its size for the game: in Edit Mode its box is shorter than what shows.
 - **The size of the whole is the game's own setting**: Edit Mode, party frames, Frame Size (100 to 200 %). The buttons, slots and buffs are inside and follow, in combat too. The addon adds no second one, which would fight with it; the settings page tells where it is.
+- **More room between the frames**: 18 units more than the game's, for the row under each. Not a setting; in Edit Mode the box is shorter than what shows. When the group changes in combat, the game stacks them closer until the fight ends.
 - The longer bars are not a setting. When the group changes in combat, the game lays the frames out again and an addon may not resize them: they have the game's size until the fight ends.
 
 ### Party members' buffs
 In a row under each party frame, after the buff slots:
 - **the player's own**, always shown, with a gold edge, their time left (a shade and figures) and charges; at most 5;
-- **everyone else's**, smaller, after them, only while the mouse is over the name or the bars, then over the row, to read their tooltips; at most 8. Nothing moves when they show. Over the portrait, nothing happens.
+- **everyone else's**, smaller, after them and a thin gold line, without the gold edge, only while the mouse is over the name or the bars, then over the row, to read their tooltips; at most 8. Nothing moves when they show. Over the portrait, nothing happens.
 - The buffs that the slots show are left out, whoever cast them.
 - The box that the game opens with the buffs when the mouse is over the frame is not shown any more. The player's pet keeps its own.
 - The debuffs that the game shows under the frame go to the right of the bars, always shown.
@@ -143,6 +144,7 @@ English and French, in `GFS_UnitFrames/Locales.lua`. Spell names and ranks come 
 - A container handed the unit it already has does nothing: `Buttons.SetUnit` also has it read the auras again, for a new focus or a party that changed.
 - `Buttons.Blink`: an animation of the game, no `OnUpdate`.
 - `PartyBars.lua`: the party's longer bars. The art is cut from the game's own atlas (`C_Texture.GetAtlasInfo`), its original made transparent; a post-hook on each frame's `ToPlayerArt` does it again after the game. `ArtLayoutInfo` is never written: the game would read it in combat and be blocked.
+- `PartySpacing.lua`: moves the party's frames after the game's `PartyFrame.Layout`, out of combat. `PartyFrame.spacing` is not written: tainted, it would block the game in combat.
 - `PartyAuras.lua`: the members' buffs, two aura groups of the game's container, told apart by its candidate filter `isFromPlayerOrPlayerPet`; `excludeSpellIDs` leaves out the slots' (allowed for buffs on group members, in combat too). The others' group is enabled and disabled as the mouse comes and goes, looked at ten times a second: a guard shown over the button may take the mouse, so its `OnEnter` cannot be relied on. The box is hidden by a post-hook on `PartyMemberBuffTooltip.UpdateTooltip`, not by the game's global `HIDE_PARTY_MEMBER_BUFF_TOOLTIP`, whose value would taint what reads it.
 - `Frames.lua`: where everything goes, and when to create and update it.
 - `Menus.lua`: the spell choices of the settings page, and the gear. `PlayerName.lua`: the name's place, set again after the game's own `PlayerFrame_UpdatePlayerNameTextAnchor`. `Options.lua`: the settings page. `Core.lua`: events, saved variables, slash command. `Util.lua`: `ns.Try`, `ns.Plain`, `ns.Read`, `ns.Print`. `Locales.lua`: strings.

@@ -106,6 +106,7 @@ local function attachAll()
       end
     end
   end
+  ns.PartySpacing.Update()
 end
 
 -- Whose auras each button watches. Allowed in combat.
@@ -115,7 +116,10 @@ function Frames.UpdateUnits()
     if unit then
       if overlay.dispel then Buttons.SetUnit(overlay.dispel, unit) end
       if overlay.focus then Buttons.SetUnit(overlay.focus, unit) end
-      if overlay.auras then Buttons.SetUnit(overlay.auras, unit) end
+      if overlay.auras then
+        Buttons.SetUnit(overlay.auras, unit)
+        Buttons.SetUnit(overlay.auras.others, unit)
+      end
       for _, round in ipairs(overlay.buffs) do Buttons.SetUnit(round, unit) end
     end
   end
@@ -147,5 +151,6 @@ end
 
 function Frames.CombatEnded()
   ns.PartyBars.CombatEnded()
+  ns.PartySpacing.CombatEnded()
   if pending then Frames.Update() end
 end
