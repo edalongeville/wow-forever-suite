@@ -1,4 +1,4 @@
--- The player's spells: the ones that can go on a click, and the ones that dispel an ally.
+-- The player's class and spellbook.
 local _, ns = ...
 local Try = ns.Try
 
@@ -9,55 +9,31 @@ ns.Spells = Spells
 -- game's secure attributes.
 Spells.CLICKS = { { key = "left", n = 1 }, { key = "middle", n = 3 }, { key = "right", n = 2 } }
 
--- Class spells that remove a debuff from an ally, by click on the badge. In each list, the best
--- spell first: the first one the character knows is used. An addon cannot read a debuff's type in
--- combat, so a class with two spells has one per click instead of an automatic choice.
-Spells.DISPELS = {
-  PALADIN = { left = { 4987, 1152 } }, -- Cleanse, Purify
-  MAGE = { left = { 475 } }, -- Remove Lesser Curse
-  PRIEST = { left = { 988, 527 }, right = { 552, 528 } }, -- Dispel Magic; Abolish, Cure Disease
-  DRUID = { left = { 2782 }, right = { 2893, 8946 } }, -- Remove Curse; Abolish, Cure Poison
-  SHAMAN = { left = { 526 }, right = { 2870 } }, -- Cure Poison; Cure Disease
-}
+function Spells.Name(id) return id and Try(C_Spell.GetSpellName, id) or nil end
+function Spells.Texture(id) return Try(C_Spell.GetSpellTexture, id) end
 
--- The debuff types of the right click's spell, for the classes with two.
-Spells.RIGHT_TYPES = {
-  PRIEST = { Disease = true },
-  DRUID = { Poison = true },
-  SHAMAN = { Disease = true },
-}
-
-function Spells.Name(id)
-  return id and Try(C_Spell and C_Spell.GetSpellName, id) or nil
+-- pet: looks in the pet's spellbook.
+function Spells.Known(id, pet)
+  return Try(C_SpellBook.IsSpellKnown, id, pet and Enum.SpellBookSpellBank.Pet or nil) == true
 end
 
-function Spells.Known(id)
-  return Try(C_SpellBook and C_SpellBook.IsSpellKnown, id) == true
-end
-
--- { left = spellID, right = spellID }: what the badge casts for this character; nil when the
--- character cannot dispel anything.
-function Spells.Dispels()
-  local _, class = Try(UnitClass, "player")
-  local found
-  for click, ids in pairs(Spells.DISPELS[class] or {}) do
-    for _, id in ipairs(ids) do
-      if Spells.Known(id) then
-        found = found or {}
-        found[click] = id
-        break
-      end
-    end
+-- The first spell of ids that is known, nil for none.
+function Spells.FirstKnown(ids, pet)
+  for _, id in ipairs(ids) do
+    if Spells.Known(id, pet) then return id end
   end
-  return found
+end
+
+-- What the player's class does for its allies, see Classes.lua.
+function Spells.Class()
+  local _, class = Try(UnitClass, "player")
+  return ns.Classes[class] or {}
 end
 
 -- Calls add(spellID, name, rank text) for every spell of the player's spellbook, those inside
 -- flyouts included.
 local function eachSpell(add)
-  local book, bank = C_SpellBook, Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player
-  local types = Enum and Enum.SpellBookItemType
-  if not book or not bank or not types then return end
+  local book, bank, types = C_SpellBook, Enum.SpellBookSpellBank.Player, Enum.SpellBookItemType
   for line = 1, Try(book.GetNumSpellBookSkillLines) or 0 do
     local info = Try(book.GetSpellBookSkillLineInfo, line)
     if info and not info.offSpecID then
@@ -77,29 +53,54 @@ local function eachSpell(add)
   end
 end
 
--- Spells that heal an ally or hurt an enemy: the game does not call them helpful. One rank of each,
--- the others have the same name.
-Spells.HEAL_OR_HARM = { 20473, 402174 } -- Holy Shock, Penance
+-- Names, not IDs: one covers every rank.
+local function addNames(set, ids)
+  for _, id in ipairs(ids or {}) do
+    local name = Spells.Name(id)
+    if name then set[name] = true end
+  end
+end
+
+-- The names of the spells left out of the clicks on the bars: the pet's, and those that have their
+-- own button, the dispels and the buffs.
+local function excluded()
+  local set, class = {}, Spells.Class()
+  addNames(set, ns.PET_ONLY)
+  for _, dispel in pairs(class.dispels or {}) do addNames(set, dispel.spells) end
+  for _, slot in ipairs(class.buffs or {}) do
+    for _, buff in ipairs(slot.buffs) do
+      addNames(set, buff.ids)
+      addNames(set, buff.group)
+    end
+  end
+  return set
+end
 
 -- Whether a spell is cast on an ally: helpful, and with a range. The game also calls helpful the
 -- spells for oneself (auras, seals, shields), whose range is 0.
-local function onAlly(id, name)
-  for _, dual in ipairs(Spells.HEAL_OR_HARM) do
-    if name == Spells.Name(dual) then return true end
-  end
+local function onAlly(id)
   if Try(C_Spell.IsSpellHelpful, id) ~= true then return false end
   local info = Try(C_Spell.GetSpellInfo, id)
   local range = info and ns.Plain(info.maxRange)
   return range == nil or range > 0
 end
 
--- The spells that can be cast on an ally, but the blessing slot's, sorted by name:
+local function byRank(a, b)
+  local ra, rb = tonumber(a.text:match("%d+")) or 0, tonumber(b.text:match("%d+")) or 0
+  if ra ~= rb then return ra < rb end
+  return a.id < b.id
+end
+
+-- The spells offered for the clicks on the bars, sorted by name:
 -- { { name =, id =, ranks = { { id =, text = }, ... } }, ... }. ranks has every rank the spellbook
 -- lists, lowest first.
 function Spells.Helpful()
   local byName, list, seen = {}, {}, {}
+  local without, healOrHarm = excluded(), {}
+  addNames(healOrHarm, ns.HEAL_OR_HARM)
   eachSpell(function(id, name, rank)
-    if not id or not name or seen[id] or not onAlly(id, name) or ns.Blessings.Has(id) then return end
+    if not id or not name or seen[id] or without[name] then return end
+    if not healOrHarm[name] and not onAlly(id) then return end
     seen[id] = true
     local spell = byName[name]
     if not spell then
@@ -109,13 +110,7 @@ function Spells.Helpful()
     end
     spell.ranks[#spell.ranks + 1] = { id = id, text = rank or "" }
   end)
-  for _, spell in ipairs(list) do
-    table.sort(spell.ranks, function(a, b)
-      local ra, rb = tonumber(a.text:match("%d+")) or 0, tonumber(b.text:match("%d+")) or 0
-      if ra ~= rb then return ra < rb end
-      return a.id < b.id
-    end)
-  end
+  for _, spell in ipairs(list) do table.sort(spell.ranks, byRank) end
   table.sort(list, function(a, b) return a.name < b.name end)
   return list
 end

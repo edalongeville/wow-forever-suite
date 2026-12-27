@@ -2,7 +2,7 @@
 
 A World of Warcraft: Forever addon (Interface 16001), part of Garzak's Forever Suite. It follows the suite's [charter](../../CHARTER.md).
 
-It lets a player heal and dispel by clicking the game's own unit frames: the player's frame and the four party frames with portraits. The frames keep the game's look, position (Edit Mode) and behaviour; the addon only puts buttons over them.
+It lets a player of any class cast on allies, dispel, and keep the group's buffs up from the game's own unit frames: the player's frame and the four party frames with portraits. The frames keep the game's look, position (Edit Mode) and behaviour; the addon only puts buttons over them.
 
 ## Behaviour
 
@@ -26,6 +26,8 @@ Unchanged: every click outside the name, the bars and the round buttons is the g
 | Priest | Dispel Magic | Abolish Disease, else Cure Disease |
 | Druid | Remove Curse | Abolish Poison, else Cure Poison |
 | Shaman | Cure Poison | Cure Disease |
+| Warlock | the felhunter's Devour Magic, while it is out | menu |
+| Warrior, hunter, rogue | no dispel for allies: no button | |
 
 - Its tooltip says what each click casts.
 
@@ -35,31 +37,50 @@ On the player's frame only, on the frame's top right corner, by the name: a bare
 ### Player's name
 Centred vertically in its box; the game writes it 1.5 units too low.
 
-### Blessing slot
-For a paladin who knows a blessing, a round slot on the portrait's ring: right of the level on the player's frame, bottom right on the party's.
-- Right click opens the choice: none, or one of the known lasting blessings (Might, Wisdom, Kings: the others are gone from Forever or last seconds). Left click opens it too while none is chosen.
-- With a blessing chosen, the slot is **red while the unit does not have it**, and shows its icon when it does, whoever cast it, at any rank, greater version included. It works in combat.
-- Left click casts it on the unit, at the highest rank known.
-- The choice is saved by player name. Someone never chosen for gets the last blessing chosen for their class.
+### Buff slots
+Up to three round slots on the portrait's ring, for the buffs the class gives to allies. On the player's frame: right of the level, then left and top left of the portrait. On the party's: bottom right of the portrait, then its left side.
+
+| Class | Slots | Without a choice |
+|---|---|---|
+| Paladin | a blessing: Might, Wisdom or Kings | empty |
+| Priest | Power Word: Fortitude | everyone |
+| | Divine Spirit | everyone but warriors and rogues |
+| | Shadow Protection | empty |
+| Druid | Mark of the Wild | everyone |
+| | Thorns | empty |
+| Mage | Arcane Intellect | everyone but warriors and rogues |
+| | Amplify or Dampen Magic | empty |
+| Warrior | Battle Shout | everyone |
+| Hunter | Trueshot Aura | everyone |
+| Shaman | Water Breathing or Water Walking | empty |
+| Warlock | Unending Breath or Detect Invisibility | empty |
+| Rogue | none | |
+
+- A slot shows once the character knows one of its buffs. The known slots fill the places in that order.
+- The slot is **red while the unit does not have the buff** it should have, and shows the buff's icon when it does, whoever cast it, at any rank, group version included. It works in combat.
+- Left click casts the buff on the unit, at the highest rank known. Battle Shout and Trueshot Aura are cast on the player: they cover the group around.
+- Right click opens the choice: none, or one of the slot's known buffs. Left click opens it too while the slot is empty.
+- The choice is saved by player name. Someone never chosen for gets the last buff chosen for their class, else what the table says.
 
 ### Combat
 The game lets no addon create or change a secure button in combat, nor know which debuffs a unit has. So:
-- a change of spell or blessing, or a party frame that appears for the first time, waits for the end of combat;
+- a change of spell or buff, or a party frame that appears for the first time, waits for the end of combat;
 - the spell is never picked from the debuff: a class with two dispels has one per click;
 - the coloured dispel icon is drawn over the grey one by the game's aura container, which tells the addon nothing;
-- the blessing slot is always red underneath, and the same kind of container draws the blessing's icon over it.
+- a buff slot is always red underneath, and the same kind of container draws the buff's icon over it.
 
 ## Not included
 - Raid frames and raid-style party frames: they have no portrait, and the game's click casting already works on them.
 - Target, focus and pet frames.
-- The warlock's Devour Magic (a pet spell) and the shaman's cleansing totems (not cast on a unit).
+- The shaman's totems and the paladin's auras: they follow their caster, not a unit.
+- Casting a buff's group version (Prayer of Fortitude, Greater Blessings...).
 - Automatic choice of a spell, a rank or a target (charter §1).
 
 ## Options
 
-A page in the game's Settings panel (Options → AddOns → GFS UnitFrames), also opened by `/gfsunitframes` and by the addon's entry in the game's add-on menu by the minimap. It starts with the suite's header (CHARTER.md §3): **GFS UnitFrames <version>**, a separator, what the addon does, a separator. Then **Clicks on the name and the bars**: one menu per click (left, wheel, right), with the game's own action first, then the spells of the spellbook that can be cast on an ally: helpful, with a range, and those that heal an ally or hurt an enemy (Holy Shock, Penance). Spells for oneself (auras, seals, shields) are left out, and so are the blessings of the blessing slot. A spell with several ranks opens a list: highest rank, then each rank.
+A page in the game's Settings panel (Options → AddOns → GFS UnitFrames), also opened by `/gfsunitframes` and by the addon's entry in the game's add-on menu by the minimap. It starts with the suite's header (CHARTER.md §3): **GFS UnitFrames <version>**, a separator, what the addon does, a separator. Then **Clicks on the name and the bars**: one menu per click (left, wheel, right), with the game's own action first, then the spells of the spellbook that can be cast on an ally: helpful, with a range, and those that heal an ally or hurt an enemy (Holy Shock, Penance). Left out: spells for oneself (auras, seals, shields), for the player's pet, and those that already have their button, the dispels and the buffs of the slots. A spell with several ranks opens a list: highest rank, then each rank.
 
-Saved per character in `GFS_UnitFramesCharDB.spells`, by click: `{ id = spellID, rank = true for an exact rank }`. The blessings are in `GFS_UnitFramesCharDB.blessings`: `players` by name (`false` for none), `classes` for the last choice of each class. The page does not open in combat.
+Saved per character in `GFS_UnitFramesCharDB.spells`, by click: `{ id = spellID, rank = true for an exact rank }`. The buffs are in `GFS_UnitFramesCharDB.buffs`, by slot: `players` by name (`false` for none), `classes` for the last choice of each class. The page does not open in combat.
 
 ## Commands
 
@@ -72,9 +93,10 @@ English and French, in `GFS_UnitFrames/Locales.lua`. Spell names and ranks come 
 
 ## Implementation notes
 
-- `Spells.lua`: the spellbook's helpful spells, the dispels by class.
-- `Frames.lua`: the buttons over the bars, and when to create and update them. The buttons are children of the game's frames and read their unit from them (`useparent-unit`), so they show, hide and change unit with them, in combat too. Nothing is written on the game's frames.
-- `Badge.lua`: the dispel button, above its icons so that it gets the clicks. Each click's coloured icon is a texture in an aura slot of the game's `CustomAuraContainerTemplate`, with the filter `HARMFUL|RAID` (debuffs the player can dispel): the game decides, which leaves room for Forever's new types (banes). A class with two dispels names the right click's types (`Spells.RIGHT_TYPES`); the left click has the rest.
-- `Round.lua`: the round icon, ring and disc.
-- `Menus.lua`: the spell choices, used by the settings page, and the gear. `Blessings.lua`: the slot; `Blessings.LIST` has every rank's spell ID, since the game's container filters buffs by ID. `PlayerName.lua`: the name's place, set again after the game's own `PlayerFrame_UpdatePlayerNameTextAnchor`.
-- `Options.lua`: the settings page. `Core.lua`: events, saved variables, slash command. `Util.lua`: `ns.Try`, `ns.Plain`, `ns.Print`. `Locales.lua`: strings.
+- `Classes.lua`: what each class can do, as data: dispels by click, buff slots, special cases. **A spell to add or fix goes there and nowhere else.** The spell IDs are Forever's, every rank: the game's container filters auras by ID.
+- `Spells.lua`: the player's class and spellbook, the spells offered for the clicks.
+- `Buttons.lua`: the secure buttons and the round ones. They are children of the game's frames and read their unit from them (`useparent-unit`), so they show, hide and change unit with them, in combat too. Nothing is written on the game's frames. A round button is above its icons, so that it gets the clicks. `Buttons.Light` adds an aura slot of the game's `CustomAuraContainerTemplate`: the game shows the slot's icon, over the idle one, while the unit has an aura that passes the filter.
+- `Dispel.lua`: lit by `HARMFUL|RAID`, the debuffs the player can remove. The game decides, which leaves room for Forever's new types (banes). A class with two dispels names the right click's types, the left click has the rest. A pet's dispel names its types, and does without `RAID`.
+- `Buffs.lua`: lit by `HELPFUL` and the buff's spell IDs.
+- `Frames.lua`: where everything goes, and when to create and update it.
+- `Menus.lua`: the spell choices of the settings page, and the gear. `PlayerName.lua`: the name's place, set again after the game's own `PlayerFrame_UpdatePlayerNameTextAnchor`. `Options.lua`: the settings page. `Core.lua`: events, saved variables, slash command. `Util.lua`: `ns.Try`, `ns.Plain`, `ns.Read`, `ns.Print`. `Locales.lua`: strings.

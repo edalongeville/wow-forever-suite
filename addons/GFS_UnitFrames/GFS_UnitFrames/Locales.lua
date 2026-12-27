@@ -6,10 +6,10 @@ local L = setmetatable({}, { __index = function(_, k) return k end })
 ns.L = L
 
 local enUS = {
-  OPT_INTRO = "Casts your spells when you click the name, health or mana of your frame and your "
-    .. "party's. Portraits keep the game's clicks. The button on a frame's corner dispels: its spell "
-    .. "lights up when it can remove a debuff. Paladins also get a blessing slot, red when "
-    .. "the blessing is missing.",
+  OPT_INTRO = "Casts your spells when you click the name, health or mana of your frame and your party's. "
+    .. "Portraits keep the game's clicks. The button on the bottom right corner dispels: its spell lights "
+    .. "up when it can remove a debuff. The slots around the portrait hold your class's buffs: red when "
+    .. "missing, a click applies them.",
   OPTIONS = "Options",
   OPT_BARS = "Clicks on the name and the bars",
   OPT_LEFT = "Left click",
@@ -21,21 +21,22 @@ local enUS = {
   HIGHEST_RANK = "Highest rank",
   AFTER_COMBAT = "You are in combat: the change applies when it ends.",
   OPT_COMBAT = "The options cannot be opened in combat.",
-  BADGE = "Dispel",
+  DISPEL = "Dispel",
   LEFT_CLICK = "Left click: %s",
   RIGHT_CLICK = "Right click: %s",
   BLESSING = "Blessing",
-  NO_BLESSING = "None",
-  CHOOSE = "choose the blessing",
+  BUFF = "Buff",
+  NO_BUFF = "None",
+  CHOOSE = "choose",
   OPT_UNAVAILABLE = "The options page could not be opened.",
   HELP = "/gfsunitframes: options\n/gfsunitframes help: this help",
 }
 
 local frFR = {
-  OPT_INTRO = "Lance vos sorts quand vous cliquez sur le nom, la vie ou le mana de votre cadre et "
-    .. "de ceux de votre groupe. Les portraits gardent les clics du jeu. Le bouton dans le coin "
-    .. "d'un cadre dissipe : son sort s'allume quand il peut retirer un affaiblissement. Les "
-    .. "paladins ont aussi un emplacement de bénédiction, rouge quand elle manque.",
+  OPT_INTRO = "Lance vos sorts quand vous cliquez sur le nom, la vie ou le mana de votre cadre et de ceux "
+    .. "de votre groupe. Les portraits gardent les clics du jeu. Le bouton en bas à droite dissipe : son "
+    .. "sort s'allume quand il peut retirer un affaiblissement. Les emplacements autour du portrait "
+    .. "portent les buffs de votre classe : rouges quand ils manquent, un clic les applique.",
   OPTIONS = "Options",
   OPT_BARS = "Clics sur le nom et les barres",
   OPT_LEFT = "Clic gauche",
@@ -47,12 +48,13 @@ local frFR = {
   HIGHEST_RANK = "Rang le plus élevé",
   AFTER_COMBAT = "Vous êtes en combat : le changement s'appliquera à la fin.",
   OPT_COMBAT = "Les options ne peuvent pas s'ouvrir en combat.",
-  BADGE = "Dissiper",
+  DISPEL = "Dissiper",
   LEFT_CLICK = "Clic gauche : %s",
   RIGHT_CLICK = "Clic droit : %s",
   BLESSING = "Bénédiction",
-  NO_BLESSING = "Aucune",
-  CHOOSE = "choisir la bénédiction",
+  BUFF = "Buff",
+  NO_BUFF = "Aucun",
+  CHOOSE = "choisir",
   OPT_UNAVAILABLE = "La page d'options n'a pas pu s'ouvrir.",
   HELP = "/gfsunitframes : options\n/gfsunitframes help : cette aide",
 }

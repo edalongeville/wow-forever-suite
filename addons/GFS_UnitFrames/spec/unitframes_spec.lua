@@ -56,37 +56,33 @@ describe("bars", function()
   end)
 end)
 
-describe("badge", function()
-  local function badge(ns, frame) return ns.Frames.overlays[frame or _G.PlayerFrame].badge end
+describe("dispel button", function()
+  local function dispel(ns, frame) return ns.Frames.overlays[frame or _G.PlayerFrame].dispel end
+  local function lit(b, side) return b.container._slots[side].frame._textures[1]._texture end
 
   it("uses Purify, then Cleanse once it is known", function()
-    assert.are.same({ "spell", 1152 }, { click(badge(H.load()).button, 1) })
-    local ns = H.load({ book = { { 1152, "Purify", "", true }, { 4987, "Cleanse", "", true } } })
-    assert.are.same({ "spell", 4987 }, { click(badge(ns).button, 1) })
-    assert.are.equal("togglemenu", (click(badge(ns).button, 2)))
-  end)
-
-  it("has one spell per click for a class with two", function()
-    local ns = H.load({ class = "PRIEST", book = {
-      { 527, "Dispel Magic", "Rank 1", true }, { 528, "Cure Disease", "", true } } })
-    assert.are.same({ "spell", 527 }, { click(badge(ns).button, 1) })
-    assert.are.same({ "spell", 528 }, { click(badge(ns).button, 2) })
+    local ns = H.load()
+    assert.are.same({ "spell", "Purify" }, { click(dispel(ns).button, 1) })
+    assert.are.equal("togglemenu", (click(dispel(ns).button, 2)))
+    H.byID[4987] = { 4987, "Cleanse", "", true }
+    H.fire("SPELLS_CHANGED")
+    assert.are.same({ "spell", "Cleanse" }, { click(dispel(ns).button, 1) })
+    assert.are.equal("icon4987", dispel(ns).idle._texture)
+    assert.are.equal("icon4987", lit(dispel(ns), "left"))
   end)
 
   it("is hidden for a character that cannot dispel, and shows once it can", function()
     local ns = H.load({ class = "MAGE", book = {} })
-    local b = badge(ns)
-    assert.is_false(b.button:IsShown())
-    assert.is_false(b.back:IsShown())
-    assert.is_false(b.container:IsShown())
+    local b = dispel(ns)
+    for _, part in ipairs({ b.button, b.back, b.container }) do assert.is_false(part:IsShown()) end
     H.byID[475] = { 475, "Remove Lesser Curse", "", true }
     H.fire("SPELLS_CHANGED")
-    assert.is_true(b.button:IsShown())
-    assert.are.same({ "spell", 475 }, { click(b.button, 1) })
+    for _, part in ipairs({ b.button, b.back, b.container }) do assert.is_true(part:IsShown()) end
+    assert.are.same({ "spell", "Remove Lesser Curse" }, { click(b.button, 1) })
   end)
 
   it("shows its spell in grey, and lets the game show it in colour over it", function()
-    local b = badge(H.load(), H.party[2])
+    local b = dispel(H.load(), H.party[2])
     assert.are.equal("icon1152", b.idle._texture)
     assert.is_true(b.idle._grey)
     assert.are.equal("party2", b.container._unit)
@@ -94,40 +90,47 @@ describe("badge", function()
     assert.are.equal("HARMFUL|RAID", slot.filter)
     assert.is_nil(slot.filters) -- one dispel: whatever the game says it removes
     assert.is_nil(b.container._slots.right)
-    assert.are.equal("icon1152", slot.frame._textures[1]._texture)
     assert.is_nil(slot.frame._textures[1]._grey)
     assert.is_truthy(b.idle._mask and slot.frame._textures[1]._mask) -- round
   end)
 
-  it("takes the icon of a better spell once it is learned", function()
-    local ns = H.load()
-    H.byID[4987] = { 4987, "Cleanse", "", true }
-    H.fire("SPELLS_CHANGED")
-    local b = badge(ns)
-    assert.are.equal("icon4987", b.idle._texture)
-    assert.are.equal("icon4987", b.container._slots.left.frame._textures[1]._texture)
-  end)
-
   it("lights the spell that removes the debuff, for a class with two", function()
-    local b = badge(H.load({ class = "PRIEST", book = {
+    local b = dispel(H.load({ class = "PRIEST", book = {
       { 527, "Dispel Magic", "Rank 1", true }, { 528, "Cure Disease", "", true } } }))
+    assert.are.same({ "spell", "Dispel Magic" }, { click(b.button, 1) })
+    assert.are.same({ "spell", "Cure Disease" }, { click(b.button, 2) })
     assert.are.equal("icon527", b.idle._texture) -- the left click's
+    assert.are.equal("icon527", lit(b, "left"))
+    assert.are.equal("icon528", lit(b, "right"))
     local left, right = b.container._slots.left, b.container._slots.right
-    assert.are.equal("icon527", left.frame._textures[1]._texture)
-    assert.are.equal("icon528", right.frame._textures[1]._texture)
     assert.are.same({ includeDispelTypes = { Disease = true } }, right.filters)
     assert.are.same({ excludeDispelTypes = { Disease = true } }, left.filters)
     assert.is_true(left.frame:GetFrameLevel() > right.frame:GetFrameLevel())
-    assert.is_true(b.button:GetFrameLevel() > left.frame:GetFrameLevel())
+  end)
+
+  it("is a warlock's while the felhunter is out", function()
+    local ns = H.load({ class = "WARLOCK", book = {} })
+    local b = dispel(ns)
+    assert.is_false(b.button:IsShown())
+    H.pet[19505] = true
+    H.fire("UNIT_PET", "player")
+    assert.is_true(b.button:IsShown())
+    assert.are.same({ "spell", "Spell 19505" }, { click(b.button, 1) })
+    assert.are.equal("HARMFUL", b.container._slots.left.filter) -- the game does not know for a pet
+    assert.are.same({ includeDispelTypes = { Magic = true } }, b.container._slots.left.filters)
+    H.pet[19505] = nil
+    H.fire("UNIT_PET", "player")
+    assert.is_false(b.button:IsShown())
   end)
 
   it("is above its icons, so that it gets the click", function()
-    local b = badge(H.load())
-    assert.is_true(b.button:GetFrameLevel() > b.container:GetFrameLevel() + 1)
+    local b = dispel(H.load())
+    assert.is_true(b.button:GetFrameLevel() > b.container._slots.left.frame:GetFrameLevel())
+    assert.is_true(b.container:GetFrameLevel() > b.back:GetFrameLevel())
   end)
 
   it("still dispels on a client without aura containers", function()
-    local b = badge(H.load({ noContainer = true }))
+    local b = dispel(H.load({ noContainer = true }))
     assert.is_nil(b.container)
     assert.is_true(b.button:IsShown())
   end)
@@ -152,7 +155,7 @@ describe("combat", function()
     H.combat = true
     H.party[1]._attributes.unit = "party3"
     H.fire("GROUP_ROSTER_UPDATE")
-    assert.are.equal("party3", ns.Frames.overlays[H.party[1]].badge.container._unit)
+    assert.are.equal("party3", ns.Frames.overlays[H.party[1]].dispel.container._unit)
   end)
 
   it("does not open the settings, which the game blocks", function()
@@ -170,7 +173,8 @@ describe("spell menus", function()
     local left = H.dropdowns()[1]
     local items = H.menu(left)
     assert.is_truthy(items["Holy Light"])
-    assert.is_truthy(items.Purify)
+    assert.is_nil(items.Purify) -- the dispel button's
+    assert.is_nil(items["Mend Pet"]) -- the pet's
     assert.is_nil(items["Hammer of Justice"])
     assert.is_truthy(items["Holy Shock"].items["Rank 2"]) -- the game does not call it helpful
     assert.is_nil(items["Some Passive"])
@@ -201,7 +205,7 @@ describe("spell menus", function()
   it("say that a change made in combat comes later", function()
     local ns = H.load()
     H.combat = true
-    H.menu(H.dropdowns()[2]).Purify.pick()
+    H.menu(H.dropdowns()[2])["Blessing of Freedom"].pick()
     local strings = ns.Options.panel._fontStrings
     assert.are.equal(ns.L.AFTER_COMBAT, strings[#strings]._text)
   end)
@@ -242,11 +246,11 @@ describe("player's name", function()
   end)
 end)
 
-describe("blessing slot", function()
+describe("blessing slot (paladin)", function()
   local BOOK = { { 19740, "Blessing of Might", "Rank 1", true }, { 19742, "Blessing of Wisdom", "Rank 1", true } }
   local UNITS = { party1 = { "Laure", "PRIEST" }, party2 = { "Brom", "HUNTER" }, party3 = { "Anna", "PRIEST" } }
   local ns
-  local function slot(frame) return ns.Frames.overlays[frame].blessing end
+  local function slot(frame) return ns.Frames.overlays[frame].buffs[1] end
   local function press(s, mouse) s.button:GetScript("PostClick")(s.button, mouse) end
   local function choose(s, name)
     press(s, "RightButton")
@@ -257,7 +261,7 @@ describe("blessing slot", function()
   it("is empty at first, and its click opens the choice", function()
     local s = slot(H.party[1])
     assert.is_true(s.button:IsShown())
-    assert.is_false(s.missing:IsShown())
+    assert.is_false(s.idle:IsShown())
     assert.is_nil((click(s.button, 1)))
     press(s, "LeftButton")
     assert.is_true(H.context.None.selected())
@@ -268,28 +272,28 @@ describe("blessing slot", function()
     local s = slot(H.party[1])
     choose(s, "Blessing of Wisdom")
     assert.are.same({ "spell", "Blessing of Wisdom" }, { click(s.button, 1) })
-    assert.is_true(s.missing:IsShown())
-    assert.are.same({ 1, 0.15, 0.15 }, s.missing._vertex)
+    assert.is_true(s.idle:IsShown())
+    assert.are.same({ 1, 0.15, 0.15 }, s.idle._vertex)
     assert.are.equal("party1", s.container._unit)
-    assert.are.equal("HELPFUL", s.container._slot.filter)
-    local ids = s.container._slot.filters.includeSpellIDs
+    assert.are.equal("HELPFUL", s.container._slots.buff.filter)
+    local ids = s.container._slots.buff.filters.includeSpellIDs
     assert.is_true(ids[25290] and ids[25918]) -- any rank, and the greater blessing
     assert.is_nil(ids[19740])
     assert.is_true(s.container:GetFrameLevel() > s.back:GetFrameLevel())
     assert.is_true(s.button:GetFrameLevel() > s.container:GetFrameLevel() + 1)
     choose(s, "Blessing of Might")
-    assert.is_true(s.container._slot.filters.includeSpellIDs[19740])
+    assert.is_true(s.container._slots.buff.filters.includeSpellIDs[19740])
   end)
 
   it("is chosen per player, the last choice for a class serving its other players", function()
     choose(slot(H.party[1]), "Blessing of Wisdom")
-    assert.is_nil(slot(H.party[2]).blessing) -- a hunter
-    assert.are.equal("wisdom", slot(H.party[3]).blessing.key) -- another priest
+    assert.is_nil(slot(H.party[2]).buff) -- a hunter
+    assert.are.equal("wisdom", slot(H.party[3]).buff.key) -- another priest
     choose(slot(H.party[3]), "Blessing of Might")
-    assert.are.equal("wisdom", slot(H.party[1]).blessing.key) -- its own choice stays
+    assert.are.equal("wisdom", slot(H.party[1]).buff.key) -- its own choice stays
     choose(slot(H.party[3]), "None")
-    assert.is_nil(slot(H.party[3]).blessing)
-    assert.are.equal("wisdom", slot(H.party[1]).blessing.key)
+    assert.is_nil(slot(H.party[3]).buff)
+    assert.are.equal("wisdom", slot(H.party[1]).buff.key)
   end)
 
   it("follows the player when the party changes", function()
@@ -297,8 +301,8 @@ describe("blessing slot", function()
     choose(slot(H.party[2]), "Blessing of Might")
     H.units.party1, H.units.party2 = H.units.party2, H.units.party1
     H.fire("GROUP_ROSTER_UPDATE")
-    assert.are.equal("might", slot(H.party[1]).blessing.key)
-    assert.are.equal("wisdom", slot(H.party[2]).blessing.key)
+    assert.are.equal("might", slot(H.party[1]).buff.key)
+    assert.are.equal("wisdom", slot(H.party[2]).buff.key)
   end)
 
   it("is on the player's own frame too", function()
@@ -310,16 +314,144 @@ describe("blessing slot", function()
     local s = slot(H.party[1])
     H.combat = true
     choose(s, "Blessing of Might")
-    assert.is_nil(s.blessing)
+    assert.is_nil(s.buff)
     H.combat = false
     H.fire("PLAYER_REGEN_ENABLED")
-    assert.are.equal("might", s.blessing.key)
+    assert.are.equal("might", s.buff.key)
   end)
 
-  it("is hidden for a character without blessings", function()
-    ns = H.load({ class = "MAGE", book = {} })
-    assert.is_false(slot(_G.PlayerFrame).button:IsShown())
-    assert.is_false(slot(_G.PlayerFrame).back:IsShown())
+  it("is hidden until the character knows a blessing", function()
+    ns = H.load({ book = { { 1152, "Purify", "", true } } })
+    local s = slot(_G.PlayerFrame)
+    for _, part in ipairs({ s.button, s.back, s.container }) do assert.is_false(part:IsShown()) end
+    H.byID[19740] = { 19740, "Blessing of Might", "Rank 1", true }
+    H.fire("SPELLS_CHANGED")
+    assert.is_true(s.button:IsShown())
+  end)
+end)
+
+describe("buff slots of the other classes", function()
+  local UNITS = { party1 = { "Laure", "PRIEST" }, party2 = { "Brom", "WARRIOR" }, party3 = { "Anna" } }
+  local ns
+  local function load(class, book) ns = H.load({ class = class, book = book, units = UNITS }) end
+  local function slot(frame, i) return ns.Frames.overlays[frame].buffs[i] end
+  local PRIEST = { { 1243, "Fortitude", "Rank 1", true }, { 14752, "Divine Spirit", "Rank 1", true },
+    { 976, "Shadow Protection", "Rank 1", true } }
+
+  it("want the group's buffs on everyone without a choice, and leave the others empty", function()
+    load("PRIEST", PRIEST)
+    assert.are.same({ "spell", "Fortitude" }, { click(slot(H.party[1], 1).button, 1) })
+    assert.are.same({ "spell", "Divine Spirit" }, { click(slot(H.party[1], 2).button, 1) })
+    assert.is_nil(slot(H.party[1], 3).buff)
+    assert.is_true(slot(H.party[1], 3).button:IsShown()) -- empty, its click chooses
+    assert.is_true(slot(H.party[1], 1).container._slots.buff.filters.includeSpellIDs[21564]) -- the prayer
+  end)
+
+  it("do not want a mana buff on a class without mana, unless it is chosen", function()
+    load("PRIEST", PRIEST)
+    assert.are.equal("fortitude", slot(H.party[2], 1).buff.key)
+    local s = slot(H.party[2], 2)
+    assert.is_nil(s.buff)
+    assert.are.equal("spirit", slot(H.party[3], 2).buff.key) -- class hidden by the game
+    s.button:GetScript("PostClick")(s.button, "RightButton")
+    H.context["Divine Spirit"].pick()
+    assert.are.equal("spirit", s.buff.key)
+  end)
+
+  it("can be turned off for a player", function()
+    load("PRIEST", PRIEST)
+    local s = slot(H.party[1], 1)
+    s.button:GetScript("PostClick")(s.button, "RightButton")
+    H.context.None.pick()
+    assert.is_nil(s.buff)
+    assert.is_false(s.idle:IsShown())
+    assert.is_false(s.container:IsShown())
+    assert.are.equal("fortitude", slot(H.party[2], 1).buff.key)
+  end)
+
+  it("fill the places in order with the slots the character knows", function()
+    load("PRIEST", { PRIEST[1], PRIEST[3] })
+    assert.are.equal("fortitude", slot(H.party[1], 1).slot.key)
+    assert.are.equal("shadow", slot(H.party[1], 2).slot.key)
+    assert.is_false(slot(H.party[1], 3).button:IsShown())
+  end)
+
+  it("cast on the player a buff that covers the group around", function()
+    load("WARRIOR", { { 6673, "Battle Shout", "Rank 1", true, false, 0 } })
+    local b = slot(H.party[1], 1).button
+    assert.are.same({ "spell", "Battle Shout" }, { click(b, 1) })
+    assert.are.equal("player", b._attributes["*unit1"])
+    assert.are.equal("party1", slot(H.party[1], 1).container._unit) -- but watched on each member
+    load("PRIEST", PRIEST)
+    assert.is_nil(slot(H.party[1], 1).button._attributes["*unit1"])
+  end)
+
+  it("do not exist for a rogue, whose bars keep the game's clicks", function()
+    load("ROGUE", {})
+    local overlay = ns.Frames.overlays[_G.PlayerFrame]
+    assert.are.equal(0, #overlay.buffs)
+    assert.is_false(overlay.dispel.button:IsShown())
+    assert.are.equal("target", (click(overlay.bars, 1)))
+  end)
+end)
+
+describe("the classes' data", function()
+  local CLASSES = { "DRUID", "HUNTER", "MAGE", "PALADIN", "PRIEST", "ROGUE", "SHAMAN", "WARLOCK", "WARRIOR" }
+
+  it("covers the nine classes of Forever, each loading with all its spells", function()
+    for _, class in ipairs(CLASSES) do
+      local data = H.load().Classes[class]
+      assert.is_table(data, class)
+      local book, pet = {}, {}
+      for _, slot in ipairs(data.buffs or {}) do
+        for _, buff in ipairs(slot.buffs) do book[#book + 1] = { buff.ids[1], buff.key, "", true } end
+      end
+      for _, dispel in pairs(data.dispels or {}) do
+        if dispel.pet then
+          pet[dispel.spells[1]] = true
+        else
+          book[#book + 1] = { dispel.spells[1], "dispel" .. dispel.spells[1], "", true }
+        end
+      end
+      local ns = H.load({ class = class, book = book, pet = pet })
+      for _, frame in ipairs({ _G.PlayerFrame, unpack(H.party) }) do
+        local overlay = ns.Frames.overlays[frame]
+        assert.are.equal(data.dispels ~= nil, overlay.dispel.button:IsShown(), class)
+        assert.is_nil(overlay.dispel.error)
+        assert.are.equal(#(data.buffs or {}), #overlay.buffs, class)
+        for _, round in ipairs(overlay.buffs) do
+          assert.is_true(round.button:IsShown(), class)
+          assert.is_nil(round.error)
+        end
+      end
+      assert.are.same({}, ns.Spells.Helpful()) -- all of them have their own button
+    end
+  end)
+
+  it("is consistent: unique spells, wanted buffs that exist, types where they are needed", function()
+    local ns = H.load()
+    for class, data in pairs(ns.Classes) do
+      local seen, keys = {}, {}
+      assert.is_true(#(data.buffs or {}) <= 3, class)
+      for _, slot in ipairs(data.buffs or {}) do
+        assert.is_nil(keys[slot.key], class)
+        keys[slot.key] = true
+        local wanted = slot.wanted == nil
+        for _, buff in ipairs(slot.buffs) do
+          wanted = wanted or buff.key == slot.wanted
+          for _, ids in ipairs({ buff.ids, buff.group or {} }) do
+            for _, id in ipairs(ids) do
+              assert.is_nil(seen[id], class .. " " .. id)
+              seen[id] = true
+            end
+          end
+        end
+        assert.is_true(wanted, class .. " " .. slot.key)
+      end
+      for side, dispel in pairs(data.dispels or {}) do
+        assert.is_true(dispel.types ~= nil or side == "left" and not dispel.pet, class)
+      end
+    end
   end)
 end)
 

@@ -51,14 +51,10 @@ function Menus.AddSpells(root, click, done)
   end
 end
 
--- After a choice made on the unit frames: says it in chat when it waits for the end of combat.
-function Menus.Done(applied)
-  if not applied then ns.Print(L.AFTER_COMBAT) end
-end
-
--- The gear on the player's frame, its centre at x, y from the frame's top left corner: opens
--- the settings page.
-function Menus.CreateGear(unitFrame, x, y, size)
+-- The gear on the player's frame, at = { x, y, size }, its centre from the frame's top left
+-- corner: opens the settings page.
+function Menus.CreateGear(unitFrame, at)
+  local x, y, size = unpack(at)
   local gear = CreateFrame("Button", nil, unitFrame)
   gear:SetSize(size, size)
   gear:SetPoint("CENTER", unitFrame, "TOPLEFT", x, y)

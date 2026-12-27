@@ -37,8 +37,8 @@ function FrameMethods.ClearAllPoints(self) self._points = {} end
 function FrameMethods.SetVertexColor(self, ...) self._vertex = { ... } end
 function FrameMethods.SetIcon(self, texture) self._icon = texture end
 function FrameMethods.SetAuraSlotCandidateFilters(self, key, filters)
-  assert(self._slot and self._slot.key == key, "aura slot was not found")
-  self._slot.filters = filters
+  assert(self._slots and self._slots[key], "aura slot was not found")
+  self._slots[key].filters = filters
 end
 function FrameMethods.SetText(self, t) self._text = t end
 function FrameMethods.GetText(self) return self._text end
@@ -68,7 +68,6 @@ function FrameMethods.AddAuraSlot(self, key, filter, options)
   local slot = newFrame("AuraButton", nil, self)
   self._slots = self._slots or {}
   self._slots[key] = { filter = filter, frame = slot, filters = options.candidateFilters }
-  self._slot = { key = key, filter = filter, frame = slot, filters = options.candidateFilters }
   options.initializeFrame(slot)
   return slot
 end
@@ -115,31 +114,36 @@ end
 M.BOOK = {
   { 635, "Holy Light", "Rank 1", true }, { 639, "Holy Light", "Rank 2", true },
   { 1152, "Purify", "", true }, { 853, "Hammer of Justice", "Rank 1", false },
-  { 9999, "Some Passive", "", true, true }, { 465, "Devotion Aura", "Rank 1", true, false, 0 },
+  { 9999, "Some Passive", "", true, true },
+  { 136, "Mend Pet", "Rank 1", true }, { 465, "Devotion Aura", "Rank 1", true, false, 0 },
   { 20154, "Seal of Righteousness", "Rank 1", true, false, 0 }, { 19740, "Blessing of Might", "Rank 1", true },
   { 19834, "Blessing of Might", "Rank 2", true }, { 1044, "Blessing of Freedom", "", true },
   { 20473, "Holy Shock", "Rank 1", false }, { 20929, "Holy Shock", "Rank 2", false },
 }
 
 -- opts.class (default "PALADIN"), opts.book, opts.party: how many party frames (default 4),
--- opts.noContainer: a client without the game's aura containers.
+-- opts.pet: { [spellID] = true }, opts.noContainer: a client without the game's aura containers.
 function M.game(opts)
   local book, byID = opts.book or M.BOOK, {}
   M.book = book
   for _, s in ipairs(book) do byID[s[1]] = s end
   M.byID = byID
+  M.pet = opts.pet or {} -- the spells of the pet, by ID
   _G.Enum = {
-    SpellBookSpellBank = { Player = 0 }, SpellBookItemType = { Spell = 1, Flyout = 4 },
+    SpellBookSpellBank = { Player = 0, Pet = 1 }, SpellBookItemType = { Spell = 1, Flyout = 4 },
   }
   _G.C_Spell = {
-    GetSpellName = function(id) return byID[id] and byID[id][2] end,
+    GetSpellName = function(id) return byID[id] and byID[id][2] or "Spell " .. id end,
     GetSpellSubtext = function(id) return byID[id] and byID[id][3] end,
     GetSpellInfo = function(id) return byID[id] and { maxRange = byID[id][6] or 30 } end,
     GetSpellTexture = function(id) return "icon" .. id end,
     IsSpellHelpful = function(id) return byID[id] ~= nil and byID[id][4] end,
   }
   _G.C_SpellBook = {
-    IsSpellKnown = function(id) return byID[id] ~= nil end,
+    IsSpellKnown = function(id, bank)
+      if bank == 1 then return M.pet[id] == true end -- the pet's
+      return byID[id] ~= nil
+    end,
     GetNumSpellBookSkillLines = function() return 1 end,
     GetSpellBookSkillLineInfo = function() return { itemIndexOffset = 0, numSpellBookItems = #book } end,
     GetSpellBookItemInfo = function(slot)

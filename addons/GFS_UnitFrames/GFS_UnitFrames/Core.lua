@@ -6,8 +6,7 @@ local L = ns.L
 local function initDB()
   GFS_UnitFramesCharDB = GFS_UnitFramesCharDB or {}
   GFS_UnitFramesCharDB.spells = GFS_UnitFramesCharDB.spells or {}
-  -- by player name (false: none, on purpose), and the last choice for each class
-  GFS_UnitFramesCharDB.blessings = GFS_UnitFramesCharDB.blessings or { players = {}, classes = {} }
+  GFS_UnitFramesCharDB.buffs = GFS_UnitFramesCharDB.buffs or {}
   ns.db = GFS_UnitFramesCharDB
 end
 
@@ -34,7 +33,10 @@ end
 
 events.PLAYER_ENTERING_WORLD = update
 events.GROUP_ROSTER_UPDATE = update
-events.SPELLS_CHANGED = update -- a dispel or a rank was learned
+events.SPELLS_CHANGED = update -- a spell was learned
+function events.UNIT_PET(unit) -- a warlock's dispel is the felhunter's
+  if unit == "player" then update() end
+end
 
 function events.PLAYER_REGEN_ENABLED()
   if ready then ns.Frames.CombatEnded() end

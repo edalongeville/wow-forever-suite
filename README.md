@@ -21,7 +21,7 @@ In the game's addon list, they are grouped under **Garzak's Forever Suite**.
 | GFS Map | Boats, zeppelins and portals on the map and minimap, with where each one goes. | In the suite |
 | GFS Roll | Who chose Need, Greed or Pass on each loot roll, with a roll history. | In the suite |
 | GFS Minimap | Region and place on two lines above the minimap, and less empty space around it. | In the suite |
-| GFS UnitFrames | Your spells on a click of the health and mana bars, and a button to dispel. | In development |
+| GFS UnitFrames | Cast, dispel and buff by clicking the game's own unit frames, for every class. | In development |
 | GFS Quests | Quest helpers, starting with quest items: their quest, its status and level. | Planned |
 | GFS Chat | Chat improvements. | Planned |
 
