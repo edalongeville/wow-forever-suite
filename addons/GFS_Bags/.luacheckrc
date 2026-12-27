@@ -7,6 +7,7 @@ self = false -- methods are declared with ":" even when they do not use self
 globals = {
   "GFS_BagsDB",     -- SavedVariables (account)
   "GFS_BagsCharDB", -- SavedVariablesPerCharacter
+  "GFS_Bags_OnAddonCompartmentClick", -- named by the .toc
   "SlashCmdList",
   "SLASH_GFSBAGS1",
   "UISpecialFrames",   -- the window is added so Escape closes it

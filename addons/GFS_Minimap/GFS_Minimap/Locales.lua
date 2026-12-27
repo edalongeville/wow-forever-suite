@@ -11,6 +11,7 @@ local enUS = {
   OPT_COORDS = "Show the player's coordinates",
   OPT_EDIT_MODE = "The minimap's size, rotation and icons, the header underneath, and the group finder's eye are set in the game's Edit Mode.",
   OPT_UNAVAILABLE = "The options page could not be opened.",
+  OPT_COMBAT = "The options cannot be opened in combat.",
   HELP = "/gfsminimap: options\n/gfsminimap help: this help",
 }
 
@@ -20,6 +21,7 @@ local frFR = {
   OPT_COORDS = "Afficher les coordonnées du joueur",
   OPT_EDIT_MODE = "La taille, la rotation et les icônes de la minicarte, l'en-tête en dessous et l'œil de la recherche de groupe se règlent dans le mode Édition du jeu.",
   OPT_UNAVAILABLE = "La page d'options n'a pas pu s'ouvrir.",
+  OPT_COMBAT = "Les options ne peuvent pas s'ouvrir en combat.",
   HELP = "/gfsminimap : options\n/gfsminimap help : cette aide",
 }
 

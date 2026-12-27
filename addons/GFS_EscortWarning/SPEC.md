@@ -32,7 +32,7 @@ Why words only:
 
 ## Options
 
-A page in the game's Settings panel (Options → AddOns → GFS EscortWarning), also opened by `/gfsescortwarning`. Built like GFS Roll's (a canvas category with plain widgets), saved account-wide in `GFS_EscortWarningDB`:
+A page in the game's Settings panel (Options → AddOns → GFS EscortWarning), also opened by `/gfsescortwarning` and by the addon's entry in the game's add-on menu by the minimap (not in combat: the game blocks it). Built like GFS Roll's (a canvas category with plain widgets), saved account-wide in `GFS_EscortWarningDB`:
 
 - **GFS EscortWarning <version>** at the top, then between two separators (a thin gold line fading out at both ends, a small gold diamond in its middle) what the addon does, in the client's language (French on a French client, English otherwise): "Vous prévient avant d'accepter une quête d'escorte, où le PNJ part tout de suite et où la quête échoue s'il meurt. Pratique pour ne pas lancer la quête par erreur sans vos amis."
 - **Ask for confirmation after clicking Accept on an escort quest** (*Demander confirmation…*): a checkbox, on by default (`confirm`).

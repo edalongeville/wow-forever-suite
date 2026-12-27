@@ -6,6 +6,7 @@ self = false
 -- Globals the addon defines.
 globals = {
   "GFS_MinimapDB", -- SavedVariables
+  "GFS_Minimap_OnAddonCompartmentClick", -- named by the .toc
   "SlashCmdList",
   "SLASH_GFSMINIMAP1",
 }

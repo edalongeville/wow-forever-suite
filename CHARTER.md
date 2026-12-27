@@ -21,7 +21,7 @@ Every addon in this repository follows these rules. A feature that breaks one of
 
 ### The settings page
 
-Every addon has a settings page in the game's Settings panel (Options → AddOns → GFS <Name>), registered under its `## Title` and opened by `/gfs<name>`. The main page shows, from the top:
+Every addon has a settings page in the game's Settings panel (Options → AddOns → GFS <Name>), registered under its `## Title` and opened by `/gfs<name>` and by the addon's entry in the game's add-on menu by the minimap (`## AddonCompartmentFunc`). In combat, where the game blocks its settings panel, a chat message says so instead. The main page shows, from the top:
 
 1. **The name and version**: `GFS <Name> <x.y.z>`, the version read from the `.toc`, in `GameFontNormalLarge`.
 2. **A separator**: a thin gold line (`0.85, 0.7, 0.4`) fading out at both ends, with a small gold diamond (6 px, turned 45°) in its middle, 560 px wide.

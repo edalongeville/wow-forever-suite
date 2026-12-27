@@ -8,12 +8,14 @@ ns.L = L
 local enUS = {
   OPT_INTRO = "TODO: what the addon does, in one or two sentences.",
   OPT_UNAVAILABLE = "The options page could not be opened.",
+  OPT_COMBAT = "The options cannot be opened in combat.",
   HELP = "/gfs__LOWER__: options\n/gfs__LOWER__ help: this help",
 }
 
 local frFR = {
   OPT_INTRO = "TODO : ce que fait l'addon, en une ou deux phrases.",
   OPT_UNAVAILABLE = "La page d'options n'a pas pu s'ouvrir.",
+  OPT_COMBAT = "Les options ne peuvent pas s'ouvrir en combat.",
   HELP = "/gfs__LOWER__ : options\n/gfs__LOWER__ help : cette aide",
 }
 

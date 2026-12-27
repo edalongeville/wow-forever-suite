@@ -138,7 +138,7 @@ While the layout is frozen, every slot keeps its place and only its contents upd
 
 ## Settings page
 
-In the game's options, AddOns -> GFS Bags, also `/gfsbags options`, with the suite's header (CHARTER.md §3):
+In the game's options, AddOns -> GFS Bags, also `/gfsbags options` and the addon's entry in the game's add-on menu by the minimap (not in combat: the game blocks it), with the suite's header (CHARTER.md §3):
 
 - "Show in item tooltips how many your characters have, and where", on by default.
 - "Known characters": every saved character, all rulesets, each with a "Forget" button (for a deleted character) except the logged-in one. A forgotten character comes back when it logs in.

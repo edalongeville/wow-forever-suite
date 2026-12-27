@@ -7,6 +7,7 @@
 ## Author: Garzak
 ## X-License: MIT
 ## IconTexture: Interface\Icons\INV_Misc_QuestionMark
+## AddonCompartmentFunc: __ADDON___OnAddonCompartmentClick
 ## SavedVariables: __ADDON__DB
 
 Locales.lua

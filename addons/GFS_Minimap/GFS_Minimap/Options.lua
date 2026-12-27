@@ -119,6 +119,11 @@ function Options.Build()
 end
 
 function Options.Open()
+  -- the game blocks its settings panel in combat, with an error popup
+  if InCombatLockdown() then
+    ns.Print(L.OPT_COMBAT)
+    return
+  end
   local id = category and category.GetID and category:GetID()
   if not id or not Try(function() Settings.OpenToCategory(id) return true end) then
     ns.Print(L.OPT_UNAVAILABLE)

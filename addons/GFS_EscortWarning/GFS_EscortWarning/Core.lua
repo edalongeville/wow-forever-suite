@@ -83,6 +83,12 @@ local commands = {
   end,
 }
 
+-- A click on the addon's entry in the game's add-on menu by the minimap (## AddonCompartmentFunc
+-- in the .toc, which can only name a global).
+function GFS_EscortWarning_OnAddonCompartmentClick()
+  ns.Options.Open()
+end
+
 SLASH_GFSESCORTWARNING1 = "/gfsescortwarning"
 SlashCmdList.GFSESCORTWARNING = function(msg)
   local fn = commands[(msg or ""):lower():match("^%s*(%S*)")]

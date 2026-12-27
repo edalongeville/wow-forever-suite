@@ -6,6 +6,7 @@ self = false
 -- Globals the addon defines.
 globals = {
   "GFS_EscortWarningDB", -- SavedVariables
+  "GFS_EscortWarning_OnAddonCompartmentClick", -- named by the .toc
   "SlashCmdList",
   "SLASH_GFSESCORTWARNING1",
   "StaticPopupDialogs", -- the "start the escort now?" confirmation
@@ -13,6 +14,7 @@ globals = {
 
 -- WoW API used (read only).
 read_globals = {
+  "InCombatLockdown",
   "AcceptQuest", "C_Timer", "CheckInteractDistance", "CreateFrame", "GetLocale",
   "GetObjectiveText", "issecretvalue", "GetTitleText", "IsInRaid", "PlaySound", "RaidNotice_AddMessage",
   "SOUNDKIT", "Settings", "CreateColor", "C_AddOns", "GetAddOnMetadata", "StaticPopup_Hide", "StaticPopup_Show", "UIParent", "UnitExists", "UnitHealth",
