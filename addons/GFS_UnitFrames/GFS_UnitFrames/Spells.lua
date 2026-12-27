@@ -77,9 +77,16 @@ local function eachSpell(add)
   end
 end
 
+-- Spells that heal an ally or hurt an enemy: the game does not call them helpful. One rank of each,
+-- the others have the same name.
+Spells.HEAL_OR_HARM = { 20473, 402174 } -- Holy Shock, Penance
+
 -- Whether a spell is cast on an ally: helpful, and with a range. The game also calls helpful the
 -- spells for oneself (auras, seals, shields), whose range is 0.
-local function onAlly(id)
+local function onAlly(id, name)
+  for _, dual in ipairs(Spells.HEAL_OR_HARM) do
+    if name == Spells.Name(dual) then return true end
+  end
   if Try(C_Spell.IsSpellHelpful, id) ~= true then return false end
   local info = Try(C_Spell.GetSpellInfo, id)
   local range = info and ns.Plain(info.maxRange)
@@ -92,7 +99,7 @@ end
 function Spells.Helpful()
   local byName, list, seen = {}, {}, {}
   eachSpell(function(id, name, rank)
-    if not id or not name or seen[id] or not onAlly(id) or ns.Blessings.Has(id) then return end
+    if not id or not name or seen[id] or not onAlly(id, name) or ns.Blessings.Has(id) then return end
     seen[id] = true
     local spell = byName[name]
     if not spell then

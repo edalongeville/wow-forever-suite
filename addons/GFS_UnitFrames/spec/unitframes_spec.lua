@@ -172,6 +172,7 @@ describe("spell menus", function()
     assert.is_truthy(items["Holy Light"])
     assert.is_truthy(items.Purify)
     assert.is_nil(items["Hammer of Justice"])
+    assert.is_truthy(items["Holy Shock"].items["Rank 2"]) -- the game does not call it helpful
     assert.is_nil(items["Some Passive"])
     assert.is_nil(items["Devotion Aura"])
     assert.is_nil(items["Seal of Righteousness"])
