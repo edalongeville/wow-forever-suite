@@ -9,7 +9,7 @@ local Read = ns.Read
 local PartySpacing = {}
 ns.PartySpacing = PartySpacing
 
-local MORE = 27 -- for each frame above
+local MORE = 28 -- for each frame above
 PartySpacing.MORE = MORE
 
 local base = {} -- party frame -> { point, relative to, its point, x, y }: where the game puts it

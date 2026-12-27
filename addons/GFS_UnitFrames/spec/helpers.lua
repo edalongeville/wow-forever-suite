@@ -267,7 +267,7 @@ function M.game(opts)
   end
   _G.C_Texture = { GetAtlasInfo = function(name)
     if opts.noAtlas then return nil end
-    return { file = name, width = 120, height = 49, leftTexCoord = 0, rightTexCoord = 0.5,
+    return { file = name, width = 198, height = 71, leftTexCoord = 0, rightTexCoord = 0.5,
       topTexCoord = 0, bottomTexCoord = 0.25 }
   end }
   _G.InCombatLockdown = function() return M.combat end

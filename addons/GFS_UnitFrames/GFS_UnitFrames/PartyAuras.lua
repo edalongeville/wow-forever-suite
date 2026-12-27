@@ -15,7 +15,7 @@ local MINE = { size = 18, most = 5 }
 local OTHERS = { size = 14, most = 8 }
 local GOLD = { 1, 0.82, 0 }
 local LINE = { before = 4, width = 1.5, after = 4 } -- between the two
-local LEFT, TOP = 48 + ns.PartyBars.RIGHT, -51 -- of the row, from the frame's top left corner: right under the bars
+local LEFT, TOP = 48 + ns.PartyBars.RIGHT, -53 -- of the row, from the frame's top left corner: right under the bars
 local SLOT = { size = 26, step = 27 } -- the buff slots come first in it, the buffs level with their middle
 local BUFFS = TOP + 1 - (SLOT.size - MINE.size) / 2
 local PETS = 21 -- lower when the game shows the members' pets, which are there
