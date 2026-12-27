@@ -43,7 +43,7 @@ The game lets no addon create or change a secure button in combat, nor know whic
 
 ## Options
 
-A page in the game's Settings panel (Options → AddOns → GFS UnitFrames), also opened by `/gfsunitframes`. It starts with the suite's header (CHARTER.md §3): **GFS UnitFrames <version>**, a separator, what the addon does, a separator. Then **Clicks on the bars**: one menu per click (left, right, middle), with the game's own action first, then the spells of the spellbook that can be cast on an ally. A spell with several ranks opens a list: highest rank, then each rank.
+A page in the game's Settings panel (Options → AddOns → GFS UnitFrames), also opened by `/gfsunitframes` and by the addon's entry in the game's add-on menu by the minimap. It starts with the suite's header (CHARTER.md §3): **GFS UnitFrames <version>**, a separator, what the addon does, a separator. Then **Clicks on the bars**: one menu per click (left, right, middle), with the game's own action first, then the spells of the spellbook that can be cast on an ally. A spell with several ranks opens a list: highest rank, then each rank.
 
 Saved per character in `GFS_UnitFramesCharDB.spells`, by click: `{ id = spellID, rank = true for an exact rank }`. The page does not open in combat.
 

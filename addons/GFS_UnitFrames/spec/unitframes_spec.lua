@@ -175,6 +175,13 @@ describe("spell menus", function()
 end)
 
 describe("settings page", function()
+  it("opens from the game's add-on menu by the minimap", function()
+    H.load()
+    local toc = assert(io.open("GFS_UnitFrames/GFS_UnitFrames.toc")):read("*a")
+    _G[toc:match("## AddonCompartmentFunc: (%S+)")]()
+    assert.are.equal(H.settings.registered, H.settings.opened)
+  end)
+
   it("is registered under the addon's title and opens with /gfsunitframes", function()
     H.load()
     assert.are.equal("GFS UnitFrames", H.settings.registered.name)
