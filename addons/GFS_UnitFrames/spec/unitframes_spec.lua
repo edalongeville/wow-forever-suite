@@ -620,9 +620,11 @@ describe("the party's longer bars", function()
     assert.are.equal(121 + 35, right)
     assert.is_true(math.abs(51 + 3.6 - bottom) < 1e-6)
     assert.is_true(math.abs(area - (right - 34) * (bottom - 2)) < 1e-6)
-    assert.are.same({ 120, 49 }, { pieces[10]._w, pieces[10]._h })
+    assert.is_true(pieces[10]._w <= 44 and pieces[10]._h <= 44) -- the ring's square, at its size
     assert.is_truthy(pieces[10]._mask)
-    assert.are.same({ 0, 0.5, 0, 0.25 }, pieces[10]._coords)
+    local c = pieces[10]._coords
+    assert.is_true(math.abs((c[2] - c[1]) / 0.5 * 120 - pieces[10]._w) < 1e-6)
+    assert.is_true(math.abs((c[4] - c[3]) / 0.25 * 49 - pieces[10]._h) < 1e-6)
   end)
 
   it("move the dispel button to the new corner", function()
@@ -674,6 +676,49 @@ describe("the party's longer bars", function()
     assert.is_nil(H.party[1].HealthBarContainer._w)
     assert.is_nil(H.party[1].Texture._alpha)
     assert.are.equal(122, ns.Frames.overlays[H.party[1]].dispel.button._points[1][4])
+  end)
+end)
+
+describe("the party members' buffs", function()
+  local function row(ns, i) return ns.Frames.overlays[H.party[i or 1]].auras.container end
+
+  it("are drawn by the game in a row under each frame", function()
+    local ns = H.load()
+    for i = 1, 4 do
+      local container = row(ns, i)
+      assert.are.equal("party" .. i, container._unit)
+      assert.are.equal("HELPFUL", container._group.filter)
+      assert.are.equal(ns.PartyAuras.MOST, container._group.options.maxFrameCount)
+      assert.are.equal(-47, container._points[1][5])
+    end
+    local button = row(ns)._group.button
+    assert.is_truthy(button._icon and button._cooldown and button._count)
+    -- before the dispel button
+    assert.is_true(48 + ns.PartyAuras.MOST * 14.5 <= 157 - 7)
+    assert.is_nil(ns.Frames.overlays[_G.PlayerFrame].auras)
+  end)
+
+  it("replace the game's box for the members, not for the player's pet", function()
+    H.load()
+    local box = _G.PartyMemberBuffTooltip
+    box:UpdateTooltip(H.party[1])
+    assert.is_false(box:IsShown())
+    box:UpdateTooltip(_G.CreateFrame("Button"))
+    assert.is_true(box:IsShown())
+  end)
+
+  it("send the game's debuffs to the right, and go under the pet when it is shown", function()
+    local ns = H.load({ cvars = { showPartyPets = "1" } })
+    assert.are.same({ "TOPLEFT", 160, -4 }, H.party[1].AuraFrameContainer._points[1])
+    assert.are.equal(-68, row(ns)._points[1][5])
+  end)
+
+  it("leave the game's box on a client without aura containers", function()
+    local ns = H.load({ noContainer = true })
+    assert.is_nil(ns.Frames.overlays[H.party[1]].auras)
+    _G.PartyMemberBuffTooltip:UpdateTooltip(H.party[1])
+    assert.is_true(_G.PartyMemberBuffTooltip:IsShown())
+    assert.are.equal(0, #H.party[1].AuraFrameContainer._points)
   end)
 end)
 

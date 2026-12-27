@@ -51,8 +51,14 @@ Centred vertically in its box; the game writes it 1.5 units too low.
 ### Party frames' size
 - The health and mana bars of the four party frames are 35 units longer (the health bar goes from 70 to 105) and 20 % taller. The name's box grows with them: names show in full; one still too long is written smaller, down to 75 %, then cut.
 - The frame's art follows: its bars' part is stretched, the portrait and its ring keep their size. So do the red glow of a member under attack and the debuffs' coloured one.
-- The role icon, the debuffs, the pet and the "not here" icon move accordingly. The frame itself keeps its size for the game: in Edit Mode its box is shorter than what shows.
+- The role icon, the pet and the "not here" icon move accordingly. The frame itself keeps its size for the game: in Edit Mode its box is shorter than what shows.
 - Not a setting. When the group changes in combat, the game lays the frames out again and an addon may not resize them: they have the game's size until the fight ends.
+
+### Party members' buffs
+- Always shown in a row under each party frame, with their time left and charges; the game's tooltip opens on each. At most 7, those that fit before the dispel button.
+- The box that the game opens with them when the mouse is over the frame is not shown any more. The player's pet keeps its own.
+- The debuffs that the game shows under the frame go to its right.
+- With the game's party pets shown, the row goes under the pet.
 
 ### Buff slots
 Up to three round slots on the portrait's ring, for the buffs the class gives to allies. On the player's frame: right of the level, then left and top left of the portrait. On the party's: bottom right of the portrait, then its left side.
@@ -131,5 +137,6 @@ English and French, in `GFS_UnitFrames/Locales.lua`. Spell names and ranks come 
 - A container handed the unit it already has does nothing: `Buttons.SetUnit` also has it read the auras again, for a new focus or a party that changed.
 - `Buttons.Blink`: an animation of the game, no `OnUpdate`.
 - `PartyBars.lua`: the party's longer bars. The art is cut from the game's own atlas (`C_Texture.GetAtlasInfo`), its original made transparent; a post-hook on each frame's `ToPlayerArt` does it again after the game. `ArtLayoutInfo` is never written: the game would read it in combat and be blocked.
+- `PartyAuras.lua`: the members' buffs, an aura group of the game's container. The box is hidden by a post-hook on `PartyMemberBuffTooltip.UpdateTooltip`, not by the game's global `HIDE_PARTY_MEMBER_BUFF_TOOLTIP`, whose value would taint what reads it.
 - `Frames.lua`: where everything goes, and when to create and update it.
 - `Menus.lua`: the spell choices of the settings page, and the gear. `PlayerName.lua`: the name's place, set again after the game's own `PlayerFrame_UpdatePlayerNameTextAnchor`. `Options.lua`: the settings page. `Core.lua`: events, saved variables, slash command. `Util.lua`: `ns.Try`, `ns.Plain`, `ns.Read`, `ns.Print`. `Locales.lua`: strings.

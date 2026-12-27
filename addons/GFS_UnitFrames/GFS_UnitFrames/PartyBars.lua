@@ -27,7 +27,7 @@ local GLOW = 3 -- how much further than the ring the glows around the frame go
 local HEALTH = { x = 47, y = 20, w = 70, h = 10, maskX = -30, maskY = 3 }
 local MANA = { x = 44, y = 31, w = 74, h = 7, maskX = 16, maskY = 26 }
 local NAME, ROLE = 55, { x = -5, y = -7 }
-local AURAS, PET, AWAY = { 48, -43 }, { 23, -43 }, { 2, -2 }
+local PET, AWAY = { 23, -43 }, { 2, -2 }
 local HEALTH_MASK = "UI-HUD-UnitFrame-Party-PortraitOn-Bar-Health-Mask"
 local MANA_MASK = "UI-HUD-UnitFrame-Party-PortraitOn-Bar-Mana-Mask"
 local SMALLEST = 0.75 -- the scale of a name still too long
@@ -79,9 +79,12 @@ local function cut(picture, host, x, y, low, radius)
       end
     end
   end
-  local ring = piece("ARTWORK", 2, x, x + w, y, y + h, x, x + w, y, y + h)
+  -- no more of the picture than the ring's square: the rest would show through at the old place
+  local left, right = math.max(x, RING.x - radius), math.min(x + w, RING.x + radius)
+  local top, bottom = math.max(y, RING.y - radius), math.min(y + h, RING.y + radius)
+  local ring = piece("ARTWORK", 2, left, right, top, bottom, left, right, top, bottom)
   local mask = host:CreateMaskTexture()
-  mask:SetAtlas("CircleMask")
+  mask:SetAtlas("CircleMask", false, nil, nil, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
   mask:SetSize(radius * 2, radius * 2)
   mask:SetPoint("CENTER", host, "TOPLEFT", RING.x, -RING.y)
   ring:AddMaskTexture(mask)
@@ -144,7 +147,6 @@ local function widen(frame)
   local lower = Y(BOTTOM) - BOTTOM
   frame.Name:SetWidth(NAME + LONGER)
   frame.PartyMemberOverlay.RoleIcon:SetPoint("TOPRIGHT", frame.PartyMemberOverlay, "TOPRIGHT", ROLE.x + LONGER, ROLE.y)
-  frame.AuraFrameContainer:SetPoint("TOPLEFT", AURAS[1], AURAS[2] - lower)
   frame.PetFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", PET[1], PET[2] - lower)
   frame.NotPresentIcon:SetPoint("LEFT", frame, "RIGHT", AWAY[1] + LONGER, AWAY[2])
   setPictures(look, true)

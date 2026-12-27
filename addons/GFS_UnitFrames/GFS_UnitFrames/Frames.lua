@@ -9,7 +9,8 @@ local Frames = {}
 ns.Frames = Frames
 
 -- unit frame -> { bars = secure button, dispel = round button, buffs = { round buttons },
--- gear = button, focus = round button }. The focus has its bars and focus only, the others no focus.
+-- gear = button, focus = round button, auras = row of buffs (party) }.
+-- The focus has its bars and focus only, the others no focus.
 local overlays = {}
 Frames.overlays = overlays
 local pending = false
@@ -94,6 +95,7 @@ local function attachAll()
   for frame in pool:EnumerateActive() do
     ns.PartyBars.Widen(frame)
     attach(frame, frame.HealthBarContainer, frame.ManaBar, ns.PartyBars.Has(frame) and PARTY_WIDE or PARTY)
+    if overlays[frame] then overlays[frame].auras = ns.PartyAuras.Attach(frame) end
   end
 end
 
@@ -104,6 +106,7 @@ function Frames.UpdateUnits()
     if unit then
       if overlay.dispel then Buttons.SetUnit(overlay.dispel, unit) end
       if overlay.focus then Buttons.SetUnit(overlay.focus, unit) end
+      if overlay.auras then Buttons.SetUnit(overlay.auras, unit) end
       for _, round in ipairs(overlay.buffs) do Buttons.SetUnit(round, unit) end
     end
   end

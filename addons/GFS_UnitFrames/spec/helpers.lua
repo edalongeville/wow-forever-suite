@@ -10,7 +10,7 @@ local NOOP = {}
 for _, name in ipairs({
   "SetFrameStrata", "SetJustifyH", "SetBlendMode", "SetAllPoints", "RegisterForClicks",
   "SetPropagateMouseMotion", "SetAtlas", "SetFont", "SetTextColor",
-  "SetMouseClickEnabled", "SetMouseMotionEnabled",
+  "SetReverse", "SetHideCountdownNumbers", "SetMouseClickEnabled", "SetMouseMotionEnabled",
 }) do NOOP[name] = true end
 
 local FrameMethods = {}
@@ -80,6 +80,15 @@ end
 function FrameMethods.UpdateAllAuras(self)
   assert(self._kind == "AuraContainer")
   self._reads = (self._reads or 0) + 1
+end
+-- a group's buttons: one is made, as the game makes them beforehand
+function FrameMethods.AddAuraGroup(self, key, filter, options)
+  assert(self._kind == "AuraContainer")
+  local button = newFrame("AuraButton", nil, self)
+  function button.SetDurationCooldown(_, cooldown) button._cooldown = cooldown end
+  function button.SetApplicationCount(_, count) button._count = count end
+  options.initializeFrame(button)
+  self._group = { key = key, filter = filter, options = options, button = button }
 end
 function FrameMethods.CreateAnimationGroup(self)
   local group = { playing = false }
@@ -246,6 +255,10 @@ function M.game(opts)
   _G.PlayerFrame.PlayerFrameContent = { PlayerFrameContentMain = newFrame("Frame") }
   _G.PlayerFrame_GetHealthBarContainer = function() return _G.PlayerFrame.HealthBarContainer end
   _G.PlayerFrame_GetManaBar = function() return _G.PlayerFrame.ManaBar end
+  M.cvars = opts.cvars or {}
+  _G.C_CVar = { GetCVar = function(name) return M.cvars[name] end }
+  _G.PartyMemberBuffTooltip = newFrame("Frame")
+  _G.PartyMemberBuffTooltip.UpdateTooltip = function(box) box:Show() end
   _G.STANDARD_TEXT_FONT = "font"
   _G.RegisterStateDriver = function(frame, state, values)
     assert(not M.combat, "state driver in combat")
