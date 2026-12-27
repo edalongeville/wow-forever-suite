@@ -66,6 +66,8 @@ function Menus.CreateGear(unitFrame, x, y, size)
   local icon = gear:CreateTexture(nil, "ARTWORK")
   icon:SetAtlas("questlog-icon-setting")
   icon:SetAllPoints(gear)
+  icon:SetDesaturated(true)
+  icon:SetVertexColor(1, 0.82, 0) -- the game's yellow
   local light = gear:CreateTexture(nil, "HIGHLIGHT")
   light:SetAtlas("questlog-icon-setting")
   light:SetBlendMode("ADD")

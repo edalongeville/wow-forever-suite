@@ -20,6 +20,13 @@ Spells.DISPELS = {
   SHAMAN = { left = { 526 }, right = { 2870 } }, -- Cure Poison; Cure Disease
 }
 
+-- The debuff types of the right click's spell, for the classes with two.
+Spells.RIGHT_TYPES = {
+  PRIEST = { Disease = true },
+  DRUID = { Poison = true },
+  SHAMAN = { Disease = true },
+}
+
 function Spells.Name(id)
   return id and Try(C_Spell and C_Spell.GetSpellName, id) or nil
 end

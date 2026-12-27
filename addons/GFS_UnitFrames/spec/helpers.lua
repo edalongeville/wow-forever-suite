@@ -8,8 +8,8 @@ local ADDON = "GFS_UnitFrames"
 M.noop = function() end
 local NOOP = {}
 for _, name in ipairs({
-  "SetFrameStrata", "SetJustifyH", "SetTexture", "SetBlendMode", "SetAllPoints", "RegisterForClicks",
-  "SetPropagateMouseMotion", "SetAtlas", "SetDesaturated",
+  "SetFrameStrata", "SetJustifyH", "SetBlendMode", "SetAllPoints", "RegisterForClicks",
+  "SetPropagateMouseMotion", "SetAtlas",
 }) do NOOP[name] = true end
 
 local FrameMethods = {}
@@ -27,6 +27,10 @@ function FrameMethods.Hide(self) self._shown = false end
 function FrameMethods.IsShown(self) return self._shown end
 function FrameMethods.SetPoint(self, ...) self._points[#self._points + 1] = { ... } end
 function FrameMethods.SetSize(self, w, h) self._w, self._h = w, h end
+function FrameMethods.SetTexture(self, t) self._texture = t end
+function FrameMethods.SetDesaturated(self, on) self._grey = on end
+function FrameMethods.AddMaskTexture(self, mask) self._mask = mask end
+function FrameMethods.CreateMaskTexture(self) return newFrame("MaskTexture", nil, self) end
 function FrameMethods.SetWidth(self, w) self._w = w end
 function FrameMethods.GetWidth(self) return self._w end
 function FrameMethods.ClearAllPoints(self) self._points = {} end
@@ -62,13 +66,11 @@ end
 function FrameMethods.AddAuraSlot(self, key, filter, options)
   assert(self._kind == "AuraContainer")
   local slot = newFrame("AuraButton", nil, self)
-  slot._dispelTextures = {}
+  self._slots = self._slots or {}
+  self._slots[key] = { filter = filter, frame = slot, filters = options.candidateFilters }
   self._slot = { key = key, filter = filter, frame = slot, filters = options.candidateFilters }
   options.initializeFrame(slot)
   return slot
-end
-function FrameMethods.AddDispelTypeTexture(self, texture, options)
-  table.insert(self._dispelTextures, { texture = texture, options = options })
 end
 function FrameMethods.CreateTexture(self)
   local t = newFrame("Texture", nil, self)
@@ -125,7 +127,6 @@ function M.game(opts)
   M.byID = byID
   _G.Enum = {
     SpellBookSpellBank = { Player = 0 }, SpellBookItemType = { Spell = 1, Flyout = 4 },
-    CustomAuraButtonDispelTypeTextureStyle = { Icon = 2, PreserveAsset = 3 },
   }
   _G.C_Spell = {
     GetSpellName = function(id) return byID[id] and byID[id][2] end,

@@ -85,15 +85,43 @@ describe("badge", function()
     assert.are.same({ "spell", 475 }, { click(b.button, 1) })
   end)
 
-  it("lets the game show the debuffs the player can dispel, for the frame's unit", function()
-    local ns = H.load()
-    local c = badge(ns, H.party[2]).container
-    assert.are.equal("party2", c._unit)
-    assert.are.equal("HARMFUL|RAID", c._slot.filter)
-    assert.are.equal(2, #c._slot.frame._dispelTextures)
+  it("shows its spell in grey, and lets the game show it in colour over it", function()
+    local b = badge(H.load(), H.party[2])
+    assert.are.equal("icon1152", b.idle._texture)
+    assert.is_true(b.idle._grey)
+    assert.are.equal("party2", b.container._unit)
+    local slot = b.container._slots.left
+    assert.are.equal("HARMFUL|RAID", slot.filter)
+    assert.is_nil(slot.filters) -- one dispel: whatever the game says it removes
+    assert.is_nil(b.container._slots.right)
+    assert.are.equal("icon1152", slot.frame._textures[1]._texture)
+    assert.is_nil(slot.frame._textures[1]._grey)
+    assert.is_truthy(b.idle._mask and slot.frame._textures[1]._mask) -- round
   end)
 
-  it("is above the symbol, so that it gets the click", function()
+  it("takes the icon of a better spell once it is learned", function()
+    local ns = H.load()
+    H.byID[4987] = { 4987, "Cleanse", "", true }
+    H.fire("SPELLS_CHANGED")
+    local b = badge(ns)
+    assert.are.equal("icon4987", b.idle._texture)
+    assert.are.equal("icon4987", b.container._slots.left.frame._textures[1]._texture)
+  end)
+
+  it("lights the spell that removes the debuff, for a class with two", function()
+    local b = badge(H.load({ class = "PRIEST", book = {
+      { 527, "Dispel Magic", "Rank 1", true }, { 528, "Cure Disease", "", true } } }))
+    assert.are.equal("icon527", b.idle._texture) -- the left click's
+    local left, right = b.container._slots.left, b.container._slots.right
+    assert.are.equal("icon527", left.frame._textures[1]._texture)
+    assert.are.equal("icon528", right.frame._textures[1]._texture)
+    assert.are.same({ includeDispelTypes = { Disease = true } }, right.filters)
+    assert.are.same({ excludeDispelTypes = { Disease = true } }, left.filters)
+    assert.is_true(left.frame:GetFrameLevel() > right.frame:GetFrameLevel())
+    assert.is_true(b.button:GetFrameLevel() > left.frame:GetFrameLevel())
+  end)
+
+  it("is above its icons, so that it gets the click", function()
     local b = badge(H.load())
     assert.is_true(b.button:GetFrameLevel() > b.container:GetFrameLevel() + 1)
   end)

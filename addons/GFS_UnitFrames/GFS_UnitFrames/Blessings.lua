@@ -105,7 +105,7 @@ end
 -- Adds the slot to a unit frame, its centre at x, y from the frame's top left corner.
 function Blessings.Create(unitFrame, x, y, size)
   local level = unitFrame:GetFrameLevel()
-  local slot = { unitFrame = unitFrame }
+  local slot = { unitFrame = unitFrame, size = size }
   local function place(frame, up)
     frame:SetSize(size, size)
     frame:SetPoint("CENTER", unitFrame, "TOPLEFT", x, y)
@@ -114,27 +114,21 @@ function Blessings.Create(unitFrame, x, y, size)
 
   slot.back = CreateFrame("Frame", nil, unitFrame)
   place(slot.back, 20)
-  local black = slot.back:CreateTexture(nil, "BACKGROUND")
-  black:SetAllPoints(slot.back)
-  black:SetColorTexture(0, 0, 0, 0.6)
-  slot.missing = slot.back:CreateTexture(nil, "ARTWORK")
-  slot.missing:SetAllPoints(slot.back)
+  ns.Round.Disc(slot.back)
+  slot.missing = ns.Round.Icon(slot.back, size, "ARTWORK")
   slot.missing:SetDesaturated(true)
   slot.missing:SetVertexColor(1, 0.15, 0.15)
 
   slot.container = Try(CreateFrame, "AuraContainer", nil, unitFrame, "CustomAuraContainerTemplate")
   if slot.container then place(slot.container, 21) end
 
-  -- above the icon, so that it gets the clicks; it only draws the border
+  -- above the icon, so that it gets the clicks; it only draws the ring
   slot.button = CreateFrame("Button", nil, unitFrame, "SecureActionButtonTemplate")
   place(slot.button, 25)
   slot.button:RegisterForClicks("AnyUp")
   slot.button:SetAttribute("useOnKeyDown", false)
   slot.button:SetAttribute("useparent-unit", true)
-  local border = slot.button:CreateTexture(nil, "OVERLAY")
-  border:SetTexture("Interface\\Buttons\\UI-Quickslot2")
-  border:SetSize(size * 66 / 36, size * 66 / 36)
-  border:SetPoint("CENTER")
+  ns.Round.Ring(slot.button, size)
   slot.button:SetScript("PostClick", function(_, mouse)
     if mouse == "RightButton" or not slot.blessing then openMenu(slot) end
   end)
@@ -155,11 +149,9 @@ local function watch(slot, ids)
   local ok, err = pcall(container.AddAuraSlot, container, "blessing", "HELPFUL", {
     candidateFilters = filters,
     initializeFrame = function(frame)
-      frame:SetSize(slot.button:GetWidth(), slot.button:GetWidth())
+      frame:SetSize(slot.size, slot.size)
       frame:SetPoint("CENTER", container, "CENTER")
-      local icon = frame:CreateTexture(nil, "ARTWORK")
-      icon:SetAllPoints(frame)
-      frame:SetIcon(icon)
+      frame:SetIcon(ns.Round.Icon(frame, slot.size, "ARTWORK"))
     end,
   })
   slot.watching = ok

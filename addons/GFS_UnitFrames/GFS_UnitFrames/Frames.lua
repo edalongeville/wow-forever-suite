@@ -33,13 +33,13 @@ end
 
 -- Where things go, from the top left corner of the game's frame: { x, y, size } of their centre.
 local PLAYER = {
-  badge = { 24, -45, 22 }, -- on the portrait's ring, above the level and the PvP crest
-  gear = { 210, -43, 13 }, -- on the health bar's top right corner, clear of its numbers
-  blessing = { 232, -49, 24 }, -- right of the frame
+  badge = { 217, -77, 28 }, -- on the bottom right corner, clear of the mana numbers
+  gear = { 211.5, -27.5, 14 }, -- on the top right corner, by the name
+  blessing = { 58, -77, 28 }, -- on the portrait's ring, right of the level
 }
 local PARTY = {
-  badge = { 12, -11, 16 }, -- on the portrait's top left
-  blessing = { 131, -25, 20 }, -- right of the frame
+  badge = { 124, -43, 20 }, -- on the bottom right corner
+  blessing = { 35, -43, 20 }, -- on the portrait's bottom right
 }
 
 local function attach(unitFrame, health, mana, at)

@@ -7,8 +7,8 @@ ns.L = L
 
 local enUS = {
   OPT_INTRO = "Casts your spells when you click the health and mana bars of your frame and your "
-    .. "party's. Portraits keep the game's clicks. The badge on a portrait dispels: a symbol "
-    .. "appears in it when you can remove a debuff. Paladins also get a blessing slot, red when "
+    .. "party's. Portraits keep the game's clicks. The button on a frame's corner dispels: its spell "
+    .. "lights up when it can remove a debuff. Paladins also get a blessing slot, red when "
     .. "the blessing is missing.",
   OPT_BARS = "Clicks on the bars",
   OPT_LEFT = "Left click",
@@ -34,8 +34,8 @@ local enUS = {
 
 local frFR = {
   OPT_INTRO = "Lance vos sorts quand vous cliquez sur les barres de vie et de mana de votre cadre et "
-    .. "de ceux de votre groupe. Les portraits gardent les clics du jeu. La pastille d'un portrait "
-    .. "sert à dissiper : un symbole y apparaît quand vous pouvez retirer un affaiblissement. Les "
+    .. "de ceux de votre groupe. Les portraits gardent les clics du jeu. Le bouton dans le coin "
+    .. "d'un cadre dissipe : son sort s'allume quand il peut retirer un affaiblissement. Les "
     .. "paladins ont aussi un emplacement de bénédiction, rouge quand elle manque.",
   OPT_BARS = "Clics sur les barres",
   OPT_LEFT = "Clic gauche",
