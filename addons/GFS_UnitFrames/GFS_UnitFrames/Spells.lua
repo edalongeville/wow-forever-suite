@@ -1,0 +1,107 @@
+-- The player's spells: the ones that can go on a click, and the ones that dispel an ally.
+local _, ns = ...
+local Try = ns.Try
+
+local Spells = {}
+ns.Spells = Spells
+
+-- The clicks, in the order of the settings page: the key saved, and the button's number in the
+-- game's secure attributes.
+Spells.CLICKS = { { key = "left", n = 1 }, { key = "right", n = 2 }, { key = "middle", n = 3 } }
+
+-- Class spells that remove a debuff from an ally, by click on the badge. In each list, the best
+-- spell first: the first one the character knows is used. An addon cannot read a debuff's type in
+-- combat, so a class with two spells has one per click instead of an automatic choice.
+Spells.DISPELS = {
+  PALADIN = { left = { 4987, 1152 } }, -- Cleanse, Purify
+  MAGE = { left = { 475 } }, -- Remove Lesser Curse
+  PRIEST = { left = { 988, 527 }, right = { 552, 528 } }, -- Dispel Magic; Abolish, Cure Disease
+  DRUID = { left = { 2782 }, right = { 2893, 8946 } }, -- Remove Curse; Abolish, Cure Poison
+  SHAMAN = { left = { 526 }, right = { 2870 } }, -- Cure Poison; Cure Disease
+}
+
+function Spells.Name(id)
+  return id and Try(C_Spell and C_Spell.GetSpellName, id) or nil
+end
+
+local function known(id)
+  return Try(C_SpellBook and C_SpellBook.IsSpellKnown, id) == true
+end
+
+-- { left = spellID, right = spellID }: what the badge casts for this character; nil when the
+-- character cannot dispel anything.
+function Spells.Dispels()
+  local _, class = Try(UnitClass, "player")
+  local found
+  for click, ids in pairs(Spells.DISPELS[class] or {}) do
+    for _, id in ipairs(ids) do
+      if known(id) then
+        found = found or {}
+        found[click] = id
+        break
+      end
+    end
+  end
+  return found
+end
+
+-- Calls add(spellID, name, rank text) for every spell of the player's spellbook, those inside
+-- flyouts included.
+local function eachSpell(add)
+  local book, bank = C_SpellBook, Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player
+  local types = Enum and Enum.SpellBookItemType
+  if not book or not bank or not types then return end
+  for line = 1, Try(book.GetNumSpellBookSkillLines) or 0 do
+    local info = Try(book.GetSpellBookSkillLineInfo, line)
+    if info and not info.offSpecID then
+      for slot = info.itemIndexOffset + 1, info.itemIndexOffset + info.numSpellBookItems do
+        local item = Try(book.GetSpellBookItemInfo, slot, bank)
+        if item and item.itemType == types.Spell and not item.isPassive then
+          add(item.spellID or item.actionID, item.name, item.subName)
+        elseif item and item.itemType == types.Flyout then
+          local _, _, count = Try(GetFlyoutInfo, item.actionID)
+          for i = 1, count or 0 do
+            local id, _, isKnown, name = Try(GetFlyoutSlotInfo, item.actionID, i)
+            if id and isKnown then add(id, name or Spells.Name(id), Try(C_Spell.GetSpellSubtext, id)) end
+          end
+        end
+      end
+    end
+  end
+end
+
+-- The spells that can be cast on an ally, sorted by name:
+-- { { name =, id =, ranks = { { id =, text = }, ... } }, ... }. ranks has every rank the spellbook
+-- lists, lowest first.
+function Spells.Helpful()
+  local byName, list, seen = {}, {}, {}
+  eachSpell(function(id, name, rank)
+    if not id or not name or seen[id] or Try(C_Spell.IsSpellHelpful, id) ~= true then return end
+    seen[id] = true
+    local spell = byName[name]
+    if not spell then
+      spell = { name = name, id = id, ranks = {} }
+      byName[name] = spell
+      list[#list + 1] = spell
+    end
+    spell.ranks[#spell.ranks + 1] = { id = id, text = rank or "" }
+  end)
+  for _, spell in ipairs(list) do
+    table.sort(spell.ranks, function(a, b)
+      local ra, rb = tonumber(a.text:match("%d+")) or 0, tonumber(b.text:match("%d+")) or 0
+      if ra ~= rb then return ra < rb end
+      return a.id < b.id
+    end)
+  end
+  table.sort(list, function(a, b) return a.name < b.name end)
+  return list
+end
+
+-- A choice saved for a click is { id = spellID, rank = true when that exact rank was picked }.
+-- Returns what the secure button casts: the ID for an exact rank, else the name, which the game
+-- casts at the highest rank known.
+function Spells.Cast(choice)
+  if not choice then return nil end
+  if choice.rank then return choice.id end
+  return Spells.Name(choice.id) or choice.id
+end

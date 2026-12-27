@@ -1,0 +1,48 @@
+-- Events, saved settings and /gfsunitframes.
+local ADDON, ns = ...
+local L = ns.L
+
+-- Per character: the spells depend on the class.
+local function initDB()
+  GFS_UnitFramesCharDB = GFS_UnitFramesCharDB or {}
+  GFS_UnitFramesCharDB.spells = GFS_UnitFramesCharDB.spells or {}
+  ns.db = GFS_UnitFramesCharDB
+end
+
+local events = {}
+local ready = false
+
+function events.ADDON_LOADED(name)
+  if name ~= ADDON then return end
+  initDB()
+  ns.Options.Build()
+end
+
+local function update()
+  if ready then ns.Frames.Update() end
+end
+
+function events.PLAYER_LOGIN()
+  ready = true
+  update()
+  -- the game sets its party frames up again each time they show
+  if PartyFrame then PartyFrame:HookScript("OnShow", update) end
+end
+
+events.PLAYER_ENTERING_WORLD = update
+events.GROUP_ROSTER_UPDATE = update
+events.SPELLS_CHANGED = update -- a dispel or a rank was learned
+
+function events.PLAYER_REGEN_ENABLED()
+  if ready then ns.Frames.CombatEnded() end
+end
+
+local frame = CreateFrame("Frame")
+frame:SetScript("OnEvent", function(_, event, ...) events[event](...) end)
+for event in pairs(events) do frame:RegisterEvent(event) end
+
+SLASH_GFSUNITFRAMES1 = "/gfsunitframes"
+SlashCmdList.GFSUNITFRAMES = function(msg)
+  local cmd = (msg or ""):lower():match("^%s*(%S*)")
+  if cmd == "" then ns.Options.Open() else ns.Print("\n" .. L.HELP) end
+end

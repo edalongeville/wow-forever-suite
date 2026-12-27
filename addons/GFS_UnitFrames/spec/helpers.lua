@@ -1,0 +1,247 @@
+-- A stubbed WoW API, enough to load the addon files and drive them through events.
+-- The stub is strict: a widget method it does not know is missing, like on a plain frame of the
+-- game. Add a real game method to NOOP or implement it; never make unknown methods succeed.
+local M = {}
+
+local ADDON = "GFS_UnitFrames"
+
+M.noop = function() end
+local NOOP = {}
+for _, name in ipairs({
+  "SetFrameStrata", "SetJustifyH", "SetTexture", "SetBlendMode", "SetAllPoints", "RegisterForClicks",
+  "SetPropagateMouseMotion",
+}) do NOOP[name] = true end
+
+local FrameMethods = {}
+local newFrame
+
+function FrameMethods.SetScript(self, n, fn) self._scripts[n] = fn end
+function FrameMethods.GetScript(self, n) return self._scripts[n] end
+function FrameMethods.HookScript(self, n, fn) self._hooks[n] = fn end
+function FrameMethods.RegisterEvent(self, e)
+  M.events[e] = M.events[e] or {}
+  table.insert(M.events[e], self)
+end
+function FrameMethods.Show(self) self._shown = true end
+function FrameMethods.Hide(self) self._shown = false end
+function FrameMethods.IsShown(self) return self._shown end
+function FrameMethods.SetPoint(self, ...) self._points[#self._points + 1] = { ... } end
+function FrameMethods.SetSize(self, w, h) self._w, self._h = w, h end
+function FrameMethods.SetWidth(self, w) self._w = w end
+function FrameMethods.SetText(self, t) self._text = t end
+function FrameMethods.GetText(self) return self._text end
+function FrameMethods.GetStringHeight() return 28 end
+function FrameMethods.SetColorTexture(self, ...) self._color = { ... } end
+function FrameMethods.SetGradient(self, ...) self._gradient = { ... } end
+function FrameMethods.SetRotation(self, r) self._rotation = r end
+function FrameMethods.SetShown(self, on) self._shown = on and true or false end
+function FrameMethods.GetParent(self) return self._parent end
+function FrameMethods.SetFrameLevel(self, n) self._level = n end
+function FrameMethods.GetFrameLevel(self) return self._level or 1 end
+-- like the game: a secure button cannot change in combat
+function FrameMethods.SetAttribute(self, k, v)
+  assert(not M.combat, "ADDON_ACTION_BLOCKED: SetAttribute in combat")
+  self._attributes[k] = v
+end
+function FrameMethods.GetAttribute(self, k) return self._attributes[k] end
+function FrameMethods.SetupMenu(self, fn) self._menu = fn end
+function FrameMethods.OverrideText(self, t) self._text = t end
+-- the game's aura container and its slot's button
+function FrameMethods.SetUnit(self, unit)
+  assert(self._kind == "AuraContainer", "SetUnit on a " .. self._kind)
+  self._unit = unit
+end
+function FrameMethods.AddAuraSlot(self, key, filter, options)
+  assert(self._kind == "AuraContainer")
+  local slot = newFrame("AuraButton", nil, self)
+  slot._dispelTextures = {}
+  self._slot = { key = key, filter = filter, frame = slot }
+  options.initializeFrame(slot)
+  return slot
+end
+function FrameMethods.AddDispelTypeTexture(self, texture, options)
+  table.insert(self._dispelTextures, { texture = texture, options = options })
+end
+function FrameMethods.CreateTexture(self)
+  local t = newFrame("Texture", nil, self)
+  table.insert(self._textures, t)
+  return t
+end
+-- font strings are listed on their parent in creation order, so a test can read the page
+function FrameMethods.CreateFontString(self, _, _, template)
+  local fs = newFrame("FontString", nil, self)
+  fs._template = template
+  table.insert(self._fontStrings, fs)
+  return fs
+end
+
+newFrame = function(kind, name, parent, template)
+  if M.combat and template and template:find("Secure") then error("secure frame created in combat") end
+  local f = {
+    _kind = kind, _name = name, _parent = parent, _scripts = {}, _hooks = {}, _shown = true,
+    _points = {}, _textures = {}, _fontStrings = {}, _attributes = {},
+  }
+  setmetatable(f, {
+    __index = function(_, k)
+      if FrameMethods[k] then return FrameMethods[k] end
+      if NOOP[k] then return M.noop end
+    end,
+  })
+  if name then _G[name] = f end
+  M.frames[#M.frames + 1] = f
+  return f
+end
+M.newFrame = newFrame
+
+-- A unit frame of the game, reduced to what the addon uses.
+local function unitFrame(unit)
+  local f = newFrame("Button")
+  f._attributes.unit = unit
+  f.HealthBarContainer, f.ManaBar = newFrame("Frame", nil, f), newFrame("StatusBar", nil, f)
+  return f
+end
+
+-- The spellbook: { id, name, rank text, helpful, passive }
+M.BOOK = {
+  { 635, "Holy Light", "Rank 1", true }, { 639, "Holy Light", "Rank 2", true },
+  { 1152, "Purify", "", true }, { 853, "Hammer of Justice", "Rank 1", false },
+  { 9999, "Some Passive", "", true, true },
+}
+
+-- opts.class (default "PALADIN"), opts.book, opts.party: how many party frames (default 4),
+-- opts.noContainer: a client without the game's aura containers.
+function M.game(opts)
+  local book, byID = opts.book or M.BOOK, {}
+  M.book = book
+  for _, s in ipairs(book) do byID[s[1]] = s end
+  M.byID = byID
+  _G.Enum = {
+    SpellBookSpellBank = { Player = 0 }, SpellBookItemType = { Spell = 1, Flyout = 4 },
+    CustomAuraButtonDispelTypeTextureStyle = { Icon = 2, PreserveAsset = 3 },
+  }
+  _G.C_Spell = {
+    GetSpellName = function(id) return byID[id] and byID[id][2] end,
+    GetSpellSubtext = function(id) return byID[id] and byID[id][3] end,
+    IsSpellHelpful = function(id) return byID[id] ~= nil and byID[id][4] end,
+  }
+  _G.C_SpellBook = {
+    IsSpellKnown = function(id) return byID[id] ~= nil end,
+    GetNumSpellBookSkillLines = function() return 1 end,
+    GetSpellBookSkillLineInfo = function() return { itemIndexOffset = 0, numSpellBookItems = #book } end,
+    GetSpellBookItemInfo = function(slot)
+      local s = book[slot]
+      return { itemType = 1, spellID = s[1], actionID = s[1], name = s[2], subName = s[3], isPassive = s[5] or false }
+    end,
+  }
+  _G.UnitClass = function() return "x", opts.class or "PALADIN" end
+  _G.InCombatLockdown = function() return M.combat end
+  _G.PlayerFrame = unitFrame("player")
+  _G.PlayerFrame_GetHealthBarContainer = function() return _G.PlayerFrame.HealthBarContainer end
+  _G.PlayerFrame_GetManaBar = function() return _G.PlayerFrame.ManaBar end
+  M.party = {}
+  for i = 1, opts.party or 4 do M.party[i] = unitFrame("party" .. i) end
+  _G.PartyFrame = newFrame("Frame")
+  _G.PartyFrame.PartyMemberFramePool = {
+    EnumerateActive = function()
+      local i = 0
+      return function() i = i + 1 return M.party[i] end
+    end,
+  }
+end
+
+-- Loads the addon's files in .toc order with a fresh game state.
+-- opts.locale: the client language (default "enUS").
+-- opts.settings: false for a client without the game's Settings panel.
+function M.load(opts)
+  opts = opts or {}
+  M.events = {}
+  M.frames = {}
+  M.combat = false
+  M.game(opts)
+  M.printed = {}
+  M.settings = { registered = nil, opened = nil }
+  _G.GFS_UnitFramesCharDB = opts.db
+  _G.SlashCmdList = {}
+  _G.CreateFrame = function(kind, ...)
+    if kind == "AuraContainer" and opts.noContainer then error("unknown frame type") end
+    return newFrame(kind, ...)
+  end
+  _G.CreateColor = function(r, g, b, a) return { r, g, b, a } end
+  _G.GetLocale = function() return opts.locale or "enUS" end
+  _G.C_AddOns = {
+    GetAddOnMetadata = function(addon, key)
+      if addon == ADDON and key == "Version" then return "9.9.9" end
+    end,
+  }
+  if opts.settings == false then
+    _G.Settings = nil
+  else
+    _G.Settings = {
+      RegisterCanvasLayoutCategory = function(panel, name)
+        return { panel = panel, name = name, GetID = function() return name end }
+      end,
+      RegisterAddOnCategory = function(c) M.settings.registered = c end,
+      OpenToCategory = function(id)
+        if id == M.settings.registered:GetID() then M.settings.opened = M.settings.registered end
+      end,
+    }
+  end
+  _G.print = function(...)
+    local parts = {}
+    for i = 1, select("#", ...) do parts[i] = tostring(select(i, ...)) end
+    M.printed[#M.printed + 1] = table.concat(parts, " ")
+  end
+
+  local ns = {}
+  local toc = assert(io.open(ADDON .. "/" .. ADDON .. ".toc")):read("*a")
+  for file in toc:gmatch("\n([%w_/]+%.lua)") do
+    local chunk = assert(loadfile(ADDON .. "/" .. file))
+    chunk(ADDON, ns)
+  end
+  M.fire("ADDON_LOADED", ADDON)
+  M.fire("PLAYER_LOGIN")
+  return ns
+end
+
+function M.fire(event, ...)
+  for _, f in ipairs(M.events[event] or {}) do f._scripts.OnEvent(f, event, ...) end
+end
+
+-- The entries of a dropdown's menu, by text; submenus under their parent's text.
+function M.menu(dropdown)
+  local function description()
+    local d = { items = {} }
+    function d.SetScrollMode() end
+    function d:CreateRadio(text, isSelected, choose, data)
+      self.items[text] = {
+        selected = function() return isSelected(data) end, pick = function() choose(data) end,
+      }
+    end
+    function d:CreateButton(text)
+      self.items[text] = description()
+      return self.items[text]
+    end
+    return d
+  end
+  local root = description()
+  dropdown._menu(dropdown, root)
+  return root.items
+end
+
+function M.dropdowns()
+  local found = {}
+  for _, f in ipairs(M.frames) do
+    if f._kind == "DropdownButton" then found[#found + 1] = f end
+  end
+  return found
+end
+
+function M.slash(msg) _G.SlashCmdList.GFSUNITFRAMES(msg or "") end
+
+-- The y offset of an element anchored to its page's top left (the page grows downwards).
+function M.y(region)
+  local p = region._points[1]
+  return p and p[5]
+end
+
+return M
