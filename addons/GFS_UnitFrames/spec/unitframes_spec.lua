@@ -165,7 +165,7 @@ describe("combat", function()
 end)
 
 describe("spell menus", function()
-  it("list the spells for an ally, without the passives and the attacks", function()
+  it("list the spells for an ally, without the passives, the attacks and the spells for oneself", function()
     H.load()
     local left = H.dropdowns()[1]
     local items = H.menu(left)
@@ -173,6 +173,7 @@ describe("spell menus", function()
     assert.is_truthy(items.Purify)
     assert.is_nil(items["Hammer of Justice"])
     assert.is_nil(items["Some Passive"])
+    assert.is_nil(items["Devotion Aura"])
     assert.is_true(items.Target.selected())
   end)
 
@@ -226,6 +227,12 @@ describe("gear on the player's frame", function()
     local overlay = H.load().Frames.overlays[_G.PlayerFrame]
     assert.is_true(overlay.gear:GetFrameLevel() > overlay.bars:GetFrameLevel())
     assert.are.equal(2, #overlay.gear._textures) -- the gear and its highlight
+  end)
+
+  it("opens its menu beside the frame, not over it", function()
+    local gear = H.load().Frames.overlays[_G.PlayerFrame].gear
+    gear:GetScript("OnClick")(gear)
+    assert.are.same({ "TOPLEFT", gear, "TOPRIGHT", 12, 0 }, H.contextFrame._points[1])
   end)
 
   it("is not on the party's frames", function()

@@ -33,7 +33,7 @@ function Menus.AddSpells(root, click, done)
     done(ns.Frames.Update())
   end
 
-  root:SetScrollMode(400)
+  -- no scroll mode: the game opens a spell's list of ranks over the scroll bar
   root:CreateRadio(L["NONE_" .. click.key:upper()], function() return selected(nil) end,
     function() choose(nil) end)
   for _, spell in ipairs(ns.Spells.Helpful()) do
@@ -74,13 +74,21 @@ function Menus.CreateGear(unitFrame, x, y, size)
   light:SetAllPoints(gear)
   gear:SetScript("OnClick", function()
     GameTooltip:Hide()
-    MenuUtil.CreateContextMenu(gear, function(_, root)
+    local menu = MenuUtil.CreateContextMenu(gear, function(_, root)
       root:CreateTitle(L.OPT_BARS)
       for _, click in ipairs(ns.Spells.CLICKS) do
         local text = L.CLICK_IS:format(L["OPT_" .. click.key:upper()], Menus.Text(click))
         Menus.AddSpells(root:CreateButton(text), click, Menus.Done)
       end
     end)
+    -- the game opens it under the cursor, over the frame: put it on the frame's right instead,
+    -- clear of the dispel button
+    if menu then
+      Try(function()
+        menu:ClearAllPoints()
+        menu:SetPoint("TOPLEFT", gear, "TOPRIGHT", 12, 0)
+      end)
+    end
   end)
   gear:SetScript("OnEnter", function()
     GameTooltip:SetOwner(gear, "ANCHOR_RIGHT")

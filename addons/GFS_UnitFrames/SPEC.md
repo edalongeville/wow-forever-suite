@@ -30,7 +30,7 @@ Unchanged: every click outside the bars and the round buttons is the game's.
 - Its tooltip says what each click casts.
 
 ### Gear
-On the player's frame only, on the frame's top right corner, by the name: a bare yellow gear, without ring or background. It opens a small menu with one entry per click on the bars (left, wheel, right), showing what the click does and opening the same choices as the settings page.
+On the player's frame only, on the frame's top right corner, by the name: a bare yellow gear, without ring or background. It opens a small menu, on the right of the frame, with one entry per click on the bars (left, wheel, right), showing what the click does and opening the same choices as the settings page.
 
 ### Player's name
 Centred vertically in its box; the game writes it 1.5 units too low.
@@ -57,7 +57,7 @@ The game lets no addon create or change a secure button in combat, nor know whic
 
 ## Options
 
-A page in the game's Settings panel (Options → AddOns → GFS UnitFrames), also opened by `/gfsunitframes` and by the addon's entry in the game's add-on menu by the minimap. It starts with the suite's header (CHARTER.md §3): **GFS UnitFrames <version>**, a separator, what the addon does, a separator. Then **Clicks on the bars**: one menu per click (left, wheel, right), with the game's own action first, then the spells of the spellbook that can be cast on an ally. A spell with several ranks opens a list: highest rank, then each rank.
+A page in the game's Settings panel (Options → AddOns → GFS UnitFrames), also opened by `/gfsunitframes` and by the addon's entry in the game's add-on menu by the minimap. It starts with the suite's header (CHARTER.md §3): **GFS UnitFrames <version>**, a separator, what the addon does, a separator. Then **Clicks on the bars**: one menu per click (left, wheel, right), with the game's own action first, then the spells of the spellbook that can be cast on an ally: helpful, with a range. Spells for oneself (auras, shields) are left out. A spell with several ranks opens a list: highest rank, then each rank.
 
 Saved per character in `GFS_UnitFramesCharDB.spells`, by click: `{ id = spellID, rank = true for an exact rank }`. The blessings are in `GFS_UnitFramesCharDB.blessings`: `players` by name (`false` for none), `classes` for the last choice of each class. The page does not open in combat.
 

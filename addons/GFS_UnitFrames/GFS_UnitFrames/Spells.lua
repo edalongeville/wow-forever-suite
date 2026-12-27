@@ -77,13 +77,22 @@ local function eachSpell(add)
   end
 end
 
+-- Whether a spell is cast on an ally: helpful, and with a range. The game also calls helpful the
+-- spells for oneself (auras, shields, detections), whose range is 0.
+local function onAlly(id)
+  if Try(C_Spell.IsSpellHelpful, id) ~= true then return false end
+  local info = Try(C_Spell.GetSpellInfo, id)
+  local range = info and ns.Plain(info.maxRange)
+  return range == nil or range > 0
+end
+
 -- The spells that can be cast on an ally, sorted by name:
 -- { { name =, id =, ranks = { { id =, text = }, ... } }, ... }. ranks has every rank the spellbook
 -- lists, lowest first.
 function Spells.Helpful()
   local byName, list, seen = {}, {}, {}
   eachSpell(function(id, name, rank)
-    if not id or not name or seen[id] or Try(C_Spell.IsSpellHelpful, id) ~= true then return end
+    if not id or not name or seen[id] or not onAlly(id) then return end
     seen[id] = true
     local spell = byName[name]
     if not spell then

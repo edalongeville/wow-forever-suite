@@ -33,12 +33,12 @@ end
 
 -- Where things go, from the top left corner of the game's frame: { x, y, size } of their centre.
 local PLAYER = {
-  badge = { 217, -77, 28 }, -- on the bottom right corner, clear of the mana numbers
+  badge = { 215, -75.5, 22.4 }, -- on the bottom right corner, clear of the mana numbers
   gear = { 211.5, -27.5, 14 }, -- on the top right corner, by the name
   blessing = { 58, -77, 28 }, -- on the portrait's ring, right of the level
 }
 local PARTY = {
-  badge = { 124, -43, 20 }, -- on the bottom right corner
+  badge = { 122, -42, 16 }, -- on the bottom right corner
   blessing = { 35, -43, 20 }, -- on the portrait's bottom right
 }
 

@@ -111,11 +111,11 @@ local function unitFrame(unit)
   return f
 end
 
--- The spellbook: { id, name, rank text, helpful, passive }
+-- The spellbook: { id, name, rank text, helpful, passive, range (default 30) }
 M.BOOK = {
   { 635, "Holy Light", "Rank 1", true }, { 639, "Holy Light", "Rank 2", true },
   { 1152, "Purify", "", true }, { 853, "Hammer of Justice", "Rank 1", false },
-  { 9999, "Some Passive", "", true, true },
+  { 9999, "Some Passive", "", true, true }, { 465, "Devotion Aura", "Rank 1", true, false, 0 },
 }
 
 -- opts.class (default "PALADIN"), opts.book, opts.party: how many party frames (default 4),
@@ -131,6 +131,7 @@ function M.game(opts)
   _G.C_Spell = {
     GetSpellName = function(id) return byID[id] and byID[id][2] end,
     GetSpellSubtext = function(id) return byID[id] and byID[id][3] end,
+    GetSpellInfo = function(id) return byID[id] and { maxRange = byID[id][6] or 30 } end,
     GetSpellTexture = function(id) return "icon" .. id end,
     IsSpellHelpful = function(id) return byID[id] ~= nil and byID[id][4] end,
   }
@@ -153,7 +154,10 @@ function M.game(opts)
     if unit == "player" then return "Garzak" end
     return M.units[unit] and M.units[unit][1]
   end
-  _G.MenuUtil = { CreateContextMenu = function(owner, generator) M.context = M.menu(owner, generator) end }
+  _G.MenuUtil = { CreateContextMenu = function(owner, generator)
+    M.context, M.contextFrame = M.menu(owner, generator), newFrame("Frame")
+    return M.contextFrame
+  end }
   _G.GameTooltip = newFrame("GameTooltip")
   _G.PlayerName = newFrame("FontString")
   _G.PlayerFrame_UpdatePlayerNameTextAnchor = function()
@@ -242,7 +246,6 @@ end
 function M.menu(dropdown, generator)
   local function description()
     local d = { items = {} }
-    function d.SetScrollMode() end
     function d.CreateTitle() end
     function d:CreateRadio(text, isSelected, choose, data)
       self.items[text] = {
