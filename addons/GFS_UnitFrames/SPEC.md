@@ -15,7 +15,7 @@ It lets a player heal and dispel by clicking the game's own unit frames: the pla
 Unchanged: every click outside the bars and the badge is the game's.
 
 ### Badge
-- A small round button on the portrait's edge: above the level on the player's frame, top left on the party's. It is always there, for a character that knows a dispel; hidden for the others.
+- A small round button on the portrait's edge: above the level and the PvP crest on the player's frame, top left on the party's. It is always there, for a character that knows a dispel; hidden for the others.
 - When its unit has a debuff the player can remove, the symbol of the debuff's type (magic, curse, disease, poison) and a halo of its colour show in it. A type without a symbol of its own shows the halo alone.
 - A click casts the class's dispel on the unit:
 
