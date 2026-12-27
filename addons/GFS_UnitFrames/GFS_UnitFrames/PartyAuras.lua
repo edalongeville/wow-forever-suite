@@ -1,5 +1,5 @@
 -- The buffs of the party's members, in a row under their frame, instead of the box that the game opens
--- when the mouse is over it: the player's own always, larger, in gold; the others' after them, while the
+-- when the mouse is over it: the player's own always, larger; the others' after them, while the
 -- mouse is over the name or the bars. The game's own debuffs were there: they go to the right.
 --
 -- The row is two of the game's aura containers, one after the other with a line between: they draw the
@@ -27,20 +27,12 @@ PartyAuras.rows = rows
 
 local function drop() return Read(C_CVar.GetCVar, "showPartyPets") == "1" and PETS or 0 end
 
--- One buff: its icon, the time left as a shade that turns, its charges. mine: also a gold edge, and
+-- One buff: its icon, the time left as a shade that turns, its charges. mine: also
 -- the time left in figures.
 local function setUp(button, kind, mine)
   button:SetSize(kind.size, kind.size)
   local icon = button:CreateTexture(nil, "ARTWORK")
-  if mine then
-    local edge = button:CreateTexture(nil, "BACKGROUND")
-    edge:SetAllPoints(button)
-    edge:SetColorTexture(unpack(GOLD))
-    icon:SetPoint("TOPLEFT", button, "TOPLEFT", 1, -1)
-    icon:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -1, 1)
-  else
-    icon:SetAllPoints(button)
-  end
+  icon:SetAllPoints(button)
   button:SetIcon(icon)
   Try(function()
     local cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")

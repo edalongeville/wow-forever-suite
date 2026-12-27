@@ -58,8 +58,8 @@ Centred vertically in its box; the game writes it 1.5 units too low.
 
 ### Party members' buffs
 In a row under each party frame, after the buff slots:
-- **the player's own**, always shown, with a gold edge, their time left (a shade and figures) and charges; at most 5;
-- **everyone else's**, smaller, after them and a thin gold line, without the gold edge, only while the mouse is over the name or the bars, then over the row, to read their tooltips; at most 8. Nothing moves when they show. Over the portrait, nothing happens.
+- **the player's own**, always shown, without any border, with their time left (a shade and figures) and charges; at most 5;
+- **everyone else's**, smaller, after them and a thin gold line, only while the mouse is over the name or the bars, then over the row, to read their tooltips; at most 8. Nothing moves when they show. Over the portrait, nothing happens.
 - The buffs that the slots show are left out, whoever cast them.
 - The box that the game opens with the buffs when the mouse is over the frame is not shown any more. The player's pet keeps its own.
 - The debuffs that the game shows under the frame go to the right of the bars, always shown.

@@ -700,7 +700,7 @@ describe("the party members' buffs", function()
       assert.is_true(mine.button._w > others.button._w)
       assert.is_truthy(mine.button._icon and mine.button._cooldown and mine.button._count and mine.button._time)
       assert.is_nil(others.button._time)
-      assert.are.equal(2, #mine.button._textures) -- the gold edge, the icon
+      assert.are.equal(1, #mine.button._textures) -- the icon alone, no border
       assert.are.equal(1, #others.button._textures)
       assert.are.same({ 48, -44 }, { last(r.container)[4], last(r.container)[5] })
       -- both follow the player's buffs, however many
