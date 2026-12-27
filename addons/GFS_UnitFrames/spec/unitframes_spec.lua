@@ -25,6 +25,7 @@ local function blinking(round)
   if not blink or not blink:IsShown() then return nil end
   assert(blink._animation.playing and blink._animation.looping == "BOUNCE")
   assert(blink.icon:IsShown() ~= blink.mark:IsShown())
+  assert(blink.fill:IsShown() == blink.mark:IsShown()) -- the whole slot, not the "?" alone
   return blink.mark:IsShown() and blink.mark._text or blink.icon._texture
 end
 

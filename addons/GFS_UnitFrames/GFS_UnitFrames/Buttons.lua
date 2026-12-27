@@ -13,6 +13,7 @@ ns.Buttons = Buttons
 
 local HOLE = 0.72 -- the inside of the minimap buttons' ring, for a button of size 1
 local RED = { 1, 0.15, 0.15 }
+local DARK_RED = { 0.5, 0, 0 } -- behind the "?", which stays readable on it
 local BLINK = 0.6 -- seconds from red to faded, and back
 
 -- A secure button whose unit is the one of the game's frame, whoever that frame shows.
@@ -86,8 +87,8 @@ function Buttons.Round(unitFrame, at)
   return round
 end
 
--- What blinks in red on the button, over its idle icon: the texture of a missing buff, "?" when
--- nothing is chosen, nil for nothing.
+-- What blinks in red on the button, over its idle icon: the texture of a missing buff, "?" on a red
+-- disc that fills the button when nothing is chosen, nil for nothing.
 function Buttons.Blink(round, what)
   local blink = round.blink
   if not blink then
@@ -98,6 +99,8 @@ function Buttons.Blink(round, what)
     blink.icon = roundIcon(blink, round.size)
     blink.icon:SetDesaturated(true)
     blink.icon:SetVertexColor(unpack(RED))
+    blink.fill = roundIcon(blink, round.size)
+    blink.fill:SetColorTexture(unpack(DARK_RED))
     blink.mark = blink:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     blink.mark:SetFont(STANDARD_TEXT_FONT, round.size * 0.6, "OUTLINE")
     blink.mark:SetPoint("CENTER", blink, "CENTER")
@@ -118,6 +121,7 @@ function Buttons.Blink(round, what)
   end
   blink:SetShown(what ~= nil)
   blink.mark:SetShown(what == "?")
+  blink.fill:SetShown(what == "?")
   blink.icon:SetShown(what ~= nil and what ~= "?")
   if what and what ~= "?" then blink.icon:SetTexture(what) end
 end
