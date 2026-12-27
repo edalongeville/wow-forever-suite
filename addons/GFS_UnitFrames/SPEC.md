@@ -12,7 +12,9 @@ It lets a player of any class cast on allies, dispel, and keep the group's buffs
 - A spell is cast at the highest rank known, or at an exact rank when one was picked.
 
 ### Out of reach
-A click that casts does nothing but show the game's "Out of range" message when its unit is too far away, in combat too: bars, dispel, buff slots and oath. Without this the game was seen to cast a blessing on the player's target instead. The clicks without a spell (target, menu, choice of a buff) still work.
+A click on a buff slot or on the oath does nothing but show the game's "Out of range" message when its unit is too far away, in combat too. Without this the game was seen to cast a blessing on the player's target instead.
+
+**The bars and the dispel button are never stopped**: a heal held back wrongly can kill. There the game alone decides, and may cast on a friendly target when the unit is out of reach.
 
 ### Portrait
 Unchanged: every click outside the name, the bars and the round buttons is the game's.
@@ -124,7 +126,8 @@ Saved for the account in `GFS_UnitFramesDB`: `sound`, and `debuffs`, `{ [spellID
 ## Commands
 
 - `/gfsunitframes`: opens the options.
-- `/gfsunitframes range`: prints, for each click that casts and is on screen, its unit, its spell, whether it is stopped, and what the game answers for sight and range.
+- `/gfsunitframes range`: prints, for each click that casts a buff and is on screen, its unit, its spell, whether it is stopped, and what the game answers for sight and range.
+- `/gfsunitframes clicks`: prints the last 12 clicks made in combat on the bars and the dispel buttons: when, on whom, whether the button got it, what covered it, and the error the game answered.
 - `/gfsunitframes help` (or anything else): shows the help.
 
 ## Strings
@@ -136,7 +139,8 @@ English and French, in `GFS_UnitFrames/Locales.lua`. Spell names and ranks come 
 - `Classes.lua`: what each class can do, as data: dispels by click, buff slots, special cases. **A spell to add or fix goes there and nowhere else.** The spell IDs are Forever's, every rank: the game's container filters auras by ID.
 - `Spells.lua`: the player's class and spellbook, the spells offered for the clicks.
 - `Buttons.lua`: the secure buttons and the round ones. They are children of the game's frames and read their unit from them (`useparent-unit`), so they show, hide and change unit with them, in combat too. No field is written on the game's frames. A round button is above its icons, so that it gets the clicks. `Buttons.Light` adds an aura slot of the game's `CustomAuraContainerTemplate`: the game shows the slot's icon, over the idle one, while the unit has an aura that passes the filter.
-- `Guard.lua`: the clicks out of reach. A plain invisible frame over the secure button takes the click: showing it is allowed in combat, changing the button is not. Checked five times a second while the button is on screen, never only on hover (a guard already shown may take the mouse and never go away), with `UnitIsVisible` and `C_Spell.IsSpellInRange` (`UnitInRange` is secret). For a pet's dispel, `UnitIsVisible` alone.
+- `Guard.lua`: the buffs' clicks out of reach. A plain invisible frame over the secure button takes the click: showing it is allowed in combat, changing the button is not. Checked five times a second while the button is on screen, never only on hover (a guard already shown may take the mouse and never go away), with `UnitIsVisible` and `C_Spell.IsSpellInRange` (`UnitInRange` is secret).
+- `Trace.lua`: the clicks in combat, from `GLOBAL_MOUSE_UP`, the button's `PostClick` and `UI_ERROR_MESSAGE`. In memory only.
 - `Dispel.lua`: lit by `HARMFUL|RAID`, the debuffs the player can remove. The game decides, which leaves room for Forever's new types (banes). A class with two dispels names the right click's types, the left click has the rest. A pet's dispel names its types, and does without `RAID`.
 - `Alert.lua`: the bell, the debuffs learned and the sounds handed to the game. No list of debuffs is shipped (charter §7).
 - `Buffs.lua`: lit by `HELPFUL` and the buff's spell IDs.

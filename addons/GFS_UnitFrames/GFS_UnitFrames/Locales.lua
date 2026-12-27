@@ -39,8 +39,10 @@ local enUS = {
     .. "by any of your characters: the game does not show the others to addons.",
   OPT_UNAVAILABLE = "The options page could not be opened.",
   RANGE_LINE = "%s, click %d, %s: stopped %s, seen %s, in range %s",
-  RANGE_NONE = "No click that casts a spell on screen.",
-  HELP = "/gfsunitframes: options\n/gfsunitframes range: why a click is out of range\n/gfsunitframes help: this help",
+  RANGE_NONE = "No click that casts a buff on screen.",
+  CLICKS_LINE = "%.1f s into the fight, %s, %s: received %s, covered by %s, game says %s",
+  CLICKS_NONE = "No click in combat on the bars or the dispel buttons yet.",
+  HELP = "/gfsunitframes: options\n/gfsunitframes range: why a buff is out of range\n/gfsunitframes clicks: what became of the last clicks in combat\n/gfsunitframes help: this help",
 }
 
 local frFR = {
@@ -76,8 +78,10 @@ local frFR = {
     .. "par n'importe lequel de vos personnages : le jeu ne montre pas les autres aux addons.",
   OPT_UNAVAILABLE = "La page d'options n'a pas pu s'ouvrir.",
   RANGE_LINE = "%s, clic %d, %s : bloqué %s, visible %s, à portée %s",
-  RANGE_NONE = "Aucun clic qui lance un sort à l'écran.",
-  HELP = "/gfsunitframes : options\n/gfsunitframes range : pourquoi un clic est hors de portée\n/gfsunitframes help : cette aide",
+  RANGE_NONE = "Aucun clic qui lance un buff à l'écran.",
+  CLICKS_LINE = "%.1f s après le début du combat, %s, %s : reçu %s, couvert par %s, réponse du jeu %s",
+  CLICKS_NONE = "Aucun clic en combat sur les barres ou les boutons de dissipation pour l'instant.",
+  HELP = "/gfsunitframes : options\n/gfsunitframes range : pourquoi un buff est hors de portée\n/gfsunitframes clicks : ce que sont devenus les derniers clics en combat\n/gfsunitframes help : cette aide",
 }
 
 ns.Locales = { enUS = enUS, frFR = frFR }

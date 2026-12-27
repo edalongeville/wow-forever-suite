@@ -49,7 +49,7 @@ function Focus.Apply(round)
   local id = buff and Spells.FirstKnown(buff.ids)
   round.spell = Spells.Name(id)
   Buttons.SetShown(round, id ~= nil, true)
-  Buttons.Cast(round.button, 1, round.spell)
+  Buttons.Cast(round.button, 1, round.spell, false, true)
   if not id then return end
   local texture = Spells.Texture(id)
   round.idle:SetTexture(texture)

@@ -865,91 +865,94 @@ describe("a unit out of reach", function()
     return guard ~= nil and guard:IsShown()
   end
 
-  it("stops every click that casts, in combat too", function()
-    local ns = load()
+  local function slotOf(ns) return ns.Frames.overlays[H.party[1]].buffs[1].button end
+
+  it("stops the buffs, in combat too, and never a heal or a dispel", function()
+    local ns = load({ db = { spells = { left = { id = 635 }, right = { id = 635 }, middle = { id = 635 } },
+      buffs = { blessing = { players = { Laure = "might" }, classes = {} } } } })
     local party, focus = ns.Frames.overlays[H.party[1]], ns.Frames.focus
-    local buttons = { party.bars, party.buffs[1].button, party.dispel.button, focus.bars, focus.focus.button }
-    for _, b in ipairs(buttons) do
+    local buffs = { party.buffs[1].button, focus.focus.button }
+    for _, b in ipairs(buffs) do
       hover(b)
       assert.is_false(stopped(b, 1))
     end
     H.combat = true
     H.far = { party1 = true, focus = true }
-    for _, b in ipairs(buttons) do
+    for _, b in ipairs(buffs) do
       hover(b)
       assert.is_true(stopped(b, 1))
       assert.is_true(b.guards[1]:GetFrameLevel() > b:GetFrameLevel())
     end
-    party.bars.guards[1]:GetScript("OnMouseUp")()
+    buffs[1].guards[1]:GetScript("OnMouseUp")()
     assert.are.same({ "Out of range." }, H.errors)
+    for _, b in ipairs({ party.bars, party.dispel.button, focus.bars }) do
+      assert.is_nil(b.guards)
+      for _, f in ipairs(H.frames) do -- nothing of the addon's lies over them
+        assert.is_false(f._parent == b and f._scripts.OnMouseUp ~= nil)
+      end
+    end
   end)
 
   it("lets the other mouse buttons through: menu, choice of a buff", function()
-    local b = load().Frames.overlays[H.party[1]].buffs[1].button
+    local b = slotOf(load())
     assert.are.same({ RightButton = true, MiddleButton = true, Button4 = true, Button5 = true }, b.guards[1]._through)
     assert.is_nil(b.guards[2])
   end)
 
-  it("is told by the range of each spell, and checked again without the mouse", function()
-    local ns = load({ db = { spells = { left = { id = 635 }, right = { id = 1152 } } } })
-    local bars = ns.Frames.overlays[H.party[1]].bars
-    H.noRange["Holy Light:party1"] = true
-    hover(bars)
-    assert.is_true(stopped(bars, 1))
-    assert.is_false(stopped(bars, 2))
-    H.noRange = {}
-    local watcher
-    for _, f in ipairs(H.frames) do
-      if f._parent == bars and f._scripts.OnUpdate then watcher = f end
-    end
-    assert.is_true(watcher:IsShown())
-    watcher._scripts.OnUpdate(watcher, 0.2)
-    assert.is_false(stopped(bars, 1))
-  end)
-
   it("lets go of a unit that came back, the mouse never seen over the button", function()
     local ns = load()
-    local bars = ns.Frames.overlays[H.party[1]].bars
-    H.far = { party1 = true }
+    local b = slotOf(ns)
+    H.noRange["Blessing of Might:party1"] = true
     ns.Frames.Update()
-    assert.is_true(stopped(bars, 1))
-    H.far = {}
+    assert.is_true(stopped(b, 1))
+    H.noRange = {}
     for _, f in ipairs(H.frames) do
-      if f._parent == bars and f._scripts.OnUpdate then f._scripts.OnUpdate(f, 0.3) end
+      if f._parent == b and f._scripts.OnUpdate then f._scripts.OnUpdate(f, 0.3) end
     end
-    assert.is_false(stopped(bars, 1))
+    assert.is_false(stopped(b, 1))
   end)
 
   it("is explained by /gfsunitframes range", function()
     load()
-    H.noRange["Holy Light:party1"] = true
+    H.noRange["Blessing of Might:party1"] = true
     H.slash("range")
     local text = table.concat(H.printed, "\n")
-    assert.truthy(text:find("party1, click 1, Holy Light: stopped false, seen true, in range false", 1, true))
+    assert.truthy(text:find("party1, click 1, Blessing of Might: stopped false, seen true, in range false", 1, true))
   end)
 
-  it("does not stop a click without a spell any more, nor a buff cast on oneself", function()
-    local ns = load()
+  it("does not stop a buff cast on oneself", function()
+    local ns = load({ class = "WARRIOR", book = { { 6673, "Battle Shout", "Rank 1", true, false, 0 } }, db = {} })
+    assert.is_nil(slotOf(ns).guards)
+  end)
+end)
+
+describe("the last clicks in combat", function()
+  local function report()
+    H.printed = {}
+    H.slash("clicks")
+    return table.concat(H.printed, "\n")
+  end
+
+  it("are told: received or not, what was over, what the game said", function()
+    local ns = H.load()
     local bars = ns.Frames.overlays[H.party[1]].bars
-    H.far = { party1 = true }
-    hover(bars)
-    assert.is_true(stopped(bars, 1))
-    ns.db.spells.left = nil
-    ns.Frames.Update()
-    assert.is_false(stopped(bars, 1)) -- targets again
-    ns = load({ class = "WARRIOR", book = { { 6673, "Battle Shout", "Rank 1", true, false, 0 } }, db = {} })
-    assert.is_nil(ns.Frames.overlays[H.party[1]].buffs[1].button.guards)
-  end)
-
-  it("goes by sight alone for a pet's dispel", function()
-    local ns = load({ class = "WARLOCK", book = {}, pet = { [19505] = true }, db = {} })
-    local b = ns.Frames.overlays[H.party[1]].dispel.button
-    H.noRange["Spell 19505:party1"] = true
-    hover(b)
-    assert.is_false(stopped(b, 1))
-    H.far = { party1 = true }
-    hover(b)
-    assert.is_true(stopped(b, 1))
+    H.over = bars
+    H.fire("GLOBAL_MOUSE_UP", "LeftButton") -- not in combat
+    assert.truthy(report():find(ns.L.CLICKS_NONE, 1, true))
+    H.now = 100
+    H.combat = true
+    H.fire("PLAYER_REGEN_DISABLED")
+    H.now = 102
+    H.fire("GLOBAL_MOUSE_UP", "LeftButton")
+    bars._hooks.PostClick(bars)
+    H.fire("UI_ERROR_MESSAGE", 50, "Not yet.")
+    H.now = 103
+    H.focus = { GetDebugName = function() return "SomeFrame" end }
+    H.fire("GLOBAL_MOUSE_UP", "LeftButton")
+    local text = report()
+    local function has(line) assert.truthy(text:find(line, 1, true)) end
+    has("2.0 s into the fight, party1, bars: received true, covered by -, game says Not yet.")
+    has("3.0 s into the fight, party1, bars: received false, covered by SomeFrame, game says -")
   end)
 end)
 

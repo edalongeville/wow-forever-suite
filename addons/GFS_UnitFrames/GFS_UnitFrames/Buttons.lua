@@ -28,12 +28,13 @@ function Buttons.Secure(unitFrame, level)
 end
 
 -- What a click casts: a spell's name or ID, or nil for nothing. Out of combat only, like every
--- change to a secure button. onSelf: on the player, not on the frame's unit.
-function Buttons.Cast(button, n, spell, onSelf)
+-- change to a secure button. onSelf: on the player, not on the frame's unit. guarded: nothing is cast
+-- while the unit is out of reach (Guard.lua).
+function Buttons.Cast(button, n, spell, onSelf, guarded)
   button:SetAttribute("*type" .. n, spell and "spell" or nil)
   button:SetAttribute("*spell" .. n, spell)
   button:SetAttribute("*unit" .. n, spell and onSelf and "player" or nil)
-  ns.Guard.Set(button, n, not onSelf and spell or nil)
+  if guarded then ns.Guard.Set(button, n, not onSelf and spell or nil) end
 end
 
 -- The same, a click without a spell doing what the game's frames do: target on the left button, the

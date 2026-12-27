@@ -51,6 +51,7 @@ local function barsButton(unitFrame, health, mana, nameHeight)
   button:SetPoint("BOTTOMRIGHT", mana, "BOTTOMRIGHT")
   -- the game's frame keeps showing the unit's tooltip
   Try(button.SetPropagateMouseMotion, button, true)
+  ns.Trace.Watch(button, "bars")
   return button
 end
 

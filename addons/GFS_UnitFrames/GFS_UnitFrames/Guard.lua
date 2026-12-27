@@ -4,6 +4,9 @@
 -- In combat an addon cannot change what a secure button does, but it may show a plain frame of its
 -- own. So each click that casts has a guard: an invisible frame over the button, shown while the unit
 -- is out of reach, which takes that mouse button only and lets the others through.
+--
+-- Only for the buffs. Never for the heals and the dispels: a click stopped wrongly there can kill, one
+-- that lands on the target costs little.
 local _, ns = ...
 local Read, Try = ns.Read, ns.Try
 
@@ -18,8 +21,7 @@ local function outOfReach(button, spell)
   local unit = button:GetParent():GetAttribute("unit")
   if not unit then return false end
   if Read(UnitIsVisible, unit) == false then return true end -- too far for the game to know them
-  -- the game measures the range of the player's spells, not of the pet's
-  return not button.byPet and Read(C_Spell.IsSpellInRange, spell, unit) == false
+  return Read(C_Spell.IsSpellInRange, spell, unit) == false
 end
 
 local function check(button)

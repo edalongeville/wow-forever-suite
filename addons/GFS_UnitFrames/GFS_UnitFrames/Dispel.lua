@@ -53,6 +53,7 @@ function Dispel.Create(unitFrame, at)
   round.idle:SetVertexColor(0.6, 0.6, 0.6)
   round.button:SetScript("OnEnter", tooltip)
   round.button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  ns.Trace.Watch(round.button, "dispel")
   return round
 end
 
@@ -61,7 +62,6 @@ function Dispel.Apply(round)
   local known = Dispel.Known()
   Buttons.SetShown(round, known ~= nil, true)
   if not known then return end
-  round.button.byPet = Dispel.IsPet()
   for _, click in ipairs(CLICKS) do
     local id = known[click.key]
     Buttons.CastOrGame(round.button, click.n, id and Spells.Name(id))

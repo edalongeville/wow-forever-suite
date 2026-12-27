@@ -132,7 +132,7 @@ function Buffs.Apply(round, slot)
   if slot and unit then buff, decided = Buffs.For(slot, unit) end
   round.slot, round.buff = slot, buff
   Buttons.SetShown(round, slot ~= nil, buff ~= nil)
-  Buttons.Cast(round.button, 1, buff and Buffs.Name(buff), buff and buff.onSelf)
+  Buttons.Cast(round.button, 1, buff and Buffs.Name(buff), buff and buff.onSelf, true)
   round.idle:SetShown(buff ~= nil)
   if not buff then
     Buttons.Blink(round, not decided and "?" or nil)

@@ -357,6 +357,10 @@ function M.load(opts)
   M.frames = {}
   M.combat = false
   M.over = nil -- the frame the mouse is over
+  M.focus = nil -- what gets the mouse instead of it
+  M.now = 0
+  _G.GetTime = function() return M.now end
+  _G.GetMouseFoci = function() return { M.focus or M.over } end
   M.game(opts)
   M.auras()
   M.printed = {}
