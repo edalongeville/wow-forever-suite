@@ -54,7 +54,8 @@ end
 
 -- The buff a unit should have: the one chosen for that player, else the last one chosen for someone
 -- of the same class, else the one the slot wants for everyone. nil for none; the second result then
--- tells whether that was decided (none chosen, or a mana buff on a class without mana).
+-- tells whether that was decided (none chosen where the slot allows it, or a mana buff on a class
+-- without mana): the slot then does not blink.
 function Buffs.For(slot, unit)
   local name, class = identity(unit)
   local choices = saved(slot)
@@ -66,7 +67,7 @@ function Buffs.For(slot, unit)
   for _, buff in ipairs(knownBuffs(slot)) do
     if buff.key == key then return buff end
   end
-  return nil, key == false
+  return nil, key == false and not slot.needed
 end
 
 -- key: a buff's, or false for none.
@@ -88,8 +89,9 @@ local function openMenu(round)
     root:CreateTitle(title(slot))
     local function add(text, key)
       root:CreateRadio(text, function()
-        local current = Buffs.For(slot, unit)
-        return (current and current.key or false) == key
+        local current, decided = Buffs.For(slot, unit)
+        if key then return current ~= nil and current.key == key end
+        return decided == true -- not ticked while nothing was chosen
       end, function()
         if not Buffs.Choose(slot, unit, key) then ns.Print(L.AFTER_COMBAT) end
       end)

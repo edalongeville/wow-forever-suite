@@ -13,6 +13,7 @@
 --     the buff being there).
 --   wanted: the buff everyone gets until the player chooses otherwise; without it the slot starts
 --     empty. manaOnly: not for the classes without mana.
+--   needed: every ally should have one of the slot's buffs, so choosing none still blinks.
 --   onSelf: cast on the player, it covers the group around.
 --
 -- focus: the buff kept on one ally at a time, watched on the focus frame. ids: every rank.
@@ -23,7 +24,7 @@ ns.Classes = {
     dispels = { left = { spells = { 4987, 1152 } } }, -- Cleanse, Purify
     buffs = {
       -- one per paladin. Salvation, Light and Sanctuary are gone from Forever.
-      { key = "blessing", title = "BLESSING", buffs = {
+      { key = "blessing", title = "BLESSING", needed = true, buffs = {
         { key = "might", ids = { 19740, 19834, 19835, 19836, 19837, 19838, 25291 }, group = { 25782, 25916 } },
         { key = "wisdom", ids = { 19742, 19850, 19852, 19853, 19854, 25290 }, group = { 25894, 25918 } },
         { key = "kings", ids = { 20217 }, group = { 25898 } },

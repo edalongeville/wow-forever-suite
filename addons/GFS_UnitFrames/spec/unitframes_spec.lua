@@ -396,7 +396,7 @@ describe("blessing slot (paladin)", function()
     assert.is_false(s.idle:IsShown())
     assert.is_nil((click(s.button, 1)))
     press(s, "LeftButton")
-    assert.is_true(H.context.None.selected())
+    assert.is_false(H.context.None.selected()) -- nothing is chosen, not even none
     assert.is_nil(H.context["Blessing of Kings"]) -- not known
   end)
 
@@ -537,15 +537,29 @@ describe("blinking", function()
     H.context[name].pick()
   end
 
-  it("is a question mark until something is chosen, None included", function()
+  it("is a question mark on a blessing slot while none is chosen, also after picking None", function()
     local ns = H.load({ book = BOOK, units = UNITS })
     local s = slot(ns, _G.PlayerFrame)
     assert.are.equal("?", blinking(s))
     choose(s, "Blessing of Might")
     assert.are.equal("icon19740", blinking(s))
     choose(s, "None")
+    assert.are.equal("?", blinking(s))
+    -- a None saved by an earlier version
+    ns = H.load({ book = BOOK, units = UNITS,
+      db = { buffs = { blessing = { players = { Garzak = false }, classes = {} } } } })
+    assert.are.equal("?", blinking(slot(ns, _G.PlayerFrame)))
+  end)
+
+  it("stops with None on the other classes' slots, where None is ticked only once picked", function()
+    local ns = H.load({ class = "DRUID", book = { { 467, "Thorns", "Rank 1", true } }, units = UNITS })
+    local s = slot(ns, H.party[1])
+    assert.are.equal("?", blinking(s))
+    s.button:GetScript("PostClick")(s.button, "RightButton")
+    assert.is_false(H.context.None.selected())
+    H.context.None.pick()
+    assert.is_true(H.context.None.selected())
     assert.is_nil(blinking(s))
-    assert.are.equal("?", blinking(slot(ns, H.party[1])))
   end)
 
   it("spares a warrior's slot for a mana buff", function()
