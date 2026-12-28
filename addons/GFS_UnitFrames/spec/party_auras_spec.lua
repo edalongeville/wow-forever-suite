@@ -5,9 +5,8 @@ local last = H.last
 describe("the party members' buffs", function()
   local BOOK = { { 19740, "Blessing of Might", "Rank 1", true } }
   local function row(ns, i) return ns.Frames.overlays[H.party[i or 1]].auras end
-  local function look(r) r.zone._scripts.OnUpdate(r.zone, 0.2) end
 
-  it("are drawn by the game under each frame: the player's, then the others' on hover", function()
+  it("are drawn by the game: the player's own, then everyone else's", function()
     local ns = H.load({ book = {} })
     for i = 1, 4 do
       local r = row(ns, i)
@@ -16,38 +15,25 @@ describe("the party members' buffs", function()
       -- the player's own, not any player's
       assert.are.same({ "HELPFUL|PLAYER", "HELPFUL|!PLAYER" }, { mine.filter, others.filter })
       assert.is_nil(mine.filters.isFromPlayerOrPlayerPet)
-      assert.are.same({ true, false, false }, { r.container:IsShown(), r.others.container:IsShown(), r.line:IsShown() })
+      assert.are.same({ true, true }, { r.container:IsShown(), r.others.container:IsShown() })
       assert.is_true(mine.button._w > others.button._w)
       assert.is_truthy(mine.button._icon and mine.button._cooldown and mine.button._count and mine.button._time)
       assert.is_nil(others.button._time)
-      assert.are.equal(1, #mine.button._textures) -- the icon alone, no border
-      assert.are.equal(1, #others.button._textures)
-      -- both follow the player's buffs, however many
-      for _, f in ipairs({ r.line, r.others.container }) do
-        assert.are.same({ "TOPLEFT", "TOPRIGHT" }, { last(f)[1], last(f)[3] })
-        assert.are.equal(r.container, last(f)[2])
-      end
-      assert.is_true(last(r.line)[4] + r.line._w < last(r.others.container)[4])
+      -- after the player's buffs, however many
+      local at = last(r.others.container)
+      assert.are.same({ "TOPLEFT", r.container, "TOPRIGHT" }, { at[1], at[2], at[3] })
     end
     assert.is_nil(ns.Frames.overlays[_G.PlayerFrame].auras)
   end)
 
-  it("show the others' while the mouse is over the bars, then over the row, in combat too", function()
-    local ns = H.load()
-    local r, bars = row(ns), ns.Frames.overlays[H.party[1]].bars
-    local function open(over, n)
-      H.over = over
-      look(r)
-      local x = row(ns, n or 1)
-      assert.are.equal(x.others.container:IsShown(), x.line:IsShown())
-      return x.others.container:IsShown()
-    end
-    H.combat = true
-    assert.is_false(open(r.zone)) -- the row alone does not open them
-    assert.is_true(open(bars))
-    assert.is_false(open(bars, 2))
-    assert.is_true(open(r.zone))
-    assert.is_false(open(H.party[1])) -- the portrait
+  it("have a gold line between the two, there only with the others'", function()
+    local r = row(H.load())
+    local mine, others = r.container._groups.buffs.button, r.others.container._groups.buffs.button
+    assert.are.equal(1, #mine._textures) -- the icon alone
+    assert.are.equal(2, #others._textures)
+    local line = others._textures[2]
+    assert.are.equal(others, line._parent) -- shows with that buff
+    assert.is_true(last(line)[4] < 0 and last(r.others.container)[4] > line._w - last(line)[4])
   end)
 
   it("come after the slots, and leave out what these show", function()

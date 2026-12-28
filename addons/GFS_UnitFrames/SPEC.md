@@ -22,7 +22,7 @@ A click on a buff slot or on the oath does nothing but show the game's "Out of r
 On the player's frame, unchanged. On the party's, when shown, a click targets and a right click opens the menu.
 
 ### Dispel button
-- A round button: over the bottom right corner of the player's frame, on the right of the party's bars, in one line under the tiles. It is there for a character that knows a dispel, not for the others.
+- A round button: over the bottom right corner of the player's frame, in one line under the party's. It is there for a character that knows a dispel, not for the others.
 - It shows the icon of the left click's spell, in grey. When its unit has a debuff the player can remove, it shows in colour the spell that removes it: the left click's or the right click's. With debuffs for both, the left one first.
 - **It does not light for a member out of range of the dispel**, or offline, in combat too; it lights within a fifth of a second of their coming back in range. A class with two dispels: when neither reaches. The click itself is not held back for range. Where the game does not tell, the button lights.
 - A click casts the class's dispel on the unit:
@@ -55,10 +55,12 @@ Centred vertically in its box; the game writes it 1.5 units too low.
 
 ### Party frames
 Two layouts, chosen in the options:
-- **Bars**, one under the other: 156 units long, health 27 high and power 8 (23 and 8 with the buffs below). Options: the buffs **on the right** (default) or **below**; the **portraits**, off by default.
-- **Tiles**: the player's own on top, over the whole width, then the members in two columns, 105 units wide each. Under them, in one line, the five dispel buttons, always visible, a first name under each: the player's, then the members' in the order of the tiles. The edge of a tile lights up in green with its button. The slots and buffs are inside the tile, as many as fit.
+- **Bars**, one under the other, the player's on top: 156 units long, health 27 high and power 8 (23 and 8 with the buffs below). Options: the buffs **on the right** (default) or **below**; the **portraits**, off by default.
+- **Tiles**: the player's on top, over the whole width, then the members in two columns, 105 units wide each. The slots and buffs are inside the tile, as many as fit.
 
-The player's own frame stays the game's in both. On each of the addon's frames:
+In both, the five dispel buttons are in one line under the frames, a first name under each: the player's, then the members' in their order. The line does not move when the group is smaller. The edge of a frame lights up in green with its button.
+
+The player's own frame of the game stays, besides. On each of the addon's frames:
 - the role icon, the whole name (written smaller, down to 70 %, when it is too long) and the health in %; "Dead" or "Offline" in place of the %. Grey health for someone offline;
 - the power in its colour: mana, rage, energy, focus;
 - the frame fades for a member out of range;
@@ -71,7 +73,7 @@ Not shown any more: the members' pets, the PvP crest, the level, the health and 
 
 ### Party members' buffs and debuffs
 - **The player's own buffs**, always shown, a little smaller than the slots (three quarters of that size in tiles), with their time left (a shade and figures) and charges; at most 5.
-- **Everyone else's**, smaller, after them and a thin gold line, only while the mouse is over the bars, then over the row, to read their tooltips; at most 8. Not in tiles.
+- **Everyone else's**, smaller, after them and a thin gold line, always shown; at most 8. Not in tiles.
 - **The debuffs**, edged in red, come before them, next to the dispel button; at most 3, 2 in tiles.
 - The buffs that the slots show are left out, whoever cast them.
 - The player's own buffs and debuffs stay where the game shows them.
@@ -162,7 +164,7 @@ English and French, in `GFS_UnitFrames/Locales.lua`. Spell names and ranks come 
 - `Art.lua`: their look, cut from the game's atlas for the player's frame (`C_Texture.GetAtlasInfo`). The places of its edges were measured on screenshots. The bars use the game's classic `UI-StatusBar`: its newer art has clear edges, which show as a gap.
 - `View.lua`: one unit's frame. Health, some names and roles can be secret: they go straight to the game's widgets (`SetValue`, `SetFormattedText`, `SetAlphaFromBoolean` with `UnitInRange`), never compared. The glow of who is attacked follows the game's own.
 - `Party.lua`: the party's frames hang from the game's, made transparent and deaf to the mouse out of combat (`SetAlpha` is hooked: the game sets it for another phase). So the game shows, hides and scales them, in combat too. The menu is opened by a click handed to the game's frame.
-- `PartyAuras.lua`: buffs and debuffs, in the game's aura containers, told apart by the filters `HELPFUL|PLAYER`, `HELPFUL|!PLAYER` (the candidate filter `isFromPlayerOrPlayerPet` means any player) and `HARMFUL`. `excludeSpellIDs` leaves out the slots'. The others' container shows and hides as the mouse comes and goes, looked at ten times a second: a guard shown over the button may take the mouse, so its `OnEnter` cannot be relied on.
+- `PartyAuras.lua`: buffs and debuffs, in the game's aura containers, told apart by the filters `HELPFUL|PLAYER`, `HELPFUL|!PLAYER` (the candidate filter `isFromPlayerOrPlayerPet` means any player) and `HARMFUL`. `excludeSpellIDs` leaves out the slots'. The gold line is drawn on the first button of the others' group: the game shows it with that buff.
 - `Frames.lua`: where everything goes, and when to create and update it.
 - `Menus.lua`: the spell choices of the settings page, and the gear. `PlayerName.lua`: the name's place, set again after the game's own `PlayerFrame_UpdatePlayerNameTextAnchor`. `Options.lua`: the settings page. `Core.lua`: events, saved variables, slash command. `Util.lua`: the helpers every file shares. `Locales.lua`: strings.
 

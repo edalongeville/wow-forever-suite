@@ -5,7 +5,7 @@ Part of [Garzak's Forever Suite](../../README.md), quality-of-life addons for Wo
 Heal, dispel and buff straight from the unit frames, with any class:
 
 - **Clicks**: a left, right or middle click on the name or the bars casts the spell you chose.
-- **Party frames**: smaller than the game's, easier to click, in two layouts. Bars, with the buffs on the right or below and with or without portraits; or tiles for healers, yours included, with all the dispel buttons in one line. Move and resize them in the game's Edit Mode.
+- **Party frames**: smaller than the game's, easier to click, yours included, with all the dispel buttons in one line under them. Bars, with the buffs on the right or below and with or without portraits; or tiles for healers. Move and resize them in the game's Edit Mode.
 - **Dispel button** for each member: its spell lights up when it can remove a debuff.
 - **Bell** when you or a party member gets a debuff you can dispel. In combat, it rings for the debuffs the addon has already seen.
 - **Gear** on the corner of your own frame: opens the settings, where you choose the spells.

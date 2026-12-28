@@ -10,7 +10,7 @@ ns.Frames = Frames
 
 -- unit frame -> { bars = secure button, dispel = round button, buffs = { round buttons },
 -- gear = button, focus = round button, auras = buffs and debuffs, view = the addon's frame, label = }.
--- The key is the game's frame; for the player's tile and the focus, the addon's.
+-- The key is the game's frame; for the player's in the party and the focus, the addon's.
 local overlays = {}
 Frames.overlays = overlays
 local pending = false
@@ -29,7 +29,7 @@ local PLAYER = {
     { 37.5, -24, 24 }, -- top left
   },
 }
-local GREEN = { 0.3, 1, 0.35 } -- the edge of a tile whose unit can be dispelled
+local GREEN = { 0.3, 1, 0.35 } -- the edge of a party's frame whose unit can be dispelled
 
 -- One button from the top of the health bar, or of the name above it, to the bottom of the other bar.
 local function barsButton(unitFrame, health, mana, nameClick)
@@ -57,15 +57,16 @@ local function attachPlayer()
   overlays[PlayerFrame] = overlay
 end
 
--- In tiles the dispel buttons are away from their frames: a name under each, and the tile's edge lights
--- up with the button.
-local function addTileMarks(overlay, view, dispel)
+-- The dispel buttons are away from their frames: a name under each, and the frame's edge lights up with
+-- the button.
+local function addMarks(overlay, view, dispel)
   overlay.label = dispel.back:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
   overlay.label:SetPoint("TOP", dispel.back, "BOTTOM", 0, 1)
   Try(overlay.label.SetTextScale, overlay.label, 0.85)
+  Try(overlay.label.SetWordWrap, overlay.label, false)
   view.label = overlay.label
   dispel.draw = function(frame)
-    -- on the light, which the game shows, but placed from the tile
+    -- on the light, which the game shows, but placed around the bars
     local drawn = Art.Box(frame, "light", overlay.place.box, view.frame)
     if not drawn then return end
     overlay.edges[#overlay.edges + 1] = drawn
@@ -73,15 +74,15 @@ local function addTileMarks(overlay, view, dispel)
   end
 end
 
-local function createMember(parent, own, place)
-  local view = Party.Create(parent, own, place)
+local function createMember(parent, isOwn, place)
+  local view = Party.Create(parent, isOwn, place)
   local frame = view.frame
   local overlay = { view = view, place = place, buffs = {}, edges = {} }
   overlay.bars = barsButton(frame, view.life, view.power, 0)
   overlay.dispel = ns.Dispel.Create(frame, place.dispel)
-  addTileMarks(overlay, view, overlay.dispel)
+  addMarks(overlay, view, overlay.dispel)
   for i = 1, #(Spells.Class().buffs or {}) do overlay.buffs[i] = ns.Buffs.Create(frame, place.slot(i)) end
-  overlay.auras = ns.PartyAuras.Create(frame, overlay.bars)
+  overlay.auras = ns.PartyAuras.Create(frame)
   return overlay
 end
 
@@ -89,7 +90,7 @@ local function placeMember(overlay, place)
   overlay.place = place
   Party.Place(overlay.view, place)
   Buttons.Move(overlay.dispel, place.dispel)
-  overlay.label:SetShown(place.label == true)
+  overlay.label:SetWidth(place.labelWidth)
   for i, round in ipairs(overlay.buffs) do Buttons.Move(round, place.slot(i), place.scale) end
   if overlay.auras then ns.PartyAuras.Place(overlay.auras, overlay.view.frame, place) end
 end
@@ -97,12 +98,11 @@ end
 local function placeEdges(overlay)
   local box = overlay.place.box
   for _, edge in ipairs(overlay.edges) do
-    Try(Art.Show, edge, overlay.place.label == true)
     Try(Art.PlaceBox, edge, box, box.left, box.top)
   end
 end
 
-local ownTile
+local own -- the player's overlay in the party
 local function attachParty()
   if not PartyFrame then return end
   local first
@@ -116,19 +116,19 @@ local function attachParty()
     placeMember(overlays[frame], place)
   end)
 
+  if not first then return end
   local place = Party.Where(0)
-  if place and first and not ownTile then
-    ownTile = createMember(first, true, place)
-    overlays[ownTile.view.frame] = ownTile
+  if not own then
+    own = createMember(first, true, place)
+    overlays[own.view.frame] = own
   end
-  if not ownTile then return end
-  -- it shows with the first member's frame; where the player has no tile, it hangs from nothing
-  local parent, frame = place and first or Frames.nowhere, ownTile.view.frame
-  if frame:GetParent() ~= parent then
-    frame:SetParent(parent)
-    frame:SetFrameLevel(parent:GetFrameLevel() + 10)
+  -- it shows with the first member's frame
+  local frame = own.view.frame
+  if frame:GetParent() ~= first then
+    frame:SetParent(first)
+    frame:SetFrameLevel(first:GetFrameLevel() + 10)
   end
-  if place then placeMember(ownTile, place) end
+  placeMember(own, place)
 end
 
 local function attachFocus()
@@ -179,10 +179,6 @@ function Frames.Update()
     return false
   end
   pending = false
-  if not Frames.nowhere then
-    Frames.nowhere = CreateFrame("Frame")
-    Frames.nowhere:Hide()
-  end
   attachPlayer()
   attachFocus()
   attachParty()

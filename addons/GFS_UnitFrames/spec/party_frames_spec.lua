@@ -148,12 +148,16 @@ describe("bars", function()
       local ns = load({ mode = "bars", buffs = case[1], portrait = case[2] }, { class = "PRIEST",
         book = { { 1243, "Fortitude", "", true }, { 14752, "Divine Spirit", "", true },
           { 527, "Dispel Magic", "", true } } })
-      local before
-      for i = 1, 4 do
-        local overlay = of(ns, i)
+      local before, line = nil, nil
+      for i = 0, 4 do
+        local overlay = i == 0 and own(ns) or of(ns, i)
         local zone = bars(overlay)
         assert.is_true(zone[3] - zone[1] == 156 and zone[2] - zone[4] >= 33) -- easy to click
-        local parts = { zone, rect(overlay, overlay.dispel.button, true), rect(overlay, overlay.buffs[1].button, true),
+        local dispel = rect(overlay, overlay.dispel.button, true)
+        assert.is_true(line == nil or dispel[1] >= line[3] and math.abs(dispel[2] - line[2]) < 1e-6)
+        line = dispel
+        assert.is_true(dispel[2] < last(of(ns, 4).view.frame)[5] - 38) -- under the last frame
+        local parts = { zone, dispel, rect(overlay, overlay.buffs[1].button, true),
           rect(overlay, overlay.buffs[2].button, true) }
         local mine = last(overlay.auras.container)
         local x, y = mine[4], last(overlay.view.frame)[5] + mine[5]
@@ -164,9 +168,8 @@ describe("bars", function()
         end
         before = parts
         assert.are.equal(case[2], overlay.view.portrait ~= nil and overlay.view.portrait.holder:IsShown())
-        if case[2] then assert.are.equal("party" .. i, overlay.view.portrait.face._portrait) end
+        if case[2] then assert.are.equal(i == 0 and "player" or "party" .. i, overlay.view.portrait.face._portrait) end
       end
-      assert.is_nil(own(ns))
     end)
   end
 
@@ -177,7 +180,6 @@ describe("bars", function()
     assert.is_nil(dispel.back._alpha)
     assert.are.same({ "spell", "Purify" }, { H.click(dispel.button, 1) })
     assert.is_true(auras.container._groups.buffs.button._w >= 20)
-    assert.is_false(of(ns).edges[1].pieces[1]:IsShown())
   end)
 end)
 
@@ -197,7 +199,7 @@ describe("tiles", function()
       x, y = at[3], at[2]
       parts[#parts + 1] = at
       assert.is_true(overlay.label:IsShown())
-      assert.is_false(overlay.auras.hover)
+      assert.is_false(overlay.auras.others.container:IsShown())
     end
     for a = 1, #parts do
       for b = a + 1, #parts do assert.is_true(apart(parts[a], parts[b])) end
@@ -239,7 +241,7 @@ describe("tiles", function()
     assert.are.equal(H.party[1], mine.view.frame._parent)
     H.combat = false
     H.fire("PLAYER_REGEN_ENABLED")
-    assert.is_false(mine.view.frame._parent:IsShown())
+    assert.are.equal(156, mine.view.life._w)
     assert.are.equal(156, of(ns).view.life._w)
   end)
 end)

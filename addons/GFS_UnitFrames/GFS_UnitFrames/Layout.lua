@@ -21,21 +21,28 @@ local INSIDE = 0.72 -- the size of the slots and buffs inside a tile
 
 function Layout.Height(box) return box.life + (box.power > 0 and LINE + box.power or 0) end
 
--- One bar per member, stacked. below: the buffs under the box, else on its right. slots: how many buff
--- slots the character has.
+-- All the dispel buttons are in one line under the frames, the player's first, then the members in their
+-- order: always at the same place. left, width: of the line; line: the y of its middle; x, y: the frame's.
+local function dispel(index, left, width, line, x, y)
+  return { left + width * (index + 0.5) / 5 - x, line - y, DISPEL }, width / 5 - 1
+end
+
+-- One bar each, stacked, the player's on top. below: the buffs under the box, else on its right. slots: how
+-- many buff slots the character has.
 local function bar(index, below, portrait, slots)
   local box = { left = portrait and 33 or EDGE, top = -EDGE, width = 156, life = below and 23 or 27, power = 8 }
   local height = Layout.Height(box)
   local right, middle = box.left + box.width, box.top - height / 2
-  local rowX, rowY = right + EDGE + DISPEL + 4, middle
+  local rowX, rowY = right + EDGE + 4, middle
   if below then rowX, rowY = box.left, box.top - height - EDGE - SLOT / 2 end
   local pitch = height + 2 * EDGE + (below and SLOT + 3 or portrait and 2 or 1)
-  local function slot(i) return { rowX + SLOT / 2 + (i - 1) * STEP, rowY, SLOT } end
+  local y = -index * pitch
+  local button, labelWidth = dispel(index, 0, right + EDGE, -5 * pitch - (below and 4 or 1) - DISPEL / 2, 0, y)
   return {
-    x = 0, y = -(index - 1) * pitch, box = box,
+    x = 0, y = y, box = box,
     portrait = portrait and { x = Layout.PORTRAIT, y = middle } or nil,
-    slot = slot,
-    dispel = { right + EDGE + DISPEL / 2, middle, DISPEL }, scale = 1,
+    slot = function(i) return { rowX + SLOT / 2 + (i - 1) * STEP, rowY, SLOT } end, scale = 1,
+    dispel = button, labelWidth = labelWidth,
     buffs = { x = rowX + slots * STEP, y = rowY + BUFF / 2, most = 5, debuffs = 3, others = true },
   }
 end
@@ -44,8 +51,7 @@ local TILE, GAP, OWN_LIFE = 105, 1, 24
 local OWN_ROW = 108 -- on the player's tile, where the slots start, after the name
 local COLUMN = TILE + 2 * EDGE + GAP
 
--- Two columns of tiles under the player's own, and all the dispel buttons in one line under them:
--- the player's first, then the members in the order of their tiles.
+-- Two columns of tiles under the player's own.
 local function tile(index, slots)
   local own = index == 0
   local box = { left = EDGE, top = -EDGE, width = own and COLUMN + TILE or TILE,
@@ -66,19 +72,19 @@ local function tile(index, slots)
   local debuffs = math.max(0, math.min(2, free))
   local buffs = math.max(0, math.min(5, free - debuffs))
   local line = -ownHeight - 2 * rowHeight - 1 - DISPEL / 2
+  local button, labelWidth = dispel(index, EDGE, COLUMN + TILE, line, x, y)
   return {
     x = x, y = y, box = box, tile = not own, nameEnd = own and rowX - 2 or nil,
     slot = function(i) return { rowX + slot / 2 + (i - 1) * step, rowY, SLOT } end, scale = INSIDE,
-    dispel = { EDGE + (COLUMN + TILE) * (index + 0.5) / 5 - x, line - y, DISPEL }, label = true,
+    dispel = button, labelWidth = labelWidth,
     buffs = { x = rowX + slots * step, y = rowY + buff / 2, most = buffs, debuffs = debuffs },
   }
 end
 
--- The place of a party member's frame, 1 to 4, or of the player's own tile, 0: x, y from the top left
--- corner of the game's PartyFrame, and what is on it. nil for the player where they have no tile.
+-- The place of a party member's frame, 1 to 4, or of the player's own, 0: x, y from the top left
+-- corner of the game's PartyFrame, and what is on it.
 function Layout.Party(index, choice, slots)
   if choice.mode == "tiles" then return tile(index, slots) end
-  if index == 0 then return nil end
   return bar(index, choice.buffs == "below", choice.portrait, slots)
 end
 

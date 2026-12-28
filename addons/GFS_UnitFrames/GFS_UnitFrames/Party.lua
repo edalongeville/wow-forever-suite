@@ -1,4 +1,5 @@
--- The party's frames, in place of the game's: one per member, and the player's own tile in tile mode.
+-- The party's frames, in place of the game's: one per member, and one for the
+-- player, besides their own frame of the game.
 --
 -- They hang from the game's frames, which stay in place but transparent and deaf to the mouse. So they
 -- show, hide, change size (Edit Mode) and change unit with them, in combat too.
@@ -51,7 +52,7 @@ end
 -- What the player chose: { mode = "bars" or "tiles", buffs = "right" or "below", portrait = }.
 function Party.Choice() return ns.db.party end
 
--- parent: the game's frame. own: the player's tile, there while the first member's frame is.
+-- parent: the game's frame. own: the player's, there while the first member's frame is.
 function Party.Create(parent, own, place)
   local view = View.Create(parent, {
     gameFrame = own and PlayerFrame or parent, unit = own and "player" or nil, box = place.box, range = not own,
