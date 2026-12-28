@@ -239,6 +239,8 @@ local unitAPI = {
   UnitClassFromGUID = UnitClassFromGUID,
   -- The player's map, for the lighter plates in capitals (Core.InCapital).
   GetBestMapForUnit = Field(C_Map, "GetBestMapForUnit"),
+  -- Smaller enemy plates in dungeons and raids (Core.DungeonEnemy).
+  IsInInstance = IsInInstance,
   IsRelatedToActiveQuest = Field(C_QuestLog, "UnitIsRelatedToActiveQuest"),
   -- Party members' quests: the unit's tooltip data (GetTooltipUnit, below with the service NPCs)
   -- and its line types (Enum.TooltipDataLineType: QuestTitle, QuestPlayer, QuestObjective), read

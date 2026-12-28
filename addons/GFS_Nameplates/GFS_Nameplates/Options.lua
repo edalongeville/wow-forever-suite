@@ -120,7 +120,7 @@ local function BuildPanel()
     root = NewPage("GFS Nameplates", 450),
     players = NewPage(L("page_players"), 994),
     npcs = NewPage(L("page_npcs"), 396),
-    units = NewPage(L("page_units"), 950),
+    units = NewPage(L("page_units"), 990),
     pets = NewPage(L("pets"), 200),
   }
 
@@ -669,49 +669,51 @@ local function BuildPanel()
   sliders[#sliders + 1] = { "npciconalpha", Slider(L("icon_alpha"), -292, "npciconalpha") }
   ResetButton(-348, "npcs")
 
-  -- Attackable units. First the enemies (quest hostiles aside): their name's text size.
+  -- Attackable units. First the enemies (quest hostiles aside): their name's text size and
+  -- their plates' size in dungeons.
   content = pages.units.content
-  Group(L("enemies"), -48, 80)
+  Group(L("enemies"), -48, 120)
   sliders[#sliders + 1] = { "enemysize", Slider(L("text_size"), -88, "enemysize") }
+  sliders[#sliders + 1] = { "dungeonscale", Slider(L("dungeon_size"), -128, "dungeonscale") }
   -- Quest mobs. Hostiles (enemies tied to one of your quests): name colour (name and chevron), the
   -- outline, then the icon size (the kill / loot icons take the chevron's size) and text size
   -- sliders.
-  Group(L("hostiles"), -138, 192)
-  Label(L("name_colour"), 16, -178)
-  local hostileFill = Swatch(-172, "hostilecolor")
-  Preview(-172, true, ColorOf("hostilecolor"), "hostileoutlinesize", "hostilechevsize", true)
+  Group(L("hostiles"), -178, 192)
+  Label(L("name_colour"), 16, -218)
+  local hostileFill = Swatch(-212, "hostilecolor")
+  Preview(-212, true, ColorOf("hostilecolor"), "hostileoutlinesize", "hostilechevsize", true)
   sliders[#sliders + 1] = {
-    "hostileoutlinesize", Slider(L("outline_size"), -218, "hostileoutlinesize", OUTLINE_GEOMETRY),
+    "hostileoutlinesize", Slider(L("outline_size"), -258, "hostileoutlinesize", OUTLINE_GEOMETRY),
   }
-  sliders[#sliders + 1] = { "hostilechevsize", Slider(L("icon_size"), -258, "hostilechevsize") }
-  sliders[#sliders + 1] = { "hostilesize", Slider(L("text_size"), -298, "hostilesize") }
+  sliders[#sliders + 1] = { "hostilechevsize", Slider(L("icon_size"), -298, "hostilechevsize") }
+  sliders[#sliders + 1] = { "hostilesize", Slider(L("text_size"), -338, "hostilesize") }
 
   -- Party quest hostiles (enemies tied to a party member's quest): the same controls, in their own
   -- group right below the hostiles'.
-  Group(L("party_hostiles"), -340, 192)
-  Label(L("name_colour"), 16, -380)
-  local partyQuestFill = Swatch(-374, "partyquestcolor")
-  Preview(-374, true, ColorOf("partyquestcolor"), "partyquestoutlinesize", "partyquestchevsize", true)
+  Group(L("party_hostiles"), -380, 192)
+  Label(L("name_colour"), 16, -420)
+  local partyQuestFill = Swatch(-414, "partyquestcolor")
+  Preview(-414, true, ColorOf("partyquestcolor"), "partyquestoutlinesize", "partyquestchevsize", true)
   sliders[#sliders + 1] = {
-    "partyquestoutlinesize", Slider(L("outline_size"), -420, "partyquestoutlinesize", OUTLINE_GEOMETRY),
+    "partyquestoutlinesize", Slider(L("outline_size"), -460, "partyquestoutlinesize", OUTLINE_GEOMETRY),
   }
-  sliders[#sliders + 1] = { "partyquestchevsize", Slider(L("icon_size"), -460, "partyquestchevsize") }
-  sliders[#sliders + 1] = { "partyquestsize", Slider(L("text_size"), -500, "partyquestsize") }
+  sliders[#sliders + 1] = { "partyquestchevsize", Slider(L("icon_size"), -500, "partyquestchevsize") }
+  sliders[#sliders + 1] = { "partyquestsize", Slider(L("text_size"), -540, "partyquestsize") }
 
   -- The marker of the focus's target.
-  Group(L("focus_title"), -542, 188)
-  local focusBox = Checkbox(L("focus"), -570, function(v) SetFlag("focus", v) end)
-  Label(L("name_colour"), 16, -612)
-  local focusFill = Swatch(-606, "focuscolor")
-  Preview(-606, true, ColorOf("focuscolor"), "focusoutlinesize", "focuschevsize")
+  Group(L("focus_title"), -582, 188)
+  local focusBox = Checkbox(L("focus"), -610, function(v) SetFlag("focus", v) end)
+  Label(L("name_colour"), 16, -652)
+  local focusFill = Swatch(-646, "focuscolor")
+  Preview(-646, true, ColorOf("focuscolor"), "focusoutlinesize", "focuschevsize")
   sliders[#sliders + 1] = {
-    "focusoutlinesize", Slider(L("outline_size"), -652, "focusoutlinesize", OUTLINE_GEOMETRY),
+    "focusoutlinesize", Slider(L("outline_size"), -692, "focusoutlinesize", OUTLINE_GEOMETRY),
   }
-  sliders[#sliders + 1] = { "focuschevsize", Slider(L("chevron_size"), -692, "focuschevsize") }
+  sliders[#sliders + 1] = { "focuschevsize", Slider(L("chevron_size"), -732, "focuschevsize") }
   -- Enemy totems: our icon, the game's setting that gives them a plate, and the icon's size.
-  Group(L("totems_title"), -742, 150)
-  local totemBox = Checkbox(L("totemicons"), -770, function(v) SetFlag("totemicons", v) end)
-  local minionsBox = Checkbox(L("enemyminions"), -800, function(v)
+  Group(L("totems_title"), -782, 150)
+  local totemBox = Checkbox(L("totemicons"), -810, function(v) SetFlag("totemicons", v) end)
+  local minionsBox = Checkbox(L("enemyminions"), -840, function(v)
     local ok, why = EnemyMinions.Set(v)
     if not ok then
       Print("enemy minion nameplates not changed: " .. EnemyMinions.Refused(why))
@@ -720,8 +722,8 @@ local function BuildPanel()
       end
     end
   end)
-  sliders[#sliders + 1] = { "totemiconsize", Slider(L("icon_size"), -842, "totemiconsize") }
-  ResetButton(-904, "units")
+  sliders[#sliders + 1] = { "totemiconsize", Slider(L("icon_size"), -882, "totemiconsize") }
+  ResetButton(-944, "units")
 
   -- Pets: the game's two pet nameplate settings, friendly then enemy, one per line, unframed (the
   -- page's title says enough).
