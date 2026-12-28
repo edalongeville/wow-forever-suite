@@ -89,9 +89,8 @@ local function placeMember(overlay, place)
   overlay.place = place
   Party.Place(overlay.view, place)
   Buttons.Move(overlay.dispel, place.dispel)
-  Buttons.SetQuiet(overlay.dispel, place.quiet)
   overlay.label:SetShown(place.label == true)
-  for i, round in ipairs(overlay.buffs) do Buttons.Move(round, place.slot(i)) end
+  for i, round in ipairs(overlay.buffs) do Buttons.Move(round, place.slot(i), place.scale) end
   if overlay.auras then ns.PartyAuras.Place(overlay.auras, overlay.view.frame, place) end
 end
 

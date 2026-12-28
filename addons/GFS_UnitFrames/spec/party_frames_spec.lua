@@ -157,7 +157,7 @@ describe("bars", function()
           rect(overlay, overlay.buffs[2].button, true) }
         local mine = last(overlay.auras.container)
         local x, y = mine[4], last(overlay.view.frame)[5] + mine[5]
-        parts[#parts + 1] = { x, y, x + 80, y - 14 }
+        parts[#parts + 1] = { x, y, x + 100, y - 20 }
         for a = 1, #parts do
           for b = a + 1, #parts do assert.is_true(apart(parts[a], parts[b])) end
           for _, other in ipairs(before or {}) do assert.is_true(apart(parts[a], other)) end
@@ -170,13 +170,14 @@ describe("bars", function()
     end)
   end
 
-  it("show the dispel button only when the game lights it, and keep its click", function()
-    local dispel = of(load()).dispel
-    assert.are.same({ 0, 0 }, { dispel.back._alpha, dispel.ring._alpha })
-    assert.is_true(dispel.button:IsShown())
+  it("have the dispel button always there, in grey, and icons easy to read", function()
+    local ns = load()
+    local dispel, auras = of(ns).dispel, of(ns).auras
+    assert.are.same({ true, true }, { dispel.back:IsShown(), dispel.idle._grey })
+    assert.is_nil(dispel.back._alpha)
     assert.are.same({ "spell", "Purify" }, { H.click(dispel.button, 1) })
-    assert.are.equal(2, #dispel.container._slots.left.frame._textures - #of(H.load()).edges[1].pieces) -- icon, ring
-    assert.is_false(of(H.load()).edges[1].pieces[1]:IsShown())
+    assert.is_true(auras.container._groups.buffs.button._w >= 20)
+    assert.is_false(of(ns).edges[1].pieces[1]:IsShown())
   end)
 end)
 
@@ -195,7 +196,7 @@ describe("tiles", function()
       assert.is_true(y == nil or math.abs(at[2] - y) < 1e-6)
       x, y = at[3], at[2]
       parts[#parts + 1] = at
-      assert.are.same({ 1, true }, { overlay.dispel.back._alpha, overlay.label:IsShown() })
+      assert.is_true(overlay.label:IsShown())
       assert.is_false(overlay.auras.hover)
     end
     for a = 1, #parts do
@@ -220,8 +221,9 @@ describe("tiles", function()
         { 14752, "Divine Spirit", "", true }, { 976, "Shadow Protection", "", true }, { 19740, "Might", "", true } } })
       for i = 0, 4 do
         local place = ns.Party.Where(i)
-        assert.is_true(place.buffs.most >= 0 and place.debuffs.most >= 0)
-        assert.is_true(place.debuffs.x + place.debuffs.most * 17 <= place.box.left + place.box.width - 30)
+        local most = place.buffs.most + place.buffs.debuffs
+        assert.is_true(place.buffs.most >= 0 and place.buffs.debuffs >= 0)
+        assert.is_true(place.buffs.x + most * 23 * place.scale <= place.box.left + place.box.width - 30)
       end
     end
   end)

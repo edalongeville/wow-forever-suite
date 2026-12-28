@@ -65,11 +65,12 @@ describe("the party members' buffs", function()
     assert.is_truthy(slot.container._slots.buff.frame._time)
   end)
 
-  it("are followed by the debuffs, at their own place", function()
+  it("come after the debuffs, edged in red", function()
     local r = row(H.load())
-    local group = r.debuffs.container._groups.buffs
+    local group = r.container._groups.debuffs
     assert.are.equal("HARMFUL", group.filter)
     assert.are.equal(3, group.options.maxFrameCount)
-    assert.is_true(last(r.debuffs.container)[5] < last(r.container)[5])
+    assert.is_true(group.options.layout.layoutIndex < r.container._groups.buffs.options.layout.layoutIndex)
+    assert.are.equal(2, #group.button._textures) -- the icon and its red edge
   end)
 end)

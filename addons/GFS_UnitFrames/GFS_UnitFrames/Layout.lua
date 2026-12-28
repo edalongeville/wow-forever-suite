@@ -10,13 +10,14 @@ ns.Layout = Layout
 
 Layout.EDGE = 3 -- how far the edges are drawn around the box
 Layout.LINE = 2.97 -- between the two bars
-Layout.SLOT, Layout.BUFF, Layout.OTHER, Layout.DISPEL = 18, 14, 12, 27
+Layout.SLOT, Layout.BUFF, Layout.OTHER, Layout.DISPEL = 24, 20, 16, 27
 Layout.PORTRAIT = 20 -- the ring's radius
 
 local EDGE, LINE = Layout.EDGE, Layout.LINE
 local SLOT, BUFF, DISPEL = Layout.SLOT, Layout.BUFF, Layout.DISPEL
 local STEP = SLOT + 2 -- from a slot to the next
 Layout.BUFF_GAP = 3
+local INSIDE = 0.72 -- the size of the slots and buffs inside a tile
 
 function Layout.Height(box) return box.life + (box.power > 0 and LINE + box.power or 0) end
 
@@ -26,7 +27,7 @@ local function bar(index, below, portrait, slots)
   local box = { left = portrait and 33 or EDGE, top = -EDGE, width = 156, life = below and 23 or 27, power = 8 }
   local height = Layout.Height(box)
   local right, middle = box.left + box.width, box.top - height / 2
-  local rowX, rowY = right + EDGE + DISPEL + 4, box.top - SLOT / 2
+  local rowX, rowY = right + EDGE + DISPEL + 4, middle
   if below then rowX, rowY = box.left, box.top - height - EDGE - SLOT / 2 end
   local pitch = height + 2 * EDGE + (below and SLOT + 3 or portrait and 2 or 1)
   local function slot(i) return { rowX + SLOT / 2 + (i - 1) * STEP, rowY, SLOT } end
@@ -34,9 +35,8 @@ local function bar(index, below, portrait, slots)
     x = 0, y = -(index - 1) * pitch, box = box,
     portrait = portrait and { x = Layout.PORTRAIT, y = middle } or nil,
     slot = slot,
-    dispel = { right + EDGE + DISPEL / 2, middle, DISPEL }, quiet = true,
-    buffs = { x = rowX + slots * STEP, y = rowY + BUFF / 2, most = 5, others = true },
-    debuffs = { x = right + EDGE + DISPEL + 4, y = box.top - height + BUFF + (below and 0 or -1), most = 3 },
+    dispel = { right + EDGE + DISPEL / 2, middle, DISPEL }, scale = 1,
+    buffs = { x = rowX + slots * STEP, y = rowY + BUFF / 2, most = 5, debuffs = 3, others = true },
   }
 end
 
@@ -59,18 +59,18 @@ local function tile(index, slots)
   end
   -- the slots and buffs at the bottom left of the health bar; on the player's wide one, in its middle
   local rowX = box.left + (own and OWN_ROW or 2)
-  local rowY = own and box.top - box.life / 2 or box.top - box.life + SLOT / 2 + 1
-  local free = math.floor(((box.width - 34 - (own and OWN_ROW or 0)) - slots * STEP) / (BUFF + Layout.BUFF_GAP))
+  local slot, step, buff = SLOT * INSIDE, STEP * INSIDE, BUFF * INSIDE
+  local rowY = own and box.top - box.life / 2 or box.top - box.life + slot / 2 + 1
+  local room = box.width - 34 - (own and OWN_ROW or 0) - slots * step
+  local free = math.floor(room / ((BUFF + Layout.BUFF_GAP) * INSIDE))
   local debuffs = math.max(0, math.min(2, free))
   local buffs = math.max(0, math.min(5, free - debuffs))
-  local buffX = rowX + slots * STEP
   local line = -ownHeight - 2 * rowHeight - 1 - DISPEL / 2
   return {
     x = x, y = y, box = box, tile = not own, nameEnd = own and rowX - 2 or nil,
-    slot = function(i) return { rowX + SLOT / 2 + (i - 1) * STEP, rowY, SLOT } end,
+    slot = function(i) return { rowX + slot / 2 + (i - 1) * step, rowY, SLOT } end, scale = INSIDE,
     dispel = { EDGE + (COLUMN + TILE) * (index + 0.5) / 5 - x, line - y, DISPEL }, label = true,
-    buffs = { x = buffX, y = rowY + BUFF / 2, most = buffs },
-    debuffs = { x = buffX + buffs * (BUFF + Layout.BUFF_GAP), y = rowY + BUFF / 2, most = debuffs },
+    buffs = { x = rowX + slots * step, y = rowY + buff / 2, most = buffs, debuffs = debuffs },
   }
 end
 

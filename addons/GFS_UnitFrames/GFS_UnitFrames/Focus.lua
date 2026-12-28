@@ -11,9 +11,9 @@ local AT = ns.Layout.FOCUS
 local Focus = {}
 ns.Focus = Focus
 
-local BUFF = { size = 16, gap = 3 }
+local BUFF = { size = 20, gap = 3 }
 local KINDS = {
-  { key = "debuffs", filter = "HARMFUL", size = BUFF.size, gap = BUFF.gap, most = 8 },
+  { key = "debuffs", filter = "HARMFUL", size = BUFF.size, gap = BUFF.gap, most = 8, edge = true },
   { key = "buffs", filter = "HELPFUL", size = BUFF.size, gap = BUFF.gap, most = 16 },
 }
 

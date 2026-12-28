@@ -23,7 +23,6 @@ On the player's frame, unchanged. On the party's, when shown, a click targets an
 
 ### Dispel button
 - A round button: over the bottom right corner of the player's frame, on the right of the party's bars, in one line under the tiles. It is there for a character that knows a dispel, not for the others.
-- On the party's bars nothing shows of it until it lights; its place gets the clicks all the same.
 - It shows the icon of the left click's spell, in grey. When its unit has a debuff the player can remove, it shows in colour the spell that removes it: the left click's or the right click's. With debuffs for both, the left one first.
 - **It does not light for a member out of range of the dispel**, or offline, in combat too; it lights within a fifth of a second of their coming back in range. A class with two dispels: when neither reaches. The click itself is not held back for range. Where the game does not tell, the button lights.
 - A click casts the class's dispel on the unit:
@@ -71,9 +70,9 @@ They are at the place and size of the game's party frames, set in Edit Mode, who
 Not shown any more: the members' pets, the PvP crest, the level, the health and mana in figures.
 
 ### Party members' buffs and debuffs
-- **The player's own buffs**, always shown, with their time left (a shade and figures) and charges; at most 5.
+- **The player's own buffs**, always shown, a little smaller than the slots (three quarters of that size in tiles), with their time left (a shade and figures) and charges; at most 5.
 - **Everyone else's**, smaller, after them and a thin gold line, only while the mouse is over the bars, then over the row, to read their tooltips; at most 8. Not in tiles.
-- **The debuffs**, at most 3, 2 in tiles.
+- **The debuffs**, edged in red, come before them, next to the dispel button; at most 3, 2 in tiles.
 - The buffs that the slots show are left out, whoever cast them.
 - The player's own buffs and debuffs stay where the game shows them.
 
@@ -109,7 +108,7 @@ While the focus is an ally the player can help (the player included), in combat 
 - the same bar as the party's, without portrait, with the same clicks;
 - a paladin who knows **Oath of Light** has one round button on its left. It shows the spell's icon in colour while the paladin's own oath is on the focus; else the grey icon blinks in red. Left click casts it, also to refresh it;
 - on its right, the focus's own target, red when hostile. Click: target it;
-- under it, its debuffs then its buffs, eight or so a line.
+- under it, its debuffs then its buffs, six a line.
 
 No dispel button or buff slot there, and no cast bar. On an enemy focus nothing is added: the game's frame stays, with its cast bar.
 

@@ -15,7 +15,7 @@ local HOLE = 0.72 -- the inside of the minimap buttons' ring, for a button of si
 -- two above its container.
 local LEVELS = { back = 20, blink = 21, container = 22, button = 26, time = 27 }
 Buttons.LEVELS = LEVELS
-local TIME_SIZE = 8 -- "36 m" no wider than a buff, so that two neighbours do not touch
+local TIME_SIZE = 10 -- "36 m" no wider than a buff, so that two neighbours do not touch
 
 -- A secure button whose unit is the one of the game's frame, whoever that frame shows.
 function Buttons.Secure(unitFrame, level)
@@ -62,15 +62,6 @@ function Buttons.RoundIcon(frame, size)
   return icon
 end
 
--- The ring of the minimap's buttons, on a round button of that size.
-local function ringOn(frame, size)
-  local ring = frame:CreateTexture(nil, "OVERLAY")
-  ring:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
-  ring:SetSize(size * 53 / 31, size * 53 / 31)
-  ring:SetPoint("TOPLEFT", frame, "TOPLEFT", -size * 0.06, size * 0.03)
-  return ring
-end
-
 -- A round button on a unit frame. at = { x, y, size }: its centre, from the frame's top left corner.
 -- Fields: button (secure, on top), idle (the icon that is always there), container (the game's).
 function Buttons.Round(unitFrame, at)
@@ -97,21 +88,19 @@ function Buttons.Round(unitFrame, at)
   -- above the icons, so that it gets the clicks; it only draws the ring
   round.button = Buttons.Secure(unitFrame, LEVELS.button)
   place(round.button)
-  round.ring = ringOn(round.button, size)
+  local ring = round.button:CreateTexture(nil, "OVERLAY")
+  ring:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+  ring:SetSize(size * 53 / 31, size * 53 / 31)
+  ring:SetPoint("TOPLEFT", round.button, "TOPLEFT", -size * 0.06, size * 0.03)
   return round
 end
 
--- quiet: nothing shows until the game lights the button, which gets the clicks all the same. The ring comes
--- with the light (Buttons.Light).
-function Buttons.SetQuiet(round, quiet)
-  round.back:SetAlpha(quiet and 0 or 1)
-  round.ring:SetAlpha(quiet and 0 or 1)
-end
-
--- Puts the button elsewhere, at its size. Out of combat only.
-function Buttons.Move(round, at)
+-- Puts the button elsewhere. scale: 1 for its own size. Out of combat only.
+function Buttons.Move(round, at, scale)
+  scale = scale or 1
   for _, frame in ipairs({ round.back, round.button, round.container }) do
-    frame:SetPoint("CENTER", round.unitFrame, "TOPLEFT", at[1], at[2])
+    frame:SetScale(scale)
+    frame:SetPoint("CENTER", round.unitFrame, "TOPLEFT", at[1] / scale, at[2] / scale) -- in units of its scale
   end
 end
 
@@ -160,7 +149,6 @@ end
 --   texture: the icon shown, nil for the aura's own;
 --   level: 1 or 2, the highest is on top of the others;
 --   timed: also writes the time left;
---   ring: also draws the ring, for a button that can be quiet;
 --   draw: function(frame), to draw more on it.
 function Buttons.Light(round, key, light)
   local container = round.container
@@ -176,7 +164,6 @@ function Buttons.Light(round, key, light)
         frame:SetFrameLevel(container:GetFrameLevel() + light.level)
         known.icon = Buttons.RoundIcon(frame, round.size)
         if not light.texture then frame:SetIcon(known.icon) end
-        if light.ring then ringOn(frame, round.size) end
         if light.draw then light.draw(frame) end
         if light.timed then Buttons.TimeLeft(frame, round.unitFrame:GetFrameLevel() + LEVELS.time) end
       end,
