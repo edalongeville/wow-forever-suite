@@ -90,7 +90,8 @@ end
 local function watch(frame, row, bars)
   local zone = CreateFrame("Frame", nil, frame) -- where the row is; its own size is not for addons to know
   row.zone = zone
-  zone:SetSize((DEBUFFS.most + MINE.most) * (MINE.size + MINE.gap) + 10 + OTHERS.most * (OTHERS.size + OTHERS.gap), Layout.SLOT + 4)
+  zone:SetSize((DEBUFFS.most + MINE.most) * (MINE.size + MINE.gap) + 10
+    + OTHERS.most * (OTHERS.size + OTHERS.gap), Layout.SLOT + 4)
   ns.Every(zone, INTERVAL, function()
     local over = row.hover
       and (Read(bars.IsMouseOver, bars) == true or row.over and Read(zone.IsMouseOver, zone) == true) or false
