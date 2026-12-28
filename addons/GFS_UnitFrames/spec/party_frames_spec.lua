@@ -107,6 +107,25 @@ describe("the party's longer bars", function()
     assert.is_true(math.abs(crest[4] - 24) < 1e-6 and math.abs(crest[5] + 68) < 1e-6)
   end)
 
+  it("have their face drawn again at its larger size, once per frame, also after a fight", function()
+    H.load()
+    local frame = H.party[1]
+    H.nextFrame()
+    assert.is_true(frame.Portrait._drawnAt > 37 * 1.4)
+    frame:ToPlayerArt()
+    frame:ToPlayerArt()
+    assert.are.equal(1, #H.timers)
+    H.nextFrame()
+    H.combat = true
+    frame:ToPlayerArt()
+    assert.are.equal(0, #H.timers) -- the game's size: nothing to draw again
+    _G.UnitFramePortrait_Update(frame) -- the game draws it small meanwhile
+    H.combat = false
+    H.fire("PLAYER_REGEN_ENABLED")
+    H.nextFrame()
+    assert.is_true(frame.Portrait._drawnAt > 37 * 1.4)
+  end)
+
   it("have the dispel button over their corner, under the debuffs and clear of the row", function()
     local button = H.load().Frames.overlays[H.party[1]].dispel.button
     local at = button._points[1]

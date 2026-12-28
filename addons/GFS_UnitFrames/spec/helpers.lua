@@ -291,8 +291,15 @@ function M.game(opts)
   _G.FocusFrame._attributes.unit = "focus"
   _G.FocusFrame.TargetFrameContent = { TargetFrameContentMain = {
     HealthBarsContainer = newFrame("Frame"), ManaBar = newFrame("StatusBar") } }
+  -- the next frame: M.nextFrame(). The game's drawing of a face, as fine as its portrait is large.
+  M.timers = {}
+  _G.C_Timer = { After = function(_, fn) M.timers[#M.timers + 1] = fn end }
+  _G.UnitFramePortrait_Update = function(frame) frame.Portrait._drawnAt = frame.Portrait._w end
   M.party = {}
-  for i = 1, opts.party or 4 do M.party[i] = partyFrame("party" .. i) end
+  for i = 1, opts.party or 4 do
+    M.party[i] = partyFrame("party" .. i)
+    M.party[i].unit = "party" .. i
+  end
   _G.PartyFrame = newFrame("Frame")
   -- the game stacks the frames, 63 apart
   function _G.PartyFrame.Layout()
@@ -470,6 +477,12 @@ function M.blinking(round)
   assert(blink.icon:IsShown() ~= blink.mark:IsShown())
   assert(blink.fill:IsShown() == blink.mark:IsShown()) -- the whole slot, not the "?" alone
   return blink.mark:IsShown() and blink.mark._text or blink.icon._texture
+end
+
+function M.nextFrame()
+  local due = M.timers
+  M.timers = {}
+  for _, fn in ipairs(due) do fn() end
 end
 
 -- The last place given to a widget: the arguments of its SetPoint.

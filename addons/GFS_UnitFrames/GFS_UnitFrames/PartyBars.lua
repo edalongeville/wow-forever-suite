@@ -81,6 +81,19 @@ local function setFace(frame, wide)
   frame.Portrait:SetPoint("TOPLEFT", frame, "TOPLEFT", x, y)
 end
 
+-- The game draws a face as finely as its portrait is large at that moment. Drawn before the portrait was
+-- enlarged, it would be stretched, and blurred: the game draws it again, on the next frame, once the new
+-- size is in place. The game's own function, which knows the "class icon instead of the face" setting.
+local redrawing = {}
+local function redrawFace(frame)
+  if redrawing[frame] then return end
+  redrawing[frame] = true
+  C_Timer.After(0, function()
+    redrawing[frame] = nil
+    if looks[frame].wide and frame.unit then Try(UnitFramePortrait_Update, frame) end
+  end)
+end
+
 local function setCrest(overlay, wide)
   local crest = GAME.crest
   local x, y, scale = crest.x, crest.y, crest.scale
@@ -145,6 +158,7 @@ local function widen(frame)
 
   setPortrait(frame, true)
   setPictures(looks[frame], true)
+  redrawFace(frame)
   fitName(frame)
 end
 
