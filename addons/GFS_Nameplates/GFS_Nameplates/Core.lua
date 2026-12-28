@@ -1891,6 +1891,35 @@ function Core.ClassColor(api, unit)
   return token
 end
 
+-- StrangerPet tells whether the friendly non-player unit is the pet (demon, guardian, totem, ...)
+-- of a player who is neither the player, a group member, a friend (settings.bnetfriends as in
+-- FriendLookup) nor a guildmate. True only when the client says a player controls it and that it is
+-- not the player's or the group's; an owner whose GUID cannot be read counts as a stranger.
+function Core.StrangerPet(api, unit, bnet)
+  local ok, v = known(api, "UnitPlayerControlled", unit)
+  if not ok or not v then
+    return false
+  end
+  ok, v = known(api, "UnitIsUnit", unit, "pet")
+  if not ok or v then
+    return false
+  end
+  for _, name in ipairs({ "UnitPlayerOrPetInParty", "UnitPlayerOrPetInRaid" }) do
+    ok, v = known(api, name, unit)
+    if not ok or v then
+      return false
+    end
+  end
+  local owner = call(api, "UnitOwnerGUID", unit)
+  if type(owner) ~= "string" or isSecret(api, owner) or owner == "" then
+    return true
+  end
+  if owner == call(api, "UnitGUID", "player") or Core.FriendLookup(api, owner, bnet) then
+    return false
+  end
+  return not (call(api, "IsInGuild") == true and call(api, "IsPlayerInGuildFromGUID", owner) == true)
+end
+
 -- UnitInfo gathers what PlateMode needs about unit. api holds the injected WoW functions of
 -- IsGroupMember plus UnitIsFriend, UnitCanAttack, UnitGUID and those of FriendLookup,
 -- GuildLookup, QuestLookup and ClassColor. Each of member, player, self (the unit is the player),
@@ -1906,7 +1935,8 @@ end
 -- a party member's open objective, and partyQuestSource is its source ("skipped" when the unit is
 -- not known to be attackable or is tied to the player's own quests). listed is true only when FriendLookup says
 -- the unit's GUID is a friend (Battle.net friends only with settings.bnetfriends), and source is
--- its source; guild and guildSource are GuildLookup's answer and source. Only with
+-- its source; guild and guildSource are GuildLookup's answer and source. strangerPet is
+-- StrangerPet's answer, asked for friendly non-players only. Only with
 -- settings.classcolor: class is the class token and classColor { r, g, b } its colour (nil
 -- when unknown); without the setting the class is never asked.
 function Core.UnitInfo(api, unit, settings)
@@ -1978,6 +2008,9 @@ function Core.UnitInfo(api, unit, settings)
   if type(settings) == "table" and settings.npcicons == true and info.player == false and info.friend == true
     and info.attackable == false then
     info.service, info.serviceSource = Core.ServiceLookup(api, unit)
+  end
+  if Core.FriendlyNPC(info) then
+    info.strangerPet = Core.StrangerPet(api, unit, bnet)
   end
   if type(settings) == "table" and settings.classcolor == true then
     local token, r, g, b = Core.ClassColor(api, unit)
@@ -2206,9 +2239,14 @@ end
 -- CapitalAlpha returns the opacity of the plate described by info (see UnitInfo) in a capital: 0
 -- with capitalhidden, else capitalalpha with capitallight, or nil when the plate is left alone:
 -- both off, the addon off, or a unit that is not a friendly player outside the group, the friends
--- list and the guild (see Relation). The caller checks InCapital.
+-- list and the guild (see Relation), nor such a player's pet (StrangerPet). The caller checks
+-- InCapital.
 function Core.CapitalAlpha(info, settings)
-  if not Core.OtherSizes(info, settings) or Core.Relation(info, settings) ~= nil then
+  if type(info) ~= "table" or type(settings) ~= "table" or settings.enabled ~= true then
+    return nil
+  end
+  if info.strangerPet ~= true
+    and (not Core.OtherSizes(info, settings) or Core.Relation(info, settings) ~= nil) then
     return nil
   end
   if settings.capitalhidden == true then

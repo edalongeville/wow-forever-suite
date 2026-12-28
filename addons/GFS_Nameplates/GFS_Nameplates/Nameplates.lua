@@ -230,6 +230,11 @@ local unitAPI = {
   UnitCreatureType = UnitCreatureType,
   GetSpellName = Field(C_Spell, "GetSpellName"),
   GetSpellTexture = Field(C_Spell, "GetSpellTexture"),
+  -- Whose pet a unit is, for the lighter plates in capitals (Core.StrangerPet).
+  UnitPlayerControlled = UnitPlayerControlled,
+  UnitPlayerOrPetInParty = UnitPlayerOrPetInParty,
+  UnitPlayerOrPetInRaid = UnitPlayerOrPetInRaid,
+  UnitOwnerGUID = UnitOwnerGUID,
   -- The player's map, for the lighter plates in capitals (Core.InCapital).
   GetBestMapForUnit = Field(C_Map, "GetBestMapForUnit"),
   IsRelatedToActiveQuest = Field(C_QuestLog, "UnitIsRelatedToActiveQuest"),
@@ -1945,6 +1950,28 @@ local function WithGuild(style, guild)
   return style
 end
 
+-- ApplyNpc draws a friendly NPC's (or pet's) plate: "<name> (<level>)", its subtitle below, the
+-- game's cursor icon above when it has one (and npcicons is on); with npccompact, the health bar
+-- only while hurt, the target included. light (see Compact) is a pet's opacity in a capital: always
+-- compact, at CAPITAL_NAME_SIZE.
+local function ApplyNpc(uf, unit, info, light)
+  local compact = Flag("npccompact") or light ~= nil
+  local icon = Core.ServiceNPC(info, ModeSettings()) and unit or nil
+  local level = Core.UnitLevel(unitAPI, unit)
+  local subtitle = Core.SubtitleLine(Core.TooltipSubtitle(unitAPI, unit), level)
+  local r, g, b = Core.ReactionColor(unitAPI, unit)
+  local style = NpcStyle(icon, compact, level, subtitle, r and { r, g, b } or Core.DEFAULT_NPC_COLOR)
+  if light then
+    style.size = Core.CAPITAL_NAME_SIZE
+  end
+  Mark(uf, uf, style)
+  if compact then
+    Compact(uf, uf, unit, nil, Core.DEFAULT_FACTOR, nil, light)
+  else
+    Uncompact(uf)
+  end
+end
+
 -- Apply gives the UnitFrame uf (both the key of the records and the frame) the mode of unit.
 -- restore is passed to Unmark: false when uf may now show another unit, whose colour Blizzard
 -- has set or will set (never restore an older colour over it).
@@ -1956,6 +1983,10 @@ local function Apply(uf, unit, restore)
   local guild = GuildLine(unit, info)
   local light = Core.CapitalAlpha(info, ModeSettings())
   if light and Core.InCapital(unitAPI) then
+    if info.strangerPet then
+      ApplyNpc(uf, unit, info, light)
+      return
+    end
     -- Another player in a capital: the name (and level) alone, smaller, no guild, faded or hidden.
     if class then
       local style = ClassStyle(info.classColor, true, level)
@@ -1982,20 +2013,7 @@ local function Apply(uf, unit, restore)
     Uncompact(uf)
     Mark(uf, uf, HostileStyle(true, info))
   elseif mode == "npc" then
-    -- A friendly NPC: "<name> (<level>)", its subtitle below, the game's cursor icon above when it
-    -- has one (and npcicons is on); with npccompact, the health bar only while hurt, the target
-    -- included.
-    local compact = Flag("npccompact")
-    local icon = Core.ServiceNPC(info, ModeSettings()) and unit or nil
-    local npcLevel = Core.UnitLevel(unitAPI, unit)
-    local subtitle = Core.SubtitleLine(Core.TooltipSubtitle(unitAPI, unit), npcLevel)
-    local r, g, b = Core.ReactionColor(unitAPI, unit)
-    Mark(uf, uf, NpcStyle(icon, compact, npcLevel, subtitle, r and { r, g, b } or Core.DEFAULT_NPC_COLOR))
-    if compact then
-      Compact(uf, uf, unit, nil, Core.DEFAULT_FACTOR)
-    else
-      Uncompact(uf)
-    end
+    ApplyNpc(uf, unit, info)
   elseif mode == "friend" then
     -- Full plates never get the level: Blizzard's health bar shows it.
     Uncompact(uf)

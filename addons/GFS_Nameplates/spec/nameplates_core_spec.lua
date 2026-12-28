@@ -2325,5 +2325,41 @@ describe("Core capital plates", function()
     for key, value in pairs({ member = true, listed = true, guild = true, friend = false, player = false }) do
       assert.is_nil(Core.CapitalAlpha(with(key, value), on), key)
     end
+    local pet = { player = false, friend = true, attackable = false, strangerPet = true }
+    assert.are.equal(0.5, Core.CapitalAlpha(pet, on))
+    assert.are.equal(0, Core.CapitalAlpha(pet, { enabled = true, capitalhidden = true }))
+    assert.is_nil(Core.CapitalAlpha(pet, { enabled = false, capitallight = true }))
+    pet.strangerPet = false
+    assert.is_nil(Core.CapitalAlpha(pet, on))
+  end)
+
+  it("tells a stranger's pet from the player's, the group's, a friend's and a guildmate's", function()
+    local function api(over)
+      local t = {
+        UnitPlayerControlled = function() return true end,
+        UnitIsUnit = function() return false end,
+        UnitPlayerOrPetInParty = function() return false end,
+        UnitPlayerOrPetInRaid = function() return false end,
+        UnitOwnerGUID = function() return "Player-1" end,
+        UnitGUID = function() return "Player-me" end,
+        IsFriend = function() return false end,
+        IsInGuild = function() return true end,
+        IsPlayerInGuildFromGUID = function() return false end,
+      }
+      for k, v in pairs(over or {}) do
+        t[k] = v
+      end
+      return t
+    end
+    local function yes() return true end
+    assert.is_true(Core.StrangerPet(api(), "n"))
+    assert.is_true(Core.StrangerPet(api({ UnitOwnerGUID = function() error("x") end }), "n"))
+    assert.is_false(Core.StrangerPet(api({ UnitPlayerControlled = function() return false end }), "n"))
+    assert.is_false(Core.StrangerPet(api({ UnitOwnerGUID = function() return "Player-me" end }), "n"))
+    for _, name in ipairs({ "UnitIsUnit", "UnitPlayerOrPetInParty", "UnitPlayerOrPetInRaid", "IsFriend",
+      "IsPlayerInGuildFromGUID" }) do
+      assert.is_false(Core.StrangerPet(api({ [name] = yes }), "n"), name)
+    end
+    assert.is_false(Core.StrangerPet({}, "n"))
   end)
 end)
