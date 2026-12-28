@@ -87,7 +87,8 @@ describe("focus", function()
     assert.is_true(H.last(target.frame)[4] > H.last(view.life)[4] + view.life._w)
     assert.are.equal("Brute Surname", target.name._text)
     assert.are.same({ true, 2 }, { target.name._wrap, target.name._lines }) -- its whole name, in two lines
-    assert.is_true(target.life._h >= 28)
+    assert.are.equal(view.life._w, target.life._w) -- as large as the focus's box
+    assert.is_true(math.abs(target.life._h - view.life._h - view.power._h - 3) < 0.1)
     assert.are.same({ false, 1 }, { view.name._wrap, view.name._lines })
     H.roles.focustarget = 2
     ns.View.Update(target)
