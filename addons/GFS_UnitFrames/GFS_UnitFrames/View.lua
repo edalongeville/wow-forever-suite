@@ -20,7 +20,8 @@ local POWERS = {
   MANA = { 0.02, 0.34, 0.89 }, RAGE = { 0.85, 0.1, 0.06 }, ENERGY = { 0.9, 0.85, 0.1 }, FOCUS = { 0.95, 0.5, 0.26 },
 }
 local ROLES = { Tank = "roleicon-tiny-tank", Healer = "roleicon-tiny-healer", Damage = "roleicon-tiny-dps" }
-local ICON, PERCENT, WORD = 13, 32, 58 -- the role icon's size, the room for the %, for "Offline" in its place
+local ICON, PERCENT, WORD = 13, 32, 50 -- the role icon's size, the room for the %, for "Offline" in its place
+local WORD_SCALE, POWER_SCALE = 0.85, 0.8 -- the size of that word and of the power's %
 local SMALLEST = 70 -- % of its size, for a long name
 local FADED = 0.45 -- out of range
 local INTERVAL = 0.2 -- seconds: the game has no event for the range of every unit
@@ -66,9 +67,11 @@ function update.Health(view)
   end)
   local enemy = view.hostile and Read(UnitCanAttack, "player", unit) == true
   paint(view.life, offline and OFFLINE or enemy and ENEMY or ALLY)
+  local dead = Read(UnitIsDeadOrGhost, unit) == true
+  Try(view.percent.SetTextScale, view.percent, (offline or dead) and WORD_SCALE or 1)
   if offline then
     view.percent:SetText(PLAYER_OFFLINE)
-  elseif Read(UnitIsDeadOrGhost, unit) == true then
+  elseif dead then
     view.percent:SetText(DEAD)
   elseif not Try(function()
     view.percent:SetFormattedText("%.0f%%", UnitHealthPercent(unit, true, CurveConstants.ScaleTo100))
@@ -87,6 +90,12 @@ function update.Power(view)
     view.power:SetValue(UnitPower(unit))
   end)
   paint(view.power, POWERS[token or "MANA"] or POWERS.MANA)
+  if ns.Offline(unit) or not Try(function()
+    view.powerText:SetFormattedText("%.0f%%", UnitPowerPercent(unit, nil, false, CurveConstants.ScaleTo100))
+    return true
+  end) then
+    view.powerText:SetText("")
+  end
 end
 
 -- First name and name. Smaller when it is too long.
@@ -182,8 +191,10 @@ local function fade(view)
   end
 end
 
-local function text(view, template, justify)
-  local fs = view.over:CreateFontString(nil, "OVERLAY", template)
+-- One font for all, with a shadow: the game's one for its bars has an outline, which looks jagged here.
+local function text(view, justify)
+  local fs = view.over:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+  fs:SetTextColor(1, 1, 1)
   fs:SetJustifyH(justify)
   return fs
 end
@@ -212,9 +223,12 @@ function View.Create(parent, options)
   view.over = CreateFrame("Frame", nil, frame) -- above the bars
   view.over:SetAllPoints(frame)
   view.over:SetFrameLevel(frame:GetFrameLevel() + 5)
-  view.name = text(view, "GameFontNormalSmall", "LEFT")
-  view.name:SetTextColor(1, 1, 1)
-  view.percent = text(view, "TextStatusBarText", "RIGHT")
+  view.name = text(view, "LEFT")
+  view.percent = text(view, "RIGHT")
+  if view.power then
+    view.powerText = text(view, "RIGHT")
+    Try(view.powerText.SetTextScale, view.powerText, POWER_SCALE)
+  end
   view.role = view.over:CreateTexture(nil, "OVERLAY")
   view.role:SetSize(ICON, ICON)
   view.leader = view.over:CreateTexture(nil, "OVERLAY")
@@ -272,6 +286,8 @@ function View.Place(view, place)
   if view.power then
     view.power:SetSize(box.width, box.power)
     view.power:SetPoint("TOPLEFT", frame, "TOPLEFT", left, top - box.life - Layout.LINE)
+    view.powerText:SetPoint("RIGHT", view.power, "RIGHT", -3, 0)
+    view.powerText:SetShown(place.powerText == true)
   end
 
   -- a tile has its name at the top and the % at the bottom right, the others all in one line

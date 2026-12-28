@@ -22,7 +22,7 @@ read_globals = {
   "PlayerFrame_UpdatePlayerNameTextAnchor", "PlayerName", "PlaySoundFile", "RegisterStateDriver", "SetPortraitTexture", "Settings",
   "SPELL_FAILED_OUT_OF_RANGE", "STANDARD_TEXT_FONT", "TargetFrame", "UIErrorsFrame", "UnitCanAttack", "UnitClass", "UnitExists",
   "UnitGroupRolesAssignedEnum", "UnitHealth", "UnitHealthMax", "UnitHealthPercent", "UnitInRange", "UnitIsConnected",
-  "UnitIsDeadOrGhost", "UnitIsGroupLeader", "UnitIsVisible", "UnitName", "UnitPhaseReason", "UnitPower", "UnitPowerMax",
+  "UnitIsDeadOrGhost", "UnitIsGroupLeader", "UnitIsVisible", "UnitName", "UnitPhaseReason", "UnitPower", "UnitPowerMax", "UnitPowerPercent",
   "UnitPowerType",
 }
 

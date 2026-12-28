@@ -23,7 +23,7 @@ On the player's frame, unchanged. On the party's, when shown, a click targets an
 
 ### Dispel button
 - A round button: over the bottom right corner of the player's frame, in one line under the party's. It is there for a character that knows a dispel, not for the others.
-- It shows the icon of the left click's spell, in grey. When its unit has a debuff the player can remove, it shows in colour the spell that removes it: the left click's or the right click's. With debuffs for both, the left one first.
+- It shows the icon of the left click's spell, in grey. When its unit has a debuff the player can remove, it shows in colour the spell that removes it: the left click's or the right click's. With debuffs for both, the left one first. **The icon then blinks in the colour of the debuff's type**, the game's: blue for magic, purple for a curse, brown for a disease, green for a poison, red for the others.
 - **It does not light for a member out of range of the dispel**, or offline, in combat too; it lights within a fifth of a second of their coming back in range. A class with two dispels: when neither reaches. The click itself is not held back for range. Where the game does not tell, the button lights.
 - A click casts the class's dispel on the unit:
 
@@ -55,14 +55,14 @@ Centred vertically in its box; the game writes it 1.5 units too low.
 
 ### Party frames
 Two layouts, chosen in the options:
-- **Bars**, one under the other, the player's on top: 156 units long, health 27 high and power 8 (23 and 8 with the buffs below). Options: the buffs **on the right** (default) or **below**; the **portraits**, off by default.
+- **Bars**, one under the other, the player's on top: 156 units long, health 25 high and power 10 (22 and 10 with the buffs below). Options: the buffs **on the right** (default) or **below**; the **portraits**, off by default.
 - **Tiles**: the player's on top, over the whole width, then the members in two columns, 105 units wide each. The slots and buffs are inside the tile, as many as fit.
 
-In both, the five dispel buttons are in one line under the frames, a first name under each: the player's, then the members' in their order. The line does not move when the group is smaller. The edge of a frame lights up in green with its button.
+In both, the five dispel buttons are in one line under the frames, a first name under each: the player's, then the members' in their order. The line does not move when the group is smaller. The edge of a frame lights up with its button, in the colour of the debuff's type.
 
 The player's own frame of the game stays, besides. On each of the addon's frames:
 - the role icon, the whole name (written smaller, down to 70 %, when it is too long) and the health in %; "Dead" or "Offline" in place of the %. Grey health for someone offline;
-- the power in its colour: mana, rage, energy, focus;
+- the power in its colour: mana, rage, energy, focus; in % too, except on tiles, for lack of room;
 - the frame fades for a member out of range;
 - the leader's crown, the answer to a ready check, a summon or another phase of the world;
 - the red glow of a member under attack, when the game shows its own.
@@ -72,9 +72,10 @@ They are at the place and size of the game's party frames, set in Edit Mode, who
 Not shown any more: the members' pets, the PvP crest, the level, the health and mana in figures.
 
 ### Party members' buffs and debuffs
+On the right of the bars, in two lines: the buffs, then the debuffs (alone, they go up to the first). Below the bars and in tiles, in one line, the debuffs first.
 - **The player's own buffs**, always shown, a little smaller than the slots (three quarters of that size in tiles), with their time left (a shade and figures) and charges; at most 5.
 - **Everyone else's**, smaller, after them and a thin gold line, only while the mouse is over the bars, then over the row, to read their tooltips; at most 8. Nothing moves when they show. Not in tiles.
-- **The debuffs**, edged in red, come before them, next to the dispel button; at most 3, 2 in tiles.
+- **The debuffs**, edged in red; at most 5, 3 below the bars, 2 in tiles.
 - The buffs that the slots show are left out, whoever cast them.
 - The player's own buffs and debuffs stay where the game shows them.
 
@@ -158,6 +159,7 @@ English and French, in `GFS_UnitFrames/Locales.lua`. Spell names and ranks come 
 - `Guard.lua`: the clicks held back, the buffs' out of reach and every spell's for someone offline. A plain invisible frame over the secure button takes the click: showing it is allowed in combat, changing the button is not. Checked five times a second while the button is on screen, never only on hover (a guard already shown may take the mouse and never go away), with `UnitIsVisible` and `C_Spell.IsSpellInRange` (`UnitInRange` is secret).
 - `Trace.lua`: the clicks in combat, from `GLOBAL_MOUSE_UP`, the button's `PostClick` and `UI_ERROR_MESSAGE`. In memory only.
 - `Dispel.lua`: out of range, the game's aura container is made transparent (`Guard.TooFar`, five times a second): what it shows is unknown in combat, its alpha is the addon's. Lit by `HARMFUL|RAID`, the debuffs the player can remove. The game decides, which leaves room for Forever's new types (banes). A class with two dispels names the right click's types, the left click has the rest. A pet's dispel names its types, and does without `RAID`.
+- The colour of a debuff's type may be secret: the game puts it itself, on the textures given to `AddDispelTypeTexture`, and plays the blinking given to `AddAuraShownAnimation`.
 - `Alert.lua`: the bell, the debuffs learned and the sounds handed to the game. No list of debuffs is shipped (charter §7).
 - `Buffs.lua`: lit by `HELPFUL` and the buff's spell IDs.
 - `Focus.lua`: the focus's frame, shown by the game's state driver `[@focus,help]`. While it shows, the game's is made transparent, which an addon may do in combat. The oath is lit by `HELPFUL|PLAYER` and its spell ID.

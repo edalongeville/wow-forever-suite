@@ -11,10 +11,11 @@ local Buttons = {}
 ns.Buttons = Buttons
 
 local HOLE = 0.72 -- the inside of the minimap buttons' ring, for a button of size 1
--- The parts of a round button, from the bottom up, above the unit frame's own level. A light is one or
--- two above its container.
-local LEVELS = { back = 20, blink = 21, container = 22, button = 26, time = 27 }
+-- The parts of a round button, from the bottom up, above the unit frame's own level. A light is one to
+-- four above its container.
+local LEVELS = { back = 20, blink = 21, container = 22, button = 27, time = 28 }
 Buttons.LEVELS = LEVELS
+local PULSE = 0.6 -- seconds from one opacity to the other
 local TIME_SIZE = 9 -- "36 m" no wider than a buff, so that two neighbours do not touch
 
 -- A secure button whose unit is the one of the game's frame, whoever that frame shows.
@@ -104,6 +105,18 @@ function Buttons.Move(round, at, scale)
   end
 end
 
+-- Makes the frame come and go, between two opacities, for as long as it is played. Returns the animation.
+function Buttons.Pulse(frame, from, to)
+  local group = frame:CreateAnimationGroup()
+  group:SetLooping("BOUNCE")
+  local fade = group:CreateAnimation("Alpha")
+  fade:SetFromAlpha(from)
+  fade:SetToAlpha(to)
+  fade:SetDuration(PULSE)
+  fade:SetSmoothing("IN_OUT")
+  return group
+end
+
 -- What the mouse over a button shows: write(tooltip) fills it, and returns false for none.
 function Buttons.SetTooltip(button, write)
   button:SetScript("OnEnter", function()
@@ -147,7 +160,7 @@ end
 -- Lights the button while its unit has an aura. key names the light, to change it later. light:
 --   filter, candidates: the game's aura filter, and its candidate filters;
 --   texture: the icon shown, nil for the aura's own;
---   level: 1 or 2, the highest is on top of the others;
+--   level: 1 to 3, the highest is on top of the others;
 --   timed: also writes the time left;
 --   draw: function(frame), to draw more on it.
 function Buttons.Light(round, key, light)

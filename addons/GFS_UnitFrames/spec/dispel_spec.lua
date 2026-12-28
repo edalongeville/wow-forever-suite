@@ -40,6 +40,34 @@ describe("dispel button", function()
     assert.is_truthy(b.idle._mask and slot.frame._textures[1]._mask) -- round
   end)
 
+  it("blinks in the colour of the debuff's type, which the game gives", function()
+    local ns = H.load()
+    for _, frame in ipairs({ _G.PlayerFrame, H.party[1] }) do
+      local b = dispel(ns, frame)
+      local light = b.container._slots.left.frame
+      local holder = light._shownAnimation.target
+      local disc = holder._textures[1]
+      assert.are.same({ style = 3, showWithoutDispelType = true }, light._typed[disc])
+      assert.are.equal("BOUNCE", light._shownAnimation.looping)
+      assert.is_truthy(disc._mask)
+      assert.is_true(holder:GetFrameLevel() > light:GetFrameLevel()
+        and holder:GetFrameLevel() < b.button:GetFrameLevel())
+    end
+    -- the edge of the party's frame too
+    local overlay = ns.Frames.overlays[H.party[1]]
+    local light = overlay.dispel.container._slots.left.frame
+    for _, piece in ipairs(overlay.edges[1].pieces) do assert.is_truthy(light._typed[piece]) end
+  end)
+
+  it("still lights where the game cannot colour it", function()
+    local ns = H.load()
+    _G.Enum.CustomAuraButtonDispelTypeTextureStyle = nil
+    local round = ns.Dispel.Create(_G.PlayerFrame, { 0, 0, 20 })
+    ns.Dispel.Apply(round)
+    assert.are.equal("icon1152", lit(round, "left"))
+    assert.is_nil(round.container._slots.left.frame._shownAnimation)
+  end)
+
   it("does not light for a member out of range, in combat too, but still casts", function()
     local ns = H.load()
     local b = dispel(ns, H.party[1])

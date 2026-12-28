@@ -1,5 +1,6 @@
--- The buffs and debuffs of a party member, in a row: the debuffs, edged in red, then the player's own buffs;
--- and, while the mouse is over the bars, everyone else's after a thin gold line.
+-- The buffs and debuffs of a party member: a line of the player's own buffs, and one of debuffs, edged in
+-- red; where there is room for one line only, the debuffs then the buffs. While the mouse is over the bars,
+-- everyone else's buffs come after, behind a thin gold line.
 --
 -- They are drawn by the game's aura containers, in combat too, without telling the addon which they are.
 local _, ns = ...
@@ -12,7 +13,7 @@ ns.PartyAuras = PartyAuras
 local MINE = { filter = "HELPFUL|PLAYER", size = Layout.BUFF, gap = Layout.BUFF_GAP, most = 5, timed = true }
 local OTHERS = { filter = "HELPFUL|!PLAYER", size = Layout.OTHER, gap = 1, most = 8 }
 local DEBUFFS = { key = "debuffs", filter = "HARMFUL", edge = true,
-  size = Layout.BUFF, gap = Layout.BUFF_GAP, most = 3 }
+  size = Layout.BUFF, gap = Layout.BUFF_GAP, most = 5 }
 local GOLD = { 1, 0.82, 0 }
 local LINE = { before = 2, width = 1.5, after = 4 } -- between the player's buffs and the others'
 local INTERVAL = 0.1 -- seconds between two looks at the mouse
@@ -46,6 +47,13 @@ local function setUp(button, kind)
   if kind.timed then ns.Buttons.TimeLeft(button, button:GetFrameLevel() + 5) end
 end
 
+-- newLine: starts one, when there is something before.
+local function flow(kind, index, newLine)
+  return { elementSpacing = kind.gap, lineSpacing = kind.gap, groupSpacing = kind.gap, layoutIndex = index,
+    elementWidth = kind.size, elementHeight = kind.size,
+    forceNewLine = newLine or false, groupLineSpacing = newLine and Layout.LINES or kind.gap }
+end
+
 -- A container of buffs or debuffs in a line, on a frame. line: the width at which it goes to the next.
 function PartyAuras.Container(frame, kinds, line)
   local container = CreateFrame("AuraContainer", nil, frame, "CustomAuraContainerTemplate")
@@ -53,8 +61,7 @@ function PartyAuras.Container(frame, kinds, line)
   for i, kind in ipairs(kinds) do
     container:AddAuraGroup(kind.key or "buffs", kind.filter, {
       maxFrameCount = kind.most,
-      layout = { elementSpacing = kind.gap, lineSpacing = kind.gap, groupSpacing = kind.gap, layoutIndex = i,
-        elementWidth = kind.size, elementHeight = kind.size },
+      layout = flow(kind, i),
       initializeFrame = function(button) setUp(button, kind) end,
     })
   end
@@ -94,7 +101,7 @@ local function watch(frame, row, bars)
   local zone = CreateFrame("Frame", nil, frame) -- where the row is; its own size is not for addons to know
   row.zone = zone
   zone:SetSize((DEBUFFS.most + MINE.most) * (MINE.size + MINE.gap) + 10
-    + OTHERS.most * (OTHERS.size + OTHERS.gap), Layout.SLOT + 4)
+    + OTHERS.most * (OTHERS.size + OTHERS.gap), 2 * Layout.BUFF + Layout.LINES + 6)
   ns.Every(zone, INTERVAL, function()
     local over = row.hover
       and (Read(bars.IsMouseOver, bars) == true or row.over and Read(zone.IsMouseOver, zone) == true) or false
@@ -137,6 +144,9 @@ function PartyAuras.Place(row, frame, place)
   for key, most in pairs({ buffs = buffs.most, debuffs = buffs.debuffs }) do
     Try(row.container.SetAuraGroupMaxFrameCount, row.container, key, most)
   end
+  local two = buffs.twoLines == true
+  Try(row.container.SetAuraGroupLayout, row.container, "buffs", flow(MINE, two and 1 or 2))
+  Try(row.container.SetAuraGroupLayout, row.container, "debuffs", flow(DEBUFFS, two and 2 or 1, two))
 end
 
 -- Whose buffs the row shows. Allowed in combat.

@@ -88,8 +88,20 @@ describe("the party members' buffs", function()
     assert.is_truthy(slot.container._slots.buff.frame._time)
   end)
 
-  it("come after the debuffs, edged in red", function()
-    local r = row(H.load())
+  it("are in two lines on the right of the bars, buffs then debuffs, as high as the frame", function()
+    local ns = H.load()
+    local r, view = row(ns), ns.Frames.overlays[H.party[1]].view
+    local buffs, debuffs = r.container._groups.buffs.options, r.container._groups.debuffs.options
+    assert.is_true(buffs.layout.layoutIndex < debuffs.layout.layoutIndex)
+    assert.are.same({ false, true }, { buffs.layout.forceNewLine, debuffs.layout.forceNewLine })
+    assert.are.equal(5, debuffs.maxFrameCount)
+    local top, both = last(r.container)[5], 2 * buffs.layout.elementHeight + debuffs.layout.groupLineSpacing
+    assert.is_true(math.abs(top - both / 2 - (last(view.life)[5] - (view.life._h + 2.97 + view.power._h) / 2)) < 0.1)
+    assert.is_true(both <= view.frame._h + 1) -- clear of the next frame's
+  end)
+
+  it("come after the debuffs, edged in red, where they are in one line", function()
+    local r = row(H.load({ db = { party = { mode = "bars", buffs = "below", portrait = false } } }))
     local group = r.container._groups.debuffs
     assert.are.equal("HARMFUL", group.filter)
     assert.are.equal(3, group.options.maxFrameCount)

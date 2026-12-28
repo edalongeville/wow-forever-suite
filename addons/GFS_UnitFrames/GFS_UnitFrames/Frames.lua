@@ -29,7 +29,7 @@ local PLAYER = {
     { 37.5, -24, 24 }, -- top left
   },
 }
-local GREEN = { 0.3, 1, 0.35 } -- the edge of a party's frame whose unit can be dispelled
+local GREEN = { 0.3, 1, 0.35 } -- that edge, where the game does not colour it by the debuff's type
 
 -- One button from the top of the health bar, or of the name above it, to the bottom of the other bar.
 local function barsButton(unitFrame, health, mana, nameClick)
@@ -73,6 +73,7 @@ local function addMarks(overlay, view, dispel)
     -- placed at once: later the game may refuse it, in a dungeon for one
     Art.PlaceBox(drawn, overlay.place.box, overlay.place.box.left, overlay.place.box.top)
     Art.Colour(drawn, unpack(GREEN))
+    for _, piece in ipairs(drawn.pieces) do Try(ns.Dispel.ColourByType, frame, piece) end
   end
 end
 

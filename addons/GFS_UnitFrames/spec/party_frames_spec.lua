@@ -57,6 +57,10 @@ describe("the party's frames", function()
     H.fire("UNIT_HEALTH", "party1")
     assert.are.same({ 620, "62%" }, { view.life._value, view.percent._text })
     assert.is_true(view.power._barColour[3] > 0.5)
+    assert.are.same({ "50%", true }, { view.powerText._text, view.powerText:IsShown() })
+    for _, fs in ipairs({ view.name, view.percent, view.powerText }) do -- one font
+      assert.are.equal("GameFontNormalSmall", fs._template)
+    end
     for _, statusBar in ipairs({ view.life, view.power }) do -- plain, shaded: no art whose pixels show
       local fill = statusBar:GetStatusBarTexture()
       assert.are.same({ 1, 1, 1, 1 }, fill._color)

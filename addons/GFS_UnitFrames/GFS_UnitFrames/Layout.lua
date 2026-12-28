@@ -17,6 +17,7 @@ local EDGE, LINE = Layout.EDGE, Layout.LINE
 local SLOT, BUFF, DISPEL = Layout.SLOT, Layout.BUFF, Layout.DISPEL
 local STEP = SLOT + 4 -- from a slot to the next
 Layout.BUFF_GAP = 3
+Layout.LINES = 4 -- between the line of buffs and the debuffs', where the time left is written
 local INSIDE = 0.72 -- the size of the slots and buffs inside a tile
 
 function Layout.Height(box) return box.life + (box.power > 0 and LINE + box.power or 0) end
@@ -30,11 +31,13 @@ end
 -- One bar each, stacked, the player's on top. below: the buffs under the box, else on its right. slots: how
 -- many buff slots the character has.
 local function bar(index, below, portrait, slots)
-  local box = { left = portrait and 33 or EDGE, top = -EDGE, width = 156, life = below and 23 or 27, power = 8 }
+  local box = { left = portrait and 33 or EDGE, top = -EDGE, width = 156, life = below and 22 or 25, power = 10 }
   local height = Layout.Height(box)
   local right, middle = box.left + box.width, box.top - height / 2
   local rowX, rowY = right + EDGE + 4, middle
   if below then rowX, rowY = box.left, box.top - height - EDGE - SLOT / 2 end
+  -- on the right there is room for two lines, the buffs then the debuffs, their middle at the box's
+  local top = below and rowY + BUFF / 2 or rowY + BUFF + Layout.LINES / 2
   local pitch = height + 2 * EDGE + (below and SLOT + 3 or portrait and 2 or 1)
   local y = -index * pitch
   local button, labelWidth = dispel(index, 0, right + EDGE, -5 * pitch - (below and 4 or 1) - DISPEL / 2, 0, y)
@@ -43,7 +46,9 @@ local function bar(index, below, portrait, slots)
     portrait = portrait and { x = Layout.PORTRAIT, y = middle } or nil,
     slot = function(i) return { rowX + SLOT / 2 + (i - 1) * STEP, rowY, SLOT } end, scale = 1,
     dispel = button, labelWidth = labelWidth,
-    buffs = { x = rowX + slots * STEP, y = rowY + BUFF / 2, most = 5, debuffs = 3, others = true },
+    buffs = { x = rowX + slots * STEP, y = top, most = 5, debuffs = below and 3 or 5, others = true,
+      twoLines = not below },
+    powerText = true,
   }
 end
 
@@ -90,8 +95,8 @@ end
 
 -- The focus: the oath, the box, the focus's own target on its right, and all its buffs under it.
 Layout.FOCUS = {
-  box = { left = 32, top = -12, width = 156, life = 27, power = 8 },
-  oath = { 14, -12 - (27 + LINE + 8) / 2, 27 },
+  box = { left = 32, top = -12, width = 156, life = 25, power = 10 }, powerText = true,
+  oath = { 14, -12 - (25 + LINE + 10) / 2, 27 },
   buffs = { x = 32, y = -56, line = 156 },
   -- level with the focus, a little smaller; enemies have long names: in two lines, written smaller
   target = { x = 206, y = -13, lines = 2, nameScale = 90,

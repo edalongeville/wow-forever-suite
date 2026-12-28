@@ -158,9 +158,10 @@ function FrameMethods.AddAuraGroup(self, key, filter, options)
   self._groups[key] = { filter = filter, options = options, button = button,
     filters = options.candidateFilters }
 end
+function FrameMethods.SetAuraGroupLayout(self, key, layout) self._groups[key].options.layout = layout end
 function FrameMethods.SetAuraGroupCandidateFilters(self, key, filters) self._groups[key].filters = filters end
 function FrameMethods.CreateAnimationGroup(self)
-  local group = { playing = false }
+  local group = { playing = false, target = self }
   function group.SetLooping(_, mode) group.looping = mode end
   function group.Play() group.playing = true end
   function group.Stop() group.playing = false end
@@ -175,6 +176,20 @@ function FrameMethods.AddAuraSlot(self, key, filter, options)
   assert(self._kind == "AuraContainer")
   local slot = newFrame("AuraButton", nil, self)
   function slot.SetDurationText(_, text) slot._time = text end
+  local function within(part)
+    while part and part ~= slot do part = part._parent end
+    assert(part == slot, "must be a descendant of the aura button")
+  end
+  function slot.AddDispelTypeTexture(_, texture, look)
+    assert(texture._kind == "Texture" and look.style == 3)
+    within(texture)
+    slot._typed = slot._typed or {}
+    slot._typed[texture] = look
+  end
+  function slot.AddAuraShownAnimation(_, group)
+    within(group.target)
+    slot._shownAnimation = group
+  end
   self._slots = self._slots or {}
   self._slots[key] = { filter = filter, frame = slot, filters = options.candidateFilters }
   options.initializeFrame(slot)
@@ -341,6 +356,7 @@ function M.game(opts)
   _G.UnitHealthMax = function() return 1000 end
   _G.UnitHealthPercent = function(unit, _, curve) return (M.life[unit] or 1000) / (curve == "to100" and 10 or 1000) end
   _G.UnitPower, _G.UnitPowerMax = function() return 50 end, function() return 100 end
+  _G.UnitPowerPercent = function(_, _, _, curve) return curve == "to100" and 50 or 0.5 end
   _G.UnitPowerType = function(unit)
     local class = M.units[unit] and M.units[unit][2]
     if class == "WARRIOR" then return 1, "RAGE" end
@@ -358,6 +374,7 @@ function M.game(opts)
   _G.C_Timer = { After = function(_, fn) M.later[#M.later + 1] = fn end }
   _G.SetPortraitTexture = function(texture, unit) texture._portrait = unit end
   _G.GameTooltip_SetDefaultAnchor = M.noop
+  _G.Enum.CustomAuraButtonDispelTypeTextureStyle = { PreserveAsset = 3 }
   _G.Enum.LFGRole = { Tank = 0, Healer = 1, Damage = 2 }
   _G.PlayerFrame = unitFrame("player")
   _G.PlayerFrame.PlayerFrameContent = { PlayerFrameContentMain = newFrame("Frame") }
