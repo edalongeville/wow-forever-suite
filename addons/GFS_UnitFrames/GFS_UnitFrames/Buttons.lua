@@ -24,7 +24,7 @@ function Buttons.Secure(unitFrame, level)
   button:RegisterForClicks("AnyUp")
   button:SetAttribute("useOnKeyDown", false) -- cast on release, as the frames of the game react
   button:SetAttribute("useparent-unit", true)
-  button.gameFrame = unitFrame.gameFrame or unitFrame -- the focus frame's buttons hang from a holder
+  button.gameFrame = unitFrame.gameFrame or unitFrame -- the game's, for a frame of the addon
   return button
 end
 
@@ -62,6 +62,15 @@ function Buttons.RoundIcon(frame, size)
   return icon
 end
 
+-- The ring of the minimap's buttons, on a round button of that size.
+local function ringOn(frame, size)
+  local ring = frame:CreateTexture(nil, "OVERLAY")
+  ring:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+  ring:SetSize(size * 53 / 31, size * 53 / 31)
+  ring:SetPoint("TOPLEFT", frame, "TOPLEFT", -size * 0.06, size * 0.03)
+  return ring
+end
+
 -- A round button on a unit frame. at = { x, y, size }: its centre, from the frame's top left corner.
 -- Fields: button (secure, on top), idle (the icon that is always there), container (the game's).
 function Buttons.Round(unitFrame, at)
@@ -88,11 +97,15 @@ function Buttons.Round(unitFrame, at)
   -- above the icons, so that it gets the clicks; it only draws the ring
   round.button = Buttons.Secure(unitFrame, LEVELS.button)
   place(round.button)
-  local ring = round.button:CreateTexture(nil, "OVERLAY")
-  ring:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
-  ring:SetSize(size * 53 / 31, size * 53 / 31)
-  ring:SetPoint("TOPLEFT", round.button, "TOPLEFT", -size * 0.06, size * 0.03)
+  round.ring = ringOn(round.button, size)
   return round
+end
+
+-- quiet: nothing shows until the game lights the button, which gets the clicks all the same. The ring comes
+-- with the light (Buttons.Light).
+function Buttons.SetQuiet(round, quiet)
+  round.back:SetAlpha(quiet and 0 or 1)
+  round.ring:SetAlpha(quiet and 0 or 1)
 end
 
 -- Puts the button elsewhere, at its size. Out of combat only.
@@ -146,7 +159,9 @@ end
 --   filter, candidates: the game's aura filter, and its candidate filters;
 --   texture: the icon shown, nil for the aura's own;
 --   level: 1 or 2, the highest is on top of the others;
---   timed: also writes the time left.
+--   timed: also writes the time left;
+--   ring: also draws the ring, for a button that can be quiet;
+--   draw: function(frame), to draw more on it.
 function Buttons.Light(round, key, light)
   local container = round.container
   if not container then return end
@@ -161,6 +176,8 @@ function Buttons.Light(round, key, light)
         frame:SetFrameLevel(container:GetFrameLevel() + light.level)
         known.icon = Buttons.RoundIcon(frame, round.size)
         if not light.texture then frame:SetIcon(known.icon) end
+        if light.ring then ringOn(frame, round.size) end
+        if light.draw then light.draw(frame) end
         if light.timed then Buttons.TimeLeft(frame, round.unitFrame:GetFrameLevel() + LEVELS.time) end
       end,
     })

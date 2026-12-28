@@ -74,6 +74,39 @@ local function spellDropdown(panel, click, y)
   refreshers[#refreshers + 1] = show
 end
 
+-- A choice about the party's frames: { value, text } each.
+local function partyDropdown(panel, key, choices, y)
+  local dropdown = CreateFrame("DropdownButton", nil, panel, "WowStyle1DropdownTemplate")
+  dropdown:SetPoint("TOPLEFT", panel, "TOPLEFT", 160, y + 6)
+  dropdown:SetWidth(260)
+  local party = ns.Party.Choice()
+  local function show()
+    for _, choice in ipairs(choices) do
+      if party[key] == choice[1] then dropdown:OverrideText(choice[2]) end
+    end
+  end
+  dropdown:SetupMenu(function(_, root)
+    for _, choice in ipairs(choices) do
+      root:CreateRadio(choice[2], function(value) return party[key] == value end, function(value)
+        party[key] = value
+        notice:SetText(ns.Frames.Update() and "" or L.AFTER_COMBAT)
+        refresh()
+      end, choice[1])
+    end
+  end)
+  refreshers[#refreshers + 1] = show
+  return dropdown
+end
+
+-- Its label is written by the caller.
+local function checkbox(panel, y, get, set)
+  local box = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
+  box:SetPoint("TOPLEFT", panel, "TOPLEFT", 16, y)
+  box:SetScript("OnClick", function(self) set(self:GetChecked() and true or false) end)
+  refreshers[#refreshers + 1] = function() box:SetChecked(get()) end
+  return box
+end
+
 local function build()
   local panel = CreateFrame("Frame")
   panel.name = ns.TITLE
@@ -104,27 +137,43 @@ local function build()
     spellDropdown(panel, click, y)
     y = y - 34
   end
-  notice = label("", 16, "GameFontDisable")
-  notice:SetWidth(WIDTH)
-  y = y - 26
 
-  label(L.OPT_SIZE, 16, "GameFontNormal")
-  y = y - 18
-  local size = label(L.OPT_SIZE_HINT, 16)
+  y = y - 4
+  label(L.OPT_PARTY, 16, "GameFontNormal")
+  y = y - 26
+  local party = ns.Party.Choice()
+  label(L.OPT_MODE, 16)
+  partyDropdown(panel, "mode", { { "bars", L.MODE_BARS }, { "tiles", L.MODE_TILES } }, y)
+  y = y - 34
+  label(L.OPT_BUFFS, 16)
+  local buffs = partyDropdown(panel, "buffs", { { "right", L.BUFFS_RIGHT }, { "below", L.BUFFS_BELOW } }, y)
+  y = y - 28
+  local portrait = checkbox(panel, y, function() return party.portrait end, function(on)
+    party.portrait = on
+    notice:SetText(ns.Frames.Update() and "" or L.AFTER_COMBAT)
+  end)
+  -- both are about the bars only
+  refreshers[#refreshers + 1] = function()
+    for _, widget in ipairs({ buffs, portrait }) do Try(widget.SetEnabled, widget, party.mode == "bars") end
+  end
+  y = y - 9
+  label(L.OPT_PORTRAIT, 50)
+  y = y - 26
+  local size = label(L.OPT_SIZE_HINT, 16, "GameFontDisableSmall")
   size:SetWidth(WIDTH)
   y = y - math.max(14, Try(size.GetStringHeight, size) or 14) - 14
 
   label(L.OPT_ALERT, 16, "GameFontNormal")
   y = y - 22
-  local sound = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
-  sound:SetPoint("TOPLEFT", panel, "TOPLEFT", 16, y)
-  sound:SetScript("OnClick", function(self) ns.Alert.SetEnabled(self:GetChecked() and true or false) end)
-  refreshers[#refreshers + 1] = function() sound:SetChecked(ns.account.sound) end
+  checkbox(panel, y, function() return ns.account.sound end, ns.Alert.SetEnabled)
   y = y - 9
   label(L.OPT_SOUND, 50)
   y = y - 26
   local hint = label(L.OPT_SOUND_HINT, 16, "GameFontDisableSmall")
   hint:SetWidth(WIDTH)
+  y = y - math.max(14, Try(hint.GetStringHeight, hint) or 14) - 8
+  notice = label("", 16, "GameFontNormal")
+  notice:SetWidth(WIDTH)
 
   category = Settings.RegisterCanvasLayoutCategory(panel, ns.TITLE)
   Settings.RegisterAddOnCategory(category)

@@ -22,8 +22,6 @@ describe("the party members' buffs", function()
       assert.is_nil(others.button._time)
       assert.are.equal(1, #mine.button._textures) -- the icon alone, no border
       assert.are.equal(1, #others.button._textures)
-      assert.are.equal(65, last(r.container)[4])
-      assert.is_true(math.abs(-52.8 - last(r.container)[5]) < 1e-6)
       -- both follow the player's buffs, however many
       for _, f in ipairs({ r.line, r.others.container }) do
         assert.are.same({ "TOPLEFT", "TOPRIGHT" }, { last(f)[1], last(f)[3] })
@@ -67,26 +65,11 @@ describe("the party members' buffs", function()
     assert.is_truthy(slot.container._slots.buff.frame._time)
   end)
 
-  it("replace the game's box for the members, not for the player's pet", function()
-    H.load()
-    local box = _G.PartyMemberBuffTooltip
-    box:UpdateTooltip(H.party[1])
-    assert.is_false(box:IsShown())
-    box:UpdateTooltip(_G.CreateFrame("Button"))
-    assert.is_true(box:IsShown())
-  end)
-
-  it("send the game's debuffs to the right, and go under the pet with the slots when it is shown", function()
-    local ns = H.load({ cvars = { showPartyPets = "1" } })
-    assert.are.same({ "TOPLEFT", 188, 0 }, H.party[1].AuraFrameContainer._points[1])
-    assert.is_true(math.abs(-52.8 - 21 - last(row(ns).container)[5]) < 1e-6)
-    assert.is_true(math.abs(-61.8 - 21 - last(ns.Frames.overlays[H.party[1]].buffs[1].button)[5]) < 1e-6)
-  end)
-
-  it("leave the game's box on a client without aura containers", function()
-    local ns = H.load({ noContainer = true })
-    assert.is_nil(ns.Frames.overlays[H.party[1]].auras)
-    _G.PartyMemberBuffTooltip:UpdateTooltip(H.party[1])
-    assert.is_true(_G.PartyMemberBuffTooltip:IsShown())
+  it("are followed by the debuffs, at their own place", function()
+    local r = row(H.load())
+    local group = r.debuffs.container._groups.buffs
+    assert.are.equal("HARMFUL", group.filter)
+    assert.are.equal(3, group.options.maxFrameCount)
+    assert.is_true(last(r.debuffs.container)[5] < last(r.container)[5])
   end)
 end)

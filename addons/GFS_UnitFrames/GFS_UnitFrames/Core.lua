@@ -13,6 +13,10 @@ local function initDB()
   GFS_UnitFramesCharDB.spells = GFS_UnitFramesCharDB.spells or {}
   GFS_UnitFramesCharDB.buffs = GFS_UnitFramesCharDB.buffs or {}
   GFS_UnitFramesCharDB.cures = GFS_UnitFramesCharDB.cures or {} -- debuff types seen to be removable
+  local party = GFS_UnitFramesCharDB.party or {} -- the party's frames, see Party.lua
+  party.mode, party.buffs = party.mode or "bars", party.buffs or "right"
+  party.portrait = party.portrait == true
+  GFS_UnitFramesCharDB.party = party
   ns.db = GFS_UnitFramesCharDB
 end
 

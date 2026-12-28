@@ -89,6 +89,7 @@ function Dispel.Apply(round)
       -- with debuffs for both clicks, the left one's spell is on top
       Buttons.Light(round, click.key, {
         filter = filter, candidates = candidates, texture = Spells.Texture(id), level = click.key == "left" and 2 or 1,
+        ring = true, draw = round.draw,
       })
     end
   end

@@ -24,7 +24,7 @@ describe("combat", function()
     H.combat = true
     ns.db.spells.left = { id = 635 }
     H.party[1] = _G.CreateFrame("Button")
-    H.party[1].HealthBarContainer, H.party[1].ManaBar = _G.CreateFrame("Frame"), _G.CreateFrame("Frame")
+    H.party[1]._attributes.unit, H.party[1].layoutIndex = "party1", 1
     H.fire("GROUP_ROSTER_UPDATE")
     assert.is_nil(ns.Frames.overlays[H.party[1]])
     H.combat = false

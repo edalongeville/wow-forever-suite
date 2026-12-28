@@ -64,9 +64,33 @@ describe("focus", function()
     assert.are.equal("Holy Light", list[1].name)
   end)
 
-  it("is left alone on a client without the frame's parts", function()
-    local ns = H.load()
-    _G.FocusFrame.TargetFrameContent = nil
-    assert.is_nil(ns.Focus.Bars(_G.FocusFrame))
+  it("takes the place of the game's frame while the focus is an ally, in combat too", function()
+    local frame = H.load().Frames.focus.view.frame
+    assert.is_false(frame:IsShown()) -- until the game shows it
+    H.combat = true
+    frame._hooks.OnShow(frame)
+    assert.are.equal(0, _G.FocusFrame._alpha)
+    assert.is_true(frame._ignoresAlpha)
+    frame._hooks.OnHide(frame)
+    assert.are.equal(1, _G.FocusFrame._alpha)
+  end)
+
+  it("has all its auras under the bars, and its own target on the right, red when hostile", function()
+    local ns = H.load({ units = { focustarget = { "Brute" } } })
+    local view = ns.Frames.focus.view
+    assert.are.equal("HARMFUL", view.auras.container._groups.debuffs.filter)
+    assert.are.equal("HELPFUL", view.auras.container._groups.buffs.filter)
+    assert.are.equal("focus", view.auras.container._unit)
+    assert.is_true(H.last(view.auras.container)[5] < H.last(view.power)[5] - view.power._h)
+    local target = view.target
+    assert.are.equal("[@focustarget,exists] show; hide", target.frame._drivers.visibility)
+    assert.is_true(H.last(target.frame)[4] > H.last(view.life)[4] + view.life._w)
+    assert.are.equal("Brute Surname", target.name._text)
+    H.enemy.focustarget, H.life.focustarget = true, 320
+    for _, f in ipairs(H.frames) do
+      if f._parent == target.frame and f._scripts.OnUpdate then f._scripts.OnUpdate(f, 1) end
+    end
+    assert.are.equal("32%", target.percent._text)
+    assert.is_true(target.life._barColour[1] > 0.5)
   end)
 end)

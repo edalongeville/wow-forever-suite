@@ -10,7 +10,8 @@ local NOOP = {}
 for _, name in ipairs({
   "SetFrameStrata", "SetJustifyH", "SetBlendMode", "SetAllPoints", "RegisterForClicks",
   "SetPropagateMouseMotion", "SetAtlas", "SetFont", "SetTextColor",
-  "SetReverse", "SetHideCountdownNumbers", "SetMouseClickEnabled", "SetMouseMotionEnabled",
+  "SetReverse", "SetHideCountdownNumbers", "SetMouseClickEnabled", "SetMouseMotionEnabled", "SetWordWrap",
+  "SetFlowLayoutMaximumLineSize", "SetSnapToPixelGrid", "SetTexelSnappingBias", "SetEnabled",
 }) do NOOP[name] = true end
 
 local FrameMethods = {}
@@ -57,6 +58,33 @@ function FrameMethods.SetStatusBarTexture(self, asset)
   local file = asset:find("\\", 1, true) ~= nil
   fill._texture, fill._atlas = file and asset or nil, not file and asset or nil
 end
+function FrameMethods.SetMinMaxValues(self, a, b) self._min, self._max = a, b end
+function FrameMethods.SetValue(self, v) self._value = v end
+function FrameMethods.SetFormattedText(self, form, ...) self._text = form:format(...) end
+function FrameMethods.SetIgnoreParentAlpha(self, on) self._ignoresAlpha = on end
+function FrameMethods.SetAlphaFromBoolean(self, value, yes, no) self._alpha = value and yes or no end
+function FrameMethods.EnableMouse(self, on)
+  assert(not M.combat, "ADDON_ACTION_BLOCKED")
+  self._mouse = on
+end
+function FrameMethods.SetParent(self, parent)
+  assert(not M.combat, "ADDON_ACTION_BLOCKED")
+  self._parent = parent
+end
+function FrameMethods.RegisterUnitEvent(self, e, unit)
+  self:RegisterEvent(e)
+  self._unitEvents = self._unitEvents or {}
+  self._unitEvents[e] = unit
+end
+function FrameMethods.UnregisterAllEvents(self)
+  self._unitEvents = nil
+  for _, list in pairs(M.events) do
+    for i = #list, 1, -1 do
+      if list[i] == self then table.remove(list, i) end
+    end
+  end
+end
+function FrameMethods.SetAuraGroupMaxFrameCount(self, key, n) self._groups[key].options.maxFrameCount = n end
 function FrameMethods.SetStatusBarColor(self, ...) self._barColour = { ... } end
 function FrameMethods.SetStatusBarDesaturated(self, on) self._barGrey = on end
 function FrameMethods.SetScale(self, n) self._scale = n end
@@ -292,14 +320,37 @@ function M.game(opts)
       topTexCoord = 0, bottomTexCoord = 0.25 }
   end }
   _G.InCombatLockdown = function() return M.combat end
+  M.life, M.dead, M.enemy, M.reach, M.roles, M.leader = {}, {}, {}, {}, {}, nil
+  _G.DEAD = "Dead"
+  _G.CurveConstants = { ScaleTo100 = "to100" }
+  _G.UnitHealth = function(unit) return M.life[unit] or 1000 end
+  _G.UnitHealthMax = function() return 1000 end
+  _G.UnitHealthPercent = function(unit, _, curve) return (M.life[unit] or 1000) / (curve == "to100" and 10 or 1000) end
+  _G.UnitPower, _G.UnitPowerMax = function() return 50 end, function() return 100 end
+  _G.UnitPowerType = function(unit)
+    local class = M.units[unit] and M.units[unit][2]
+    if class == "WARRIOR" then return 1, "RAGE" end
+    return 0, "MANA"
+  end
+  _G.GetUnitName = function(unit) return M.units[unit] and M.units[unit][1] .. " Surname" or unit end
+  _G.UnitIsDeadOrGhost = function(unit) return M.dead[unit] == true end
+  _G.UnitCanAttack = function(_, unit) return M.enemy[unit] == true end
+  _G.UnitInRange = function(unit) return M.reach[unit] ~= false, true end
+  _G.UnitGroupRolesAssignedEnum = function(unit) return M.roles[unit] end
+  _G.UnitIsGroupLeader = function(unit) return M.leader == unit end
+  _G.UnitPhaseReason = function() return nil end
+  _G.GetReadyCheckStatus = function() return M.readyCheck end
+  M.later = {}
+  _G.C_Timer = { After = function(_, fn) M.later[#M.later + 1] = fn end }
+  _G.SetPortraitTexture = function(texture, unit) texture._portrait = unit end
+  _G.GameTooltip_SetDefaultAnchor = M.noop
+  _G.Enum.LFGRole = { Tank = 0, Healer = 1, Damage = 2 }
   _G.PlayerFrame = unitFrame("player")
   _G.PlayerFrame.PlayerFrameContent = { PlayerFrameContentMain = newFrame("Frame") }
   _G.PlayerFrame_GetHealthBarContainer = function() return _G.PlayerFrame.HealthBarContainer end
   _G.PlayerFrame_GetManaBar = function() return _G.PlayerFrame.ManaBar end
   M.cvars = opts.cvars or {}
   _G.C_CVar = { GetCVar = function(name) return M.cvars[name] end }
-  _G.PartyMemberBuffTooltip = newFrame("Frame")
-  _G.PartyMemberBuffTooltip.UpdateTooltip = function(box) box:Show() end
   _G.STANDARD_TEXT_FONT = "font"
   _G.RegisterStateDriver = function(frame, state, values)
     assert(not M.combat, "state driver in combat")
@@ -436,7 +487,11 @@ function M.load(opts)
 end
 
 function M.fire(event, ...)
-  for _, f in ipairs(M.events[event] or {}) do f._scripts.OnEvent(f, event, ...) end
+  local unit = ...
+  for _, f in ipairs({ unpack(M.events[event] or {}) }) do
+    local only = f._unitEvents and f._unitEvents[event]
+    if not only or only == unit then f._scripts.OnEvent(f, event, ...) end
+  end
 end
 
 -- The entries of a dropdown's menu, by text; submenus under their parent's text.

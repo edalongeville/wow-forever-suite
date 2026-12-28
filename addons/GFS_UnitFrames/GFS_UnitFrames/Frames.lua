@@ -1,21 +1,21 @@
--- Puts the buttons over the game's own unit frames: the player's, the party's with portraits, and
--- the focus's. The buttons are children of the game's frames: they show, hide and move with them, in
--- combat too.
+-- Puts everything on the unit frames: over the game's own for the player, on the addon's for the party
+-- (Party.lua) and the focus (Focus.lua). Those hang from the game's frames: they show, hide and move with
+-- them, in combat too.
 local _, ns = ...
 local Try = ns.Try
-local Buttons, Spells = ns.Buttons, ns.Spells
+local Buttons, Spells, View, Party, Art = ns.Buttons, ns.Spells, ns.View, ns.Party, ns.Art
 
 local Frames = {}
 ns.Frames = Frames
 
 -- unit frame -> { bars = secure button, dispel = round button, buffs = { round buttons },
--- gear = button, focus = round button, auras = row of buffs (party) }.
--- The focus has its bars and focus only, the others no focus.
+-- gear = button, focus = round button, auras = buffs and debuffs, view = the addon's frame, label = }.
+-- The key is the game's frame; for the player's tile and the focus, the addon's.
 local overlays = {}
 Frames.overlays = overlays
 local pending = false
 
--- Where things go, from the top left corner of the game's frame: { x, y, size } of their centre.
+-- Where things go on the player's frame, from its top left corner: { x, y, size } of their centre.
 -- nameClick: how far above the health bar the click on the name reaches.
 local PLAYER = {
   nameClick = 18,
@@ -29,79 +29,117 @@ local PLAYER = {
     { 37.5, -24, 24 }, -- top left
   },
 }
-local FOCUS = { nameClick = 18 }
-local PARTY = { nameClick = ns.PartyLayout.nameClick, dispel = ns.PartyLayout.dispel }
--- A party frame that the addon could not enlarge.
-local PARTY_SMALL = {
-  nameClick = 13,
-  dispel = { 122, -42, 16 }, -- on the bottom right corner
-  slots = {
-    { 35, -43, 20 }, -- on the portrait's bottom right
-    { 3.5, -27, 16 }, -- on its left, above the PvP crest
-    { 3.5, -10, 16 },
-  },
-}
+local GREEN = { 0.3, 1, 0.35 } -- the edge of a tile whose unit can be dispelled
 
--- One button for the name's box and the health and mana bars.
+-- One button from the top of the health bar, or of the name above it, to the bottom of the other bar.
 local function barsButton(unitFrame, health, mana, nameClick)
   local button = Buttons.Secure(unitFrame, 20)
   button:SetPoint("TOPLEFT", health, "TOPLEFT", 0, nameClick)
   button:SetPoint("BOTTOMRIGHT", mana, "BOTTOMRIGHT")
-  -- the game's frame keeps showing the unit's tooltip
+  -- the frame under it keeps showing the unit's tooltip
   Try(button.SetPropagateMouseMotion, button, true)
   ns.Trace.Watch(button, "bars")
   return button
 end
 
--- slotAt(i): the place of the i-th buff slot.
-local function attach(unitFrame, health, mana, at, slotAt)
-  if overlays[unitFrame] or not health or not mana then return end
+local function attachPlayer()
+  if overlays[PlayerFrame or false] or not PlayerFrame then return end
+  local health, mana = Try(PlayerFrame_GetHealthBarContainer), Try(PlayerFrame_GetManaBar)
+  if not health or not mana then return end
+  local slots = Spells.Class().underBars and PLAYER.slotsAround or PLAYER.slots
   local overlay = {
-    bars = barsButton(unitFrame, health, mana, at.nameClick),
-    dispel = ns.Dispel.Create(unitFrame, at.dispel),
-    gear = at.gear and ns.Menus.CreateGear(unitFrame, at.gear),
-    buffs = {},
+    bars = barsButton(PlayerFrame, health, mana, PLAYER.nameClick),
+    dispel = ns.Dispel.Create(PlayerFrame, PLAYER.dispel),
+    gear = ns.Menus.CreateGear(PlayerFrame, PLAYER.gear), buffs = {},
   }
   -- only the places the class can fill
-  for i = 1, #(Spells.Class().buffs or {}) do
-    overlay.buffs[i] = ns.Buffs.Create(unitFrame, slotAt(i))
+  for i = 1, #(Spells.Class().buffs or {}) do overlay.buffs[i] = ns.Buffs.Create(PlayerFrame, slots[i]) end
+  overlays[PlayerFrame] = overlay
+end
+
+-- In tiles the dispel buttons are away from their frames: a name under each, and the tile's edge lights
+-- up with the button.
+local function addTileMarks(overlay, view, dispel)
+  overlay.label = dispel.back:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+  overlay.label:SetPoint("TOP", dispel.back, "BOTTOM", 0, 1)
+  Try(overlay.label.SetTextScale, overlay.label, 0.85)
+  view.label = overlay.label
+  dispel.draw = function(frame)
+    -- on the light, which the game shows, but placed from the tile
+    local drawn = Art.Box(frame, "light", overlay.place.box, view.frame)
+    if not drawn then return end
+    overlay.edges[#overlay.edges + 1] = drawn
+    Art.Colour(drawn, unpack(GREEN))
   end
-  overlays[unitFrame] = overlay
 end
 
-local function attachPlayer()
-  if not PlayerFrame then return end
-  local slots = Spells.Class().underBars and PLAYER.slotsAround or PLAYER.slots
-  attach(PlayerFrame, Try(PlayerFrame_GetHealthBarContainer), Try(PlayerFrame_GetManaBar), PLAYER,
-    function(i) return slots[i] end)
+local function createMember(parent, own, place)
+  local view = Party.Create(parent, own, place)
+  local frame = view.frame
+  local overlay = { view = view, place = place, buffs = {}, edges = {} }
+  overlay.bars = barsButton(frame, view.life, view.power, 0)
+  overlay.dispel = ns.Dispel.Create(frame, place.dispel)
+  addTileMarks(overlay, view, overlay.dispel)
+  for i = 1, #(Spells.Class().buffs or {}) do overlay.buffs[i] = ns.Buffs.Create(frame, place.slot(i)) end
+  overlay.auras = ns.PartyAuras.Create(frame, overlay.bars)
+  return overlay
 end
 
-local function attachPartyMember(frame)
-  ns.PartyBars.Widen(frame)
-  if not ns.PartyBars.Has(frame) then
-    return attach(frame, frame.HealthBarContainer, frame.ManaBar, PARTY_SMALL,
-      function(i) return PARTY_SMALL.slots[i] end)
+local function placeMember(overlay, place)
+  overlay.place = place
+  Party.Place(overlay.view, place)
+  Buttons.Move(overlay.dispel, place.dispel)
+  Buttons.SetQuiet(overlay.dispel, place.quiet)
+  overlay.label:SetShown(place.label == true)
+  for i, round in ipairs(overlay.buffs) do Buttons.Move(round, place.slot(i)) end
+  if overlay.auras then ns.PartyAuras.Place(overlay.auras, overlay.view.frame, place) end
+end
+
+local function placeEdges(overlay)
+  local box = overlay.place.box
+  for _, edge in ipairs(overlay.edges) do
+    Try(Art.Show, edge, overlay.place.label == true)
+    Try(Art.PlaceBox, edge, box, box.left, box.top)
   end
-  local slotAt = ns.PartyAuras.SlotAt
-  attach(frame, frame.HealthBarContainer, frame.ManaBar, PARTY, slotAt)
-  local overlay = overlays[frame]
-  overlay.auras = ns.PartyAuras.Attach(frame, overlay.bars, #ns.Buffs.Slots())
-  -- lower when the members' pets show, which can change
-  for i, round in ipairs(overlay.buffs) do Buttons.Move(round, slotAt(i)) end
 end
 
-local focusHolder
+local ownTile
+local function attachParty()
+  if not PartyFrame then return end
+  local first
+  ns.EachPartyFrame(function(frame)
+    local index = frame.layoutIndex
+    if not index then return end
+    if index == 1 then first = frame end
+    local place = Party.Where(index)
+    Party.HideGame(frame)
+    overlays[frame] = overlays[frame] or createMember(frame, false, place)
+    placeMember(overlays[frame], place)
+  end)
+
+  local place = Party.Where(0)
+  if place and first and not ownTile then
+    ownTile = createMember(first, true, place)
+    overlays[ownTile.view.frame] = ownTile
+  end
+  if not ownTile then return end
+  -- it shows with the first member's frame; where the player has no tile, it hangs from nothing
+  local parent, frame = place and first or Frames.nowhere, ownTile.view.frame
+  if frame:GetParent() ~= parent then
+    frame:SetParent(parent)
+    frame:SetFrameLevel(parent:GetFrameLevel() + 10)
+  end
+  if place then placeMember(ownTile, place) end
+end
+
 local function attachFocus()
-  if focusHolder or not FocusFrame then return end
-  local health, mana = ns.Focus.Bars(FocusFrame)
-  if not health or not mana then return end
-  focusHolder = ns.Focus.CreateHolder(FocusFrame)
-  overlays[focusHolder] = {
-    bars = barsButton(focusHolder, health, mana, FOCUS.nameClick),
-    focus = Spells.Class().focus and ns.Focus.Create(focusHolder),
-    buffs = {},
+  if Frames.focus or not FocusFrame then return end
+  local view = ns.Focus.Create(FocusFrame)
+  Frames.focus = {
+    view = view, bars = barsButton(view.frame, view.life, view.power, 0), buffs = {},
+    focus = Spells.Class().focus and ns.Focus.CreateOath(view.frame),
   }
-  Frames.focus = overlays[focusHolder]
+  overlays[view.frame] = Frames.focus
 end
 
 -- Calls fn for each round button that blinks when its buff is missing.
@@ -115,6 +153,8 @@ function Frames.UpdateUnits()
   for unitFrame, overlay in pairs(overlays) do
     local unit = ns.UnitOf(unitFrame)
     if unit then
+      if overlay == Frames.focus then ns.Focus.Update(overlay.view)
+      elseif overlay.view then View.SetUnit(overlay.view, unit) end
       if overlay.dispel then Buttons.SetUnit(overlay.dispel, unit) end
       if overlay.auras then ns.PartyAuras.SetUnit(overlay.auras, unit) end
       eachBlinking(overlay, function(round)
@@ -131,8 +171,8 @@ function Frames.ConnectionChanged()
   ns.Guard.Check()
 end
 
--- Creates the missing buttons and applies the chosen spells. The game forbids it in combat: it is
--- then done when combat ends. Returns whether it was done.
+-- Creates what is missing and applies the choices. The game forbids it in combat: it is then done when
+-- combat ends. Returns whether it was done.
 function Frames.Update()
   if InCombatLockdown() then
     Frames.UpdateUnits()
@@ -140,10 +180,13 @@ function Frames.Update()
     return false
   end
   pending = false
+  if not Frames.nowhere then
+    Frames.nowhere = CreateFrame("Frame")
+    Frames.nowhere:Hide()
+  end
   attachPlayer()
   attachFocus()
-  ns.EachPartyFrame(attachPartyMember)
-  ns.PartySpacing.Update()
+  attachParty()
   Frames.UpdateUnits()
   local slots = ns.Buffs.Slots()
   for _, overlay in pairs(overlays) do
@@ -151,6 +194,7 @@ function Frames.Update()
       Buttons.CastOrGame(overlay.bars, click.n, Spells.Cast(ns.db.spells[click.key]))
     end
     if overlay.dispel then ns.Dispel.Apply(overlay.dispel) end
+    if overlay.edges then placeEdges(overlay) end
     if overlay.focus then ns.Focus.Apply(overlay.focus) end
     for i, round in ipairs(overlay.buffs) do ns.Buffs.Apply(round, slots[i]) end
     if overlay.auras then ns.PartyAuras.Without(overlay.auras, ns.Buffs.Shown(overlay.buffs)) end
@@ -159,7 +203,5 @@ function Frames.Update()
 end
 
 function Frames.CombatEnded()
-  ns.PartyBars.CombatEnded()
-  ns.PartySpacing.CombatEnded()
   if pending then Frames.Update() end
 end
