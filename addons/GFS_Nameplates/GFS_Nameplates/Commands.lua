@@ -256,7 +256,8 @@ local function SlashStatus()
     plates == nil and "unknown" or (plates and "on" or "off"),
     SoftInteract.Get() == nil and "unknown" or (SoftInteract.Get() and "on" or "off"), services,
     ServiceText("target", "target")))
-  Print(string.format("enemies: enemysize %s", tostring(Factor("enemysize"))))
+  Print(string.format("enemies: enemysize %s, dungeonscale %s", tostring(Factor("enemysize")),
+    tostring(Factor("dungeonscale"))))
   local minions = P.EnemyMinions.Get()
   Print(string.format("enemy totems: icons %s, totemiconsize %s, enemy minion nameplates %s",
     Flag("totemicons") and "on" or "off", tostring(Factor("totemiconsize")),
@@ -299,7 +300,7 @@ local function SlashStatus()
     .. " capitalhidden on|off | capitalalpha {} | healthpercent on|off"
     .. " | pets [friendly|enemy] on|off"
     .. " | casttarget on|off | threatcolor on|off | npcicons on|off | npccompact on|off | npcsize {}"
-    .. " | npciconsize {} | npciconalpha {} | enemysize {}"
+    .. " | npciconsize {} | npciconalpha {} | enemysize {} | dungeonscale {}"
     .. " | focus on|off | focuscolor #RRGGBB | focuschevsize {} | focusoutlinesize {}"
     .. " | totemicons on|off | totemiconsize {} | enemyminions on|off"
     .. " | reset | options | debug [all]")

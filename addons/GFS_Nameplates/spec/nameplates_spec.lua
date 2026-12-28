@@ -327,6 +327,7 @@ local function load(opts)
   for _, file in ipairs({ "GFS_Nameplates/Core.lua", "GFS_Nameplates/QuestMarks.lua", "GFS_Nameplates/Nameplates.lua",
     "GFS_Nameplates/Focus.lua",
     "GFS_Nameplates/Totems.lua",
+    "GFS_Nameplates/Dungeon.lua",
     "GFS_Nameplates/Settings.lua", "GFS_Nameplates/Options.lua", "GFS_Nameplates/Commands.lua" }) do
     local chunk = assert(loadfile(file))
     setfenv(chunk, env)
@@ -5439,7 +5440,10 @@ describe("GFS Nameplates", function()
       assert.are.equal(page(rec, "Attackable units"), enemyText.parent)
       enemyText.scripts.OnValueChanged(enemyText, 1.5)
       assert.are.equal(1.5, env.GFS_NameplatesDB.enemysize)
-      assert.are.equal(10, countOn(rec, "Slider", "Attackable units"))
+      assert.are.equal(11, countOn(rec, "Slider", "Attackable units"))
+      local dungeon = sliderOf(rec, "Attackable units", "Enemies (", "Size in dungeons")
+      dungeon.scripts.OnValueChanged(dungeon, 0.7)
+      assert.are.equal(0.7, env.GFS_NameplatesDB.dungeonscale)
       assert.are.equal(2.25, env.GFS_NameplatesDB.textsize)
 
     end)
@@ -6221,6 +6225,90 @@ describe("GFS Nameplates every plate's name", function()
     -- With the addon off, the plate is Blizzard's again.
     env.slash("off")
     assert.is_false(holder.shown)
+  end)
+
+  describe("the size of enemies' plates in dungeons", function()
+    -- A client in an instance of kind (nil: outside), with one enemy plate on screen.
+    local function dungeon(kind, saved, extra)
+      local where = { kind = kind }
+      local overrides = layout()
+      overrides.IsInInstance = function() return where.kind ~= nil, where.kind or "none" end
+      for k, v in pairs(extra or {}) do
+        overrides[k] = v
+      end
+      local env = load({ overrides = overrides, saved = saved })
+      env.C_NamePlate.GetNamePlateSize = function() return 190, 80 end
+      local plate = newTreePlate("nameplate3")
+      plate.SetStackingBoundsFrame = function(self, f) self.stacking = f end
+      plate.UnitFrame.SetAllPoints = function(self, to) self.points = { { "ALL", to } } end
+      enemy(env, plate, "nameplate3", "Kobold Vermin")
+      return env, plate, where
+    end
+
+    it("shrinks the whole plate about its bottom, and what the game stacks", function()
+      for _, kind in ipairs({ "party", "raid" }) do
+        local env, plate = dungeon(kind, { dungeonscale = 0.5 })
+        local uf = plate.UnitFrame
+        assert.are.equal(0.5, uf.scale)
+        assert.are.same({ { "BOTTOM", plate, "BOTTOM", 0, 0 } }, uf.points)
+        assert.are.same({ 190, 80 }, { uf.w, uf.h })
+        assert.are.same({ 95, 40 }, { plate.stacking.w, plate.stacking.h })
+        -- Drawn again: never shrunk twice.
+        env.fire("PLAYER_TARGET_CHANGED")
+        assert.are.equal(0.5, uf.scale)
+        assert.are.equal(1, #uf.points)
+        assert.is_false(printedContains(env, "error in"))
+      end
+    end)
+
+    it("leaves the plate alone at 1, outside dungeons and on units you cannot attack", function()
+      local _, plate = dungeon("party")
+      assert.is_nil(plate.UnitFrame.scale)
+      for _, kind in ipairs({ "none", "pvp" }) do
+        _, plate = dungeon(kind, { dungeonscale = 0.5 })
+        assert.is_nil(plate.UnitFrame.scale)
+        assert.is_nil(plate.stacking)
+      end
+      local env = dungeon("party", { dungeonscale = 0.5 })
+      local npc = newTreePlate("nameplate4")
+      env.world.plates.nameplate4 = npc
+      env.fire("NAME_PLATE_UNIT_ADDED", "nameplate4")
+      assert.is_nil(npc.UnitFrame.scale)
+    end)
+
+    it("gives Blizzard's layout back at 1, addon off, on leaving and when the plate goes", function()
+      for _, undo in ipairs({
+        function(env) env.slash("dungeonscale 1") end,
+        function(env) env.slash("off") end,
+        function(env, where)
+          where.kind = nil
+          env.fire("PLAYER_ENTERING_WORLD")
+        end,
+        function(env) env.fire("NAME_PLATE_UNIT_REMOVED", "nameplate3") end,
+      }) do
+        local env, plate, where = dungeon("party", { dungeonscale = 0.6 })
+        assert.are.equal(0.6, plate.UnitFrame.scale)
+        undo(env, where)
+        assert.are.equal(1, plate.UnitFrame.scale)
+        assert.are.same({ { "ALL", plate } }, plate.UnitFrame.points)
+        assert.is_false(printedContains(env, "error in"))
+      end
+    end)
+
+    it("counts a secret instance type or answer as no", function()
+      local secret = { issecretvalue = function(v) return v == "party" end }
+      local _, plate = dungeon("party", { dungeonscale = 0.5 }, secret)
+      assert.is_nil(plate.UnitFrame.scale)
+    end)
+
+    it("follows a change of the game's nameplate size", function()
+      local overrides = layout()
+      overrides.NamePlateDriverFrame.UpdateNamePlateSize = function() end
+      local env, plate = dungeon("party", { dungeonscale = 0.5 }, overrides)
+      env.C_NamePlate.GetNamePlateSize = function() return 240, 100 end
+      env.hooks.UpdateNamePlateSize()
+      assert.are.same({ 240, 100 }, { plate.UnitFrame.w, plate.UnitFrame.h })
+    end)
   end)
 
   it("draws the name at the chosen text size, the gap kept in place", function()

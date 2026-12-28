@@ -20,6 +20,7 @@ read_globals = {
   "C_FriendList",
   "C_Item",
   "C_Map",
+  "IsInInstance",
   "C_NamePlate",
   "C_PlayerInfo",
   "C_QuestLog",

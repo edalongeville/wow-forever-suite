@@ -234,6 +234,7 @@ Core.Locales = {
     chevron_size = "Chevron size",
     text_size = "Text size",
     bar_size = "Health bar size",
+    dungeon_size = "Size in dungeons",
     reset = "Reset to defaults",
     bnet_friends = "Include Battle.net friends",
     class_colour = "Class colour",
@@ -288,6 +289,7 @@ Core.Locales = {
     chevron_size = "Taille du chevron",
     text_size = "Taille du texte",
     bar_size = "Taille barre de vie",
+    dungeon_size = "Taille en donjon",
     reset = "Réinitialiser",
     bnet_friends = "Inclure les amis Battle.net",
     class_colour = "Couleur de classe",
@@ -343,6 +345,7 @@ Core.Locales = {
     chevron_size = "Chevrongröße",
     text_size = "Textgröße",
     bar_size = "Lebensbalken",
+    dungeon_size = "Größe in Dungeons",
     reset = "Zurücksetzen",
     bnet_friends = "Battle.net-Freunde einbeziehen",
     class_colour = "Klassenfarbe",
@@ -398,6 +401,7 @@ Core.Locales = {
     chevron_size = "Tamaño del chevrón",
     text_size = "Tamaño del texto",
     bar_size = "Barra de salud",
+    dungeon_size = "Tamaño en mazmorras",
     reset = "Restablecer",
     bnet_friends = "Incluir amigos de Battle.net",
     class_colour = "Color de clase",
@@ -453,6 +457,7 @@ Core.Locales = {
     chevron_size = "Dimensione chevron",
     text_size = "Dimensione testo",
     bar_size = "Barra della salute",
+    dungeon_size = "Dim. nelle spedizioni",
     reset = "Ripristina",
     bnet_friends = "Includi amici Battle.net",
     class_colour = "Colore classe",
@@ -508,6 +513,7 @@ Core.Locales = {
     chevron_size = "Tamanho do chevron",
     text_size = "Tamanho do texto",
     bar_size = "Barra de vida",
+    dungeon_size = "Tamanho em masmorras",
     reset = "Redefinir",
     bnet_friends = "Incluir amigos do Battle.net",
     class_colour = "Cor da classe",
@@ -563,6 +569,7 @@ Core.Locales = {
     chevron_size = "Размер шеврона",
     text_size = "Размер текста",
     bar_size = "Полоса здоровья",
+    dungeon_size = "Размер в подземельях",
     reset = "Сбросить",
     bnet_friends = "Учитывать друзей Battle.net",
     class_colour = "Цвет класса",
@@ -617,6 +624,7 @@ Core.Locales = {
     chevron_size = "표식 크기",
     text_size = "글자 크기",
     bar_size = "생명력 바 크기",
+    dungeon_size = "던전에서의 크기",
     reset = "초기화",
     bnet_friends = "Battle.net 친구 포함",
     class_colour = "직업 색상",
@@ -669,6 +677,7 @@ Core.Locales = {
     chevron_size = "V形标记大小",
     text_size = "文字大小",
     bar_size = "血条大小",
+    dungeon_size = "地下城中的大小",
     reset = "恢复默认",
     bnet_friends = "包括战网好友",
     class_colour = "职业颜色",
@@ -721,6 +730,7 @@ Core.Locales = {
     chevron_size = "V形標記大小",
     text_size = "文字大小",
     bar_size = "血條大小",
+    dungeon_size = "地城中的大小",
     reset = "恢復預設",
     bnet_friends = "包含Battle.net好友",
     class_colour = "職業顏色",
@@ -840,6 +850,8 @@ Core.SETTINGS = {
   factorSetting("npciconalpha", "npcs", 0.8, 0.1, 1),
 
   factorSetting("enemysize", "units", 1),
+  -- The size of enemies' whole plates in dungeons and raids (Dungeon.lua); 1 = the game's.
+  factorSetting("dungeonscale", "units", 1, 0.5, 1),
   -- Enemy totem icons (Totems.lua).
   flagSetting("totemicons", "units"),
   factorSetting("totemiconsize", "units", 2, nil, 5),
@@ -2276,6 +2288,19 @@ function Core.CapitalAlpha(info, settings)
     return Core.ValidFactor(alpha, "capitalalpha") and alpha or Core.DefaultFactor("capitalalpha")
   end
   return nil
+end
+
+-- DungeonEnemy is true when the player is in a dungeon or raid (api.IsInInstance's type "party" or
+-- "raid") and can attack unit. A missing function, an error or a secret value counts as "no".
+function Core.DungeonEnemy(api, unit)
+  if type(api) ~= "table" or type(api.IsInInstance) ~= "function" then
+    return false
+  end
+  local ok, _, kind = pcall(api.IsInInstance)
+  if not ok or isSecret(api, kind) or (kind ~= "party" and kind ~= "raid") then
+    return false
+  end
+  return call(api, "UnitCanAttack", "player", unit) == true
 end
 
 -- UnitLevel returns api.UnitLevel(unit) when it is a readable integer number other than 0, else
