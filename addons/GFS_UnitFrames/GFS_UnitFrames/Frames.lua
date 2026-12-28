@@ -82,7 +82,7 @@ local function createMember(parent, isOwn, place)
   overlay.dispel = ns.Dispel.Create(frame, place.dispel)
   addMarks(overlay, view, overlay.dispel)
   for i = 1, #(Spells.Class().buffs or {}) do overlay.buffs[i] = ns.Buffs.Create(frame, place.slot(i)) end
-  overlay.auras = ns.PartyAuras.Create(frame)
+  overlay.auras = ns.PartyAuras.Create(frame, overlay.bars)
   return overlay
 end
 

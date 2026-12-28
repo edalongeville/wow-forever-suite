@@ -199,7 +199,7 @@ describe("tiles", function()
       x, y = at[3], at[2]
       parts[#parts + 1] = at
       assert.is_true(overlay.label:IsShown())
-      assert.is_false(overlay.auras.others.container:IsShown())
+      assert.is_false(overlay.auras.hover)
     end
     for a = 1, #parts do
       for b = a + 1, #parts do assert.is_true(apart(parts[a], parts[b])) end

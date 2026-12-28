@@ -1,9 +1,9 @@
--- The buffs and debuffs of a party member, in a row: the debuffs, edged in red, then the player's own buffs,
--- then, after a thin gold line, everyone else's.
+-- The buffs and debuffs of a party member, in a row: the debuffs, edged in red, then the player's own buffs;
+-- and, while the mouse is over the bars, everyone else's after a thin gold line.
 --
 -- They are drawn by the game's aura containers, in combat too, without telling the addon which they are.
 local _, ns = ...
-local Try, Layout = ns.Try, ns.Layout
+local Try, Read, Layout = ns.Try, ns.Read, ns.Layout
 
 local PartyAuras = {}
 ns.PartyAuras = PartyAuras
@@ -15,6 +15,7 @@ local DEBUFFS = { key = "debuffs", filter = "HARMFUL", edge = true,
   size = Layout.BUFF, gap = Layout.BUFF_GAP, most = 3 }
 local GOLD = { 1, 0.82, 0 }
 local LINE = { before = 2, width = 1.5, after = 4 } -- between the player's buffs and the others'
+local INTERVAL = 0.1 -- seconds between two looks at the mouse
 
 -- One buff: its icon, the time left as a shade that turns, its charges. timed: also in figures.
 local function setUp(button, kind)
@@ -85,18 +86,39 @@ local function addLine(container)
   })
 end
 
--- Returns { container = debuffs and own buffs, others = { container = } }; nil on a client without aura
+-- Shows the others' buffs while the mouse is over the bars, and then over the row, to read them.
+--
+-- Looked at regularly rather than from the button's OnEnter: a guard shown over it (Guard.lua) may take
+-- the mouse, and that event would then not come.
+local function watch(frame, row, bars)
+  local zone = CreateFrame("Frame", nil, frame) -- where the row is; its own size is not for addons to know
+  row.zone = zone
+  zone:SetSize((DEBUFFS.most + MINE.most) * (MINE.size + MINE.gap) + 10
+    + OTHERS.most * (OTHERS.size + OTHERS.gap), Layout.SLOT + 4)
+  ns.Every(zone, INTERVAL, function()
+    local over = row.hover
+      and (Read(bars.IsMouseOver, bars) == true or row.over and Read(zone.IsMouseOver, zone) == true) or false
+    if over == row.over then return end
+    row.over = over
+    row.others.container:SetShown(over)
+  end)
+end
+
+-- bars: the button over the bars. Returns { container = debuffs and own buffs, others = { container = },
+-- zone =, over = }; nil on a client without aura
 -- containers. Out of combat only.
-function PartyAuras.Create(frame)
-  local row = {}
+function PartyAuras.Create(frame, bars)
+  local row = { over = false, hover = false }
   local ok, err = pcall(function()
     row.container = PartyAuras.Container(frame, { DEBUFFS, MINE })
     row.others = { container = PartyAuras.Container(frame, { OTHERS }) }
     placeAfter(row.container, row.others.container, LINE.before + LINE.width + LINE.after, -2)
+    row.others.container:Hide()
   end)
   if ok then
     local lined, why = pcall(addLine, row.others.container) -- the buffs do without it
     if not lined then PartyAuras.error = why end
+    watch(frame, row, bars)
     return row
   end
   PartyAuras.error = err
@@ -108,7 +130,8 @@ end
 -- place: from Layout.lua. Out of combat only.
 function PartyAuras.Place(row, frame, place)
   local buffs, scale = place.buffs, place.scale
-  row.others.container:SetShown(buffs.others == true)
+  row.hover = buffs.others == true
+  row.zone:SetPoint("TOPLEFT", frame, "TOPLEFT", buffs.x, buffs.y + 3)
   row.container:SetScale(scale)
   row.container:SetPoint("TOPLEFT", frame, "TOPLEFT", buffs.x / scale, buffs.y / scale) -- in units of its scale
   for key, most in pairs({ buffs = buffs.most, debuffs = buffs.debuffs }) do

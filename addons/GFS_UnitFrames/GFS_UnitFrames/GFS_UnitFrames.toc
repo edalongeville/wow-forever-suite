@@ -3,7 +3,7 @@
 ## Notes: Click your group's frames to cast your spells, dispel, and apply the buffs they miss. For every class. /gfsunitframes
 ## Notes-frFR: Cliquez sur les cadres du groupe pour lancer vos sorts, dissiper et appliquer les buffs manquants. Pour toutes les classes. /gfsunitframes
 ## Category: Garzak's Forever Suite
-## Version: 0.15.5
+## Version: 0.15.6
 ## Author: Garzak
 ## X-License: MIT
 ## IconTexture: Interface\Icons\Spell_Holy_FlashHeal
