@@ -57,6 +57,12 @@ describe("the party's frames", function()
     H.fire("UNIT_HEALTH", "party1")
     assert.are.same({ 620, "62%" }, { view.life._value, view.percent._text })
     assert.is_true(view.power._barColour[3] > 0.5)
+    for _, statusBar in ipairs({ view.life, view.power }) do -- plain, shaded: no art whose pixels show
+      local fill = statusBar:GetStatusBarTexture()
+      assert.are.same({ 1, 1, 1, 1 }, fill._color)
+      assert.are.equal("VERTICAL", fill._gradient[1])
+      assert.is_true(fill._gradient[2][2] < fill._gradient[3][2]) -- darker at the bottom
+    end
     assert.is_true(of(ns, 2).view.power._barColour[1] > 0.5) -- rage
   end)
 

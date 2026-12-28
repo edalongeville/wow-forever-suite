@@ -11,8 +11,10 @@ local Layout, Art, Buttons = ns.Layout, ns.Art, ns.Buttons
 local View = {}
 ns.View = View
 
--- The game's classic bar: full from edge to edge.
+-- The bars are a plain colour, shaded from top to bottom by the game. Its own bar art is small: at the
+-- size of these bars, its pixels show. That art is only kept where the game refuses a plain colour.
 local BAR = "Interface\\TargetingFrame\\UI-StatusBar"
+local TOP, BOTTOM = 0.85, 0.45 -- how bright the colour is there
 local ALLY, ENEMY, OFFLINE = { 0.36, 0.83, 0.21 }, { 0.85, 0.1, 0.06 }, { 0.5, 0.5, 0.5 }
 local POWERS = {
   MANA = { 0.02, 0.34, 0.89 }, RAGE = { 0.85, 0.1, 0.06 }, ENERGY = { 0.9, 0.85, 0.1 }, FOCUS = { 0.95, 0.5, 0.26 },
@@ -40,7 +42,20 @@ local function bar(view, level)
   local statusBar = CreateFrame("StatusBar", nil, view.frame)
   statusBar:SetFrameLevel(view.frame:GetFrameLevel() + level)
   statusBar:SetStatusBarTexture(BAR)
+  Try(function() statusBar:GetStatusBarTexture():SetColorTexture(1, 1, 1, 1) end)
   return statusBar
+end
+
+local function shade(colour, light)
+  return CreateColor(colour[1] * light, colour[2] * light, colour[3] * light, 1)
+end
+
+-- The flat colour first: it stays if the game refuses the shading.
+local function paint(statusBar, colour)
+  statusBar:SetStatusBarColor(unpack(colour))
+  Try(function()
+    statusBar:GetStatusBarTexture():SetGradient("VERTICAL", shade(colour, BOTTOM), shade(colour, TOP))
+  end)
 end
 
 function update.Health(view)
@@ -50,7 +65,7 @@ function update.Health(view)
     view.life:SetValue(UnitHealth(unit))
   end)
   local enemy = view.hostile and Read(UnitCanAttack, "player", unit) == true
-  view.life:SetStatusBarColor(unpack(offline and OFFLINE or enemy and ENEMY or ALLY))
+  paint(view.life, offline and OFFLINE or enemy and ENEMY or ALLY)
   if offline then
     view.percent:SetText(PLAYER_OFFLINE)
   elseif Read(UnitIsDeadOrGhost, unit) == true then
@@ -71,7 +86,7 @@ function update.Power(view)
     view.power:SetMinMaxValues(0, UnitPowerMax(unit))
     view.power:SetValue(UnitPower(unit))
   end)
-  view.power:SetStatusBarColor(unpack(POWERS[token or "MANA"] or POWERS.MANA))
+  paint(view.power, POWERS[token or "MANA"] or POWERS.MANA)
 end
 
 -- First name and name. Smaller when it is too long.
