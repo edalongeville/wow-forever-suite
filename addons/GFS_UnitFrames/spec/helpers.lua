@@ -11,7 +11,7 @@ for _, name in ipairs({
   "SetFrameStrata", "SetJustifyH", "SetBlendMode", "SetAllPoints", "RegisterForClicks",
   "SetPropagateMouseMotion", "SetAtlas", "SetFont", "SetTextColor",
   "SetReverse", "SetHideCountdownNumbers", "SetMouseClickEnabled", "SetMouseMotionEnabled", "SetWordWrap",
-  "SetFlowLayoutMaximumLineSize", "SetSnapToPixelGrid", "SetTexelSnappingBias", "SetEnabled",
+  "SetNumConstrainedFlowLayoutLines", "SetSnapToPixelGrid", "SetTexelSnappingBias", "SetEnabled",
 }) do NOOP[name] = true end
 
 local FrameMethods = {}
@@ -84,6 +84,8 @@ function FrameMethods.UnregisterAllEvents(self)
     end
   end
 end
+function FrameMethods.SetFlowLayoutMaximumLineSize(self, n) self._line = n end
+function FrameMethods.IsProtected(self) return self._protected == true end
 function FrameMethods.SetAuraGroupMaxFrameCount(self, key, n) self._groups[key].options.maxFrameCount = n end
 function FrameMethods.SetStatusBarColor(self, ...) self._barColour = { ... } end
 function FrameMethods.SetStatusBarDesaturated(self, on) self._barGrey = on end
@@ -356,6 +358,17 @@ function M.game(opts)
     assert(not M.combat, "state driver in combat")
     frame._drivers = { [state] = values }
   end
+  -- the game places the target's auras and cast bar again at each change
+  local target, auras, castBar = newFrame("Button"), newFrame("AuraContainer"), newFrame("StatusBar")
+  target.spellbar = castBar
+  function target.GetAuraContainer() return auras end
+  function target.ConfigureAuraContainer() auras:SetFlowLayoutMaximumLineSize(122) end
+  function target.AnchorAuraContainer()
+    auras:ClearAllPoints()
+    auras:SetPoint("TOPLEFT", target, "BOTTOMLEFT", 5, 9)
+  end
+  function castBar.AdjustPosition() castBar:SetPoint("TOPLEFT", auras, "BOTTOMLEFT", 18, -10) end
+  _G.TargetFrame = opts.noTarget and newFrame("Button") or target
   _G.FocusFrame = newFrame("Button")
   _G.FocusFrame._attributes.unit = "focus"
   _G.FocusFrame.TargetFrameContent = { TargetFrameContentMain = {

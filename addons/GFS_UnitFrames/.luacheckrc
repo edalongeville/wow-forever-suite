@@ -20,7 +20,7 @@ read_globals = {
   "InCombatLockdown", "issecretvalue", "MenuUtil", "PartyFrame", "PLAYER_OFFLINE",
   "PlayerFrame", "PlayerFrame_GetHealthBarContainer", "PlayerFrame_GetManaBar",
   "PlayerFrame_UpdatePlayerNameTextAnchor", "PlayerName", "PlaySoundFile", "RegisterStateDriver", "SetPortraitTexture", "Settings",
-  "SPELL_FAILED_OUT_OF_RANGE", "STANDARD_TEXT_FONT", "UIErrorsFrame", "UnitCanAttack", "UnitClass", "UnitExists",
+  "SPELL_FAILED_OUT_OF_RANGE", "STANDARD_TEXT_FONT", "TargetFrame", "UIErrorsFrame", "UnitCanAttack", "UnitClass", "UnitExists",
   "UnitGroupRolesAssignedEnum", "UnitHealth", "UnitHealthMax", "UnitHealthPercent", "UnitInRange", "UnitIsConnected",
   "UnitIsDeadOrGhost", "UnitIsGroupLeader", "UnitIsVisible", "UnitName", "UnitPhaseReason", "UnitPower", "UnitPowerMax",
   "UnitPowerType",

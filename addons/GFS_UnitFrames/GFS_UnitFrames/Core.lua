@@ -38,6 +38,7 @@ end
 function events.PLAYER_LOGIN()
   ready = true
   ns.PlayerNameText.Build()
+  ns.Target.Build()
   update()
   -- the game sets its party frames up again each time they show
   if PartyFrame then PartyFrame:HookScript("OnShow", update) end

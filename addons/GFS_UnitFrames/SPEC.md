@@ -114,6 +114,9 @@ While the focus is an ally the player can help (the player included), in combat 
 
 No dispel button or buff slot there, and no cast bar. On an enemy focus nothing is added: the game's frame stays, with its cast bar.
 
+### Target
+The game's target frame, with its buffs and debuffs on its right instead of under it, in longer lines. The cast bar stays under the frame. Nothing else changes there. The enemy focus's frame keeps them under it.
+
 ### Combat
 The game lets no addon create or change a secure button in combat, nor know which debuffs a unit has. So:
 - a change of spell or buff, or a party frame that appears for the first time, waits for the end of combat;
@@ -123,7 +126,7 @@ The game lets no addon create or change a secure button in combat, nor know whic
 
 ## Not included
 - Raid frames and raid-style party frames: the game's click casting already works on them.
-- Target and pet frames.
+- Clicks on the target's and the pet's frames.
 - The shaman's totems and the paladin's auras: they follow their caster, not a unit.
 - Casting a buff's group version (Prayer of Fortitude, Greater Blessings...).
 - Automatic choice of a spell, a rank or a target (charter §1).
@@ -165,6 +168,7 @@ English and French, in `GFS_UnitFrames/Locales.lua`. Spell names and ranks come 
 - `View.lua`: one unit's frame. Health, some names and roles can be secret: they go straight to the game's widgets (`SetValue`, `SetFormattedText`, `SetAlphaFromBoolean` with `UnitInRange`), never compared. The glow of who is attacked follows the game's own.
 - `Party.lua`: the party's frames hang from the game's, made transparent and deaf to the mouse out of combat (`SetAlpha` is hooked: the game sets it for another phase). So the game shows, hides and scales them, in combat too. The menu is opened by a click handed to the game's frame.
 - `PartyAuras.lua`: buffs and debuffs, in the game's aura containers, told apart by the filters `HELPFUL|PLAYER`, `HELPFUL|!PLAYER` (the candidate filter `isFromPlayerOrPlayerPet` means any player) and `HARMFUL`. `excludeSpellIDs` leaves out the slots'. The gold line is drawn on the first button of the others' group: the game shows it with that buff.
+- `Target.lua`: post-hooks on `TargetFrame.AnchorAuraContainer`, `ConfigureAuraContainer` and its cast bar's `AdjustPosition`: the game places them again at each change of the auras.
 - `Frames.lua`: where everything goes, and when to create and update it.
 - `Menus.lua`: the spell choices of the settings page, and the gear. `PlayerName.lua`: the name's place, set again after the game's own `PlayerFrame_UpdatePlayerNameTextAnchor`. `Options.lua`: the settings page. `Core.lua`: events, saved variables, slash command. `Util.lua`: the helpers every file shares. `Locales.lua`: strings.
 
