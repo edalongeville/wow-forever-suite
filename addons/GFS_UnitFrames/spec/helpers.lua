@@ -42,7 +42,17 @@ function FrameMethods.IsVisible(self)
 end
 function FrameMethods.IsMouseOver(self) return M.over == self end
 function FrameMethods.GetPoint(self, i) return unpack(self._points[i] or {}) end
-function FrameMethods.SetPoint(self, ...) self._points[#self._points + 1] = { ... } end
+-- The game sizes a container of aura groups, and keeps that from addons: only such a container, an aura
+-- button or a frame of DisableUntrustedLayoutScriptsTemplate may be anchored to it.
+local LAYOUT_FRAMES = { Frame = true, Button = true, AuraContainer = true, StatusBar = true }
+function FrameMethods.SetPoint(self, ...)
+  local to = select(2, ...)
+  if type(to) == "table" and to._groups and LAYOUT_FRAMES[self._kind] and not self._groups
+    and not (self._template or ""):find("DisableUntrustedLayoutScripts") then
+    error("anchored to a container of aura groups")
+  end
+  self._points[#self._points + 1] = { ... }
+end
 function FrameMethods.SetSize(self, w, h) self._w, self._h = w, h end
 function FrameMethods.SetTexture(self, t) self._texture = t end
 function FrameMethods.SetDesaturated(self, on) self._grey = on end
@@ -184,7 +194,7 @@ end
 newFrame = function(kind, name, parent, template)
   if M.combat and template and template:find("Secure") then error("secure frame created in combat") end
   local f = {
-    _kind = kind, _name = name, _parent = parent, _scripts = {}, _hooks = {}, _shown = true,
+    _kind = kind, _name = name, _parent = parent, _template = template, _scripts = {}, _hooks = {}, _shown = true,
     _points = {}, _textures = {}, _fontStrings = {}, _attributes = {},
   }
   setmetatable(f, {

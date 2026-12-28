@@ -29,16 +29,30 @@ describe("the party members' buffs", function()
   it("have a gold line between the two, which the game shows when there is a buff of someone else", function()
     local r = row(H.load({ book = BOOK, units = { party1 = { "Laure", "PRIEST" } },
       db = { buffs = { blessing = { players = { Laure = "might" }, classes = {} } } } }))
-    local line = r.line.container
-    local slot = line._slots.line
+    local others = r.others.container
+    local slot = others._slots.line
     assert.are.equal("HELPFUL|!PLAYER", slot.filter)
     assert.is_true(slot.filters.excludeSpellIDs[19740]) -- another paladin's blessing is in the slot
-    assert.are.equal("party1", line._unit)
     assert.is_truthy(slot.frame._textures[1]._color)
-    assert.are.same({ r.container, "TOPRIGHT" }, { last(line)[2], last(line)[3] })
-    assert.is_true(last(line)[4] + slot.frame._w < last(r.others.container)[4])
+    local x = last(slot.frame)[4] -- from the others' buffs, back towards the player's
+    assert.is_true(x + slot.frame._w < 0 and last(others)[4] + x > 0)
     -- not on a button of the others: the game takes them in an order of its own
     assert.are.equal(1, #r.others.container._groups.buffs.button._textures)
+  end)
+
+  it("do without the line where the game refuses it", function()
+    local ns = H.load()
+    local frame = _G.CreateFrame("Frame")
+    local create = _G.CreateFrame
+    _G.CreateFrame = function(...)
+      local f = create(...)
+      if f._kind == "AuraContainer" then rawset(f, "AddAuraSlot", function() error("refused") end) end
+      return f
+    end
+    local r = ns.PartyAuras.Create(frame)
+    _G.CreateFrame = create
+    assert.is_truthy(r.container._groups.buffs and r.others.container._groups.buffs)
+    assert.is_true(r.container:IsShown())
   end)
 
   it("come after the slots, and leave out what these show", function()
