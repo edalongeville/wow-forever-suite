@@ -17,6 +17,7 @@ on:
           - GFS_Minimap
           - GFS_Nameplates
           - GFS_Roll
+          - GFS_UnitFrames
 
 permissions:
   contents: write
