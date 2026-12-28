@@ -10,7 +10,7 @@ ns.PartyAuras = PartyAuras
 
 -- The game's filters. Not its candidate filter isFromPlayerOrPlayerPet: it means any player.
 local MINE = { filter = "HELPFUL|PLAYER", size = Layout.BUFF, gap = Layout.BUFF_GAP, most = 5, timed = true }
-local OTHERS = { filter = "HELPFUL|!PLAYER", size = Layout.OTHER, gap = 1, most = 8, line = true }
+local OTHERS = { filter = "HELPFUL|!PLAYER", size = Layout.OTHER, gap = 1, most = 8 }
 local DEBUFFS = { key = "debuffs", filter = "HARMFUL", edge = true,
   size = Layout.BUFF, gap = Layout.BUFF_GAP, most = 3 }
 local GOLD = { 1, 0.82, 0 }
@@ -45,29 +45,16 @@ local function setUp(button, kind)
   if kind.timed then ns.Buttons.TimeLeft(button, button:GetFrameLevel() + 5) end
 end
 
--- The line before the others' buffs: on the first of them, so that it is there only when they are.
-local function addLine(button)
-  local line = button:CreateTexture(nil, "ARTWORK")
-  line:SetSize(LINE.width, MINE.size)
-  line:SetPoint("RIGHT", button, "LEFT", -LINE.after, 0)
-  line:SetColorTexture(unpack(GOLD))
-end
-
 -- A container of buffs or debuffs in a line, on a frame. line: the width at which it goes to the next.
 function PartyAuras.Container(frame, kinds, line)
   local container = CreateFrame("AuraContainer", nil, frame, "CustomAuraContainerTemplate")
   container:SetFrameLevel(frame:GetFrameLevel() + 8)
   for i, kind in ipairs(kinds) do
-    local lined = false
     container:AddAuraGroup(kind.key or "buffs", kind.filter, {
       maxFrameCount = kind.most,
       layout = { elementSpacing = kind.gap, lineSpacing = kind.gap, groupSpacing = kind.gap, layoutIndex = i,
         elementWidth = kind.size, elementHeight = kind.size },
-      initializeFrame = function(button)
-        setUp(button, kind)
-        if kind.line and not lined then addLine(button) end
-        lined = true
-      end,
+      initializeFrame = function(button) setUp(button, kind) end,
     })
   end
   if line then Try(container.SetFlowLayoutMaximumLineSize, container, line) end
@@ -76,26 +63,46 @@ end
 
 -- After the player's buffs, however many they are: anchored to their container, which the game sizes.
 -- Where that is refused: after the room of all of them.
-local function placeOthers(mine, others)
-  local after = LINE.before + LINE.width + LINE.after
-  if pcall(others.SetPoint, others, "TOPLEFT", mine, "TOPRIGHT", after, -2) then return end
-  others:ClearAllPoints()
+local function placeAfter(mine, container, x, y)
+  if pcall(container.SetPoint, container, "TOPLEFT", mine, "TOPRIGHT", x, y) then return end
+  container:ClearAllPoints()
   local room = (DEBUFFS.most + MINE.most) * (MINE.size + MINE.gap)
-  others:SetPoint("TOPLEFT", mine, "TOPLEFT", room + after, -2)
+  container:SetPoint("TOPLEFT", mine, "TOPLEFT", room + x, y)
 end
 
--- Returns { container = debuffs and own buffs, others = { container = } }; nil on a client without aura
+-- The gold line: a slot of the game's for any buff of someone else, which it shows only when there is one.
+-- Not on the first button of the others' buffs: the game takes its buttons in an order of its own.
+local function createLine(frame)
+  local container = CreateFrame("AuraContainer", nil, frame, "CustomAuraContainerTemplate")
+  container:SetFrameLevel(frame:GetFrameLevel() + 8)
+  container:SetSize(LINE.width, MINE.size)
+  container:AddAuraSlot("line", OTHERS.filter, {
+    initializeFrame = function(slot)
+      slot:SetSize(LINE.width, MINE.size)
+      slot:SetPoint("TOPLEFT", container, "TOPLEFT")
+      local line = slot:CreateTexture(nil, "ARTWORK")
+      line:SetAllPoints(slot)
+      line:SetColorTexture(unpack(GOLD))
+    end,
+  })
+  return container
+end
+
+-- Returns { container = debuffs and own buffs, others = { container = },
+-- line = { container = } }; nil on a client without aura
 -- containers. Out of combat only.
 function PartyAuras.Create(frame)
   local row = {}
   local ok, err = pcall(function()
     row.container = PartyAuras.Container(frame, { DEBUFFS, MINE })
     row.others = { container = PartyAuras.Container(frame, { OTHERS }) }
-    placeOthers(row.container, row.others.container)
+    row.line = { container = createLine(frame) }
+    placeAfter(row.container, row.line.container, LINE.before, 0)
+    placeAfter(row.container, row.others.container, LINE.before + LINE.width + LINE.after, -2)
   end)
   if ok then return row end
   PartyAuras.error = err
-  for _, part in ipairs({ row, row.others or false }) do
+  for _, part in ipairs({ row, row.others or false, row.line or false }) do
     if part and part.container then part.container:Hide() end
   end
 end
@@ -103,7 +110,7 @@ end
 -- place: from Layout.lua. Out of combat only.
 function PartyAuras.Place(row, frame, place)
   local buffs, scale = place.buffs, place.scale
-  row.others.container:SetShown(buffs.others == true)
+  for _, part in ipairs({ row.others, row.line }) do part.container:SetShown(buffs.others == true) end
   row.container:SetScale(scale)
   row.container:SetPoint("TOPLEFT", frame, "TOPLEFT", buffs.x / scale, buffs.y / scale) -- in units of its scale
   for key, most in pairs({ buffs = buffs.most, debuffs = buffs.debuffs }) do
@@ -113,7 +120,7 @@ end
 
 -- Whose buffs the row shows. Allowed in combat.
 function PartyAuras.SetUnit(row, unit)
-  for _, part in ipairs({ row, row.others }) do ns.Buttons.SetUnit(part, unit) end
+  for _, part in ipairs({ row, row.others, row.line }) do ns.Buttons.SetUnit(part, unit) end
 end
 
 -- Leaves out of the row the buffs that the slots show: { [spellID] = true }.
@@ -121,4 +128,6 @@ function PartyAuras.Without(row, ids)
   for _, container in ipairs({ row.container, row.others.container }) do
     Try(container.SetAuraGroupCandidateFilters, container, "buffs", { excludeSpellIDs = ids })
   end
+  local line = row.line.container
+  Try(line.SetAuraSlotCandidateFilters, line, "line", { excludeSpellIDs = ids })
 end

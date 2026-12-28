@@ -26,14 +26,19 @@ describe("the party members' buffs", function()
     assert.is_nil(ns.Frames.overlays[_G.PlayerFrame].auras)
   end)
 
-  it("have a gold line between the two, there only with the others'", function()
-    local r = row(H.load())
-    local mine, others = r.container._groups.buffs.button, r.others.container._groups.buffs.button
-    assert.are.equal(1, #mine._textures) -- the icon alone
-    assert.are.equal(2, #others._textures)
-    local line = others._textures[2]
-    assert.are.equal(others, line._parent) -- shows with that buff
-    assert.is_true(last(line)[4] < 0 and last(r.others.container)[4] > line._w - last(line)[4])
+  it("have a gold line between the two, which the game shows when there is a buff of someone else", function()
+    local r = row(H.load({ book = BOOK, units = { party1 = { "Laure", "PRIEST" } },
+      db = { buffs = { blessing = { players = { Laure = "might" }, classes = {} } } } }))
+    local line = r.line.container
+    local slot = line._slots.line
+    assert.are.equal("HELPFUL|!PLAYER", slot.filter)
+    assert.is_true(slot.filters.excludeSpellIDs[19740]) -- another paladin's blessing is in the slot
+    assert.are.equal("party1", line._unit)
+    assert.is_truthy(slot.frame._textures[1]._color)
+    assert.are.same({ r.container, "TOPRIGHT" }, { last(line)[2], last(line)[3] })
+    assert.is_true(last(line)[4] + slot.frame._w < last(r.others.container)[4])
+    -- not on a button of the others: the game takes them in an order of its own
+    assert.are.equal(1, #r.others.container._groups.buffs.button._textures)
   end)
 
   it("come after the slots, and leave out what these show", function()

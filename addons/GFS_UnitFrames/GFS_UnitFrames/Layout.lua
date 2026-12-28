@@ -15,7 +15,7 @@ Layout.PORTRAIT = 20 -- the ring's radius
 
 local EDGE, LINE = Layout.EDGE, Layout.LINE
 local SLOT, BUFF, DISPEL = Layout.SLOT, Layout.BUFF, Layout.DISPEL
-local STEP = SLOT + 2 -- from a slot to the next
+local STEP = SLOT + 4 -- from a slot to the next
 Layout.BUFF_GAP = 3
 local INSIDE = 0.72 -- the size of the slots and buffs inside a tile
 

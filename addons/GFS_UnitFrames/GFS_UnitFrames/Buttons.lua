@@ -15,7 +15,7 @@ local HOLE = 0.72 -- the inside of the minimap buttons' ring, for a button of si
 -- two above its container.
 local LEVELS = { back = 20, blink = 21, container = 22, button = 26, time = 27 }
 Buttons.LEVELS = LEVELS
-local TIME_SIZE = 10 -- "36 m" no wider than a buff, so that two neighbours do not touch
+local TIME_SIZE = 9 -- "36 m" no wider than a buff, so that two neighbours do not touch
 
 -- A secure button whose unit is the one of the game's frame, whoever that frame shows.
 function Buttons.Secure(unitFrame, level)
