@@ -6,32 +6,28 @@
 -- buffs by themselves, in combat too, without telling the addon which they are.
 local _, ns = ...
 local Try, Read = ns.Try, ns.Read
+local ROW = ns.PartyLayout.row
 
 local PartyAuras = {}
 ns.PartyAuras = PartyAuras
 
 local GAP = 1
-local MINE = { size = 18, most = 5 }
-local OTHERS = { size = 14, most = 8 }
+-- The game's filters. Not its candidate filter isFromPlayerOrPlayerPet: it means any player.
+local MINE = { filter = "HELPFUL|PLAYER", size = ROW.buff, most = 5, timed = true }
+local OTHERS = { filter = "HELPFUL|!PLAYER", size = 14, most = 8 }
 local GOLD = { 1, 0.82, 0 }
 local LINE = { before = 4, width = 1.5, after = 4 } -- between the two
-local LEFT, TOP = 48 + ns.PartyBars.RIGHT, -49.8 -- of the row, from the frame's top left corner: the slots touch the
--- box's lower edge, as on the player's frame
-local SLOT = { size = 26, step = 27 } -- the buff slots come first in it, the buffs level with their middle
-local BUFFS = TOP + 1 - (SLOT.size - MINE.size) / 2
-local PETS = 21 -- lower when the game shows the members' pets, which are there
-local DEBUFFS = { 124 + ns.PartyBars.MORE, 0 } -- right of the bars, above the dispel button
 local INTERVAL = 0.1 -- seconds between two looks at the mouse
 
 -- party frame -> { container = the player's buffs, others = { container = }, line =, zone =, over = } or false
 local rows = {}
 PartyAuras.rows = rows
 
-local function drop() return Read(C_CVar.GetCVar, "showPartyPets") == "1" and PETS or 0 end
+-- How much lower the row is: the members' pets are there when the game shows them.
+local function drop() return Read(C_CVar.GetCVar, "showPartyPets") == "1" and ROW.petShown or 0 end
 
--- One buff: its icon, the time left as a shade that turns, its charges. mine: also
--- the time left in figures.
-local function setUp(button, kind, mine)
+-- One buff: its icon, the time left as a shade that turns, its charges. timed: also in figures.
+local function setUp(button, kind)
   button:SetSize(kind.size, kind.size)
   local icon = button:CreateTexture(nil, "ARTWORK")
   icon:SetAllPoints(button)
@@ -48,26 +44,23 @@ local function setUp(button, kind, mine)
     count:SetPoint("TOPRIGHT", button, "TOPRIGHT", 3, 2)
     button:SetApplicationCount(count)
   end)
-  if mine then ns.Buttons.TimeLeft(button, button:GetFrameLevel() + 5) end
+  if kind.timed then ns.Buttons.TimeLeft(button, button:GetFrameLevel() + 5) end
 end
 
--- The game's filters. Not the candidate filter isFromPlayerOrPlayerPet: it means any player.
-local FILTER = { mine = "HELPFUL|PLAYER", others = "HELPFUL|!PLAYER" }
-
-local function group(frame, key, kind)
+local function createContainer(frame, kind)
   local container = CreateFrame("AuraContainer", nil, frame, "CustomAuraContainerTemplate")
   container:SetFrameLevel(frame:GetFrameLevel() + 5)
-  container:AddAuraGroup("buffs", FILTER[key], {
+  container:AddAuraGroup("buffs", kind.filter, {
     maxFrameCount = kind.most,
     layout = { elementSpacing = GAP, elementWidth = kind.size, elementHeight = kind.size },
-    initializeFrame = function(button) setUp(button, kind, key == "mine") end,
+    initializeFrame = function(button) setUp(button, kind) end,
   })
   return container
 end
 
 -- After the player's buffs, however many they are: anchored to their container, which the game sizes.
 -- Only frames of that template may be. Where it is refused: after the room of all of them.
-local function follow(frame, mine, others)
+local function placeOthers(frame, mine, others)
   local line = Try(CreateFrame, "Frame", nil, frame, "DisableUntrustedLayoutScriptsTemplate")
   local after = LINE.before + LINE.width + LINE.after
   if line and pcall(line.SetPoint, line, "TOPLEFT", mine, "TOPRIGHT", LINE.before, 0)
@@ -88,9 +81,9 @@ end
 local function create(frame)
   local row = { over = false }
   local ok, err = pcall(function()
-    row.container = group(frame, "mine", MINE)
-    row.others = { container = group(frame, "others", OTHERS) }
-    row.line = follow(frame, row.container, row.others.container)
+    row.container = createContainer(frame, MINE)
+    row.others = { container = createContainer(frame, OTHERS) }
+    row.line = placeOthers(frame, row.container, row.others.container)
     row.others.container:Hide()
   end)
   if ok then return row end
@@ -107,13 +100,9 @@ end
 local function watch(frame, row, bars)
   local zone = CreateFrame("Frame", nil, frame) -- where the row is; its own size is not for addons to know
   row.zone = zone
-  zone:SetSize(3 * SLOT.step + MINE.most * (MINE.size + GAP) + 10
-    + OTHERS.most * (OTHERS.size + GAP), SLOT.size + 6)
-  local elapsed = 0
-  zone:SetScript("OnUpdate", function(_, passed)
-    elapsed = elapsed + passed
-    if elapsed < INTERVAL then return end
-    elapsed = 0
+  zone:SetSize(3 * ROW.step + MINE.most * (MINE.size + GAP) + 10
+    + OTHERS.most * (OTHERS.size + GAP), ROW.slot + 6)
+  ns.Every(zone, INTERVAL, function()
     local over = Read(bars.IsMouseOver, bars) == true or row.over and Read(zone.IsMouseOver, zone) == true
     if over == row.over then return end
     row.over = over
@@ -134,26 +123,30 @@ end
 
 -- The place of a buff slot, the first in the row: { x, y, size } of its centre.
 function PartyAuras.SlotAt(i)
-  return { LEFT + SLOT.size / 2 + (i - 1) * SLOT.step, TOP - SLOT.size / 2 + 1 - drop(), SLOT.size }
+  return { ROW.left + ROW.slot / 2 + (i - 1) * ROW.step, ROW.top - ROW.slot / 2 - drop(), ROW.slot }
 end
 
--- Only with the longer bars, which leave the room. bars: the button over them; slots: how many buff
--- slots come before the buffs. Returns the row, for Buttons.SetUnit; nil where the game keeps its own
--- box. Out of combat only.
+-- For an enlarged frame only, which leaves the room. bars: the button over them; slots: how many buff
+-- slots come before the buffs. Returns the row; nil where the game keeps its own box. Out of combat only.
 function PartyAuras.Attach(frame, bars, slots)
   if rows[frame] == nil then
-    rows[frame] = ns.PartyBars.Has(frame) and create(frame) or false
+    rows[frame] = create(frame)
     if rows[frame] then
       watch(frame, rows[frame], bars)
       hideBox()
     end
-    if ns.PartyBars.Has(frame) then frame.AuraFrameContainer:SetPoint("TOPLEFT", DEBUFFS[1], DEBUFFS[2]) end
   end
   local row = rows[frame]
   if not row then return nil end
-  row.container:SetPoint("TOPLEFT", frame, "TOPLEFT", LEFT + slots * SLOT.step, BUFFS - drop())
-  row.zone:SetPoint("TOPLEFT", frame, "TOPLEFT", LEFT, TOP + 4 - drop())
+  row.container:SetPoint("TOPLEFT", frame, "TOPLEFT", ROW.left + slots * ROW.step, ROW.buffs - drop())
+  row.zone:SetPoint("TOPLEFT", frame, "TOPLEFT", ROW.left, ROW.top + 3 - drop())
   return row
+end
+
+-- Whose buffs the row shows. Allowed in combat.
+function PartyAuras.SetUnit(row, unit)
+  ns.Buttons.SetUnit(row, unit)
+  ns.Buttons.SetUnit(row.others, unit)
 end
 
 -- Leaves out of the row the buffs that the slots show: { [spellID] = true }.

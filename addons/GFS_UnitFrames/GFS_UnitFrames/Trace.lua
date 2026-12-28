@@ -35,7 +35,7 @@ function Trace.MouseUp()
       local over = foci and foci[1]
       clicks[#clicks + 1] = {
         button = button, at = GetTime(), after = GetTime() - (began or GetTime()), what = watched.what,
-        unit = button:GetParent():GetAttribute("unit"), got = false,
+        unit = ns.UnitOf(button:GetParent()), got = false,
         over = over ~= button and over and Read(over.GetDebugName, over) or nil,
       }
       if #clicks > MOST then table.remove(clicks, 1) end

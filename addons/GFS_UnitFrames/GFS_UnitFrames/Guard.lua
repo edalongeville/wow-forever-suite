@@ -18,10 +18,10 @@ local INTERVAL = 0.2 -- seconds between two checks
 local watched = {} -- every button with a guard, in the order they were made
 
 local function outOfReach(button, guard)
-  local unit = button:GetParent():GetAttribute("unit")
+  local unit = ns.UnitOf(button:GetParent())
   if not unit then return false end
   if ns.Offline(unit) then return true end
-  if guard.offlineOnly then return false end
+  if not guard.stopFar then return false end
   if Read(UnitIsVisible, unit) == false then return true end -- too far for the game to know them
   return Read(C_Spell.IsSpellInRange, guard.spell, unit) == false
 end
@@ -33,7 +33,7 @@ local function check(button)
 end
 
 local function refused(guard)
-  local offline = ns.Offline(guard:GetParent():GetParent():GetAttribute("unit"))
+  local offline = ns.Offline(ns.UnitOf(guard:GetParent():GetParent()))
   Try(function() UIErrorsFrame:AddExternalErrorMessage(offline and PLAYER_OFFLINE or SPELL_FAILED_OUT_OF_RANGE) end)
 end
 
@@ -43,13 +43,7 @@ end
 local function watch(button)
   button.guards = {}
   watched[#watched + 1] = button
-  local watcher, elapsed = CreateFrame("Frame", nil, button), 0
-  watcher:SetScript("OnUpdate", function(_, passed)
-    elapsed = elapsed + passed
-    if elapsed < INTERVAL then return end
-    elapsed = 0
-    check(button)
-  end)
+  ns.Every(CreateFrame("Frame", nil, button), INTERVAL, function() check(button) end)
   button:HookScript("OnEnter", function() check(button) end)
 end
 
@@ -74,15 +68,15 @@ function Guard.Check()
   for _, button in ipairs(watched) do check(button) end
 end
 
--- spell: what click n casts on the button's unit, nil when there is nothing to guard. offlineOnly: not
--- when the unit is too far away. Out of combat only. Called after the button's own scripts are set:
--- they would replace the hooks.
-function Guard.Set(button, n, spell, offlineOnly)
+-- spell: what click n casts on the button's unit, nil when there is nothing to guard. stopFar: also
+-- when the unit is too far away, not only offline. Out of combat only. Called after the button's own
+-- scripts are set: they would replace the hooks.
+function Guard.Set(button, n, spell, stopFar)
   if not spell and not (button.guards and button.guards[n]) then return end
   if not button.guards then watch(button) end
   local guard = button.guards[n] or create(button, n)
   button.guards[n] = guard
-  guard.spell, guard.offlineOnly = spell, offlineOnly
+  guard.spell, guard.stopFar = spell, stopFar
   check(button)
 end
 
@@ -90,7 +84,7 @@ end
 function Guard.Report()
   local none = true
   for _, button in ipairs(watched) do
-    local unit = button:GetParent():GetAttribute("unit")
+    local unit = ns.UnitOf(button:GetParent())
     for n, guard in pairs(button.guards) do
       if unit and guard.spell and button:IsVisible() then
         none = false

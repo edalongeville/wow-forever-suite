@@ -1,152 +1,52 @@
--- Longer and taller health and mana bars on the party's frames, of the same height, and larger portraits.
---
--- The game's art for these frames is small, and blurred once stretched. It is made transparent, and the
--- frame is drawn from the art of the player's own frame, in the same style and larger: the ring in one
--- piece, cut out by a round mask, and the box of the bars in pieces. Their edges keep their thickness:
--- only the plain parts between two edges are stretched.
+-- Enlarges the party's frames: longer and taller bars, of the same height, and larger portraits. Where
+-- things go is in PartyLayout.lua, what is drawn in PartyArt.lua; the game's own art is only made
+-- transparent.
 --
 -- The game lays a member's frame out again when the group changes, in combat too, where an addon may
 -- not resize the bars: that frame then keeps the game's look until the fight ends.
 local _, ns = ...
 local Try, Plain = ns.Try, ns.Plain
+local Layout, PartyArt = ns.PartyLayout, ns.PartyArt
 
 local PartyBars = {}
 ns.PartyBars = PartyBars
 
--- Places on the party's frame, from its top left corner, y downwards.
-local LONGER = 47 -- the health bar is 70 long in the game: "Cover Copperhead" fits at its size
-local RIGHT = 17 -- how far right the bars go, to make room for the portrait
-PartyBars.MORE = RIGHT + LONGER -- how far right the end of the bars went
-PartyBars.RIGHT = RIGHT
-local BARS = { left = 47 + RIGHT, right = 47 + RIGHT + 70 + LONGER, health = 13, tall = 15.3 }
-local BOX_TOP = -5
-local RING = { x = 31.8, y = 22.5, radius = 30.8 }
-local NAME, ROLE = { x = 48 + RIGHT, y = 2.5, w = 55 + LONGER }, { x = -5 + RIGHT + LONGER, y = 2.5 }
-local PANEL = 42 -- the box starts there, hidden by the ring
-
--- Places in the player's frame, whose art it is, measured on screen in the units of that frame.
-local ART = {
-  ring = { x = 53.3, y = 49.3, radius = 32.5 }, portrait = { x = 54, y = 49, size = 60 },
-  -- the box: its top edge, the health bar's ends, the mana bar's; the bars' left and right ends
-  top = 25.4, health = 46.7, healthEnd = 59.4, mana = 62.7, manaEnd = 70.1, left = 89.7, right = 209.2,
-}
-local THICK = 0.9 -- the size of the edges, from the player's frame to the party's
-local GLOW = 3 -- how much further than the ring the glows around the frame go
-local PICTURES = { -- atlas, and where the game puts it: its centre, or its top left corner
-  frame = { "UI-HUD-UnitFrame-Player-PortraitOn", centre = { 116, 50 } },
-  flash = { "UI-HUD-UnitFrame-Player-PortraitOn-InCombat", centre = { 116, 50 } },
-  status = { "UI-HUD-UnitFrame-Player-PortraitOn-Status", corner = { 17, 14 } },
-}
-
--- Where the edges of the box go: from, to in the art, and the place of a point known on both.
-local MANA = BARS.health + BARS.tall + (ART.mana - ART.healthEnd) * THICK
-local BOX_BOTTOM = MANA + BARS.tall
-local function near(from, to, known, place)
-  return { from = from, to = to, at = place + (from - known) * THICK, till = place + (to - known) * THICK }
-end
--- The bands of the box, edges only; what is between two of them is stretched. 0 and 999: the art's ends.
-local ROWS = {
-  near(0, 30, ART.top, BOX_TOP), near(41, 48, ART.health, BARS.health),
-  near(58, 64, ART.healthEnd, BARS.health + BARS.tall), near(69, 999, ART.manaEnd, BOX_BOTTOM),
-}
-local COLUMNS = { near(86.2, 92, ART.left, BARS.left), near(205, 999, ART.right, BARS.right) }
--- Between the ring and the upright left of the bars: a strip of the art clear of its ring, widened.
-local STRIP = { from = 85.2, to = 86.2, at = PANEL, till = COLUMNS[1].at }
-
--- The bands and what is between them, cut at the art's own ends, low and high.
-local function filled(bands, low, high)
-  local all = {}
-  for i, band in ipairs(bands) do
-    local from, to = math.max(band.from, low), math.min(band.to, high)
-    if i > 1 then
-      local before = bands[i - 1]
-      all[#all + 1] = { from = before.to, to = band.from, at = before.till, till = band.at }
-    end
-    all[#all + 1] = { from = from, to = to, at = band.at + (from - band.from) * THICK,
-      till = band.till + (to - band.to) * THICK }
-  end
-  return all
-end
-
--- The game's own places, to give back.
-local PORTRAIT = { x = 7, y = 6, size = 37 }
-local SMALL_RING, LARGER = { x = 23, y = 23.7 }, 1.4
-local PET, AWAY = { 23, -43 }, { 2, -2 }
-local PVP = { x = 24, y = -68, scale = 0.6 } -- the crest, its place in units of its own scale
-local LEADER, OFFLINE = { x = -10, y = -6 }, { x = -7, y = -1, size = 64 }
-local HEIGHT = 53
-local BUTTON = 26 -- the "not here" icon goes past the dispel button, at the end of the longer bars
 local PLAIN = "Interface\\Buttons\\WHITE8X8"
 local SMALLEST = 70 -- % of its size, for a name still too long
 
--- Where what the game puts on the portrait goes: larger, around the ring's centre.
-local function onPortrait(x, y)
-  return RING.x + (x - SMALL_RING.x) * LARGER, RING.y + (y - SMALL_RING.y) * LARGER
-end
+-- The game's own places, to give them back. y as in SetPoint.
+local GAME = {
+  width = 120, height = 53,
+  portrait = { x = 7, y = -6, size = 37 },
+  ring = { x = 23, y = -23.7 },
+  away = { 2, -2 },
+  leader = { -10, -6 },
+  crest = { x = 14.4, y = -40.8, scale = 0.6 }, -- the PvP crest's centre
+  offline = { x = 25, y = -27.5, size = 64 }, -- the centre of the lightning over the portrait
+}
+local LARGER, CREST_LARGER = 1.4, 1.2 -- what the game puts on the portrait, and its PvP crest
 
-local function atlasInfo(name)
-  local info = name and Try(C_Texture.GetAtlasInfo, name)
-  local file = info and (info.file or info.filename)
-  if file and info.width > 0 and info.height > 0 then return info, file end
-end
-
--- The pieces of one of the pictures. host: the frame they are drawn on; low: the layer of the box, and
--- its level; more: how much further than the ring to go; noPanel: without what goes behind the
--- portrait, for a picture that would be drawn over it.
-local function cut(picture, host, low, lowLevel, more, noPanel)
-  local info, file = atlasInfo(picture[1])
-  if not info then return nil end
-  local pieces = {}
-  local w, h = info.width, info.height
-  local x = picture.centre and picture.centre[1] - w / 2 or picture.corner[1]
-  local y = picture.centre and picture.centre[2] - h / 2 or picture.corner[2]
-  local function piece(layer, level, column, row)
-    local tex = host:CreateTexture(nil, layer, nil, level)
-    tex:SetTexture(file)
-    Try(tex.SetSnapToPixelGrid, tex, false) -- as the game does for this art
-    Try(tex.SetTexelSnappingBias, tex, 0)
-    local across, down = info.rightTexCoord - info.leftTexCoord, info.bottomTexCoord - info.topTexCoord
-    tex:SetTexCoord(
-      info.leftTexCoord + across * (column.from - x) / w, info.leftTexCoord + across * (column.to - x) / w,
-      info.topTexCoord + down * (row.from - y) / h, info.topTexCoord + down * (row.to - y) / h)
-    tex:SetPoint("TOPLEFT", host, "TOPLEFT", column.at, -row.at)
-    tex:SetSize(column.till - column.at, row.till - row.at)
-    tex:Hide()
-    pieces[#pieces + 1] = tex
-    return tex
-  end
-  local columns, rows = filled(COLUMNS, x, x + w), filled(ROWS, y, y + h)
-  if not noPanel then columns[#columns + 1] = STRIP end
-  for _, column in ipairs(columns) do
-    for _, row in ipairs(rows) do piece(low, lowLevel, column, row) end
-  end
-  -- the ring
-  local radius, size = ART.ring.radius + more, RING.radius / ART.ring.radius
-  local function span(centre, place, first, high)
-    local from, to = math.max(first, centre - radius), math.min(high, centre + radius)
-    return { from = from, to = to, at = place + (from - centre) * size, till = place + (to - centre) * size }
-  end
-  local ring = piece("ARTWORK", 2, span(ART.ring.x, RING.x, x, x + w), span(ART.ring.y, RING.y, y, y + h))
-  local mask = host:CreateMaskTexture()
-  mask:SetAtlas("CircleMask", false, nil, nil, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-  mask:SetSize(radius * 2 * size, radius * 2 * size)
-  mask:SetPoint("CENTER", host, "TOPLEFT", RING.x, -RING.y)
-  ring:AddMaskTexture(mask)
-  return pieces
-end
-
-local looks = {} -- party frame -> { wide =, pictures = { { picture =, pieces =, always = }, ... } }
+local looks = {} -- party frame -> { wide =, pictures = { { picture =, pieces =, always = }, ... } }, or false
 PartyBars.looks = looks
 
-local function show(look, art)
+-- The pieces that stand for a picture of the game show with it, while the frame is enlarged.
+local function showPieces(look, art)
   local shown = look.wide and (art.always or Plain(art.picture:IsShown()) == true)
   for _, piece in ipairs(art.pieces) do piece:SetShown(shown) end
 end
 
--- The pieces of a picture that the game shows, hides and colours: the glow of a member who has the
--- enemies' attention, and of one who has a debuff.
+local function setPictures(look, wide)
+  look.wide = wide
+  for _, art in ipairs(look.pictures) do
+    art.picture:SetAlpha(wide and 0 or 1)
+    showPieces(look, art)
+  end
+end
+
+-- For a picture that the game shows, hides and colours: the glow of a member who has the enemies'
+-- attention, and of one who has a debuff.
 local function follow(look, art)
-  local function update() show(look, art) end
+  local function update() showPieces(look, art) end
   local function colour(_, ...)
     for _, piece in ipairs(art.pieces) do Try(piece.SetVertexColor, piece, ...) end
   end
@@ -165,72 +65,86 @@ local function fitName(frame)
   end
 end
 
--- The portrait and what the game puts on it, larger or as the game has them. Pictures only: allowed in
--- combat.
-local function setPortrait(frame, large)
-  local overlay, size = frame.PartyMemberOverlay, large and LARGER or 1
-  local x, y, face = PORTRAIT.x, PORTRAIT.y, PORTRAIT.size
-  if large then -- in its ring as the player's is
-    local scale = RING.radius / ART.ring.radius
-    face = ART.portrait.size * scale
-    x = RING.x + (ART.portrait.x - ART.ring.x) * scale - face / 2
-    y = RING.y + (ART.portrait.y - ART.ring.y) * scale - face / 2
-  end
-  frame.Portrait:SetSize(face, face)
-  frame.Portrait:SetPoint("TOPLEFT", frame, "TOPLEFT", x, -y)
+-- Where something that the game puts on the portrait goes, around the larger ring.
+local function onPortrait(at)
+  return Layout.ring.x + (at.x - GAME.ring.x) * LARGER, -Layout.ring.y + (at.y - GAME.ring.y) * LARGER
+end
 
-  local scale = PVP.scale
-  x, y = PVP.x * scale, -PVP.y * scale
-  if large then
-    x, y = onPortrait(x, y)
-    scale = scale * 1.2
+local function setFace(frame, wide)
+  local face = GAME.portrait
+  local x, y, size = face.x, face.y, face.size
+  if wide then
+    x, y, size = PartyArt.Portrait()
+    y = -y
+  end
+  frame.Portrait:SetSize(size, size)
+  frame.Portrait:SetPoint("TOPLEFT", frame, "TOPLEFT", x, y)
+end
+
+local function setCrest(overlay, wide)
+  local crest = GAME.crest
+  local x, y, scale = crest.x, crest.y, crest.scale
+  if wide then
+    x, y = onPortrait(crest)
+    scale = scale * CREST_LARGER
   end
   overlay.PVPIcon:SetScale(scale)
-  overlay.PVPIcon:SetPoint("CENTER", overlay, "TOPLEFT", x / scale, -y / scale)
+  overlay.PVPIcon:SetPoint("CENTER", overlay, "TOPLEFT", x / scale, y / scale) -- in units of its scale
+end
 
-  x, y = OFFLINE.x + OFFLINE.size / 2, HEIGHT / 2 - OFFLINE.y -- its centre
-  if large then x, y = onPortrait(x, y) end
-  overlay.Disconnect:SetSize(OFFLINE.size * size, OFFLINE.size * size)
-  overlay.Disconnect:SetPoint("LEFT", overlay, "LEFT", x - OFFLINE.size * size / 2, HEIGHT / 2 - y)
+local function setOffline(overlay, wide)
+  local offline = GAME.offline
+  local x, y, size = offline.x, offline.y, offline.size
+  if wide then
+    x, y = onPortrait(offline)
+    size = size * LARGER
+  end
+  overlay.Disconnect:SetSize(size, size)
+  overlay.Disconnect:SetPoint("LEFT", overlay, "LEFT", x - size / 2, y + GAME.height / 2)
+end
 
-  for _, icon in ipairs({ overlay.LeaderIcon, overlay.GuideIcon }) do -- on the edge above the name
-    icon:SetPoint("BOTTOM", overlay, "TOP", LEADER.x + (large and RIGHT or 0), LEADER.y + (large and 7 or 0))
+-- The portrait and what the game puts on it, enlarged or as the game has them. Pictures only: allowed
+-- in combat.
+local function setPortrait(frame, wide)
+  local overlay = frame.PartyMemberOverlay
+  setFace(frame, wide)
+  setCrest(overlay, wide)
+  setOffline(overlay, wide)
+  local leader = wide and Layout.leader or GAME.leader
+  for _, icon in ipairs({ overlay.LeaderIcon, overlay.GuideIcon }) do
+    icon:SetPoint("BOTTOM", overlay, "TOP", leader[1], leader[2])
   end
 end
 
-local function setPictures(look, wide)
-  look.wide = wide
-  for _, art in ipairs(look.pictures) do
-    art.picture:SetAlpha(wide and 0 or 1)
-    show(look, art)
-  end
-end
-
--- The bars fill their boxes, which are plain rectangles: the game's masks would cut their corners.
+-- A bar fills its box, a plain rectangle: the game's mask would cut its corners.
 local function placeBar(frame, bar, mask, y)
-  local w = BARS.right - BARS.left
-  bar:SetSize(w, BARS.tall)
-  bar:SetPoint("TOPLEFT", frame, "TOPLEFT", BARS.left, -y)
+  local bars = Layout.bars
+  local width = bars.right - bars.left
+  bar:SetSize(width, bars.tall)
+  bar:SetPoint("TOPLEFT", frame, "TOPLEFT", bars.left, -y)
   mask:SetTexture(PLAIN, "CLAMP", "CLAMP")
-  mask:SetSize(w, BARS.tall)
+  mask:SetSize(width, bars.tall)
   mask:SetPoint("TOPLEFT", bar, "TOPLEFT", 0, 0)
   if bar.LeftText then bar.LeftText:SetPoint("LEFT", bar, "LEFT", 2, 0) end
   if bar.RightText then bar.RightText:SetPoint("RIGHT", bar, "RIGHT", -2, 0) end
 end
 
 local function widen(frame)
-  local look = looks[frame]
-  local health = frame.HealthBarContainer
-  placeBar(frame, health, health.HealthBarMask, BARS.health)
-  health.HealthBar:SetSize(BARS.right - BARS.left, BARS.tall)
-  placeBar(frame, frame.ManaBar, frame.ManaBar.ManaBarMask, MANA)
-  frame.Name:SetWidth(NAME.w)
-  frame.Name:SetPoint("TOPLEFT", frame, "TOPLEFT", NAME.x, NAME.y)
-  frame.PartyMemberOverlay.RoleIcon:SetPoint("TOPRIGHT", frame.PartyMemberOverlay, "TOPRIGHT", ROLE.x, ROLE.y)
-  frame.PetFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", PET[1] + RIGHT, PET[2] - 9)
-  frame.NotPresentIcon:SetPoint("LEFT", frame, "RIGHT", AWAY[1] + LONGER + RIGHT + BUTTON, AWAY[2])
+  local health, mana, overlay = frame.HealthBarContainer, frame.ManaBar, frame.PartyMemberOverlay
+  placeBar(frame, health, health.HealthBarMask, Layout.bars.health)
+  health.HealthBar:SetSize(Layout.bars.right - Layout.bars.left, Layout.bars.tall)
+  placeBar(frame, mana, mana.ManaBarMask, Layout.bars.mana)
+
+  local name, role, pet, away = Layout.name, Layout.role, Layout.pet, Layout.away
+  frame.Name:SetWidth(name.width)
+  frame.Name:SetPoint("TOPLEFT", frame, "TOPLEFT", name[1], name[2])
+  overlay.RoleIcon:SetPoint("TOPRIGHT", overlay, "TOPRIGHT", role[1] - GAME.width, role[2])
+  frame.PetFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", pet[1], pet[2])
+  frame.AuraFrameContainer:SetPoint("TOPLEFT", Layout.debuffs[1], Layout.debuffs[2])
+  frame.NotPresentIcon:SetPoint("LEFT", frame, "RIGHT", away[1] - GAME.width, away[2])
+
   setPortrait(frame, true)
-  setPictures(look, true)
+  setPictures(looks[frame], true)
   fitName(frame)
 end
 
@@ -240,43 +154,50 @@ local function laidOut(frame)
   setPictures(looks[frame], false)
   setPortrait(frame, false)
   Try(frame.Name.SetTextScale, frame.Name, 1)
-  frame.NotPresentIcon:SetPoint("LEFT", frame, "RIGHT", AWAY[1], AWAY[2])
+  frame.NotPresentIcon:SetPoint("LEFT", frame, "RIGHT", GAME.away[1], GAME.away[2])
+end
+
+local function hasAll(frame, names)
+  for _, name in ipairs(names) do
+    if not frame[name] then return false end
+  end
+  return true
+end
+
+-- Whether the frame is made as expected: a client whose frame is made otherwise keeps it as it is.
+local function isComplete(frame)
+  return hasAll(frame, { "HealthBarContainer", "ManaBar", "PartyMemberOverlay", "Texture", "Flash", "Name", "Portrait",
+      "AuraFrameContainer", "PetFrame", "NotPresentIcon", "ToPlayerArt" })
+    and hasAll(frame.HealthBarContainer, { "HealthBar", "HealthBarMask" })
+    and hasAll(frame.ManaBar, { "ManaBarMask" })
+    and hasAll(frame.PartyMemberOverlay, { "RoleIcon", "Status", "PVPIcon", "Disconnect", "LeaderIcon", "GuideIcon" })
 end
 
 local function create(frame)
-  local health, mana, overlay = frame.HealthBarContainer, frame.ManaBar, frame.PartyMemberOverlay
-  local complete = health and health.HealthBar and health.HealthBarMask and mana and mana.ManaBarMask
-    and overlay and overlay.RoleIcon and overlay.Status and frame.Texture and frame.Flash and frame.Name
-    and frame.AuraFrameContainer and frame.PetFrame and frame.NotPresentIcon and frame.ToPlayerArt
-    and frame.Portrait and overlay.PVPIcon and overlay.Disconnect and overlay.LeaderIcon and overlay.GuideIcon
-  if not complete then return false end
-  -- behind the portrait, which covers the end that goes under the ring
-  local art = cut(PICTURES.frame, frame, "BACKGROUND", -8, 0)
+  local art = isComplete(frame) and PartyArt.Draw("frame", frame)
   if not art then return false end
   local look = { wide = false, pictures = { { picture = frame.Texture, pieces = art, always = true } } }
-  for _, glow in ipairs({
-    { frame.Flash, PICTURES.flash, frame, "BACKGROUND", -7, GLOW },
-    { overlay.Status, PICTURES.status, overlay, "ARTWORK", 1, GLOW, true }, -- above the portrait
-  }) do
-    local pieces = cut(unpack(glow, 2, 7))
-    if pieces then
-      local entry = { picture = glow[1], pieces = pieces }
-      look.pictures[#look.pictures + 1] = entry
-      follow(look, entry)
-    end
+  local function addGlow(picture, name, host)
+    local pieces = PartyArt.Draw(name, host)
+    if not pieces then return end
+    local glow = { picture = picture, pieces = pieces }
+    look.pictures[#look.pictures + 1] = glow
+    follow(look, glow)
   end
+  addGlow(frame.Flash, "threat", frame)
+  addGlow(frame.PartyMemberOverlay.Status, "debuff", frame.PartyMemberOverlay)
   hooksecurefunc(frame, "ToPlayerArt", laidOut)
   hooksecurefunc(frame.Name, "SetText", function() fitName(frame) end)
   return look
 end
 
--- Out of combat only. A client whose frame is made otherwise keeps it as it is.
+-- Out of combat only.
 function PartyBars.Widen(frame)
   if looks[frame] == nil then looks[frame] = create(frame) end
   if looks[frame] and not looks[frame].wide then widen(frame) end
 end
 
--- Whether the frame has the longer bars, or will at the end of the fight.
+-- Whether the frame is enlarged, or will be again at the end of the fight.
 function PartyBars.Has(frame) return looks[frame] and true or false end
 
 function PartyBars.CombatEnded()

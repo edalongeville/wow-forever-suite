@@ -28,18 +28,13 @@ function Focus.Bars(focusFrame)
   if main then return main.HealthBarsContainer, main.ManaBar end
 end
 
-local function tooltip(round)
-  if not round.spell then return end
-  GameTooltip:SetOwner(round.button, "ANCHOR_RIGHT")
-  GameTooltip:SetText(round.spell)
-  GameTooltip:AddLine(L.LEFT_CLICK:format(round.spell), 1, 1, 1)
-  GameTooltip:Show()
-end
-
 function Focus.Create(holder)
   local round = Buttons.Round(holder, AT)
-  round.button:SetScript("OnEnter", function() tooltip(round) end)
-  round.button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  Buttons.SetTooltip(round.button, function(tooltip)
+    if not round.spell then return false end
+    tooltip:SetText(round.spell)
+    tooltip:AddLine(L.LEFT_CLICK:format(round.spell), 1, 1, 1)
+  end)
   return round
 end
 
@@ -49,13 +44,15 @@ function Focus.Apply(round)
   local id = buff and Spells.FirstKnown(buff.ids)
   round.spell = Spells.Name(id)
   Buttons.SetShown(round, id ~= nil, true)
-  Buttons.Cast(round.button, 1, round.spell, false, true)
+  Buttons.Cast(round.button, 1, round.spell, { stopFar = true })
   if not id then return end
   local texture = Spells.Texture(id)
   round.idle:SetTexture(texture)
-  Buttons.Blink(round, texture)
+  ns.Blink.Set(round, texture)
   local ids = {}
   for _, known in ipairs(buff.ids) do ids[known] = true end
   -- PLAYER: the player's own, another paladin's does not help their heals
-  Buttons.Light(round, "focus", "HELPFUL|PLAYER", { includeSpellIDs = ids }, texture, 1)
+  Buttons.Light(round, "focus", {
+    filter = "HELPFUL|PLAYER", candidates = { includeSpellIDs = ids }, texture = texture, level = 1,
+  })
 end

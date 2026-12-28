@@ -69,11 +69,6 @@ function Menus.CreateGear(unitFrame, at)
   light:SetBlendMode("ADD")
   light:SetAllPoints(gear)
   gear:SetScript("OnClick", function() ns.Options.Open() end)
-  gear:SetScript("OnEnter", function()
-    GameTooltip:SetOwner(gear, "ANCHOR_RIGHT")
-    GameTooltip:SetText(L.OPTIONS)
-    GameTooltip:Show()
-  end)
-  gear:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  ns.Buttons.SetTooltip(gear, function(tooltip) tooltip:SetText(L.OPTIONS) end)
   return gear
 end

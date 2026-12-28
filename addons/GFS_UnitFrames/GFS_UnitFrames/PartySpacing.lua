@@ -4,23 +4,15 @@
 -- the addon's value in combat and be blocked. The frames are moved after it instead, out of combat; when
 -- the group changes in combat, they are close together until the fight ends.
 local _, ns = ...
-local Read = ns.Read
+local Read, EachPartyFrame = ns.Read, ns.EachPartyFrame
+local MORE = ns.PartyLayout.between
 
 local PartySpacing = {}
 ns.PartySpacing = PartySpacing
 
-local MORE = 25 -- for each frame above
-PartySpacing.MORE = MORE
-
 local base = {} -- party frame -> { point, relative to, its point, x, y }: where the game puts it
 local put = {} -- party frame -> the y the addon gave it
 local moved = true
-
-local function eachFrame(fn)
-  local pool = PartyFrame and PartyFrame.PartyMemberFramePool
-  if not pool then return end
-  for frame in pool:EnumerateActive() do fn(frame) end
-end
 
 -- The game leaves hidden frames where they are: a frame still where the addon put it keeps its base.
 local function remember(frame)
@@ -40,7 +32,7 @@ end
 
 local function apply()
   moved = not InCombatLockdown()
-  if moved then eachFrame(move) end
+  if moved then EachPartyFrame(move) end
 end
 
 -- Out of combat only, once the frames have their longer bars.
@@ -48,9 +40,9 @@ local hooked = false
 function PartySpacing.Update()
   if hooked or not PartyFrame or not PartyFrame.Layout then return end
   hooked = true
-  eachFrame(remember)
+  EachPartyFrame(remember)
   hooksecurefunc(PartyFrame, "Layout", function()
-    eachFrame(remember)
+    EachPartyFrame(remember)
     apply()
   end)
   apply()

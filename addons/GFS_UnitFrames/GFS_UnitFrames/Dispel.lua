@@ -38,21 +38,18 @@ local function filters(click)
   return filter, other and other.types and { excludeDispelTypes = other.types } or nil
 end
 
-local function tooltip(button)
+local function writeTooltip(tooltip)
   local known = Dispel.Known()
-  if not known then return end
-  GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
-  GameTooltip:SetText(L.DISPEL)
-  if known.left then GameTooltip:AddLine(L.LEFT_CLICK:format(Spells.Name(known.left) or "?"), 1, 1, 1) end
-  if known.right then GameTooltip:AddLine(L.RIGHT_CLICK:format(Spells.Name(known.right) or "?"), 1, 1, 1) end
-  GameTooltip:Show()
+  if not known then return false end
+  tooltip:SetText(L.DISPEL)
+  if known.left then tooltip:AddLine(L.LEFT_CLICK:format(Spells.Name(known.left) or "?"), 1, 1, 1) end
+  if known.right then tooltip:AddLine(L.RIGHT_CLICK:format(Spells.Name(known.right) or "?"), 1, 1, 1) end
 end
 
 function Dispel.Create(unitFrame, at)
   local round = Buttons.Round(unitFrame, at)
   round.idle:SetVertexColor(0.6, 0.6, 0.6)
-  round.button:SetScript("OnEnter", tooltip)
-  round.button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  Buttons.SetTooltip(round.button, writeTooltip)
   ns.Trace.Watch(round.button, "dispel")
   return round
 end
@@ -68,7 +65,9 @@ function Dispel.Apply(round)
     if id then
       local filter, candidates = filters(click.key)
       -- with debuffs for both clicks, the left one's spell is on top
-      Buttons.Light(round, click.key, filter, candidates, Spells.Texture(id), click.key == "left" and 2 or 1)
+      Buttons.Light(round, click.key, {
+        filter = filter, candidates = candidates, texture = Spells.Texture(id), level = click.key == "left" and 2 or 1,
+      })
     end
   end
   round.idle:SetTexture(Spells.Texture(known.left or known.right))

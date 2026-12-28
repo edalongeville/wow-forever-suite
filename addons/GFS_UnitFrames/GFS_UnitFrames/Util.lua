@@ -25,6 +25,27 @@ function ns.Read(fn, ...)
   return ns.Plain(a), ns.Plain(b)
 end
 
+-- The unit a frame of the game shows, nil for none.
+function ns.UnitOf(frame) return frame:GetAttribute("unit") end
+
+-- Calls fn regularly while the frame is on screen, for what the game has no event for.
+function ns.Every(frame, seconds, fn)
+  local elapsed = 0
+  frame:SetScript("OnUpdate", function(_, passed)
+    elapsed = elapsed + passed
+    if elapsed < seconds then return end
+    elapsed = 0
+    fn()
+  end)
+end
+
+-- Calls fn for each of the party's frames with portraits.
+function ns.EachPartyFrame(fn)
+  local pool = PartyFrame and PartyFrame.PartyMemberFramePool
+  if not pool then return end
+  for frame in pool:EnumerateActive() do fn(frame) end
+end
+
 -- Whether a unit is known to be offline. Unknown is no: nothing is held back on a doubt.
 function ns.Offline(unit) return unit ~= nil and ns.Read(UnitIsConnected, unit) == false end
 

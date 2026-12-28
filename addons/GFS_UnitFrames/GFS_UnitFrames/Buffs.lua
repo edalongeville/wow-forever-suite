@@ -2,7 +2,7 @@
 -- missing, applied by a click. The slots of each class are in Classes.lua.
 local _, ns = ...
 local L = ns.L
-local Buttons, Spells = ns.Buttons, ns.Spells
+local Buttons, Blink, Spells = ns.Buttons, ns.Blink, ns.Spells
 
 local Buffs = {}
 ns.Buffs = Buffs
@@ -82,7 +82,7 @@ end
 local function title(slot) return L[slot.title or "BUFF"] end
 
 local function openMenu(round)
-  local slot, unit = round.slot, round.unitFrame:GetAttribute("unit")
+  local slot, unit = round.slot, ns.UnitOf(round.unitFrame)
   if not slot or not unit then return end
   GameTooltip:Hide()
   MenuUtil.CreateContextMenu(round.button, function(_, root)
@@ -101,17 +101,15 @@ local function openMenu(round)
   end)
 end
 
-local function tooltip(round)
-  if not round.slot then return end
-  GameTooltip:SetOwner(round.button, "ANCHOR_RIGHT")
-  GameTooltip:SetText(title(round.slot))
+local function writeTooltip(round, tooltip)
+  if not round.slot then return false end
+  tooltip:SetText(title(round.slot))
   if round.buff then
-    GameTooltip:AddLine(L.LEFT_CLICK:format(Buffs.Name(round.buff) or "?"), 1, 1, 1)
-    GameTooltip:AddLine(L.RIGHT_CLICK:format(L.CHOOSE), 1, 1, 1)
+    tooltip:AddLine(L.LEFT_CLICK:format(Buffs.Name(round.buff) or "?"), 1, 1, 1)
+    tooltip:AddLine(L.RIGHT_CLICK:format(L.CHOOSE), 1, 1, 1)
   else
-    GameTooltip:AddLine(L.LEFT_CLICK:format(L.CHOOSE), 1, 1, 1)
+    tooltip:AddLine(L.LEFT_CLICK:format(L.CHOOSE), 1, 1, 1)
   end
-  GameTooltip:Show()
 end
 
 function Buffs.Create(unitFrame, at)
@@ -119,28 +117,29 @@ function Buffs.Create(unitFrame, at)
   round.button:SetScript("PostClick", function(_, mouse)
     if mouse == "RightButton" or not round.buff then openMenu(round) end
   end)
-  round.button:SetScript("OnEnter", function() tooltip(round) end)
-  round.button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  Buttons.SetTooltip(round.button, function(tooltip) return writeTooltip(round, tooltip) end)
   return round
 end
 
 -- Gives a place one of the class's slots, nil for none, and arms the buff its unit should have. The
 -- blinking icon is always there; the game draws the buff's own over it. Out of combat only.
 function Buffs.Apply(round, slot)
-  local unit = round.unitFrame:GetAttribute("unit")
+  local unit = ns.UnitOf(round.unitFrame)
   local buff, decided
   if slot and unit then buff, decided = Buffs.For(slot, unit) end
   round.slot, round.buff = slot, buff
   Buttons.SetShown(round, slot ~= nil, buff ~= nil)
-  Buttons.Cast(round.button, 1, buff and Buffs.Name(buff), buff and buff.onSelf, true)
+  Buttons.Cast(round.button, 1, buff and Buffs.Name(buff), { onSelf = buff and buff.onSelf, stopFar = true })
   round.idle:SetShown(buff ~= nil)
   if not buff then
-    Buttons.Blink(round, not decided and "?" or nil)
+    Blink.Set(round, not decided and "?" or nil)
   else
     local texture = Spells.Texture(buff.ids[1])
     round.idle:SetTexture(texture)
-    Buttons.Blink(round, texture)
-    Buttons.Light(round, "buff", "HELPFUL", { includeSpellIDs = auraIDs(buff) }, nil, 1, true)
+    Blink.Set(round, texture)
+    Buttons.Light(round, "buff", {
+      filter = "HELPFUL", candidates = { includeSpellIDs = auraIDs(buff) }, level = 1, timed = true,
+    })
   end
 end
 

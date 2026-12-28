@@ -861,7 +861,7 @@ describe("the room between the party's frames", function()
   local function y(i) return H.party[i]._points[#H.party[i]._points][5] end
 
   it("is larger than the game's, also after it stacks them again", function()
-    local more = H.load().PartySpacing.MORE
+    local more = H.load().PartyLayout.between
     for _ = 1, 2 do
       for i = 1, 4 do assert.are.equal(-(63 + more) * (i - 1), y(i)) end
       _G.PartyFrame:Layout()
@@ -870,7 +870,7 @@ describe("the room between the party's frames", function()
   end)
 
   it("does not add up on a hidden frame, which the game leaves in place", function()
-    local more = H.load().PartySpacing.MORE
+    local more = H.load().PartyLayout.between
     H.party[3]:Hide()
     for _ = 1, 3 do _G.PartyFrame:Layout() end
     assert.are.equal(-2 * (63 + more), y(3))
@@ -880,7 +880,7 @@ describe("the room between the party's frames", function()
   end)
 
   it("comes back at the end of the fight when the group changed in combat", function()
-    local more = H.load().PartySpacing.MORE
+    local more = H.load().PartyLayout.between
     H.combat = true
     _G.PartyFrame:Layout()
     assert.are.equal(-63, y(2))

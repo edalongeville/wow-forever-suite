@@ -3,8 +3,7 @@
 --
 -- In combat an addon may neither know which auras a unit has nor change what a click does. So a
 -- round button never changes: its idle icon is always there, and the game's own aura container
--- draws another icon over it while the unit has a given aura, without telling the addon. For the
--- same reason a missing buff blinks all the time, under the icon that hides it when it is there.
+-- draws another icon over it while the unit has a given aura, without telling the addon.
 local _, ns = ...
 local Try = ns.Try
 
@@ -12,10 +11,11 @@ local Buttons = {}
 ns.Buttons = Buttons
 
 local HOLE = 0.72 -- the inside of the minimap buttons' ring, for a button of size 1
-local RED = { 1, 0.15, 0.15 }
-local DARK_RED = { 0.5, 0, 0 } -- behind the "?", which stays readable on it
+-- The parts of a round button, from the bottom up, above the unit frame's own level. A light is one or
+-- two above its container.
+local LEVELS = { back = 20, blink = 21, container = 22, button = 26, time = 27 }
+Buttons.LEVELS = LEVELS
 local TIME_SIZE = 8 -- "36 m" no wider than a buff, so that two neighbours do not touch
-local BLINK = 0.6 -- seconds from red to faded, and back
 
 -- A secure button whose unit is the one of the game's frame, whoever that frame shows.
 function Buttons.Secure(unitFrame, level)
@@ -28,13 +28,14 @@ function Buttons.Secure(unitFrame, level)
 end
 
 -- What a click casts: a spell's name or ID, or nil for nothing. Out of combat only, like every
--- change to a secure button. onSelf: on the player, not on the frame's unit. guarded: nothing is cast
--- while the unit is too far away (Guard.lua); nothing ever is while it is offline.
-function Buttons.Cast(button, n, spell, onSelf, guarded)
+-- change to a secure button. options: onSelf, on the player and not on the frame's unit; stopFar, nothing
+-- is cast while the unit is too far away (Guard.lua). Nothing ever is while it is offline.
+function Buttons.Cast(button, n, spell, options)
+  local onSelf = options and options.onSelf
   button:SetAttribute("*type" .. n, spell and "spell" or nil)
   button:SetAttribute("*spell" .. n, spell)
   button:SetAttribute("*unit" .. n, spell and onSelf and "player" or nil)
-  ns.Guard.Set(button, n, not onSelf and spell or nil, not guarded)
+  ns.Guard.Set(button, n, not onSelf and spell or nil, options and options.stopFar)
 end
 
 -- The same, a click without a spell doing what the game's frames do: target on the left button, the
@@ -46,7 +47,7 @@ function Buttons.CastOrGame(button, n, spell)
 end
 
 -- An icon cut to a circle, filling the ring of a button of that size.
-local function roundIcon(frame, size)
+function Buttons.RoundIcon(frame, size)
   local icon = frame:CreateTexture(nil, "ARTWORK")
   icon:SetSize(size * HOLE, size * HOLE)
   icon:SetPoint("CENTER", frame, "CENTER")
@@ -69,19 +70,19 @@ function Buttons.Round(unitFrame, at)
   end
 
   round.back = CreateFrame("Frame", nil, unitFrame)
-  place(round.back, 20)
+  place(round.back, LEVELS.back)
   local disc = round.back:CreateTexture(nil, "BACKGROUND")
   disc:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
   disc:SetAllPoints(round.back)
-  round.idle = roundIcon(round.back, size)
+  round.idle = Buttons.RoundIcon(round.back, size)
   round.idle:SetDesaturated(true)
 
   -- without the container the button still casts, it only keeps its idle icon
   round.container = Try(CreateFrame, "AuraContainer", nil, unitFrame, "CustomAuraContainerTemplate")
-  if round.container then place(round.container, 22) end -- 21 is what blinks
+  if round.container then place(round.container, LEVELS.container) end
 
   -- above the icons, so that it gets the clicks; it only draws the ring
-  round.button = Buttons.Secure(unitFrame, 26)
+  round.button = Buttons.Secure(unitFrame, LEVELS.button)
   place(round.button)
   local ring = round.button:CreateTexture(nil, "OVERLAY")
   ring:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
@@ -97,6 +98,16 @@ function Buttons.Move(round, at)
   end
 end
 
+-- What the mouse over a button shows: write(tooltip) fills it, and returns false for none.
+function Buttons.SetTooltip(button, write)
+  button:SetScript("OnEnter", function()
+    GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
+    if write(GameTooltip) == false then return GameTooltip:Hide() end
+    GameTooltip:Show()
+  end)
+  button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+end
+
 -- The time left of the aura that one of the game's buttons shows, in figures on its bottom edge. The
 -- game writes it.
 function Buttons.TimeLeft(auraButton, level)
@@ -109,52 +120,6 @@ function Buttons.TimeLeft(auraButton, level)
     text:SetPoint("CENTER", auraButton, "BOTTOM", 0, 1)
     auraButton:SetDurationText(text)
   end)
-end
-
--- What blinks in red on the button, over its idle icon: the texture of a missing buff, "?" on a red
--- disc that fills the button when nothing is chosen, nil for nothing. Still while the unit is offline.
-function Buttons.Blink(round, what)
-  round.missing = what
-  Buttons.UpdateBlink(round)
-end
-
--- The same, after the unit changed, went offline or came back. Allowed in combat.
-function Buttons.UpdateBlink(round)
-  local blink, what = round.blink, round.missing
-  if ns.Offline(round.unitFrame:GetAttribute("unit")) then what = nil end
-  if not blink then
-    if not what then return end
-    blink = CreateFrame("Frame", nil, round.back)
-    blink:SetAllPoints(round.back)
-    blink:SetFrameLevel(round.unitFrame:GetFrameLevel() + 21)
-    blink.icon = roundIcon(blink, round.size)
-    blink.icon:SetDesaturated(true)
-    blink.icon:SetVertexColor(unpack(RED))
-    blink.fill = roundIcon(blink, round.size)
-    blink.fill:SetColorTexture(unpack(DARK_RED))
-    blink.mark = blink:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    blink.mark:SetFont(STANDARD_TEXT_FONT, round.size * 0.6, "OUTLINE")
-    blink.mark:SetPoint("CENTER", blink, "CENTER")
-    blink.mark:SetTextColor(unpack(RED))
-    blink.mark:SetText("?")
-    local group = blink:CreateAnimationGroup()
-    group:SetLooping("BOUNCE")
-    local fade = group:CreateAnimation("Alpha")
-    fade:SetFromAlpha(1)
-    fade:SetToAlpha(0.1)
-    fade:SetDuration(BLINK)
-    fade:SetSmoothing("IN_OUT")
-    -- the game stops the animations of a hidden frame
-    blink:SetScript("OnShow", function() group:Play() end)
-    blink:SetScript("OnHide", function() group:Stop() end)
-    group:Play()
-    round.blink = blink
-  end
-  blink:SetShown(what ~= nil)
-  blink.mark:SetShown(what == "?")
-  blink.fill:SetShown(what == "?")
-  blink.icon:SetShown(what ~= nil and what ~= "?")
-  if what and what ~= "?" then blink.icon:SetTexture(what) end
 end
 
 -- Whose auras light the button. Allowed in combat: the container is not a protected frame. It reads
@@ -173,31 +138,32 @@ function Buttons.SetShown(round, shown, lit)
   if round.container then round.container:SetShown(shown and lit) end
 end
 
--- Lights the button while its unit has an aura that passes filter (the game's aura filter) and
--- candidates (its candidate filters). key names the light, to change it later. texture: the icon
--- shown; nil for the aura's own. level: 1 or 2, the highest is on top of the others. timed: also writes
--- the time left.
-function Buttons.Light(round, key, filter, candidates, texture, level, timed)
+-- Lights the button while its unit has an aura. key names the light, to change it later. light:
+--   filter, candidates: the game's aura filter, and its candidate filters;
+--   texture: the icon shown, nil for the aura's own;
+--   level: 1 or 2, the highest is on top of the others;
+--   timed: also writes the time left.
+function Buttons.Light(round, key, light)
   local container = round.container
   if not container then return end
-  local light = round.lights[key]
-  if light == nil then
-    light = {}
-    local ok, err = pcall(container.AddAuraSlot, container, key, filter, {
-      candidateFilters = candidates,
+  local known = round.lights[key]
+  if known == nil then
+    known = {}
+    local ok, err = pcall(container.AddAuraSlot, container, key, light.filter, {
+      candidateFilters = light.candidates,
       initializeFrame = function(frame)
         frame:SetSize(round.size, round.size)
         frame:SetPoint("CENTER", container, "CENTER")
-        frame:SetFrameLevel(container:GetFrameLevel() + level)
-        light.icon = roundIcon(frame, round.size)
-        if not texture then frame:SetIcon(light.icon) end
-        if timed then Buttons.TimeLeft(frame, round.unitFrame:GetFrameLevel() + 27) end
+        frame:SetFrameLevel(container:GetFrameLevel() + light.level)
+        known.icon = Buttons.RoundIcon(frame, round.size)
+        if not light.texture then frame:SetIcon(known.icon) end
+        if light.timed then Buttons.TimeLeft(frame, round.unitFrame:GetFrameLevel() + LEVELS.time) end
       end,
     })
-    if not ok then round.error, light = err, false end
-    round.lights[key] = light
-  elseif light then
-    Try(container.SetAuraSlotCandidateFilters, container, key, candidates or {})
+    if not ok then round.error, known = err, false end
+    round.lights[key] = known
+  elseif known then
+    Try(container.SetAuraSlotCandidateFilters, container, key, light.candidates or {})
   end
-  if light and texture then Try(light.icon.SetTexture, light.icon, texture) end
+  if known and light.texture then Try(known.icon.SetTexture, known.icon, light.texture) end
 end
