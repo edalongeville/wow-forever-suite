@@ -2,7 +2,7 @@
 
 A World of Warcraft: Forever addon (Interface 16001), part of Garzak's Forever Suite. It follows the suite's [charter](../../CHARTER.md).
 
-It lets a player of any class cast on allies, dispel, and keep the group's buffs up from the game's own unit frames: the player's frame, the four party frames with portraits, and the focus frame when the focus is an ally. The frames keep the game's look, position (Edit Mode) and behaviour; the addon puts buttons over them, and makes the party's bars longer.
+It lets a player of any class cast on allies, dispel, and keep the group's buffs up from the game's own unit frames: the player's frame, the four party frames with portraits, and the focus frame when the focus is an ally. The frames keep the game's look, position (Edit Mode) and behaviour; the addon puts buttons over them, and enlarges the party's.
 
 ## Behaviour
 
@@ -11,10 +11,10 @@ It lets a player of any class cast on allies, dispel, and keep the group's buffs
 - A click with no spell does what the game does: left targets, right opens the unit's menu, middle does nothing. This is the case of all three when the addon is installed.
 - A spell is cast at the highest rank known, or at an exact rank when one was picked.
 
-### Out of reach
+### Out of reach, offline
 A click on a buff slot or on the oath does nothing but show the game's "Out of range" message when its unit is too far away, in combat too. Without this the game was seen to cast a blessing on the player's target instead.
 
-**The bars and the dispel button are never stopped**: a heal held back wrongly can kill. There the game alone decides, and may cast on a friendly target when the unit is out of reach.
+**The bars and the dispel button are never stopped for range**: a heal held back wrongly can kill. There the game alone decides, and may cast on a friendly target when the unit is out of reach.
 
 **Offline**: no click casts anything on a member the game says is offline, bars and dispel included; it shows the game's "Offline" instead. The game would cast on the player. Where the game does not say, nothing is held back.
 
@@ -53,7 +53,7 @@ On the player's frame only, on the frame's top right corner, by the name: a bare
 Centred vertically in its box; the game writes it 1.5 units too low.
 
 ### Party frames' size
-- The health and mana bars of the four party frames are 47 units longer (the health bar goes from 70 to 117), and both 15.3 high (10 and 7 in the game). They and the name go up by 7, so that the frame stays level with the portrait. The name's box grows with them: names show in full; one still too long is written smaller, down to 70 %, then cut.
+- The health and mana bars of the four party frames are 47 units longer (the health bar goes from 70 to 117), and both 15.3 high (10 and 7 in the game). The frame stays level with the portrait. The name's box grows with them: names show in full; one still too long is written smaller, down to 70 %, then cut.
 - **The frame is drawn from the art of the player's own frame**, in the same style and larger: the party's own is small and blurs once stretched. The edges keep their thickness, only the plain parts between them stretch. The portrait and its ring are 40 % larger than the game's (the PvP crest 20 %), as large next to the bars as on the player's frame; the bars go right to make room. The red glow of a member under attack and the debuffs' coloured one follow.
 - The role icon, the pet and the "not here" icon move accordingly. The frame itself keeps its size for the game: in Edit Mode its box is shorter than what shows.
 - **The size of the whole is the game's own setting**: Edit Mode, party frames, Frame Size (100 to 200 %). The buttons, slots and buffs are inside and follow, in combat too. The addon adds no second one, which would fight with it; the settings page tells where it is.
@@ -124,12 +124,12 @@ A page in the game's Settings panel (Options → AddOns → GFS UnitFrames), als
 
 Then **Party frames' size**: where the game's own setting is. Then **Alert**: a checkbox for the bell, which rings when it is ticked.
 
-Saved for the account in `GFS_UnitFramesDB`: `sound`, and `debuffs`, `{ [spellID] = type }`. Saved per character in `GFS_UnitFramesCharDB.spells`, by click: `{ id = spellID, rank = true for an exact rank }`. The buffs are in `GFS_UnitFramesCharDB.buffs`, by slot: `players` by name (`false` for none), `classes` for the last choice of each class. The page does not open in combat.
+Saved for the account in `GFS_UnitFramesDB`: `sound`, and `debuffs`, `{ [spellID] = type }`. Saved per character in `GFS_UnitFramesCharDB.spells`, by click: `{ id = spellID, rank = true for an exact rank }`. The buffs are in `GFS_UnitFramesCharDB.buffs`, by slot: `players` by name (`false` for none), `classes` for the last choice of each class. `GFS_UnitFramesCharDB.cures` has the debuff types the game was seen to call removable. The page does not open in combat.
 
 ## Commands
 
 - `/gfsunitframes`: opens the options.
-- `/gfsunitframes range`: prints, for each click that casts a buff and is on screen, its unit, its spell, whether it is stopped, and what the game answers for sight and range.
+- `/gfsunitframes range`: prints, for each click that casts a spell and is on screen, its unit, its spell, whether it is stopped, and what the game answers for sight and range.
 - `/gfsunitframes clicks`: prints the last 12 clicks made in combat on the bars and the dispel buttons: when, on whom, whether the button got it, what covered it, and the error the game answered.
 - `/gfsunitframes help` (or anything else): shows the help.
 
@@ -142,7 +142,7 @@ English and French, in `GFS_UnitFrames/Locales.lua`. Spell names and ranks come 
 - `Classes.lua`: what each class can do, as data: dispels by click, buff slots, special cases. **A spell to add or fix goes there and nowhere else.** The spell IDs are Forever's, every rank: the game's container filters auras by ID.
 - `Spells.lua`: the player's class and spellbook, the spells offered for the clicks.
 - `Buttons.lua`: the secure buttons and the round ones. They are children of the game's frames and read their unit from them (`useparent-unit`), so they show, hide and change unit with them, in combat too. No field is written on the game's frames. A round button is above its icons, so that it gets the clicks. `Buttons.Light` adds an aura slot of the game's `CustomAuraContainerTemplate`: the game shows the slot's icon, over the idle one, while the unit has an aura that passes the filter.
-- `Guard.lua`: the buffs' clicks out of reach. A plain invisible frame over the secure button takes the click: showing it is allowed in combat, changing the button is not. Checked five times a second while the button is on screen, never only on hover (a guard already shown may take the mouse and never go away), with `UnitIsVisible` and `C_Spell.IsSpellInRange` (`UnitInRange` is secret).
+- `Guard.lua`: the clicks held back, the buffs' out of reach and every spell's for someone offline. A plain invisible frame over the secure button takes the click: showing it is allowed in combat, changing the button is not. Checked five times a second while the button is on screen, never only on hover (a guard already shown may take the mouse and never go away), with `UnitIsVisible` and `C_Spell.IsSpellInRange` (`UnitInRange` is secret).
 - `Trace.lua`: the clicks in combat, from `GLOBAL_MOUSE_UP`, the button's `PostClick` and `UI_ERROR_MESSAGE`. In memory only.
 - `Dispel.lua`: lit by `HARMFUL|RAID`, the debuffs the player can remove. The game decides, which leaves room for Forever's new types (banes). A class with two dispels names the right click's types, the left click has the rest. A pet's dispel names its types, and does without `RAID`.
 - `Alert.lua`: the bell, the debuffs learned and the sounds handed to the game. No list of debuffs is shipped (charter §7).
@@ -156,4 +156,8 @@ English and French, in `GFS_UnitFrames/Locales.lua`. Spell names and ranks come 
 - `PartySpacing.lua`: moves the party's frames after the game's `PartyFrame.Layout`, out of combat. `PartyFrame.spacing` is not written: tainted, it would block the game in combat.
 - `PartyAuras.lua`: the members' buffs, in two of the game's aura containers, told apart by the filters `HELPFUL|PLAYER` and `HELPFUL|!PLAYER` (the candidate filter `isFromPlayerOrPlayerPet` means any player). `excludeSpellIDs` leaves out the slots' (allowed for buffs on group members, in combat too). The others' container shows and hides as the mouse comes and goes, looked at ten times a second: a guard shown over the button may take the mouse, so its `OnEnter` cannot be relied on. The box is hidden by a post-hook on `PartyMemberBuffTooltip.UpdateTooltip`, not by the game's global `HIDE_PARTY_MEMBER_BUFF_TOOLTIP`, whose value would taint what reads it.
 - `Frames.lua`: where everything goes, and when to create and update it.
-- `Menus.lua`: the spell choices of the settings page, and the gear. `PlayerName.lua`: the name's place, set again after the game's own `PlayerFrame_UpdatePlayerNameTextAnchor`. `Options.lua`: the settings page. `Core.lua`: events, saved variables, slash command. `Util.lua`: `ns.Try`, `ns.Plain`, `ns.Read`, `ns.Print`. `Locales.lua`: strings.
+- `Menus.lua`: the spell choices of the settings page, and the gear. `PlayerName.lua`: the name's place, set again after the game's own `PlayerFrame_UpdatePlayerNameTextAnchor`. `Options.lua`: the settings page. `Core.lua`: events, saved variables, slash command. `Util.lua`: the helpers every file shares. `Locales.lua`: strings.
+
+## Tests
+
+`spec/`, one file per subject, each runs alone: `busted --lua=lua5.1 spec/guard_spec.lua` from the addon's folder. `helpers.lua` is a strict stub of the game's API, with what the files share (`H.click`, `H.blinking`, `H.last`).

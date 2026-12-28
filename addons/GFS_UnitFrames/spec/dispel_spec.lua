@@ -1,0 +1,83 @@
+-- Tests for GFS UnitFrames: the dispel button.
+local H = dofile("spec/helpers.lua")
+local click = H.click
+
+describe("dispel button", function()
+  local function dispel(ns, frame) return ns.Frames.overlays[frame or _G.PlayerFrame].dispel end
+  local function lit(b, side) return b.container._slots[side].frame._textures[1]._texture end
+
+  it("uses Purify, then Cleanse once it is known", function()
+    local ns = H.load()
+    assert.are.same({ "spell", "Purify" }, { click(dispel(ns).button, 1) })
+    assert.are.equal("togglemenu", (click(dispel(ns).button, 2)))
+    H.byID[4987] = { 4987, "Cleanse", "", true }
+    H.fire("SPELLS_CHANGED")
+    assert.are.same({ "spell", "Cleanse" }, { click(dispel(ns).button, 1) })
+    assert.are.equal("icon4987", dispel(ns).idle._texture)
+    assert.are.equal("icon4987", lit(dispel(ns), "left"))
+  end)
+
+  it("is hidden for a character that cannot dispel, and shows once it can", function()
+    local ns = H.load({ class = "MAGE", book = {} })
+    local b = dispel(ns)
+    for _, part in ipairs({ b.button, b.back, b.container }) do assert.is_false(part:IsShown()) end
+    H.byID[475] = { 475, "Remove Lesser Curse", "", true }
+    H.fire("SPELLS_CHANGED")
+    for _, part in ipairs({ b.button, b.back, b.container }) do assert.is_true(part:IsShown()) end
+    assert.are.same({ "spell", "Remove Lesser Curse" }, { click(b.button, 1) })
+  end)
+
+  it("shows its spell in grey, and lets the game show it in colour over it", function()
+    local b = dispel(H.load(), H.party[2])
+    assert.are.equal("icon1152", b.idle._texture)
+    assert.is_true(b.idle._grey)
+    assert.are.equal("party2", b.container._unit)
+    local slot = b.container._slots.left
+    assert.are.equal("HARMFUL|RAID", slot.filter)
+    assert.is_nil(slot.filters) -- one dispel: whatever the game says it removes
+    assert.is_nil(b.container._slots.right)
+    assert.is_nil(slot.frame._textures[1]._grey)
+    assert.is_truthy(b.idle._mask and slot.frame._textures[1]._mask) -- round
+  end)
+
+  it("lights the spell that removes the debuff, for a class with two", function()
+    local b = dispel(H.load({ class = "PRIEST", book = {
+      { 527, "Dispel Magic", "Rank 1", true }, { 528, "Cure Disease", "", true } } }))
+    assert.are.same({ "spell", "Dispel Magic" }, { click(b.button, 1) })
+    assert.are.same({ "spell", "Cure Disease" }, { click(b.button, 2) })
+    assert.are.equal("icon527", b.idle._texture) -- the left click's
+    assert.are.equal("icon527", lit(b, "left"))
+    assert.are.equal("icon528", lit(b, "right"))
+    local left, right = b.container._slots.left, b.container._slots.right
+    assert.are.same({ includeDispelTypes = { Disease = true } }, right.filters)
+    assert.are.same({ excludeDispelTypes = { Disease = true } }, left.filters)
+    assert.is_true(left.frame:GetFrameLevel() > right.frame:GetFrameLevel())
+  end)
+
+  it("is a warlock's while the felhunter is out", function()
+    local ns = H.load({ class = "WARLOCK", book = {} })
+    local b = dispel(ns)
+    assert.is_false(b.button:IsShown())
+    H.pet[19505] = true
+    H.fire("UNIT_PET", "player")
+    assert.is_true(b.button:IsShown())
+    assert.are.same({ "spell", "Spell 19505" }, { click(b.button, 1) })
+    assert.are.equal("HARMFUL", b.container._slots.left.filter) -- the game does not know for a pet
+    assert.are.same({ includeDispelTypes = { Magic = true } }, b.container._slots.left.filters)
+    H.pet[19505] = nil
+    H.fire("UNIT_PET", "player")
+    assert.is_false(b.button:IsShown())
+  end)
+
+  it("is above its icons, so that it gets the click", function()
+    local b = dispel(H.load())
+    assert.is_true(b.button:GetFrameLevel() > b.container._slots.left.frame:GetFrameLevel())
+    assert.is_true(b.container:GetFrameLevel() > b.back:GetFrameLevel())
+  end)
+
+  it("still dispels on a client without aura containers", function()
+    local b = dispel(H.load({ noContainer = true }))
+    assert.is_nil(b.container)
+    assert.is_true(b.button:IsShown())
+  end)
+end)

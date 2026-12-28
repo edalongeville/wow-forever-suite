@@ -459,4 +459,20 @@ function M.y(region)
   return p and p[5]
 end
 
+-- What click n of a button does: its type, and its spell.
+function M.click(button, n) return button._attributes["*type" .. n], button._attributes["*spell" .. n] end
+
+-- What blinks in red on a round button: a texture, "?", or nil.
+function M.blinking(round)
+  local blink = round.blink
+  if not blink or not blink:IsShown() then return nil end
+  assert(blink._animation.playing and blink._animation.looping == "BOUNCE")
+  assert(blink.icon:IsShown() ~= blink.mark:IsShown())
+  assert(blink.fill:IsShown() == blink.mark:IsShown()) -- the whole slot, not the "?" alone
+  return blink.mark:IsShown() and blink.mark._text or blink.icon._texture
+end
+
+-- The last place given to a widget: the arguments of its SetPoint.
+function M.last(widget) return widget._points[#widget._points] end
+
 return M
