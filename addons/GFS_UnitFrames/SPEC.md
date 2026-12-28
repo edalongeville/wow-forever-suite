@@ -109,7 +109,7 @@ Up to three round slots, for the buffs the class gives to allies: under the bars
 While the focus is an ally the player can help (the player included), in combat too, a frame of the addon takes the place of the game's:
 - the same bar as the party's, without portrait, with the same clicks;
 - a paladin who knows **Oath of Light** has one round button on its left. It shows the spell's icon in colour while the paladin's own oath is on the focus; else the grey icon blinks in red. Left click casts it, also to refresh it;
-- on its right, the focus's own target, in a box of the same size, its name in two lines if needed, red when hostile. Click: target it;
+- on its right, the focus's own target, in a slightly smaller box, its name in two lines if needed, red when hostile. Click: target it;
 - under it, its debuffs then its buffs, six a line.
 
 No dispel button or buff slot there, and no cast bar. On an enemy focus nothing is added: the game's frame stays, with its cast bar.

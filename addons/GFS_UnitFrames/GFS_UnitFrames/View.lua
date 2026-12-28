@@ -85,7 +85,7 @@ function update.Name(view)
       fs:SetText(name)
     end)
   end
-  for scale = 100, SMALLEST, -5 do
+  for scale = view.nameScale or 100, SMALLEST, -5 do
     Try(fs.SetTextScale, fs, scale / 100)
     if Read(fs.IsTruncated, fs) ~= true then break end
   end
@@ -109,7 +109,9 @@ function update.Role(view)
   view.role:SetShown(atlas ~= nil)
 end
 
-function update.Leader(view) view.leader:SetShown(Read(UnitIsGroupLeader, view.unit) == true) end
+function update.Leader(view)
+  view.leader:SetShown(not view.hostile and Read(UnitIsGroupLeader, view.unit) == true)
+end
 
 function update.Portrait(view)
   if view.portrait and view.portrait.holder:IsShown() then Try(SetPortraitTexture, view.portrait.face, view.unit) end
@@ -263,7 +265,7 @@ function View.Place(view, place)
   local icon = view.hostile and 0 or ICON + 3
   local nameWidth = (place.nameEnd or right - 2 - (place.tile and 0 or PERCENT)) - start - icon
   view.role:SetPoint("CENTER", frame, "TOPLEFT", start + ICON / 2, line)
-  view.nameWidth, view.tile = nameWidth, place.tile
+  view.nameWidth, view.tile, view.nameScale = nameWidth, place.tile, place.nameScale
   Try(view.name.SetWordWrap, view.name, place.lines ~= nil)
   Try(view.name.SetMaxLines, view.name, place.lines or 1)
   view.name:SetPoint("LEFT", frame, "TOPLEFT", start + icon, line)

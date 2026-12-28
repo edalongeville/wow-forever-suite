@@ -93,6 +93,7 @@ Layout.FOCUS = {
   box = { left = 32, top = -12, width = 156, life = 27, power = 8 },
   oath = { 14, -12 - (27 + LINE + 8) / 2, 27 },
   buffs = { x = 32, y = -56, line = 156 },
-  -- as large as the focus's box, and level with it: enemies have long names, in two lines
-  target = { x = 206, y = -9, lines = 2, box = { left = EDGE, top = -EDGE, width = 156, life = 38, power = 0 } },
+  -- level with the focus, a little smaller; enemies have long names: in two lines, written smaller
+  target = { x = 206, y = -13, lines = 2, nameScale = 90,
+    box = { left = EDGE, top = -EDGE, width = 138, life = 30, power = 0 } },
 }

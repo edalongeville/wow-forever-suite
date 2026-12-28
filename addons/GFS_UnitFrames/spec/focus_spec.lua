@@ -87,12 +87,12 @@ describe("focus", function()
     assert.is_true(H.last(target.frame)[4] > H.last(view.life)[4] + view.life._w)
     assert.are.equal("Brute Surname", target.name._text)
     assert.are.same({ true, 2 }, { target.name._wrap, target.name._lines }) -- its whole name, in two lines
-    assert.are.equal(view.life._w, target.life._w) -- as large as the focus's box
-    assert.is_true(math.abs(target.life._h - view.life._h - view.power._h - 3) < 0.1)
+    assert.is_true(target.life._w < view.life._w and target.life._h >= 28)
+    assert.are.equal(0.9, target.name._textScale)
     assert.are.same({ false, 1 }, { view.name._wrap, view.name._lines })
-    H.roles.focustarget = 2
+    H.roles.focustarget, H.leader = 2, "focustarget"
     ns.View.Update(target)
-    assert.is_false(target.role:IsShown())
+    assert.are.same({ false, false }, { target.role:IsShown(), target.leader:IsShown() })
     H.enemy.focustarget, H.life.focustarget = true, 320
     for _, f in ipairs(H.frames) do
       if f._parent == target.frame and f._scripts.OnUpdate then f._scripts.OnUpdate(f, 1) end
