@@ -2195,6 +2195,8 @@ describe("Core service NPCs", function()
 
   it("reads the game's reaction colour, never a secret or a bad value", function()
     assert.are.same({ 0, 1, 0 }, { Core.ReactionColor({ UnitSelectionColor = function() return 0, 1, 0, 1 end }, "n") })
+    -- A friendly player's pet: the game's pure blue is made readable.
+    assert.are.same(Core.PET_COLOR, { Core.ReactionColor({ UnitSelectionColor = function() return 0, 0, 1, 1 end }, "n") })
     assert.is_nil(Core.ReactionColor({}, "n"))
     assert.is_nil(Core.ReactionColor({ UnitSelectionColor = function() error("x") end }, "n"))
     assert.is_nil(Core.ReactionColor({ UnitSelectionColor = function() return 2, 0, 0 end }, "n"))
@@ -2323,5 +2325,43 @@ describe("Core capital plates", function()
     for key, value in pairs({ member = true, listed = true, guild = true, friend = false, player = false }) do
       assert.is_nil(Core.CapitalAlpha(with(key, value), on), key)
     end
+    local pet = { player = false, friend = true, attackable = false, petOwner = "stranger" }
+    assert.are.equal(0.5, Core.CapitalAlpha(pet, on))
+    assert.are.equal(0, Core.CapitalAlpha(pet, { enabled = true, capitalhidden = true }))
+    assert.is_nil(Core.CapitalAlpha(pet, { enabled = false, capitallight = true }))
+    for _, owner in ipairs({ "own", "member", "friend", "guild" }) do
+      pet.petOwner = owner
+      assert.is_nil(Core.CapitalAlpha(pet, on), owner)
+    end
+  end)
+
+  it("tells a stranger's pet from the player's, the group's, a friend's and a guildmate's", function()
+    local function api(over)
+      local t = {
+        UnitPlayerControlled = function() return true end,
+        UnitIsUnit = function() return false end,
+        UnitPlayerOrPetInParty = function() return false end,
+        UnitPlayerOrPetInRaid = function() return false end,
+        UnitOwnerGUID = function() return "Player-1" end,
+        UnitGUID = function() return "Player-me" end,
+        IsFriend = function() return false end,
+        IsInGuild = function() return true end,
+        IsPlayerInGuildFromGUID = function() return false end,
+      }
+      for k, v in pairs(over or {}) do
+        t[k] = v
+      end
+      return t
+    end
+    local function yes() return true end
+    assert.are.same({ "stranger", "Player-1" }, { Core.PetOwner(api(), "n") })
+    assert.are.equal("stranger", Core.PetOwner(api({ UnitOwnerGUID = function() error("x") end }), "n"))
+    assert.is_nil(Core.PetOwner(api({ UnitPlayerControlled = function() return false end }), "n"))
+    assert.are.equal("own", Core.PetOwner(api({ UnitOwnerGUID = function() return "Player-me" end }), "n"))
+    for name, want in pairs({ UnitIsUnit = "own", UnitPlayerOrPetInParty = "member",
+      UnitPlayerOrPetInRaid = "member", IsFriend = "friend", IsPlayerInGuildFromGUID = "guild" }) do
+      assert.are.equal(want, (Core.PetOwner(api({ [name] = yes }), "n")), name)
+    end
+    assert.is_nil(Core.PetOwner({}, "n"))
   end)
 end)
