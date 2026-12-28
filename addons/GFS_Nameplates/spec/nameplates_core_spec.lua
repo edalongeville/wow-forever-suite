@@ -2195,6 +2195,8 @@ describe("Core service NPCs", function()
 
   it("reads the game's reaction colour, never a secret or a bad value", function()
     assert.are.same({ 0, 1, 0 }, { Core.ReactionColor({ UnitSelectionColor = function() return 0, 1, 0, 1 end }, "n") })
+    -- A friendly player's pet: the game's pure blue is made readable.
+    assert.are.same(Core.PET_COLOR, { Core.ReactionColor({ UnitSelectionColor = function() return 0, 0, 1, 1 end }, "n") })
     assert.is_nil(Core.ReactionColor({}, "n"))
     assert.is_nil(Core.ReactionColor({ UnitSelectionColor = function() error("x") end }, "n"))
     assert.is_nil(Core.ReactionColor({ UnitSelectionColor = function() return 2, 0, 0 end }, "n"))

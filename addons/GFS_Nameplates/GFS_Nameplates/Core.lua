@@ -1283,9 +1283,14 @@ end
 -- green, close to the game's own friendly name colour).
 Core.DEFAULT_NPC_COLOR = { 0.1, 1, 0.1 }
 
+-- PET_COLOR replaces the pure blue the client gives friendly units controlled by a player (pets,
+-- demons, guardians), which cannot be read on a dark ground: a light blue, apart from the friends'
+-- colour and from the shaman's and mage's class colours.
+Core.PET_COLOR = { 0.6, 0.7, 1 }
+
 -- ReactionColor returns the colour the client gives unit for selection (api.UnitSelectionColor:
 -- green for friendly, yellow for neutral), as r, g, b in 0..1, or nil when it cannot be read
--- (missing function, error, secret value, not a colour).
+-- (missing function, error, secret value, not a colour). The client's pure blue becomes PET_COLOR.
 function Core.ReactionColor(api, unit)
   if type(api) ~= "table" or type(api.UnitSelectionColor) ~= "function" or type(unit) ~= "string" or unit == ""
     or isSecret(api, unit) then
@@ -1295,6 +1300,9 @@ function Core.ReactionColor(api, unit)
   if not ok or isSecret(api, r) or isSecret(api, g) or isSecret(api, b) or not isUnit(r) or not isUnit(g)
     or not isUnit(b) then
     return nil
+  end
+  if b > 0.5 and r < 0.2 and g < 0.2 then
+    return unpack(Core.PET_COLOR)
   end
   return r, g, b
 end
