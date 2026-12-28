@@ -8,7 +8,7 @@ It lets a player of any class cast on allies, dispel, and keep the group's buffs
 
 ### Bars
 - One button covers the name's box and the health and mana bars. Left, right and middle clicks each cast the spell chosen in the options on that frame's unit, on release.
-- A click with no spell does what the game does: left targets, right opens the unit's menu, middle does nothing. This is the case of all three when the addon is installed.
+- A click with no spell does what the game does: left targets, right opens the unit's menu, middle does nothing. The menu is opened by the game's own frame, to which the click is handed: opened by the addon's button, its submenus raised an error in a dungeon. This is the case of all three when the addon is installed.
 - A spell is cast at the highest rank known, or at an exact rank when one was picked.
 
 ### Out of reach, offline

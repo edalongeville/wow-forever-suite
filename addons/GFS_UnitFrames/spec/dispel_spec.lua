@@ -9,7 +9,7 @@ describe("dispel button", function()
   it("uses Purify, then Cleanse once it is known", function()
     local ns = H.load()
     assert.are.same({ "spell", "Purify" }, { click(dispel(ns).button, 1) })
-    assert.are.equal("togglemenu", (click(dispel(ns).button, 2)))
+    assert.are.equal("click", (click(dispel(ns).button, 2)))
     H.byID[4987] = { 4987, "Cleanse", "", true }
     H.fire("SPELLS_CHANGED")
     assert.are.same({ "spell", "Cleanse" }, { click(dispel(ns).button, 1) })

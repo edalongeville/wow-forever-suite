@@ -24,6 +24,7 @@ function Buttons.Secure(unitFrame, level)
   button:RegisterForClicks("AnyUp")
   button:SetAttribute("useOnKeyDown", false) -- cast on release, as the frames of the game react
   button:SetAttribute("useparent-unit", true)
+  button.gameFrame = unitFrame.gameFrame or unitFrame -- the focus frame's buttons hang from a holder
   return button
 end
 
@@ -39,11 +40,14 @@ function Buttons.Cast(button, n, spell, options)
 end
 
 -- The same, a click without a spell doing what the game's frames do: target on the left button, the
--- unit's menu on the right one.
-local GAME = { "target", "togglemenu" }
+-- unit's menu on the right one. The right click is handed to the game's own frame: a menu that belongs to
+-- a button of an addon runs as the addon's, and its submenus fail on what the game hides in a dungeon.
+local GAME = { "target", "click" }
 function Buttons.CastOrGame(button, n, spell)
   Buttons.Cast(button, n, spell)
-  if not spell then button:SetAttribute("*type" .. n, GAME[n]) end
+  if spell then return end
+  button:SetAttribute("*type" .. n, GAME[n])
+  if GAME[n] == "click" then button:SetAttribute("*clickbutton" .. n, button.gameFrame) end
 end
 
 -- An icon cut to a circle, filling the ring of a button of that size.

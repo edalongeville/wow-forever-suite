@@ -10,7 +10,8 @@ describe("focus", function()
     local ns = H.load({ book = { HOLY, OATH }, db = { spells = { left = { id = 635 } } } })
     local focus = ns.Frames.focus
     assert.are.same({ "spell", "Holy Light" }, { click(focus.bars, 1) })
-    assert.are.equal("togglemenu", (click(focus.bars, 2)))
+    assert.are.equal("click", (click(focus.bars, 2)))
+    assert.are.equal(_G.FocusFrame, focus.bars:GetAttribute("*clickbutton2"))
     assert.are.equal("focus", focus.bars._parent._attributes.unit)
     assert.are.same({ 0, nil, nil }, { #focus.buffs, focus.dispel, focus.gear })
     assert.are.same({ unit = "focus" }, _G.FocusFrame._attributes) -- the game's frame is untouched
