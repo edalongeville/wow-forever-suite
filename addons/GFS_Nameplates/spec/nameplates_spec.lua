@@ -4315,6 +4315,42 @@ describe("GFS Nameplates", function()
       end
     end)
 
+    it("gives a pet the colour of its owner's name", function()
+      local party, class = false, "WARLOCK"
+      local opts = npcClient({ subtitle = "Pet of Someone" })
+      opts.saved.classcolor = true
+      local o = opts.overrides
+      o.UnitPlayerControlled = function() return true end
+      o.UnitPlayerOrPetInParty = function() return party end
+      o.UnitPlayerOrPetInRaid = function() return false end
+      o.UnitOwnerGUID = function() return "Player-other" end
+      o.UnitClassFromGUID = function(guid)
+        if guid == "Player-other" and class then
+          return "Localised", class, 9
+        end
+      end
+      o.RAID_CLASS_COLORS = { WARLOCK = { r = 0x87 / 255, g = 0x88 / 255, b = 0xEE / 255 } }
+      o.UnitSelectionColor = function() return 0, 0, 1, 1 end
+      local env = load(opts)
+      local plate = newTreePlate("nameplate5")
+      showNPC(env, plate)
+      local function colors()
+        local label, holder = env.label(plate)
+        return { hex(label.color), hex(holder.labels[#holder.labels].color) }
+      end
+      assert.are.same({ "#8788EE", "#8788EE" }, colors())
+      env.slash("classcolor off")
+      assert.are.same({ "#99B3FF", "#99B3FF" }, colors())
+      env.slash("classcolor on")
+      party = true
+      env.fire("GROUP_ROSTER_UPDATE")
+      assert.are.same({ "#FF4FD8", "#FF4FD8" }, colors())
+      party, class = false, nil
+      env.fire("GROUP_ROSTER_UPDATE")
+      assert.are.same({ "#99B3FF", "#99B3FF" }, colors())
+      assert.is_false(printedContains(env, "error in"))
+    end)
+
     it("lightens the pet of another player in a capital, not an NPC nor a group member's pet", function()
       local map, pet, party = 1455, true, false
       local opts = npcClient({ subtitle = "Pet of Someone" })

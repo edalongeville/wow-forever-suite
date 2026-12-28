@@ -78,6 +78,7 @@ read_globals = {
   "UnitCanAttack",
   "UnitCreatureType",
   "UnitClass",
+  "UnitClassFromGUID",
   "UnitFactionGroup",
   "UnitFullName",
   "UnitGUID",
