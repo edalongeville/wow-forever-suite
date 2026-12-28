@@ -109,7 +109,7 @@ Up to three round slots, for the buffs the class gives to allies: under the bars
 While the focus is an ally the player can help (the player included), in combat too, a frame of the addon takes the place of the game's:
 - the same bar as the party's, without portrait, with the same clicks;
 - a paladin who knows **Oath of Light** has one round button on its left. It shows the spell's icon in colour while the paladin's own oath is on the focus; else the grey icon blinks in red. Left click casts it, also to refresh it;
-- on its right, the focus's own target, red when hostile. Click: target it;
+- on its right, the focus's own target, its name in two lines if needed, red when hostile. Click: target it;
 - under it, its debuffs then its buffs, six a line.
 
 No dispel button or buff slot there, and no cast bar. On an enemy focus nothing is added: the game's frame stays, with its cast bar.
@@ -166,6 +166,7 @@ English and French, in `GFS_UnitFrames/Locales.lua`. Spell names and ranks come 
 - `Layout.lua`: **where everything is on the addon's frames, and its size. To move or resize something there, edit that file only.**
 - `Art.lua`: their look, cut from the game's atlas for the player's frame (`C_Texture.GetAtlasInfo`). The places of its edges were measured on screenshots. The bars use the game's classic `UI-StatusBar`: its newer art has clear edges, which show as a gap.
 - `View.lua`: one unit's frame. Health, some names and roles can be secret: they go straight to the game's widgets (`SetValue`, `SetFormattedText`, `SetAlphaFromBoolean` with `UnitInRange`), never compared. The glow of who is attacked follows the game's own.
+- What hangs from an aura button (its light, the green edge) is out of an addon's reach while auras are secret, in a dungeon for one: it is placed when the button is made. After a change of layout there, the edge is at its new place at the next `/reload`.
 - `Party.lua`: the party's frames hang from the game's, made transparent and deaf to the mouse out of combat (`SetAlpha` is hooked: the game sets it for another phase). So the game shows, hides and scales them, in combat too. The menu is opened by a click handed to the game's frame.
 - `PartyAuras.lua`: buffs and debuffs, in the game's aura containers, told apart by the filters `HELPFUL|PLAYER`, `HELPFUL|!PLAYER` (the candidate filter `isFromPlayerOrPlayerPet` means any player) and `HARMFUL`. `excludeSpellIDs` leaves out the slots'. The others' container shows and hides as the mouse comes and goes, looked at ten times a second: a guard shown over the button may take the mouse, so its `OnEnter` cannot be relied on. The gold line is an aura slot for `HELPFUL|!PLAYER` in the others' container: the game shows it when there is such a buff. Only a container with groups may be anchored to another one. Not a texture on the group's first button: the game takes its buttons in an order of its own.
 - `Target.lua`: post-hooks on `TargetFrame.AnchorAuraContainer`, `ConfigureAuraContainer` and its cast bar's `AdjustPosition`: the game places them again at each change of the auras.

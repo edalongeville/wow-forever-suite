@@ -10,7 +10,7 @@ local NOOP = {}
 for _, name in ipairs({
   "SetFrameStrata", "SetJustifyH", "SetBlendMode", "SetAllPoints", "RegisterForClicks",
   "SetPropagateMouseMotion", "SetAtlas", "SetFont", "SetTextColor",
-  "SetReverse", "SetHideCountdownNumbers", "SetMouseClickEnabled", "SetMouseMotionEnabled", "SetWordWrap",
+  "SetReverse", "SetHideCountdownNumbers", "SetMouseClickEnabled", "SetMouseMotionEnabled",
   "SetNumConstrainedFlowLayoutLines", "SetSnapToPixelGrid", "SetTexelSnappingBias", "SetEnabled",
 }) do NOOP[name] = true end
 
@@ -107,6 +107,8 @@ function FrameMethods.SetAlpha(self, a) self._alpha = a end
 function FrameMethods.SetTexCoord(self, ...) self._coords = { ... } end
 function FrameMethods.GetAtlas(self) return self._atlas end
 function FrameMethods.GetVertexColor(self) return unpack(self._vertex or { 1, 1, 1, 1 }) end
+function FrameMethods.SetWordWrap(self, on) self._wrap = on end
+function FrameMethods.SetMaxLines(self, n) self._lines = n end
 function FrameMethods.SetTextScale(self, n) self._textScale = n end
 function FrameMethods.IsTruncated(self) return #(self._text or "") * 6 * (self._textScale or 1) > (self._w or 1e9) end
 function FrameMethods.SetVertexColor(self, ...) self._vertex = { ... } end

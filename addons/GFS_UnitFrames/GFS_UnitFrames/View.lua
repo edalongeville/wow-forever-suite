@@ -98,6 +98,7 @@ function update.Name(view)
 end
 
 function update.Role(view)
+  if view.hostile then return end -- the game gives enemies one too
   local role = Try(UnitGroupRolesAssignedEnum, view.unit)
   if role ~= nil and Plain(role) == nil then return end -- hidden now: the last one known stays
   local atlas
@@ -196,7 +197,6 @@ function View.Create(parent, options)
   view.over:SetFrameLevel(frame:GetFrameLevel() + 5)
   view.name = text(view, "GameFontNormalSmall", "LEFT")
   view.name:SetTextColor(1, 1, 1)
-  Try(view.name.SetWordWrap, view.name, false)
   view.percent = text(view, "TextStatusBarText", "RIGHT")
   view.role = view.over:CreateTexture(nil, "OVERLAY")
   view.role:SetSize(ICON, ICON)
@@ -260,10 +260,13 @@ function View.Place(view, place)
   -- a tile has its name at the top and the % at the bottom right, the others all in one line
   local line = place.tile and top - 9 or top - box.life / 2
   local start = left + (place.portrait and 9 or 3)
-  local nameWidth = (place.nameEnd or right - 2 - (place.tile and 0 or PERCENT)) - start - ICON - 3
+  local icon = view.hostile and 0 or ICON + 3
+  local nameWidth = (place.nameEnd or right - 2 - (place.tile and 0 or PERCENT)) - start - icon
   view.role:SetPoint("CENTER", frame, "TOPLEFT", start + ICON / 2, line)
   view.nameWidth, view.tile = nameWidth, place.tile
-  view.name:SetPoint("LEFT", frame, "TOPLEFT", start + ICON + 3, line)
+  Try(view.name.SetWordWrap, view.name, place.lines ~= nil)
+  Try(view.name.SetMaxLines, view.name, place.lines or 1)
+  view.name:SetPoint("LEFT", frame, "TOPLEFT", start + icon, line)
   view.percent:SetPoint("RIGHT", frame, "TOPLEFT", right - 3, place.tile and top - box.life + 10 or line)
   view.leader:SetPoint("CENTER", frame, "TOPLEFT", right - 10, top + 2)
   view.ready:SetPoint("CENTER", frame, "TOPLEFT", (left + right) / 2, top - box.life / 2)

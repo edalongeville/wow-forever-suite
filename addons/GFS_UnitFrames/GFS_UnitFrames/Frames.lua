@@ -70,6 +70,8 @@ local function addMarks(overlay, view, dispel)
     local drawn = Art.Box(frame, "light", overlay.place.box, view.frame)
     if not drawn then return end
     overlay.edges[#overlay.edges + 1] = drawn
+    -- placed at once: later the game may refuse it, in a dungeon for one
+    Art.PlaceBox(drawn, overlay.place.box, overlay.place.box.left, overlay.place.box.top)
     Art.Colour(drawn, unpack(GREEN))
   end
 end

@@ -209,6 +209,17 @@ describe("tiles", function()
     assert.are.equal("player", mine.dispel.container._unit)
   end)
 
+  it("have their edge in place from the start: later the game may refuse to move it", function()
+    local ns = load({ mode = "tiles" })
+    local moved = ns.Art.PlaceBox
+    ns.Art.PlaceBox = function(drawn, ...)
+      if drawn.pieces[1]._parent ~= drawn.host then error("refused") end -- the edges, on the game's buttons
+      return moved(drawn, ...)
+    end
+    assert.has_no.errors(function() ns.Frames.Update() end)
+    assert.is_true(#of(ns).edges[1].pieces[1]._points > 0)
+  end)
+
   it("light their edge with the dispel button", function()
     local overlay = of(load({ mode = "tiles" }))
     local edge = overlay.edges[1]

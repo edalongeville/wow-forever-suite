@@ -86,6 +86,12 @@ describe("focus", function()
     assert.are.equal("[@focustarget,exists] show; hide", target.frame._drivers.visibility)
     assert.is_true(H.last(target.frame)[4] > H.last(view.life)[4] + view.life._w)
     assert.are.equal("Brute Surname", target.name._text)
+    assert.are.same({ true, 2 }, { target.name._wrap, target.name._lines }) -- its whole name, in two lines
+    assert.is_true(target.life._h >= 28)
+    assert.are.same({ false, 1 }, { view.name._wrap, view.name._lines })
+    H.roles.focustarget = 2
+    ns.View.Update(target)
+    assert.is_false(target.role:IsShown())
     H.enemy.focustarget, H.life.focustarget = true, 320
     for _, f in ipairs(H.frames) do
       if f._parent == target.frame and f._scripts.OnUpdate then f._scripts.OnUpdate(f, 1) end
