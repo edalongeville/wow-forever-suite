@@ -103,6 +103,29 @@ function Scan.Money()
   if char and money then char.money = money end
 end
 
+-- Reads the bags and the bank again shortly after a change. During the event itself the game may still
+-- give what was there before (an item just sent by mail), and no other event may follow: the
+-- character would then keep that item for the others until its next login.
+local SETTLE = 0.3
+local pending = false
+
+local function settled()
+  if not pending then return end -- already read, at logout
+  pending = false
+  Scan.Bags()
+  Scan.Bank()
+end
+
+function Scan.Later()
+  if pending then return end
+  pending = true
+  C_Timer.After(SETTLE, settled)
+end
+
+-- What is saved is written to the disk at logout: a read still waiting is done now. Only then: the
+-- bags are not known to be complete at that moment, so they are not read again without a reason.
+Scan.Logout = settled
+
 function Scan.BankOpened(open)
   bankOpen = open
   Scan.Bank()

@@ -79,12 +79,18 @@ local function BagsChanged()
   if MerchantFrame and MerchantFrame.IsShown and MerchantFrame:IsShown() then ns.UpdateJunkGuard() end
 end
 local function Visuals() ns.UI:RequestUpdate(false) end
-handlers.BAG_UPDATE = BagsChanged
-function handlers.BAG_UPDATE_DELAYED() -- once after a series of BAG_UPDATE
+function handlers.BAG_UPDATE()
+  ns.Scan.Later() -- first: nothing that fails in the window may leave the saved items out of date
   BagsChanged()
+end
+function handlers.BAG_UPDATE_DELAYED() -- once after a series of BAG_UPDATE
   ns.Scan.Bags()
   ns.Scan.Bank()
+  ns.Scan.Later()
+  BagsChanged()
 end
+handlers.MAIL_SEND_SUCCESS = ns.Scan.Later
+handlers.PLAYER_LOGOUT = ns.Scan.Logout
 handlers.PLAYER_EQUIPMENT_CHANGED = ns.Scan.Equipment
 handlers.BAG_CONTAINER_UPDATE = ns.Scan.Equipment -- a bag was put on or taken off
 handlers.PLAYERBANKSLOTS_CHANGED = ns.Scan.Bank

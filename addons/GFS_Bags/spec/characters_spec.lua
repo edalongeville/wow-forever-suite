@@ -118,6 +118,51 @@ describe("what the characters own, in game", function()
     assert.equal(7, db.characters[ME].money)
   end)
 
+  describe("when the game still gives an item just sent by mail", function()
+    -- the events come while the bags still hold it, then it is gone without another event
+    local function send(event)
+      login()
+      H.fire(event, 0)
+      bags[0].items[2] = nil
+    end
+
+    for _, event in ipairs({ "BAG_UPDATE", "BAG_UPDATE_DELAYED", "MAIL_SEND_SUCCESS" }) do
+      it("reads the bags again after " .. event, function()
+        send(event)
+        H.runTimers()
+        assert.equal(5, db.characters[ME].bags[4])
+      end)
+    end
+
+    it("reads them at logout when that read is still waiting", function()
+      send("MAIL_SEND_SUCCESS")
+      H.fire("PLAYER_LOGOUT")
+      assert.equal(5, db.characters[ME].bags[4])
+    end)
+
+    it("does not read them at logout otherwise", function()
+      login()
+      H.fire("BAG_UPDATE", 0)
+      H.runTimers()
+      bags[0].items = {}
+      H.fire("PLAYER_LOGOUT")
+      assert.equal(8, db.characters[ME].bags[4])
+    end)
+
+    it("no longer counts it on the sender, seen from the character that received it", function()
+      send("BAG_UPDATE_DELAYED")
+      H.runTimers()
+      player = { guid = ALT, name = "Bardin", surname = "Grisebarbe", class = "WARRIOR", race = "Human",
+        rules = { PvPRuleset = true } }
+      bags = { [0] = { size = 4, items = { [1] = H.info(4, { stackCount = 3 }) } } }
+      login()
+      local owners, total = ns.Characters.Owners(db.characters, 4, ALT)
+      assert.equal(8, total)
+      assert.equal(3, owners[1].count)
+      assert.equal(5, owners[2].count)
+    end)
+  end)
+
   it("keeps the saved bags when the game has not loaded them yet", function()
     login()
     bags = {}
