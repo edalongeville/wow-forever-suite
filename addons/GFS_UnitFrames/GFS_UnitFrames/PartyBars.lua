@@ -143,6 +143,7 @@ local function widen(frame)
   frame.AuraFrameContainer:SetPoint("TOPLEFT", Layout.debuffs[1], Layout.debuffs[2])
   frame.NotPresentIcon:SetPoint("LEFT", frame, "RIGHT", away[1] - GAME.width, away[2])
 
+  ns.PartyFill.Set(frame, true)
   setPortrait(frame, true)
   setPictures(looks[frame], true)
   fitName(frame)
@@ -152,6 +153,7 @@ end
 local function laidOut(frame)
   if not InCombatLockdown() then return widen(frame) end
   setPictures(looks[frame], false)
+  ns.PartyFill.Set(frame, false)
   setPortrait(frame, false)
   Try(frame.Name.SetTextScale, frame.Name, 1)
   frame.NotPresentIcon:SetPoint("LEFT", frame, "RIGHT", GAME.away[1], GAME.away[2])

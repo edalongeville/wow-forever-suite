@@ -40,6 +40,31 @@ describe("dispel button", function()
     assert.is_truthy(b.idle._mask and slot.frame._textures[1]._mask) -- round
   end)
 
+  it("does not light for a member out of range, in combat too, but still casts", function()
+    local ns = H.load()
+    local b = dispel(ns, H.party[1])
+    local function tick()
+      for _, f in ipairs(H.frames) do
+        if f._parent == b.button and f:GetScript("OnUpdate") then f:GetScript("OnUpdate")(f, 1) end
+      end
+    end
+    assert.are.equal(1, b.container._alpha)
+    H.combat = true
+    H.noRange = { ["Purify:party1"] = true }
+    tick()
+    assert.are.equal(0, b.container._alpha)
+    assert.is_false(b.button.guards[1]:IsShown())
+    H.noRange = {}
+    tick()
+    assert.are.equal(1, b.container._alpha)
+    H.far = { party1 = true }
+    tick()
+    assert.are.equal(0, b.container._alpha)
+    _G.UnitIsVisible, _G.C_Spell.IsSpellInRange = nil, nil -- the game does not tell
+    tick()
+    assert.are.equal(1, b.container._alpha)
+  end)
+
   it("lights the spell that removes the debuff, for a class with two", function()
     local b = dispel(H.load({ class = "PRIEST", book = {
       { 527, "Dispel Magic", "Rank 1", true }, { 528, "Cure Disease", "", true } } }))

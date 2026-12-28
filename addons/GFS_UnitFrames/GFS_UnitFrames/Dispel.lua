@@ -1,5 +1,5 @@
 -- The dispel button on the frame's corner: the icon of the spell it casts, grey, and in colour when
--- the unit has a debuff that spell removes. The clicks and their spells are in Classes.lua.
+-- the unit has a debuff that spell removes and is in range. The clicks and their spells are in Classes.lua.
 local _, ns = ...
 local L = ns.L
 local Buttons, Spells = ns.Buttons, ns.Spells
@@ -46,11 +46,31 @@ local function writeTooltip(tooltip)
   if known.right then tooltip:AddLine(L.RIGHT_CLICK:format(Spells.Name(known.right) or "?"), 1, 1, 1) end
 end
 
+local INTERVAL = 0.2 -- seconds between two checks: the game has no event for the range
+
+-- Whether one of the dispels reaches the unit, as far as the game tells.
+local function inReach(round)
+  local unit = ns.UnitOf(round.unitFrame)
+  if not unit or unit == "player" or not round.spells then return true end
+  if ns.Offline(unit) then return false end
+  for _, id in pairs(round.spells) do
+    if not ns.Guard.TooFar(Spells.Name(id), unit) then return true end
+  end
+  return false
+end
+
+-- Out of range the button stays grey: only the light goes, never the click (Guard.lua). The game may show
+-- and hide the light itself, so it is made transparent. Allowed in combat.
+local function checkReach(round)
+  if round.container then ns.Try(round.container.SetAlpha, round.container, inReach(round) and 1 or 0) end
+end
+
 function Dispel.Create(unitFrame, at)
   local round = Buttons.Round(unitFrame, at)
   round.idle:SetVertexColor(0.6, 0.6, 0.6)
   Buttons.SetTooltip(round.button, writeTooltip)
   ns.Trace.Watch(round.button, "dispel")
+  ns.Every(CreateFrame("Frame", nil, round.button), INTERVAL, function() checkReach(round) end)
   return round
 end
 
@@ -58,7 +78,9 @@ end
 function Dispel.Apply(round)
   local known = Dispel.Known()
   Buttons.SetShown(round, known ~= nil, true)
+  round.spells = known
   if not known then return end
+  checkReach(round)
   for _, click in ipairs(CLICKS) do
     local id = known[click.key]
     Buttons.CastOrGame(round.button, click.n, id and Spells.Name(id))

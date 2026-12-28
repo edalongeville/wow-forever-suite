@@ -77,6 +77,57 @@ describe("the party's longer bars", function()
     end
   end)
 
+  describe("are filled edge to edge", function()
+    local CLASSIC = "Interface\\TargetingFrame\\UI-StatusBar"
+    local function bars() return H.party[1].HealthBarContainer.HealthBar, H.party[1].ManaBar end
+    local function file(bar) return bar:GetStatusBarTexture()._texture end
+
+    it("by the classic bar, in the colour of the game's art", function()
+      H.load()
+      local health, mana = bars()
+      assert.are.equal(CLASSIC, file(health))
+      assert.are.equal(CLASSIC, file(mana))
+      assert.is_true(health._barColour[2] > 0.5 and mana._barColour[3] > 0.5)
+      mana:SetStatusBarTexture("UI-HUD-UnitFrame-Party-PortraitOn-Bar-Rage")
+      mana:SetStatusBarColor(1, 1, 1)
+      assert.are.equal(CLASSIC, file(mana))
+      assert.is_true(mana._barColour[1] > 0.5 and mana._barColour[3] < 0.5)
+    end)
+
+    it("but for a kind of power unknown to the addon, which keeps the game's art and colour", function()
+      H.load()
+      local _, mana = bars()
+      mana:SetStatusBarTexture("UI-HUD-UnitFrame-Party-PortraitOn-Bar-Mana-Status")
+      mana:SetStatusBarColor(0.1, 0.2, 0.3)
+      assert.is_nil(file(mana))
+      assert.are.same({ 0.1, 0.2, 0.3 }, mana._barColour)
+    end)
+
+    it("in grey for someone offline", function()
+      H.load()
+      local health = bars()
+      H.offline = { party1 = true }
+      health:SetStatusBarDesaturated(true)
+      assert.are.same({ 0.5, 0.5, 0.5 }, health._barColour)
+      H.offline = {}
+      health:SetStatusBarDesaturated(false)
+      assert.is_true(health._barColour[2] > 0.8)
+    end)
+
+    it("and have the game's art back with its size, until the fight ends", function()
+      H.load()
+      H.combat = true
+      H.party[1]:ToPlayerArt()
+      for _, bar in ipairs({ bars() }) do
+        assert.is_truthy(bar:GetStatusBarTexture()._atlas)
+        assert.are.same({ 1, 1, 1 }, bar._barColour)
+      end
+      H.combat = false
+      H.fire("PLAYER_REGEN_ENABLED")
+      for _, bar in ipairs({ bars() }) do assert.are.equal(CLASSIC, file(bar)) end
+    end)
+  end)
+
   it("stay level with the portrait", function()
     H.load()
     local frame = H.party[1]
