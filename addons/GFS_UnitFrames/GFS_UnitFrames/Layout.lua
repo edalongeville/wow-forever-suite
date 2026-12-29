@@ -97,7 +97,7 @@ Layout.GAME_FOCUS = { oath = { 174, -79.5, 28 }, nameClick = 18 }
 -- The mini frames (Mini.lua), side by side: the role and the first name on one line, the % under it, the
 -- dispel button in the corner of the bar. index: 0 for the player, 1 to 4 for the members.
 do
-  local WIDTH, LIFE, GAP = 62, 26, 1
+  local WIDTH, LIFE, GAP = 62, 31, 1 -- high enough for the button to be clear of the name
   local STEP = WIDTH + 2 * EDGE + GAP
   local ROLE, BUTTON = 10, 19
   Layout.MINI_WIDTH, Layout.MINI_HEIGHT = 5 * STEP - GAP, LIFE + 2 * EDGE
@@ -111,7 +111,7 @@ do
       x = index * STEP, y = 0, box = box,
       role = { box.left + 2 + ROLE / 2, line, ROLE },
       name = { x = name, y = line, width = right - 1 - name },
-      percent = { box.left + 3, bottom + 7.5, "LEFT" }, wordScale = 0.7,
+      percent = { box.left + 3, bottom + 1 + ring, "LEFT" }, wordScale = 0.7,
       dispel = { right - 1 - ring, bottom + 1 + ring, BUTTON },
     }
   end

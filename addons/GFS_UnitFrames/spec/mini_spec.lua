@@ -98,6 +98,7 @@ describe("the mini frames", function()
     local scale, radius = overlay.dispel.button._scale, overlay.dispel.size * overlay.dispel.scale * 0.41
     local x, y, corner = at[4] * scale, at[5] * scale, last(life)
     assert.is_true(x + radius <= corner[4] + life._w and y - radius >= corner[5] - life._h)
+    assert.is_true(y + radius <= last(overlay.view.name)[5] - 6) -- under the name, a line 12 high
     assert.is_true(overlay.dispel.button:GetFrameLevel() > overlay.bars:GetFrameLevel())
     H.far = { party1 = true }
     overlay.bars._hooks.OnEnter(overlay.bars)
