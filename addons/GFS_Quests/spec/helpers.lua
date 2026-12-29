@@ -258,8 +258,6 @@ function M.tooltips()
     rawset(t, "AddLine", function(self, l) table.insert(self._lines, { l }) end)
     rawset(t, "SetOwner", function(self, owner) self._lines, self._owner = {}, owner end)
     rawset(t, "IsOwned", function(self, owner) return self._owner == owner end)
-    rawset(t, "NineSlice", { SetBorderColor = function(_, ...) t._border = { ... } end })
-    newFrame("FontString", name .. "TextLeft1")
     return t
   end
   make("GameTooltip")
@@ -270,9 +268,7 @@ end
 
 function M.hover(id)
   local t = _G.GameTooltip
-  if t._hooks.OnTooltipCleared then t._hooks.OnTooltipCleared(t) end
   t._lines = {}
-  _G.GameTooltipTextLeft1:SetText(M.items[id][1])
   M.itemTooltip(t, { id = id })
   return t
 end

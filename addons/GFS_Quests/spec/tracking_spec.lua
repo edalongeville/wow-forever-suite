@@ -179,39 +179,41 @@ describe("item tooltips", function()
     assert.are.equal("ready to turn in", H.hover(50)._lines[1][2])
   end)
 
+  -- does the item's tooltip end with the note that it may be useless?
+  local function noted(id)
+    local lines = H.hover(id)._lines
+    return #lines > 0 and lines[#lines][1] == "This item may be useless."
+  end
+
   it("says nothing about an item no quest is known for", function()
     H.load({ items = ITEMS })
     assert.are.equal(0, #H.hover(51)._lines)
   end)
 
-  it("shouts about a quest item whose quest is turned in, and calms down after", function()
-    local ns = H.load({ items = ITEMS })
+  it("says that an item may be useless once its quest is turned in", function()
+    H.load({ items = ITEMS })
     learn(50)
     H.log, H.done = {}, { [1] = true }
     local t = H.hover(50)
     assert.are.equal("Quest: Skulls", t._lines[1][1]) -- the name saved while the quest was in the log
-    local first = _G.GameTooltipTextLeft1:GetText()
-    assert.truthy(first:find("^|cffff1a1a" .. ns.L.ITEM_USELESS .. "|r\nKobold Skull$"))
-    assert.are.same({ 1, 0.1, 0.1, 1 }, t._border)
-    H.hover(51)
-    assert.are.same({ 1, 1, 1, 1 }, t._border)
+    assert.are.equal("This item may be useless.", t._lines[2][1])
   end)
 
   it("does not when the quest was abandoned, or the item is not in the bags", function()
     H.load({ items = ITEMS })
     learn(50)
     H.log = {}
-    assert.is_nil(H.hover(50)._border)
+    assert.is_false(noted(50))
     assert.are.equal("not in your quest log", _G.GameTooltip._lines[1][2])
     H.done, H.bag = { [1] = true }, {}
-    assert.is_nil(H.hover(50)._border)
+    assert.is_false(noted(50))
   end)
 
   it("never calls a crafting material useless", function()
     H.load({ items = ITEMS })
     learn(51)
     H.log, H.done = {}, { [1] = true }
-    assert.is_nil(H.hover(51)._border)
+    assert.is_false(noted(51))
   end)
 
   it("only names the quests in the log for a material", function()
@@ -231,24 +233,24 @@ describe("item tooltips", function()
     it("is useless once this character's quest is turned in, whatever the other faction's", function()
       load({ [7] = FOR_ALL, [8] = HORDE })
       assert.are.equal(1, #H.hover(52)._lines)
-      assert.is_nil(_G.GameTooltip._border)
+      assert.is_false(noted(52))
       H.done = { [7] = true }
-      assert.are.same({ 1, 0.1, 0.1, 1 }, H.hover(52)._border)
+      assert.is_true(noted(52))
     end)
 
     it("is kept while another quest needs it", function()
       load({ [7] = FOR_ALL, [8] = FOR_ALL })
       H.done = { [7] = true }
-      assert.is_nil(H.hover(52)._border)
+      assert.is_false(noted(52))
     end)
 
     it("is kept for a repeatable quest, not for the other choice of an either-or", function()
       load({ [7] = "10;;;0;0;1;", [8] = HORDE })
       H.done = { [7] = true }
-      assert.is_nil(H.hover(52)._border)
+      assert.is_false(noted(52))
       load({ [7] = FOR_ALL, [8] = "10;;;0;0;0;7" })
       H.done = { [7] = true }
-      assert.is_not_nil(H.hover(52)._border)
+      assert.is_true(noted(52))
     end)
 
     it("has its quest's name asked for before the mouse comes", function()

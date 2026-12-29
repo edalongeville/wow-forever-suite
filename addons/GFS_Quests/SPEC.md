@@ -36,7 +36,7 @@ It stays the game's, with its look, its place and its Edit Mode settings.
 
 In the tooltip of an item (bags, links, vendors...), one line per quest it is for, five at most, those in the log first: the quest's name in the colour of its level (grey to red), and **in progress**, **ready to turn in**, **turned in** or **not in your quest log**. For a material (cloth, meat...), only the quests in the log: dozens can ask for it. An item that starts a quest says so.
 
-**Useless item**: a red line above its name, in the tooltip's big font, "USELESS ITEM: YOU CAN DESTROY IT", and a red border. All of these must be true, because destroying is final:
+**Item that may be useless**: a last line in orange, "This item may be useless." It never says to destroy it: a quest the addon does not know may still ask for it (below). All of these must be true:
 
 - the character has it;
 - it only serves quests: a quest item, a key, or an item bound to a quest. Cloth asked for by a quest never is;
@@ -47,7 +47,7 @@ In the tooltip of an item (bags, links, vendors...), one line per quest it is fo
 - **The addon's data**, `Data.lua`, derived from QuestieDB (GPL v3, see `NOTICE.md`): for each quest its level, the zones of its objectives and of its turn-in, its races and classes, whether it is repeatable; for each item the quests it is used for (asked for, needed on the way such as the key of a chest, or given) and the quest it starts. No name: those come from the game, in its language.
 - **The game**, for quests that are not in that data: the objectives of the quests in the log name the items they ask for, and the log gives the item a quest makes you use. The game says nothing any more once the quest is turned in, so the addon saves the link while the quest is in the log, for all the characters.
 
-A quest new in Forever and missing from the data is only known once a character has had it. An item can then be called useless although such a quest asks for it later.
+A quest new in Forever and missing from the data is only known once a character has had it. The note can then be wrong, which is why it says "may".
 
 ## Options
 
@@ -93,6 +93,5 @@ Read in the interface source of Forever 1.60.1 (71619).
 - That the game gives markers (`map` in `/gfsquests status`) for most quests, in dungeons too.
 - The list's place and scrolling in its default place, moved in Edit Mode, and during Edit Mode.
 - The text size: the lines are spaced again at once.
-- The colour of the tooltip's border after a useless item.
 - The name of a quest never had by the character, in an item's tooltip: the game is asked for it when the item is in the bags.
 - Item names in objectives: "Kobold Skull: 3/8" or "3/8 Kobold Skull", both are read.
