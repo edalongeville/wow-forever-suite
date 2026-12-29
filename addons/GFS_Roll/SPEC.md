@@ -55,6 +55,14 @@ The same things are available as commands, `/gfsroll` :
 
 | Path | Content |
 |---|---|
-| `GFS_Roll/` | the addon: `Locales.lua` (strings, `ns.Locales`), `Core.lua` (data, events, chat parsing, slash commands), `UI.lua` (roll frame panels, roll position, history window, test mode), `Feed.lua` (list of recent rolls and its options page), `Options.lua` (options page), `.toc` |
+| `GFS_Roll/Locales.lua` | strings (`ns.Locales`) |
+| `GFS_Roll/Util.lua`, `Style.lua` | small helpers (`ns.Try`, item IDs and icons); how a roll looks everywhere (choice icons, class colours, frames) |
+| `GFS_Roll/Core.lua`, `Chat.lua` | the rolls: saved settings, history, the loot history API, events and the setters of the settings; the loot chat messages, the other source |
+| `GFS_Roll/Bars.lua` | the bar under each roll window and its detail list |
+| `GFS_Roll/Position.lua` | where the loot rolls and the "you won" notification show, and the boxes to move them |
+| `GFS_Roll/Feed.lua`, `History.lua` | the recent rolls button and list; the history window |
+| `GFS_Roll/AdviceData.lua`, `Advice.lua`, `AdviceGlow.lua` | the recommendation: its tables, the verdict, the glow and tooltip |
+| `GFS_Roll/TestRolls.lua` | test mode |
+| `GFS_Roll/Widgets.lua`, `Options.lua`, `Commands.lua` | the widgets of the options pages, the pages, the slash commands and the add-on menu entry |
 | `spec/` | [busted](https://lunarmodules.github.io/busted/) tests, run against a stubbed WoW API (`spec/helpers.lua`) |
 | `.luacheckrc` | luacheck configuration (Lua 5.1, WoW globals) |

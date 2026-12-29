@@ -189,10 +189,13 @@ function M.load(opts)
   local ns = {}
   M.category, M.opened, M.subcategory, M.subcategories = nil, nil, nil, {}
   M.created = {}
-  for _, file in ipairs({ "Locales.lua", "Core.lua", "UI.lua", "Feed.lua", "Advice.lua", "Options.lua" }) do
-    local chunk = assert(loadfile("GFS_Roll/" .. file))
-    setfenv(chunk, env)
-    chunk("GFS_Roll", ns)
+  for line in io.lines("GFS_Roll/GFS_Roll.toc") do -- the addon's files, in the order of its .toc
+    local file = line:match("^([^#%s].-%.lua)%s*$")
+    if file then
+      local chunk = assert(loadfile("GFS_Roll/" .. file))
+      setfenv(chunk, env)
+      chunk("GFS_Roll", ns)
+    end
   end
   M.env = env
   M.fire("ADDON_LOADED", "GFS_Roll")

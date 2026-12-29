@@ -64,6 +64,6 @@ read_globals = {
 files["spec/"] = { std = "+busted" }
 
 -- stat tables and translated sentences read better on one line
-files["GFS_Roll/Advice.lua"] = { max_line_length = 140 }
+files["GFS_Roll/AdviceData.lua"] = { max_line_length = 140 }
 files["GFS_Roll/Locales.lua"] = { max_line_length = false }
 files["spec/roll_spec.lua"] = { max_line_length = 150 }

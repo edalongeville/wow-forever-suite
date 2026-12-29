@@ -1,3 +1,4 @@
+-- The rolls: saved settings, the data model, the loot history API, events, and the setters of the settings.
 local ADDON, ns = ...
 local L = ns.L
 
@@ -20,50 +21,10 @@ local DEFAULTS = {
   feedH = "auto", -- and "left" / "right" / "auto"
 }
 
--- Display order of choices (lower first)
-ns.STATE_ORDER = { need = 1, transmog = 2, greed = 3, pass = 4, pending = 5 }
-
-ns.TITLE = "GFS Roll" -- the name players see: Settings page, chat prefix
-
-local function Print(...)
-  print("|cffffd100" .. ns.TITLE .. "|r:", ...)
-end
-ns.Print = Print
-
-local function Debug(...)
-  if GFS_RollDB and GFS_RollDB.settings.debug then
-    Print("|cff888888[debug]|r", ...)
-  end
-end
-ns.Debug = Debug
-
--- Calls a game API that Forever may block or not have: nil instead of an error, every result
--- otherwise (CHARTER.md §2).
-local function After(ok, ...)
-  if ok then return ... end
-  return nil
-end
-function ns.Try(fn, ...)
-  if type(fn) ~= "function" then return nil end
-  return After(pcall(fn, ...))
-end
-
-local function ItemID(link)
-  return link and tonumber(link:match("item:(%d+)"))
-end
-ns.ItemID = ItemID
-
-local function ShortName(name)
-  if not name then return "?" end
-  if Ambiguate then return Ambiguate(name, "short") end
-  return (name:match("^[^-]+")) or name
-end
-ns.ShortName = ShortName
-
 -- Class of a group member by name (used when the data source doesn't give it)
 local function ClassOf(name)
   if not name then return end
-  local short = ShortName(name)
+  local short = ns.ShortName(name)
   if UnitName("player") == short then return (select(2, UnitClass("player"))) end
   local prefix = IsInRaid() and "raid" or "party"
   for i = 1, GetNumGroupMembers() do
@@ -102,26 +63,29 @@ end
 RC.index = {}
 RC.active = {}
 
+-- The loot history API is used when the client has it, unless the chat was chosen.
 function RC:UseAPI()
-  local s = GFS_RollDB.settings.source
-  local has = C_LootHistory and C_LootHistory.GetSortedInfoForDrop and true or false
-  if s == "api" then return has end
-  if s == "chat" then return false end
-  return has
+  if GFS_RollDB.settings.source == "chat" then return false end
+  return C_LootHistory ~= nil and C_LootHistory.GetSortedInfoForDrop ~= nil
 end
 
-function RC:UseChat()
-  return not self:UseAPI()
-end
+-- The source in use: "api" or "chat".
+function RC:Source() return self:UseAPI() and "api" or "chat" end
 
-function RC:NewDrop(key, link)
-  local d = { key = key, link = link, itemID = ItemID(link), time = time(), rolls = {} }
+-- Forgets the oldest drops past the history's size.
+function RC:TrimHistory()
   local h = GFS_RollDB.history
-  h[#h + 1] = d
   while #h > GFS_RollDB.settings.maxHistory do
     local old = table.remove(h, 1)
     self.index[old.key] = nil
   end
+end
+
+function RC:NewDrop(key, link)
+  local d = { key = key, link = link, itemID = ns.ItemID(link), time = time(), rolls = {} }
+  local h = GFS_RollDB.history
+  h[#h + 1] = d
+  self:TrimHistory()
   self.index[key] = d
   self:LinkActiveRoll(d)
   return d
@@ -153,6 +117,13 @@ function RC:FindUnlinkedDrop(itemID)
   end
 end
 
+-- How many rolls are known to be going on, for the diagnostics.
+function RC:ActiveCount()
+  local n = 0
+  for _ in pairs(self.active) do n = n + 1 end
+  return n
+end
+
 function RC:DropForRoll(rollID)
   local a = self.active[rollID]
   return a and a.dropKey and self.index[a.dropKey]
@@ -174,12 +145,10 @@ function RC:SetRoll(d, name, class, state, roll, winner)
   if winner then r.winner = true end
 end
 
-function RC:Changed(d)
-  if ns.OnDropChanged then ns.OnDropChanged(d) end
-end
+function RC:Changed(d) ns.OnDropChanged(d) end
 
 ---------------------------------------------------------------------------
--- Source 1: C_LootHistory (preferred)
+-- Source 1: C_LootHistory (preferred). Source 2, the chat, is in Chat.lua.
 ---------------------------------------------------------------------------
 function RC:ReadDrop(encounterID, lootListID)
   if not (C_LootHistory and C_LootHistory.GetSortedInfoForDrop) then return end
@@ -200,7 +169,7 @@ function RC:ReadDrop(encounterID, lootListID)
   if info.winner and info.winner.playerName then d.winner = info.winner.playerName end
   if info.allPassed then d.allPassed = true end
 
-  Debug("drop", key, d.link, #d.rolls .. " rolls", d.winner or "")
+  ns.Debug("drop", key, d.link, #d.rolls .. " rolls", d.winner or "")
   self:Changed(d)
 end
 
@@ -212,188 +181,79 @@ function RC:ReadEncounter(encounterID)
 end
 
 ---------------------------------------------------------------------------
--- Source 2: loot chat messages (fallback), using the client's own
--- localized strings so it works on a French client.
----------------------------------------------------------------------------
-
--- Turn a format string such as "%s a choisi Besoin pour : %s" or
--- "%2$s ... %1$s" into a Lua pattern plus argument order.
-local function Compile(fmt)
-  local order, n = {}, 0
-  local p = fmt:gsub("%%(%d*)%$?([sd])", function(idx, kind)
-    n = n + 1
-    order[n] = tonumber(idx) or n
-    return kind == "d" and "\001D" or "\001S"
-  end)
-  p = p:gsub("([%(%)%.%+%-%*%?%[%]%^%$%%])", "%%%1")
-  p = p:gsub("\001D", "(%%d+)"):gsub("\001S", "(.+)")
-  return { pat = "^" .. p .. "$", order = order }
-end
-ns.Compile = Compile
-
-local function Match(c, msg)
-  local caps = { msg:match(c.pat) }
-  if #caps == 0 then return end
-  local out = {}
-  for i, argIndex in ipairs(c.order) do out[argIndex] = caps[i] end
-  return out
-end
-ns.Match = Match
-
--- Order matters: specific forms ("You ...", "automatically passed") first.
--- p = player arg, i = item arg, r = roll arg
-local CHAT_DEFS = {
-  { g = "LOOT_ROLL_YOU_WON", win = true, i = 1, me = true },
-  { g = "LOOT_ROLL_NEED_SELF", state = "need", i = 1, me = true },
-  { g = "LOOT_ROLL_GREED_SELF", state = "greed", i = 1, me = true },
-  { g = "LOOT_ROLL_TRANSMOG_SELF", state = "transmog", i = 1, me = true },
-  { g = "LOOT_ROLL_PASSED_SELF_AUTO", state = "pass", i = 1, me = true },
-  { g = "LOOT_ROLL_PASSED_SELF", state = "pass", i = 1, me = true },
-  { g = "LOOT_ROLL_PASSED_AUTO", state = "pass", p = 1, i = 2 },
-  { g = "LOOT_ROLL_PASSED_AUTO_FEMALE", state = "pass", p = 1, i = 2 },
-  { g = "LOOT_ROLL_ROLLED_NEED", state = "need", r = 1, i = 2, p = 3 },
-  { g = "LOOT_ROLL_ROLLED_GREED", state = "greed", r = 1, i = 2, p = 3 },
-  { g = "LOOT_ROLL_ROLLED_TRANSMOG", state = "transmog", r = 1, i = 2, p = 3 },
-  { g = "LOOT_ROLL_ALL_PASSED", allPassed = true, i = 1 },
-  { g = "LOOT_ROLL_NEED", state = "need", p = 1, i = 2 },
-  { g = "LOOT_ROLL_GREED", state = "greed", p = 1, i = 2 },
-  { g = "LOOT_ROLL_TRANSMOG", state = "transmog", p = 1, i = 2 },
-  { g = "LOOT_ROLL_PASSED", state = "pass", p = 1, i = 2 },
-  { g = "LOOT_ROLL_WON", win = true, p = 1, i = 2 },
-}
-ns.CHAT_DEFS = CHAT_DEFS
-
-local chatPatterns = {}
-local function BuildChatPatterns()
-  wipe(chatPatterns)
-  for _, def in ipairs(CHAT_DEFS) do
-    local fmt = _G[def.g]
-    if type(fmt) == "string" then
-      def.c = Compile(fmt)
-      chatPatterns[#chatPatterns + 1] = def
-    end
-  end
-end
-
--- Pick the drop a chat line belongs to: the oldest unresolved active roll
--- for that item, else a recent unlinked drop, else a new drop.
-function RC:DropForChat(itemID, link)
-  local best
-  for rollID, a in pairs(self.active) do
-    if a.itemID == itemID then
-      local d = a.dropKey and self.index[a.dropKey]
-      if not (d and (d.winner or d.allPassed)) and (not best or a.start < self.active[best].start) then
-        best = rollID
-      end
-    end
-  end
-  if best then
-    local d = self:DropForRoll(best)
-    return d or self:NewDrop("chat:" .. best .. ":" .. time(), link)
-  end
-  return self:FindUnlinkedDrop(itemID)
-    or self:NewDrop("chat:" .. itemID .. ":" .. time() .. ":" .. math.random(100000), link)
-end
-
-function RC:OnChatLoot(msg)
-  for _, def in ipairs(chatPatterns) do
-    local a = Match(def.c, msg)
-    if a then
-      local link = a[def.i]
-      local itemID = ItemID(link)
-      if not itemID then return end
-      local player = def.me and UnitName("player") or (def.p and a[def.p])
-      local d = self:DropForChat(itemID, link)
-      if def.allPassed then
-        d.allPassed = true
-      else
-        self:SetRoll(d, player, nil, def.state, def.r and tonumber(a[def.r]), def.win)
-        if def.win then d.winner = player end
-      end
-      Debug("chat", def.g, player or "", link)
-      self:Changed(d)
-      return
-    end
-  end
-end
-
----------------------------------------------------------------------------
 -- Events
 ---------------------------------------------------------------------------
-local function OnEvent(self, event, ...)
-  if event == "ADDON_LOADED" then
-    if ... ~= ADDON then return end
-    GFS_RollDB = GFS_RollDB or {}
-    GFS_RollDB.history = GFS_RollDB.history or {}
-    GFS_RollDB.settings = GFS_RollDB.settings or {}
-    for k, v in pairs(DEFAULTS) do
-      if GFS_RollDB.settings[k] == nil then GFS_RollDB.settings[k] = v end
-    end
-    GFS_RollDB.settings.resultTime = nil -- an old setting (the bar now leaves with the roll window)
-    for _, d in ipairs(GFS_RollDB.history) do
-      d.rollID = nil -- roll IDs don't survive a reload
-      self.index[d.key] = d
-    end
-    self:UnregisterEvent("ADDON_LOADED")
+local events = {}
 
-  elseif event == "PLAYER_LOGIN" then
-    BuildStateMap()
-    BuildChatPatterns()
-    if ns.ApplyRollPosition then ns.ApplyRollPosition() end
-    if ns.ApplyAlertPosition then ns.ApplyAlertPosition() end
-    if ns.InitFeed then ns.InitFeed() end
-    if ns.BuildOptions then ns.BuildOptions() end
-    self:RegisterEvent("START_LOOT_ROLL")
-    self:RegisterEvent("CANCEL_LOOT_ROLL")
-    self:RegisterEvent("CHAT_MSG_LOOT")
-    -- pcall: an event name unknown to the client would otherwise error
-    pcall(self.RegisterEvent, self, "LOOT_HISTORY_UPDATE_DROP")
-    pcall(self.RegisterEvent, self, "LOOT_HISTORY_UPDATE_ENCOUNTER")
+function events.ADDON_LOADED(name)
+  if name ~= ADDON then return end
+  GFS_RollDB = GFS_RollDB or {}
+  GFS_RollDB.history = GFS_RollDB.history or {}
+  GFS_RollDB.settings = GFS_RollDB.settings or {}
+  for k, v in pairs(DEFAULTS) do
+    if GFS_RollDB.settings[k] == nil then GFS_RollDB.settings[k] = v end
+  end
+  GFS_RollDB.settings.resultTime = nil -- an old setting (the bar now leaves with the roll window)
+  for _, d in ipairs(GFS_RollDB.history) do
+    d.rollID = nil -- roll IDs don't survive a reload
+    RC.index[d.key] = d
+  end
+  RC:UnregisterEvent("ADDON_LOADED")
+end
 
-  elseif event == "START_LOOT_ROLL" then
-    local rollID = ...
-    -- protected: some legacy globals error on the Forever client (GetItemInfo does)
-    local ok, link = pcall(GetLootRollItemLink, rollID)
-    if not ok then
-      Debug("GetLootRollItemLink failed:", link)
-      link = nil
-    end
-    local a = { link = link, itemID = ItemID(link), start = GetTime() }
-    self.active[rollID] = a
-    local d = a.itemID and self:FindUnlinkedDrop(a.itemID)
-    if d then
-      a.dropKey = d.key
-      d.rollID = rollID
-    end
-    Debug(event, rollID, link or "?")
-    if ns.RefreshRollFramesSoon then ns.RefreshRollFramesSoon() end
-
-  elseif event == "CANCEL_LOOT_ROLL" then
-    local rollID = ...
-    local a = self.active[rollID]
-    if a then
-      a.ended = true
-      -- keep it a little longer: the "won" message arrives after the roll ends
-      C_Timer.After(60, function()
-        if self.active[rollID] == a then self.active[rollID] = nil end
-      end)
-    end
-    Debug(event, rollID)
-
-  elseif event == "LOOT_HISTORY_UPDATE_DROP" then
-    if self:UseAPI() then self:ReadDrop(...) end
-    Debug(event, ...)
-
-  elseif event == "LOOT_HISTORY_UPDATE_ENCOUNTER" then
-    if self:UseAPI() then self:ReadEncounter(...) end
-    Debug(event, ...)
-
-  elseif event == "CHAT_MSG_LOOT" then
-    if self:UseChat() then self:OnChatLoot((...)) end
+function events.PLAYER_LOGIN()
+  BuildStateMap()
+  RC:BuildChatPatterns()
+  ns.ApplyRollPosition()
+  ns.ApplyAlertPosition()
+  ns.InitFeed()
+  ns.BuildOptions()
+  for _, event in ipairs({ "START_LOOT_ROLL", "CANCEL_LOOT_ROLL", "CHAT_MSG_LOOT", "LOOT_HISTORY_UPDATE_DROP",
+    "LOOT_HISTORY_UPDATE_ENCOUNTER" }) do
+    pcall(RC.RegisterEvent, RC, event) -- a name unknown to the client would error
   end
 end
 
-RC:SetScript("OnEvent", OnEvent)
+function events.START_LOOT_ROLL(rollID)
+  local link = ns.Try(GetLootRollItemLink, rollID) -- some legacy globals error on the Forever client
+  local a = { link = link, itemID = ns.ItemID(link), start = GetTime() }
+  RC.active[rollID] = a
+  local d = a.itemID and RC:FindUnlinkedDrop(a.itemID)
+  if d then
+    a.dropKey = d.key
+    d.rollID = rollID
+  end
+  ns.Debug("START_LOOT_ROLL", rollID, link or "?")
+  ns.RefreshRollFramesSoon()
+end
+
+function events.CANCEL_LOOT_ROLL(rollID)
+  local a = RC.active[rollID]
+  if a then
+    a.ended = true
+    -- keep it a little longer: the "won" message arrives after the roll ends
+    C_Timer.After(60, function()
+      if RC.active[rollID] == a then RC.active[rollID] = nil end
+    end)
+  end
+  ns.Debug("CANCEL_LOOT_ROLL", rollID)
+end
+
+function events.LOOT_HISTORY_UPDATE_DROP(...)
+  if RC:UseAPI() then RC:ReadDrop(...) end
+  ns.Debug("LOOT_HISTORY_UPDATE_DROP", ...)
+end
+
+function events.LOOT_HISTORY_UPDATE_ENCOUNTER(...)
+  if RC:UseAPI() then RC:ReadEncounter(...) end
+  ns.Debug("LOOT_HISTORY_UPDATE_ENCOUNTER", ...)
+end
+
+function events.CHAT_MSG_LOOT(msg)
+  if not RC:UseAPI() then RC:OnChatLoot(msg) end
+end
+
+RC:SetScript("OnEvent", function(_, event, ...) events[event](...) end)
 RC:RegisterEvent("ADDON_LOADED")
 RC:RegisterEvent("PLAYER_LOGIN")
 
@@ -402,123 +262,36 @@ RC:RegisterEvent("PLAYER_LOGIN")
 ---------------------------------------------------------------------------
 function ns.SetDebug(v)
   GFS_RollDB.settings.debug = v and true or false
-  Print(L.DEBUG:format(v and L.ON or L.OFF))
+  ns.Print(L.DEBUG:format(v and L.ON or L.OFF))
 end
 
 function ns.SetListAlways(v)
   GFS_RollDB.settings.listAlways = v and true or false
-  if ns.ApplyListSetting then ns.ApplyListSetting(GFS_RollDB.settings.listAlways) end
+  ns.ApplyListSetting(GFS_RollDB.settings.listAlways)
 end
 
 function ns.SetAttach(v)
   GFS_RollDB.settings.attach = v and true or false
-  Print(L.ATTACH:format(v and L.ON or L.OFF))
+  ns.Print(L.ATTACH:format(v and L.ON or L.OFF))
   if not v then ns.HideAllBars() end
   ns.RefreshRollFrames()
 end
 
-
 function ns.SetSource(v)
   GFS_RollDB.settings.source = v
-  Print(L.SOURCE:format(v, RC:UseAPI() and "api" or "chat"))
+  ns.Print(L.SOURCE:format(v, RC:Source()))
 end
 
 function ns.SetMaxHistory(n)
-  local s = GFS_RollDB.settings
-  s.maxHistory = n
-  local h = GFS_RollDB.history
-  while #h > n do
-    local old = table.remove(h, 1)
-    RC.index[old.key] = nil
-  end
+  GFS_RollDB.settings.maxHistory = n
+  RC:TrimHistory()
   ns.RenderHistory()
 end
 
 function ns.ClearHistory()
   wipe(GFS_RollDB.history)
   wipe(RC.index)
-  Print(L.CLEARED)
+  ns.Print(L.CLEARED)
   ns.RenderHistory()
-  if ns.FeedRefresh then ns.FeedRefresh() end
-end
-
--- Opened from the game's add-on menu (the numbered icon by the minimap): `## AddonCompartmentFunc`
--- in the .toc names this global. Left click: options; right click: history.
-function GFS_Roll_OnAddonCompartmentClick(_, button)
-  if button == "RightButton" then
-    ns.ToggleHistory()
-  else
-    ns.OpenOptions()
-  end
-end
-
----------------------------------------------------------------------------
--- Slash commands
----------------------------------------------------------------------------
-SLASH_GFSROLL1 = "/gfsroll"
-SlashCmdList.GFSROLL = function(msg)
-  local cmd, arg = (msg or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
-  local s = GFS_RollDB.settings
-  local rawArg = (msg or ""):match("^%s*%S*%s*(.-)%s*$") -- item links keep their case
-
-  if cmd == "" or cmd == "options" or cmd == "config" then
-    ns.OpenOptions()
-  elseif cmd == "history" then
-    ns.ToggleHistory()
-  elseif cmd == "feed" or cmd == "list" then
-    if not s.feed then ns.SetFeed(true) end
-    ns.ToggleFeed()
-  elseif cmd == "test" then
-    ns.RunTest(tonumber(arg))
-  elseif cmd == "debug" then
-    ns.SetDebug(not s.debug)
-  elseif cmd == "move" then
-    ns.ToggleMove()
-  elseif cmd == "reset" then
-    ns.ResetRollPosition()
-  elseif cmd == "attach" then
-    ns.SetAttach(not s.attach)
-  elseif cmd == "clear" then
-    ns.ClearHistory()
-  elseif cmd == "source" then
-    if arg == "auto" or arg == "api" or arg == "chat" then
-      ns.SetSource(arg)
-    else
-      Print(L.SOURCE:format(s.source, RC:UseAPI() and "api" or "chat"))
-    end
-  elseif cmd == "positions" or cmd == "pos" then
-    local function fmt(p)
-      if not p then return L.POS_DEFAULT end
-      return ("{ %q, %q, %d, %d }"):format(p[1], p[2], math.floor(p[3] + 0.5), math.floor(p[4] + 0.5))
-    end
-    Print(L.POSITIONS:format(fmt(s.rollPos), fmt(s.feedPos), fmt(s.alertPos)))
-  elseif cmd == "windows" then
-    ns.DescribeWindows(Print)
-  elseif cmd == "advice" then
-    ns.PrintAdvice(rawArg)
-  elseif cmd == "spec" then
-    local n = tonumber(arg)
-    local class = ns.MyClass()
-    if n and ns.SPECS[class or ""] and ns.SPECS[class][n] then
-      ns.SetSpec(n)
-      Print(L.SPEC_SET:format(ns.SpecName(class, n)))
-    else
-      for i = 1, #(ns.SPECS[class or ""] or {}) do Print(("%d – %s"):format(i, ns.SpecName(class, i))) end
-    end
-  elseif cmd == "status" then
-    local _, build, _, iface = GetBuildInfo()
-    Print("build", build, "interface", iface)
-    Print("C_LootHistory:", C_LootHistory and "yes" or "no",
-      "| Enum.EncounterLootDropRollState:", (Enum and Enum.EncounterLootDropRollState) and "yes" or "no")
-    Print(L.SOURCE:format(s.source, RC:UseAPI() and "api" or "chat"))
-    local n = 0
-    for _ in pairs(RC.active) do n = n + 1 end
-    Print("active rolls:", n, "| history:", #GFS_RollDB.history, "| chat patterns:", #chatPatterns)
-    if C_LootHistory and C_LootHistory.GetAllEncounterInfos then
-      local encs = C_LootHistory.GetAllEncounterInfos() or {}
-      Print("loot history encounters:", #encs)
-    end
-  else
-    for _, line in ipairs(L.HELP) do Print(line) end
-  end
+  ns.FeedRefresh()
 end
