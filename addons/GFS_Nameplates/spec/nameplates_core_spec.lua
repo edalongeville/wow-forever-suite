@@ -1,6 +1,6 @@
--- Unit tests for GFS_Nameplates/Core.lua (run from the repo root: busted --lua=lua5.1 spec).
+-- Unit tests for GFS_Nameplates/Core/ (run from the addon's folder: busted --lua=lua5.1 spec).
 
-local Core = dofile("GFS_Nameplates/Core.lua")
+local Core = require("spec.helpers").LoadCore()
 
 local SECRET = setmetatable({}, { __tostring = function() return "secret" end })
 
@@ -138,14 +138,14 @@ describe("GFS Nameplates Core", function()
       assert.is_nil(Core.ParseFactor("2", "npciconalpha"))
     end)
 
-    it("offsets the name by (lift + gap) / size, invalid parts as 0 or 1", function()
-      assert.are.equal(0, Core.NameOffset(0, 0, 1))
-      assert.are.equal(5, Core.NameOffset(10, 0, 2))
-      assert.are.equal(7, Core.NameOffset(10, 4, 2))
-      assert.are.equal(-3, Core.NameOffset(0, -3, 1))
-      assert.are.equal(4, Core.NameOffset(nil, 4, nil))
-      assert.are.equal(0, Core.NameOffset(0 / 0, "x", 0))
-      assert.are.equal(6, Core.NameOffset(6, 0, -2))
+    it("offsets the name by gap / size, invalid parts as 0 or 1", function()
+      assert.are.equal(0, Core.NameOffset(0, 1))
+      assert.are.equal(5, Core.NameOffset(10, 2))
+      assert.are.equal(7, Core.NameOffset(14, 2))
+      assert.are.equal(-3, Core.NameOffset(-3, 1))
+      assert.are.equal(4, Core.NameOffset(4, nil))
+      assert.are.equal(0, Core.NameOffset("x", 0))
+      assert.are.equal(6, Core.NameOffset(6, -2))
     end)
 
     it("InitDB gives the enemies Blizzard's size by default, and repairs them", function()

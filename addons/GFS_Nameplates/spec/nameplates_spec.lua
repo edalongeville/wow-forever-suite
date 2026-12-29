@@ -1,5 +1,7 @@
--- Smoke tests for GFS_Nameplates/Nameplates.lua against a minimal stub of the WoW API.
+-- Smoke tests for the whole addon against a minimal stub of the WoW API.
 -- The stub only covers what the addon calls; it checks the glue code, not the real client.
+
+local helpers = require("spec.helpers")
 
 local WHITE = { 1, 1, 1, 1 }
 -- NAMEPLATE_FONT stands for Blizzard's nameplate font object.
@@ -324,11 +326,7 @@ local function load(opts)
   setmetatable(env, { __index = _G })
 
   local ns = {}
-  for _, file in ipairs({ "GFS_Nameplates/Core.lua", "GFS_Nameplates/QuestMarks.lua", "GFS_Nameplates/Nameplates.lua",
-    "GFS_Nameplates/Focus.lua",
-    "GFS_Nameplates/Totems.lua",
-    "GFS_Nameplates/Dungeon.lua",
-    "GFS_Nameplates/Settings.lua", "GFS_Nameplates/Options.lua", "GFS_Nameplates/Commands.lua" }) do
+  for _, file in ipairs(helpers.Files()) do
     local chunk = assert(loadfile(file))
     setfenv(chunk, env)
     chunk("GFS_Nameplates", ns)
@@ -5813,7 +5811,7 @@ describe("GFS Nameplates", function()
     end)
 
     it("chooses the font in a drop-down listing every font", function()
-      local Core = dofile("GFS_Nameplates/Core.lua")
+      local Core = helpers.LoadCore()
       local overrides, rec = widgetClient()
       local added, texts, init = {}, {}, nil
       overrides.UIDropDownMenu_Initialize = function(_, fn) init = fn end

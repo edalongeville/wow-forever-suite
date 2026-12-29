@@ -40,8 +40,8 @@ The addon achieves this by acting on the nameplates.
 
 | Path | Content |
 |---|---|
-| `GFS_Nameplates/` | the addon: `Core.lua` (pure, unit-tested logic), `QuestMarks.lua` (the quest hostiles' icons, its dependencies injected), `Nameplates.lua` (WoW glue), `.toc`, `chevron.tga`, `icon.tga`, `quest_*.tga` |
+| `GFS_Nameplates/` | the addon: `Locales.lua` (texts), `Core/` (pure, unit-tested logic), `QuestMarks.lua` (the quest hostiles' icons, its dependencies injected), `Plates/` (the work on the nameplates), `Focus.lua`, `Totems.lua` and `Dungeon.lua` (marks and sizes added on top), `Settings.lua` and `GameSettings.lua` (the addon's settings and the game's), `Widgets.lua` and `Options.lua` (the options pages), `Diagnostics.lua` and `Commands.lua` (`/gfsnameplates`), `.toc`, `chevron.tga`, `icon.tga`, `quest_*.tga` |
 | `docs/TECHNICAL.md` | implementation notes and their history |
-| `spec/` | [busted](https://lunarmodules.github.io/busted/) tests (`Core.lua` and a smoke test of the glue against a stubbed WoW API) |
+| `spec/` | [busted](https://lunarmodules.github.io/busted/) tests (`Core/`, and a smoke test of the whole addon against a stubbed WoW API) |
 | `tools/` | generators for the `.tga` textures (Python 3, no dependencies) |
 | `.luacheckrc` | luacheck configuration (Lua 5.1, WoW globals) |
