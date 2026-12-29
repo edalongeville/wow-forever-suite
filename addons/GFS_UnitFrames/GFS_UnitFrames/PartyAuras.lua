@@ -62,7 +62,8 @@ end
 
 -- newLine: starts one, when there is something before.
 local function flow(kind, index, newLine)
-  return { elementSpacing = kind.gap, lineSpacing = kind.lines or kind.gap, groupSpacing = kind.gap, layoutIndex = index,
+  return { elementSpacing = kind.gap, lineSpacing = kind.lines or kind.gap, groupSpacing = kind.gap,
+    layoutIndex = index,
     elementWidth = kind.size, elementHeight = kind.size,
     forceNewLine = newLine or false, groupLineSpacing = newLine and Layout.LINES or kind.gap }
 end
