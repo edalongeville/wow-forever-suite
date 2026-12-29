@@ -17,6 +17,7 @@ function Focus.CreateHolder(focusFrame)
   holder:SetAllPoints(focusFrame)
   holder:SetFrameLevel(focusFrame:GetFrameLevel())
   holder:SetAttribute("unit", "focus")
+  holder.gameFrame = focusFrame
   RegisterStateDriver(holder, "visibility", "[@focus,help] show; hide")
   return holder
 end

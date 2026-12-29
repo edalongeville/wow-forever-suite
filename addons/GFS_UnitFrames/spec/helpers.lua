@@ -47,6 +47,18 @@ function FrameMethods.SetTexture(self, t) self._texture = t end
 function FrameMethods.SetDesaturated(self, on) self._grey = on end
 function FrameMethods.AddMaskTexture(self, mask) self._mask = mask end
 function FrameMethods.CreateMaskTexture(self) return newFrame("MaskTexture", nil, self) end
+-- a status bar's: a file takes the atlas off the texture
+function FrameMethods.GetStatusBarTexture(self)
+  self._fill = self._fill or newFrame("Texture", nil, self)
+  return self._fill
+end
+function FrameMethods.SetStatusBarTexture(self, asset)
+  local fill = self:GetStatusBarTexture()
+  local file = asset:find("\\", 1, true) ~= nil
+  fill._texture, fill._atlas = file and asset or nil, not file and asset or nil
+end
+function FrameMethods.SetStatusBarColor(self, ...) self._barColour = { ... } end
+function FrameMethods.SetStatusBarDesaturated(self, on) self._barGrey = on end
 function FrameMethods.SetScale(self, n) self._scale = n end
 function FrameMethods.SetWidth(self, w) self._w = w end
 function FrameMethods.GetWidth(self) return self._w end
@@ -187,10 +199,16 @@ local function partyFrame(unit)
   f.NotPresentIcon = newFrame("Frame")
   function f.ToPlayerArt()
     health:SetSize(70, 10)
+    health.HealthBar:GetStatusBarTexture()._atlas = "UI-HUD-UnitFrame-Party-PortraitOn-Bar-Health"
+    health.HealthBar:GetStatusBarTexture()._texture = nil
+    mana:SetStatusBarTexture("UI-HUD-UnitFrame-Party-PortraitOn-Bar-Mana")
+    mana:SetStatusBarColor(1, 1, 1)
     health.HealthBar:SetSize(70, 10)
     mana:SetSize(74, 7)
     f.Name:SetWidth(55)
   end
+  health.HealthBar:GetStatusBarTexture()._atlas = "UI-HUD-UnitFrame-Party-PortraitOn-Bar-Health"
+  mana:SetStatusBarTexture("UI-HUD-UnitFrame-Party-PortraitOn-Bar-Mana")
   return f
 end
 

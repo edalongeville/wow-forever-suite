@@ -7,7 +7,9 @@ describe("bars", function()
     local ns = H.load()
     local bars = ns.Frames.overlays[_G.PlayerFrame].bars
     assert.are.equal("target", (click(bars, 1)))
-    assert.are.equal("togglemenu", (click(bars, 2)))
+    -- the menu is the game's frame's own, not one of an addon's button
+    assert.are.equal(bars._parent, bars:GetAttribute("*clickbutton2"))
+    assert.are.equal("click", (click(bars, 2)))
     assert.is_nil((click(bars, 3)))
   end)
 
@@ -18,7 +20,7 @@ describe("bars", function()
     for _, frame in ipairs(frames) do
       local bars = ns.Frames.overlays[frame].bars
       assert.are.same({ "spell", "Holy Light" }, { click(bars, 1) }) -- by name: the highest rank
-      assert.are.equal("togglemenu", (click(bars, 2)))
+      assert.are.equal("click", (click(bars, 2)))
       assert.are.same({ "spell", 635 }, { click(bars, 3) }) -- that exact rank
       assert.are.equal(frame, bars._parent)
       assert.is_true(bars._attributes["useparent-unit"])

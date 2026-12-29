@@ -9,7 +9,7 @@ describe("dispel button", function()
   it("uses Purify, then Cleanse once it is known", function()
     local ns = H.load()
     assert.are.same({ "spell", "Purify" }, { click(dispel(ns).button, 1) })
-    assert.are.equal("togglemenu", (click(dispel(ns).button, 2)))
+    assert.are.equal("click", (click(dispel(ns).button, 2)))
     H.byID[4987] = { 4987, "Cleanse", "", true }
     H.fire("SPELLS_CHANGED")
     assert.are.same({ "spell", "Cleanse" }, { click(dispel(ns).button, 1) })
@@ -38,6 +38,31 @@ describe("dispel button", function()
     assert.is_nil(b.container._slots.right)
     assert.is_nil(slot.frame._textures[1]._grey)
     assert.is_truthy(b.idle._mask and slot.frame._textures[1]._mask) -- round
+  end)
+
+  it("does not light for a member out of range, in combat too, but still casts", function()
+    local ns = H.load()
+    local b = dispel(ns, H.party[1])
+    local function tick()
+      for _, f in ipairs(H.frames) do
+        if f._parent == b.button and f:GetScript("OnUpdate") then f:GetScript("OnUpdate")(f, 1) end
+      end
+    end
+    assert.are.equal(1, b.container._alpha)
+    H.combat = true
+    H.noRange = { ["Purify:party1"] = true }
+    tick()
+    assert.are.equal(0, b.container._alpha)
+    assert.is_false(b.button.guards[1]:IsShown())
+    H.noRange = {}
+    tick()
+    assert.are.equal(1, b.container._alpha)
+    H.far = { party1 = true }
+    tick()
+    assert.are.equal(0, b.container._alpha)
+    _G.UnitIsVisible, _G.C_Spell.IsSpellInRange = nil, nil -- the game does not tell
+    tick()
+    assert.are.equal(1, b.container._alpha)
   end)
 
   it("lights the spell that removes the debuff, for a class with two", function()

@@ -17,13 +17,17 @@ local MOUSE = { "LeftButton", "RightButton", "MiddleButton", "Button4", "Button5
 local INTERVAL = 0.2 -- seconds between two checks
 local watched = {} -- every button with a guard, in the order they were made
 
+-- Whether the unit is known to be too far away for the spell. Unknown is no.
+function Guard.TooFar(spell, unit)
+  if Read(UnitIsVisible, unit) == false then return true end -- too far for the game to know them
+  return Read(C_Spell.IsSpellInRange, spell, unit) == false
+end
+
 local function outOfReach(button, guard)
   local unit = ns.UnitOf(button:GetParent())
   if not unit then return false end
   if ns.Offline(unit) then return true end
-  if not guard.stopFar then return false end
-  if Read(UnitIsVisible, unit) == false then return true end -- too far for the game to know them
-  return Read(C_Spell.IsSpellInRange, guard.spell, unit) == false
+  return guard.stopFar == true and Guard.TooFar(guard.spell, unit)
 end
 
 local function check(button)
