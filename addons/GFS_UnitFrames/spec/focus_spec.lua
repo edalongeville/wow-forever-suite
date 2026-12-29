@@ -100,4 +100,18 @@ describe("focus", function()
     assert.are.equal("32%", target.percent._text)
     assert.is_true(target.life._barColour[1] > 0.5)
   end)
+
+  it("has its portrait, between the oath and the bars, for the game's menu", function()
+    local ns = H.load({ book = { OATH, HOLY }, db = { spells = { right = { id = 635 } },
+      party = { mode = "bars", portrait = false } } })
+    local focus = ns.Frames.focus
+    local view, AT = focus.view, ns.Layout.FOCUS
+    assert.is_true(view.portrait.holder:IsShown())
+    assert.are.equal("focus", view.portrait.face._portrait)
+    assert.are.equal("spell", (click(focus.bars, 2))) -- the bars cast
+    assert.are.same({ "target", "click" }, { (click(view.frame, 1)), (click(view.frame, 2)) }) -- the portrait
+    assert.are.equal(_G.FocusFrame, view.frame:GetAttribute("*clickbutton2"))
+    assert.is_true(AT.oath[1] + AT.oath[3] * ns.Layout.RING / 2 < AT.portrait.x - AT.portrait.radius)
+    assert.is_true(AT.target.x >= AT.box.left + AT.box.width + ns.Layout.EDGE)
+  end)
 end)

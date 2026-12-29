@@ -129,8 +129,8 @@ With an ally as focus the oath is watched there only, and the tank's button hide
 
 ### Focus
 While the focus is an ally the player can help (the player included), in combat too. With the original frames, the game's focus frame stays, with the same clicks on its name and bars, and the oath's button at the bottom of its portrait. With the compact ones, a frame of the addon takes its place:
-- the same bar as the party's, without portrait, with the same clicks;
-- a paladin who knows **Oath of Light** has one round button on its left. It shows the spell's icon in colour while the paladin's own oath is on the focus; else the grey icon blinks in red. Left click casts it, also to refresh it;
+- the same bar as the party's, with the same clicks, and always with the portrait, whatever the party's option: a left click there targets the focus, **a right click opens the game's menu, where the focus can be cleared**, since the bars' clicks may all cast;
+- a paladin who knows **Oath of Light** has one round button on its left, before the portrait. It shows the spell's icon in colour while the paladin's own oath is on the focus; else the grey icon blinks in red. Left click casts it, also to refresh it;
 - on its right, the focus's own target, in a slightly smaller box, its name in two lines if needed, red when hostile. Click: target it;
 - under it, its debuffs then its buffs, six a line.
 
