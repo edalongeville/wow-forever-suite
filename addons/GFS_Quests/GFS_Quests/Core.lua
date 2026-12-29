@@ -68,6 +68,7 @@ local commands = {
   zone = function() ns.Tracking.TrackZone() end,
   auto = function() ns.Tracking.SetAuto(not ns.db.auto) end,
   status = Status,
+  icons = function() ns.IconTest.Toggle() end, -- temporary, see IconTest.lua
 }
 
 SLASH_GFSQUESTS1 = "/gfsquests"

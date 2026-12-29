@@ -28,6 +28,9 @@ function FrameMethods.GetPoint(self, i) return unpack(self._points[i or 1] or {}
 function FrameMethods.SetShown(self, on) self._shown = on and true or false end
 function FrameMethods.SetAlpha(self, a) self._alpha = a end
 function FrameMethods.SetAtlas(self, a) self._atlas = a end
+function FrameMethods.SetTexture(self, t) self._texture = t end
+function FrameMethods.SetDesaturated(self, on) self._grey = on end
+function FrameMethods.ClearAllPoints(self) self._points = {} end
 function FrameMethods.IsProtected() return false end
 function FrameMethods.IsMouseOver(self) return self._over == true end
 function FrameMethods.GetEffectiveScale() return 1 end

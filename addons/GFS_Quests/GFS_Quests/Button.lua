@@ -8,11 +8,28 @@ ns.Button = Button
 local ATLAS = { [true] = "Waypoint-MapPin-Tracked", [false] = "Waypoint-MapPin-Untracked" } -- the game's map pin
 
 local button
+local tried -- temporary, see IconTest.lua
 
 function Button.Refresh()
   if not button then return end
-  button.icon:SetAtlas(ATLAS[ns.db.auto == true])
+  if tried then
+    ns.IconTest.Put(button.icon, tried, button:GetWidth(), ns.db.auto == true)
+    ns.IconTest.Put(button.glow, tried, button:GetWidth(), true)
+  else
+    button.icon:SetAtlas(ATLAS[ns.db.auto == true])
+  end
   if GameTooltip:IsOwned(button) then Button.ShowTooltip() end
+end
+
+-- Temporary, see IconTest.lua.
+function Button.Try(icon)
+  tried = icon
+  if not button then return end
+  for _, texture in ipairs({ button.icon, button.glow }) do
+    texture:ClearAllPoints()
+    texture:SetPoint("CENTER", button, "CENTER")
+  end
+  Button.Refresh()
 end
 
 function Button.ShowTooltip()
@@ -46,6 +63,7 @@ function Button.Create(tracker)
   glow:SetAllPoints(button)
   glow:SetAtlas("Waypoint-MapPin-Highlight")
   glow:SetBlendMode("ADD")
+  button.glow = glow
   button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   button:SetScript("OnClick", function(_, mouse)
     if mouse == "RightButton" then ns.Tracking.SetAuto(not ns.db.auto) else ns.Tracking.TrackZone() end

@@ -21,6 +21,7 @@ Tracking.lua
 Items.lua
 Tooltip.lua
 Button.lua
+IconTest.lua
 List.lua
 Options.lua
 Core.lua
