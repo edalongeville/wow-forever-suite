@@ -146,27 +146,29 @@ local function build()
   partyDropdown(panel, "mode", {
     { "original", L.MODE_ORIGINAL }, { "bars", L.MODE_BARS }, { "tiles", L.MODE_TILES } }, y)
   y = y - 34
-  label(L.OPT_BUFFS, 16)
+  checkbox(panel, y + 4, ns.Preview.Enabled, function(on)
+    ns.db.preview = on
+    notice:SetText(ns.Frames.Update() and "" or L.AFTER_COMBAT)
+  end)
+  y = y - 5
+  label(L.OPT_PREVIEW, 50)
+  y = y - 32
+  local buffsLabel = label(L.OPT_BUFFS, 16)
   local buffs = partyDropdown(panel, "buffs", { { "right", L.BUFFS_RIGHT }, { "below", L.BUFFS_BELOW } }, y)
   y = y - 28
   local portrait = checkbox(panel, y, function() return party.portrait end, function(on)
     party.portrait = on
     notice:SetText(ns.Frames.Update() and "" or L.AFTER_COMBAT)
   end)
-  -- both are about the bars only
-  refreshers[#refreshers + 1] = function()
-    for _, widget in ipairs({ buffs, portrait }) do Try(widget.SetEnabled, widget, party.mode == "bars") end
-  end
   y = y - 9
-  label(L.OPT_PORTRAIT, 50)
-  y = y - 20
-  checkbox(panel, y, ns.Preview.Enabled, function(on)
-    ns.db.preview = on
-    notice:SetText(ns.Frames.Update() and "" or L.AFTER_COMBAT)
-  end)
-  y = y - 9
-  label(L.OPT_PREVIEW, 50)
+  local portraitLabel = label(L.OPT_PORTRAIT, 50)
   y = y - 26
+  -- both are about the bars only: greyed out for the other kinds, their labels too
+  refreshers[#refreshers + 1] = function()
+    local on = party.mode == "bars"
+    for _, widget in ipairs({ buffs, portrait }) do Try(widget.SetEnabled, widget, on) end
+    for _, text in ipairs({ buffsLabel, portraitLabel }) do text:SetAlpha(on and 1 or 0.5) end
+  end
   local size = label(L.OPT_SIZE_HINT, 16, "GameFontDisableSmall")
   size:SetWidth(WIDTH)
   y = y - math.max(14, Try(size.GetStringHeight, size) or 14) - 14

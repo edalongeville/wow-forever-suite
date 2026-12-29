@@ -99,6 +99,28 @@ describe("settings page", function()
     assert.are.equal(H.settings.registered, H.settings.opened)
   end)
 
+  it("greys out what is about the bars only, and offers the sample party for every kind", function()
+    for _, mode in ipairs({ "original", "bars", "tiles" }) do
+      local ns = H.load({ db = { party = { mode = mode } } })
+      local alpha = {}
+      for _, fs in ipairs(ns.Options.panel._fontStrings) do alpha[fs._text] = fs._alpha or 1 end
+      local grey = mode == "bars" and 1 or 0.5
+      assert.are.same({ grey, grey, 1 }, { alpha[ns.L.OPT_BUFFS], alpha[ns.L.OPT_PORTRAIT], alpha[ns.L.OPT_PREVIEW] })
+      local boxes = {}
+      for _, f in ipairs(H.frames) do if f._kind == "CheckButton" then boxes[#boxes + 1] = f end end
+      boxes[1]:SetChecked(true) -- the first one, under the kind
+      boxes[1]:GetScript("OnClick")(boxes[1])
+      assert.is_true(ns.Preview.Enabled())
+      assert.are.same({}, H.printed)
+    end
+  end)
+
+  it("has labels short enough for the page next to a checkbox", function()
+    for _, t in pairs(H.load().Locales) do
+      for _, key in ipairs({ "OPT_SOUND", "OPT_PREVIEW", "OPT_PORTRAIT" }) do assert.is_true(#t[key] <= 75, t[key]) end
+    end
+  end)
+
   -- CHARTER.md §3: name and version, separator, what the addon does, separator, the settings
   it("starts with the suite's header", function()
     local ns = H.load()
