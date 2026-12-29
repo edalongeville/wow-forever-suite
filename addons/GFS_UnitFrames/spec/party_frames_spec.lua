@@ -20,7 +20,10 @@ end
 local function rect(overlay, widget, centred)
   local at, view = last(widget), last(overlay.view.frame)
   local x, y = view[4] + at[4], view[5] + at[5]
-  if centred then x, y = x - widget._w / 2, y + widget._h / 2 end
+  if centred then -- a round button: what is seen of it, its ring
+    local radius = widget._w * 0.82 / 2
+    return { x - radius, y + radius, x + radius, y - radius }
+  end
   return { x, y, x + widget._w, y - widget._h }
 end
 local function apart(a, b) return a[3] <= b[1] or b[3] <= a[1] or a[4] >= b[2] or b[4] >= a[2] end
@@ -194,6 +197,24 @@ describe("bars", function()
 end)
 
 describe("tiles", function()
+  it("have their dispel buttons close together, as the bars have, and the slots close to the bars", function()
+    for _, choice in ipairs({ { mode = "tiles" }, { mode = "bars" }, { mode = "bars", buffs = "below" } }) do
+      local ns = load(choice)
+      local all = { own(ns), of(ns, 1), of(ns, 2), of(ns, 3), of(ns, 4) }
+      for i = 2, 5 do
+        local a, b = rect(all[i - 1], all[i - 1].dispel.button, true), rect(all[i], all[i].dispel.button, true)
+        assert.is_true(b[1] > a[3] and b[1] - a[3] < 7)
+      end
+      if choice.mode == "bars" then
+        local one, two = rect(all[2], all[2].buffs[1].button, true), ns.Party.Where(1).slot(2)
+        local gap = two[1] - last(all[2].buffs[1].button)[4] - (one[3] - one[1])
+        assert.is_true(gap > 0 and gap < 3)
+        local frame = bars(all[2])
+        if choice.buffs ~= "below" then assert.is_true(one[1] - frame[3] - 3 > 0 and one[1] - frame[3] - 3 < 3) end
+      end
+    end
+  end)
+
   it("have the player's own above two columns, and the five dispel buttons in one line", function()
     local ns = load({ mode = "tiles" })
     local mine = own(ns)
@@ -233,7 +254,7 @@ describe("tiles", function()
   it("light their edge with the dispel button", function()
     local overlay = of(load({ mode = "tiles" }))
     local edge = overlay.edges[1]
-    assert.are.equal(overlay.dispel.container._slots.left.frame, edge.pieces[1]._parent)
+    assert.are.equal(overlay.dispel.container._slots.left.frame, edge.pieces[1]._parent._parent)
     assert.are.equal(overlay.view.frame, last(edge.pieces[1])[2])
     assert.is_true(edge.pieces[1]:IsShown())
   end)

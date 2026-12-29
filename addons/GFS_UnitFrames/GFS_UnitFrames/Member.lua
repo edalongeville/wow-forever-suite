@@ -27,12 +27,22 @@ function Member.PlaceBars(button, health, power, above)
   button:SetPoint("BOTTOMRIGHT", power, "BOTTOMRIGHT")
 end
 
+-- A frame on a part of the dispel button, for what does not take the button's size.
+local function unscaled(overlay, part)
+  local frame = CreateFrame("Frame", nil, part)
+  frame:SetAllPoints(part)
+  frame:SetScale(1 / overlay.dispel.scale)
+  table.insert(overlay.unscaled, frame)
+  return frame
+end
+
 -- The dispel button may be away from its frame: the frame's edge lights up with it.
 local function lightEdge(overlay)
   overlay.edges = {}
   overlay.dispel.draw = function(light)
-    -- on the light, which the game shows, but placed around the bars
-    local edge = Art.Box(light, "light", overlay.view.frame, function(piece)
+    -- on the light, which the game shows, but placed around the bars and at their scale
+    local host = unscaled(overlay, light)
+    local edge = Art.Box(host, "light", overlay.view.frame, function(piece)
       Try(ns.Dispel.ColourByType, light, piece)
     end)
     if not edge then return end
@@ -43,10 +53,10 @@ local function lightEdge(overlay)
   end
 end
 
-local function createLabel(dispel)
-  local label = dispel.back:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+local function createLabel(overlay)
+  local dispel = overlay.dispel
+  local label = unscaled(overlay, dispel.back):CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
   label:SetPoint("TOP", dispel.back, "BOTTOM", 0, 1)
-  Try(label.SetTextScale, label, 0.85)
   Try(label.SetWordWrap, label, false)
   return label
 end
@@ -55,10 +65,10 @@ end
 -- Out of combat only.
 function Member.Create(view, place, createAuras)
   local frame = view.frame
-  local overlay = { frame = frame, view = view, place = place, buffs = {} }
+  local overlay = { frame = frame, view = view, place = place, buffs = {}, unscaled = {} }
   overlay.bars = Member.Bars(frame)
   overlay.dispel = ns.Dispel.Create(frame, place.dispel)
-  overlay.label = createLabel(overlay.dispel)
+  overlay.label = createLabel(overlay)
   view.label = overlay.label
   lightEdge(overlay)
   -- only the places the class can fill
@@ -78,7 +88,8 @@ function Member.Place(overlay, place, party)
   view.frame:SetPoint("TOPLEFT", party, "TOPLEFT", place.x, place.y)
   View.Place(view, place)
   Member.PlaceBars(overlay.bars, view.life, view.power, place.box.name or 0)
-  Buttons.Move(overlay.dispel, place.dispel, 1)
+  Buttons.Move(overlay.dispel, place.dispel)
+  for _, part in ipairs(overlay.unscaled) do Try(part.SetScale, part, 1 / overlay.dispel.scale) end
   overlay.label:SetShown(place.labelWidth ~= nil)
   if place.labelWidth then overlay.label:SetWidth(place.labelWidth) end
   for i, round in ipairs(overlay.buffs) do Buttons.Move(round, place.slot(i), place.scale) end

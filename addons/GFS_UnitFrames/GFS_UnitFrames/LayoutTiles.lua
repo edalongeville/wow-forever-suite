@@ -10,6 +10,7 @@ local COLUMN = TILE + 2 * EDGE + GAP
 local ROW = LIFE + LINE + POWER + 2 * EDGE + GAP
 local OWN_HEIGHT = OWN_LIFE + LINE + POWER + 2 * EDGE + GAP
 local OWN_ROW = 108 -- where the slots start on the player's tile, after the name
+local STEP = Layout.SLOT + 4 -- from a slot to the next
 local INSIDE = 0.72 -- the size of the slots and buffs
 local DETAIL = 6 -- from the tiles to what opens on their right
 
@@ -22,14 +23,14 @@ local function place(index, _, slots)
   local right = box.left + box.width
 
   -- the slots and buffs at the bottom left of the health bar; on the player's wide one, in its middle
-  local slot, step, buff = Layout.SLOT * INSIDE, Layout.STEP * INSIDE, Layout.BUFF * INSIDE
+  local slot, step, buff = Layout.SLOT * INSIDE, STEP * INSIDE, Layout.BUFF * INSIDE
   local rowX = box.left + (own and OWN_ROW or 2)
   local rowY = own and box.top - box.life / 2 or box.top - box.life + slot / 2 + 1
   local room = box.width - 34 - (own and OWN_ROW or 0) - slots * step
   local free = math.floor(room / ((Layout.BUFF + Layout.BUFF_GAP) * INSIDE))
   local debuffs = math.max(0, math.min(2, free))
 
-  local dispel, labelWidth = Layout.DispelInLine(index, EDGE, COLUMN + TILE,
+  local dispel, labelWidth = Layout.DispelInLine(index, EDGE,
     -OWN_HEIGHT - 2 * ROW - 1 - DISPEL / 2, x, y)
   local edge = COLUMN + TILE + 2 * EDGE - x -- the right of all the tiles
   local result = Layout.OneLine({

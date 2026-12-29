@@ -29,7 +29,9 @@ ns.Layout = Layout
 Layout.EDGE = 3 -- how far the edges are drawn around the box
 Layout.LINE = 2.97 -- between the two bars
 Layout.SLOT, Layout.BUFF, Layout.OTHER, Layout.DISPEL = 24, 17, 14, 27
-Layout.STEP = Layout.SLOT + 4 -- from a slot to the next
+Layout.RING = 0.82 -- how much of a round button's size its ring fills, measured in game
+Layout.CLOSE = 2.5 -- what is seen between two round buttons side by side, or between one and a frame
+local DISPEL_STEP = 28 -- from a dispel button to the next in their line: as close as the names under them allow
 Layout.BUFF_GAP = 3
 Layout.LINES = 4 -- between a line of buffs and the next, where the time left is written
 Layout.ROLE = 13 -- the role icon
@@ -63,10 +65,10 @@ function Layout.OneLine(place, options)
 end
 
 -- All the dispel buttons are in one line under the frames, the player's first, then the members in their
--- order: always at the same place. left, width: of the line; line: the y of its middle; x, y: the frame's.
+-- order: always at the same place. left: where the line starts; line: the y of its middle; x, y: the frame's.
 -- Returns the button's place, and the width of its name.
-function Layout.DispelInLine(index, left, width, line, x, y)
-  return { left + width * (index + 0.5) / 5 - x, line - y, Layout.DISPEL }, width / 5 - 1
+function Layout.DispelInLine(index, left, line, x, y)
+  return { left + DISPEL_STEP * (index + 0.5) - x, line - y, Layout.DISPEL }, DISPEL_STEP - 1
 end
 
 function Layout.Kind(choice) return Layout.Kinds[choice.mode] or Layout.Kinds.original end

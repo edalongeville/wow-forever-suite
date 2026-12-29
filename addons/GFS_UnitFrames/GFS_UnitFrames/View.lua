@@ -22,6 +22,7 @@ local POWERS = {
 local ROLES = { Tank = "roleicon-tiny-tank", Healer = "roleicon-tiny-healer", Damage = "roleicon-tiny-dps" }
 local WORD_SCALE, POWER_SCALE = 0.85, 0.8 -- the size of "Offline" in place of the %, and of the power's %
 local SMALLEST = 70 -- % of its size, for a long name
+local LABEL = 85 -- the same, for the name under a dispel button
 local FADED = 0.45 -- out of range
 View.LIFE, View.POWERS, View.ROLES, View.FADED = LIFE, POWERS, ROLES, FADED
 local INTERVAL = 0.2 -- seconds: the game has no event for the range of every unit
@@ -99,15 +100,26 @@ function update.Power(view)
   end
 end
 
+-- Smaller until it fits, from one % of its size to another. Cut by the game if that is not enough.
+local function shrink(fs, from, to)
+  for scale = from, to, -5 do
+    Try(fs.SetTextScale, fs, scale / 100)
+    if Read(fs.IsTruncated, fs) ~= true then break end
+  end
+end
+
+-- The first name under the dispel button. write(its font string).
+function View.WriteLabel(view, write)
+  write(view.label)
+  shrink(view.label, LABEL, SMALLEST)
+end
+
 -- Writes the name, smaller when it is too long. write(name's font string); word: "Offline" is in place of the %.
 function View.WriteName(view, word, write)
   local fs, at = view.name, view.nameAt
   fs:SetWidth(word and at.short or at.width)
   write(fs)
-  for scale = at.scale or 100, SMALLEST, -5 do
-    Try(fs.SetTextScale, fs, scale / 100)
-    if Read(fs.IsTruncated, fs) ~= true then break end
-  end
+  shrink(fs, at.scale or 100, SMALLEST)
 end
 
 -- Writes text in place of the health's %: a word, or nil for a %, which the caller writes.
@@ -127,9 +139,11 @@ function update.Name(view)
     end)
   end)
   if view.label then
-    Try(function()
-      local first = UnitName(unit) -- the first of its results only
-      view.label:SetText(first)
+    View.WriteLabel(view, function(fs)
+      Try(function()
+        local first = UnitName(unit) -- the first of its results only
+        fs:SetText(first)
+      end)
     end)
   end
 end

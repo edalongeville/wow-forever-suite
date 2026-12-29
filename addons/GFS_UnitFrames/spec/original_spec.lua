@@ -136,6 +136,25 @@ describe("a change of kind", function()
     end
   end)
 
+  it("gives the round buttons their size in each kind, and leaves the edge and the names at theirs", function()
+    for _, start in ipairs({ "original", "bars" }) do
+      local ns = load(start)
+      for _, mode in ipairs({ "tiles", "original", "bars" }) do
+        go(ns, mode)
+        local overlay = of(ns)
+        local dispel, slot = overlay.dispel, overlay.buffs[1]
+        local place = ns.Party.Where(1)
+        assert.is_true(math.abs(dispel.size * dispel.button._scale - place.dispel[3]) < 1e-9)
+        assert.is_true(math.abs(slot.size * slot.button._scale - place.slot(1)[3] * place.scale) < 1e-9)
+        for _, part in ipairs({ overlay.label, overlay.edges[1].pieces[1] }) do
+          local scale, frame = 1, part._parent
+          while frame and frame ~= overlay.frame do scale, frame = scale * (frame._scale or 1), frame._parent end
+          assert.is_true(math.abs(scale - 1) < 1e-9)
+        end
+      end
+    end
+  end)
+
   it("leaves no piece of the last box, and draws without a gap", function()
     local ns = load("original")
     for _, mode in ipairs({ "original", "bars", "tiles", "original" }) do

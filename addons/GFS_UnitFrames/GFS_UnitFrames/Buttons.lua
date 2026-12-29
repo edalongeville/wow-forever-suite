@@ -68,7 +68,7 @@ end
 -- Fields: button (secure, on top), idle (the icon that is always there), container (the game's).
 function Buttons.Round(unitFrame, at)
   local x, y, size = unpack(at)
-  local round = { unitFrame = unitFrame, size = size, lights = {} }
+  local round = { unitFrame = unitFrame, size = size, scale = 1, lights = {} }
   local function place(frame, level)
     frame:SetSize(size, size)
     frame:SetPoint("CENTER", unitFrame, "TOPLEFT", x, y)
@@ -97,9 +97,11 @@ function Buttons.Round(unitFrame, at)
   return round
 end
 
--- Puts the button elsewhere. scale: 1 for its own size. Out of combat only.
+-- Puts the button elsewhere, at the size asked there, whatever the one it was made with. scale: of all that is
+-- there, 1 by default. Out of combat only.
 function Buttons.Move(round, at, scale)
-  scale = scale or 1
+  scale = (scale or 1) * at[3] / round.size
+  round.scale = scale
   for _, frame in ipairs({ round.back, round.button, round.container }) do
     frame:SetScale(scale)
     frame:SetPoint("CENTER", round.unitFrame, "TOPLEFT", at[1] / scale, at[2] / scale) -- in units of its scale

@@ -60,7 +60,7 @@ Three kinds, chosen in the options. All have the same buttons, those of the play
 - **Compact, bars**: one under the other, the player's on top: 156 units long, health 25 high and power 10 (22 and 10 with the buffs below). Options: the buffs **on the right** (default) or **below**; the **portraits**, off by default.
 - **Compact, tiles**: the player's on top, over the whole width, then the members in two columns, 105 units wide each. The slots and buffs are inside the tile, as many as fit.
 
-In the compact kinds, the five dispel buttons are in one line under the frames, a first name under each: the player's, then the members' in their order. The line does not move when the group is smaller. In all kinds the edge of a frame lights up with its button, in the colour of the debuff's type.
+In the compact kinds, the five dispel buttons are in one line under the frames, close together, a first name under each, written smaller when it is long: the player's, then the members' in their order. The line does not move when the group is smaller. In all kinds the edge of a frame lights up with its button, in the colour of the debuff's type.
 
 On each of the addon's frames:
 - the role icon, the whole name (written smaller, down to 70 %, when it is too long) and the health in %; "Dead" or "Offline" in place of the %. Grey health for someone offline;
