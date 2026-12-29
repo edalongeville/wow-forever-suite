@@ -2,7 +2,7 @@
 --
 -- A sword ("kill it"), a sack ("loot a quest item from it") or, when neither is known, an open book
 -- ("tied to a quest"), each above a small chevron, in place of the single chevron. Loaded after
--- Core.lua and before Nameplates.lua, which hands it what it needs from the main chunk with
+-- Core/ and before Plates/Chevrons.lua, which hands it what it needs with
 -- QuestMarks.Setup (the settings, the outline constants, the helpers): this file reads no addon
 -- state of its own and no settings.
 
@@ -76,8 +76,8 @@ function QuestMarks.AddIcon(frame, kind)
 end
 
 -- QuestMarks.Get returns the plate's icon frame, created on first use (nil without CreateFrame).
-function QuestMarks.Get(plate, uf)
-  local frame = QuestMarks.frames[plate]
+function QuestMarks.Get(uf)
+  local frame = QuestMarks.frames[uf]
   if frame then
     return frame
   end
@@ -94,7 +94,7 @@ function QuestMarks.Get(plate, uf)
       .. "the single chevron is shown instead")
   end
   frame:Hide()
-  QuestMarks.frames[plate] = frame
+  QuestMarks.frames[uf] = frame
   return frame
 end
 
@@ -182,8 +182,8 @@ end
 -- and outline. It
 -- returns the frame, or nil (and hides it) when no icon can be shown: the caller then draws the
 -- single chevron.
-function QuestMarks.Show(plate, uf, anchor, style)
-  local frame = QuestMarks.Get(plate, uf)
+function QuestMarks.Show(uf, anchor, style)
+  local frame = QuestMarks.Get(uf)
   if not frame then
     return nil
   end
@@ -201,14 +201,14 @@ function QuestMarks.Show(plate, uf, anchor, style)
 end
 
 -- QuestMarks.Hide hides the plate's quest icons.
-function QuestMarks.Hide(plate)
-  local frame = QuestMarks.frames[plate]
+function QuestMarks.Hide(uf)
+  local frame = QuestMarks.frames[uf]
   if frame then
     frame:Hide()
   end
 end
 
--- QuestMarks.Setup gives the module what it needs from Nameplates.lua (see deps above).
+-- QuestMarks.Setup gives the module what it needs from Plates/Chevrons.lua (see deps above).
 function QuestMarks.Setup(d)
   for k, v in pairs(d) do
     deps[k] = v

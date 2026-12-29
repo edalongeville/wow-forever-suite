@@ -111,7 +111,8 @@ files["spec/"] = { std = "+busted", max_line_length = 135 }
 
 -- The slash command's messages name /gfsnameplates (longer than the old /gchev): a few lines run
 -- past 120 characters.
-files["GFS_Nameplates/Nameplates.lua"] = { max_line_length = 135 }
+files["GFS_Nameplates/Locales.lua"] = { max_line_length = false }
+files["GFS_Nameplates/Plates/"] = { max_line_length = 135 }
 files["GFS_Nameplates/Settings.lua"] = { max_line_length = 135 }
 files["GFS_Nameplates/Options.lua"] = { max_line_length = 135 }
 files["GFS_Nameplates/Commands.lua"] = { max_line_length = 135 }

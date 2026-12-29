@@ -1,10 +1,10 @@
 -- The marker of the focused unit's target (#34): a single chevron of its own colour, above all a
 -- plate shows, on the plate of "focustarget" (e.g. focus your tank to see which mob they hit).
--- Off by default. Loaded after Nameplates.lua, whose ns.Plate it uses.
+-- On by default. Loaded after Plates/, whose ns.Plate it uses.
 local _, ns = ...
 
 local P = ns.Plate
-local Color, Enabled, Factor, Field, FindName, Flag = P.Color, P.Enabled, P.Factor, P.Field, P.FindName, P.Flag
+local Color, Enabled, Factor, Field, Flag = P.Color, P.Enabled, P.Factor, P.Field, P.Flag
 local Method, unitAPI = P.Method, P.unitAPI
 -- UnitFrame -> its marker frame.
 local markers = P.iconCaches.focus
@@ -22,32 +22,13 @@ local function Match(unit)
   return same == true
 end
 
--- Top returns what the marker sits on: the raid icon we drew, else the chevron, icon or name of a
--- marked plate, else the plate's name (ours or Blizzard's).
-local function Top(uf)
-  local raid = P.RaidIcon.high[uf]
-  if raid and raid.drawn and Method(raid, "IsShown") then
-    return raid
-  end
-  local totem = P.iconCaches.totem[uf]
-  if totem and Method(totem, "IsShown") then
-    return totem
-  end
-  local anchors = P.RaidIcon.anchors[uf]
-  if anchors and anchors.high then
-    return anchors.high
-  end
-  local rec = P.labels[uf]
-  return rec and rec.name and rec.text or FindName(uf)
-end
-
 local function Hide(uf)
   if markers[uf] then
     markers[uf]:Hide()
   end
 end
 
--- AfterPlate (called by Nameplates.lua once a plate is drawn, unit nil when it is forgotten)
+-- AfterPlate (called by Plates/Plates.lua once a plate is drawn, unit nil when it is forgotten)
 -- shows or hides the marker of the plate uf.
 function P.AfterPlate(uf, unit)
   if not unit or not Enabled() or not Flag("focus") then
@@ -70,7 +51,7 @@ function P.AfterPlate(uf, unit)
   P.ColorChevron(frame, Color("focuscolor"))
   P.SetOutline(frame, outline > 0)
   frame:ClearAllPoints()
-  frame:SetPoint("BOTTOM", Top(uf) or uf, "TOP", 0, P.GAP)
+  frame:SetPoint("BOTTOM", P.TopOf(uf, true), "TOP", 0, P.GAP)
   if secret then
     -- The client decides what shows: the alpha comes from the secret answer itself.
     local set = Field(frame, "SetAlphaFromBoolean")

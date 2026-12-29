@@ -12,19 +12,43 @@
 ## Notes-zhCN: 在姓名板上显示V形标记和彩色名字：队友为粉色，好友为蓝色，公会成员为绿色，与你的任务相关的敌人为黄色。需要开启友方玩家姓名板（V）。/gfsnameplates
 ## Notes-zhTW: 在名條上顯示V形標記和彩色名字：隊友為粉紅色，好友為藍色，公會成員為綠色，與你的任務相關的敵人為黃色。需要開啟友方玩家名條（V）。/gfsnameplates
 ## Category: Garzak's Forever Suite
-## Version: 1.12.0
+## Version: 1.12.1
 ## Author: Garzak
 ## X-License: MIT
 ## IconTexture: Interface\AddOns\GFS_Nameplates\icon
 ## AddonCompartmentFunc: GFS_Nameplates_OnAddonCompartmentClick
 ## SavedVariables: GFS_NameplatesDB
 
-Core.lua
+Locales.lua
+Core\Ask.lua
+Core\Values.lua
+Core\Settings.lua
+Core\Quests.lua
+Core\Npcs.lua
+Core\Units.lua
+Core\Modes.lua
+Core\Health.lua
 QuestMarks.lua
-Nameplates.lua
+Plates\Client.lua
+Plates\State.lua
+Plates\Chevrons.lua
+Plates\Icons.lua
+Plates\Names.lua
+Plates\Bars.lua
+Plates\HealthAlpha.lua
+Plates\RaidIcon.lua
+Plates\Styles.lua
+Plates\Marking.lua
+Plates\Compact.lua
+Plates\FloatingNames.lua
+Plates\Plates.lua
+Plates\Events.lua
 Focus.lua
 Totems.lua
 Dungeon.lua
 Settings.lua
+GameSettings.lua
+Widgets.lua
 Options.lua
+Diagnostics.lua
 Commands.lua

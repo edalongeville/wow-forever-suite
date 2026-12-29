@@ -4,7 +4,7 @@ local _, ns = ...
 local Core = ns.Core
 
 local P = ns.Plate
-local Enabled, Factor, FindName, Flag, Method = P.Enabled, P.Factor, P.FindName, P.Flag, P.Method
+local Enabled, Factor, Flag, Method = P.Enabled, P.Factor, P.Flag, P.Method
 local ICON_SIZE = 12 -- UI units at totemiconsize 1
 -- UnitFrame -> its icon frame.
 local icons = P.iconCaches.totem
@@ -26,13 +26,8 @@ local function Show(uf, texture)
   frame.tex:SetTexture(texture)
   local size = ICON_SIZE * Factor("totemiconsize")
   frame:SetSize(size, size)
-  local raid = P.RaidIcon.high[uf]
-  local anchors = P.RaidIcon.anchors[uf]
-  local rec = P.labels[uf]
-  local anchor = raid and raid.drawn and Method(raid, "IsShown") and raid
-    or anchors and anchors.high or rec and rec.name and rec.text or FindName(uf)
   frame:ClearAllPoints()
-  frame:SetPoint("BOTTOM", anchor or uf, "TOP", 0, P.GAP)
+  frame:SetPoint("BOTTOM", P.TopOf(uf), "TOP", 0, P.GAP)
   frame:Show()
 end
 
