@@ -83,19 +83,54 @@ function Dispel.ColourByType(light, texture)
   })
 end
 
--- A disc of that colour over the spell's icon, which comes and goes.
-local function blink(round, light)
+-- A disc over the spell's icon, to colour, on a frame of its own which is to come and go.
+local function cover(round, light)
   local holder = CreateFrame("Frame", nil, light)
   holder:SetAllPoints(light)
   holder:SetFrameLevel(light:GetFrameLevel() + 1)
   holder:SetAlpha(0.4) -- a mere tint, should it not blink
   local disc = Buttons.RoundIcon(holder, round.size)
   disc:SetColorTexture(1, 1, 1, 1)
+  return holder, disc
+end
+
+local BRIGHT, CLEAR = 0.9, 0 -- the disc's opacity, from one to the other
+
+local function blink(round, light)
+  local holder, disc = cover(round, light)
   local ok = pcall(function()
     Dispel.ColourByType(light, disc)
-    light:AddAuraShownAnimation(Buttons.Pulse(holder, 0.9, 0)) -- the game plays it when the light shows
+    light:AddAuraShownAnimation(Buttons.Pulse(holder, BRIGHT, CLEAR)) -- the game plays it when the light shows
   end)
   if not ok then holder:Hide() end
+end
+
+-- For an invented member (Preview.lua): what the button looks like, lit in that colour or not.
+function Dispel.Sample(round, lit, r, g, b)
+  local known = Dispel.Known()
+  Buttons.SetShown(round, known ~= nil, false)
+  if not known then return end
+  local texture = Spells.Texture(known.left or known.right)
+  round.idle:SetTexture(texture)
+  local light = round.sample
+  if lit and not light then
+    light = CreateFrame("Frame", nil, round.back)
+    light:SetAllPoints(round.back)
+    light:SetFrameLevel(round.unitFrame:GetFrameLevel() + Buttons.LEVELS.container + 1)
+    light.icon = Buttons.RoundIcon(light, round.size)
+    local holder
+    holder, light.disc = cover(round, light)
+    if round.draw then round.draw(light) end
+    local pulse = Buttons.Pulse(holder, BRIGHT, CLEAR)
+    holder:SetScript("OnShow", function() pulse:Play() end) -- the game stops a hidden frame's
+    pulse:Play()
+    round.sample = light
+  end
+  if light then light:SetShown(lit) end
+  if lit then
+    light.icon:SetTexture(texture)
+    light.disc:SetVertexColor(r, g, b)
+  end
 end
 
 -- What the clicks cast; no button for a character that cannot dispel. Out of combat only.

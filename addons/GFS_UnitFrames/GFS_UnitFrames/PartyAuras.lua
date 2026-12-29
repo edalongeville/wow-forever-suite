@@ -18,13 +18,12 @@ local GOLD = { 1, 0.82, 0 }
 local LINE = { before = 2, width = 1.5, after = 4 } -- between the player's buffs and the others'
 local INTERVAL = 0.1 -- seconds between two looks at the mouse
 
--- One buff: its icon, the time left as a shade that turns, its charges. timed: also in figures.
-local function setUp(button, kind)
+-- Its icon, to fill, and the red edge of a debuff.
+local function picture(button, kind)
   button:SetSize(kind.size, kind.size)
   local icon = button:CreateTexture(nil, "ARTWORK")
   icon:SetAllPoints(button)
-  button:SetIcon(icon)
-  if kind.edge then -- the game's own, for debuffs
+  if kind.edge then -- the game's own
     local edge = button:CreateTexture(nil, "OVERLAY")
     edge:SetTexture("Interface\\Buttons\\UI-Debuff-Overlays")
     edge:SetTexCoord(0.296875, 0.5703125, 0, 0.515625)
@@ -32,6 +31,13 @@ local function setUp(button, kind)
     edge:SetPoint("TOPLEFT", button, "TOPLEFT", -1, 1)
     edge:SetSize(kind.size + 2, kind.size + 2)
   end
+  return icon
+end
+
+-- One buff: its icon, the time left as a shade that turns, its charges. timed: also in figures.
+local function setUp(button, kind)
+  local icon = picture(button, kind)
+  button:SetIcon(icon)
   Try(function()
     local cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
     cooldown:SetAllPoints(icon)
@@ -161,4 +167,57 @@ function PartyAuras.Without(row, ids)
   end
   local others = row.others.container
   Try(others.SetAuraSlotCandidateFilters, others, "line", { excludeSpellIDs = ids })
+end
+
+-- For an invented member (Preview.lua), whose buffs no container of the game could show: plain frames, at
+-- the same places.
+function PartyAuras.CreateSample(frame, bars)
+  local row = { over = false, hover = false, icons = {} }
+  local function plain(parent)
+    local container = CreateFrame("Frame", nil, parent)
+    container:SetFrameLevel(frame:GetFrameLevel() + 8)
+    container:SetSize(1, 1)
+    return container
+  end
+  row.container = plain(frame)
+  row.others = { container = plain(row.container) }
+  local line = row.others.container:CreateTexture(nil, "ARTWORK")
+  line:SetSize(LINE.width, MINE.size)
+  line:SetPoint("TOPLEFT", row.others.container, "TOPLEFT", -LINE.after - LINE.width, 2)
+  line:SetColorTexture(unpack(GOLD))
+  row.others.container:Hide()
+  watch(frame, row, bars)
+  return row
+end
+
+-- Draws icons in a line, from x, y. Returns where the next one would be.
+local function drawLine(row, key, parent, kind, textures, most, x, y)
+  row.icons[key] = row.icons[key] or {}
+  local icons = row.icons[key]
+  for i = 1, math.max(#textures, #icons) do
+    local shown = i <= #textures and i <= most
+    if shown and not icons[i] then
+      local button = CreateFrame("Frame", nil, parent)
+      icons[i] = { button = button, icon = picture(button, kind) }
+    end
+    if icons[i] then icons[i].button:SetShown(shown) end
+    if shown then
+      icons[i].icon:SetTexture(textures[i])
+      icons[i].button:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
+      x = x + kind.size + kind.gap
+    end
+  end
+  return x
+end
+
+-- sample: { buffs, debuffs, others }, lists of textures. After Place.
+function PartyAuras.Sample(row, place, sample)
+  local buffs, two = place.buffs, place.buffs.twoLines == true
+  local x = drawLine(row, "debuffs", row.container, DEBUFFS, sample.debuffs, buffs.debuffs,
+    0, two and -MINE.size - Layout.LINES or 0)
+  local last = drawLine(row, "buffs", row.container, MINE, sample.buffs, buffs.most, two and 0 or x, 0)
+  local others = row.others.container
+  others:SetPoint("TOPLEFT", row.container, "TOPLEFT",
+    math.max(x, last) - MINE.gap + LINE.before + LINE.width + LINE.after, -2)
+  drawLine(row, "others", others, OTHERS, sample.others, OTHERS.most, 0, 0)
 end

@@ -77,26 +77,29 @@ local function addMarks(overlay, view, dispel)
   end
 end
 
-local function createMember(parent, isOwn, place)
-  local view = Party.Create(parent, isOwn, place)
+-- sample: an invented member (Preview.lua), whose buffs are drawn by the addon.
+local function createMember(parent, isOwn, place, sample)
+  local view = Party.Create(parent, isOwn, place, sample)
   local frame = view.frame
   local overlay = { view = view, place = place, buffs = {}, edges = {} }
   overlay.bars = barsButton(frame, view.life, view.power, 0)
   overlay.dispel = ns.Dispel.Create(frame, place.dispel)
   addMarks(overlay, view, overlay.dispel)
   for i = 1, #(Spells.Class().buffs or {}) do overlay.buffs[i] = ns.Buffs.Create(frame, place.slot(i)) end
-  overlay.auras = ns.PartyAuras.Create(frame, overlay.bars)
+  overlay.auras = (sample and ns.PartyAuras.CreateSample or ns.PartyAuras.Create)(frame, overlay.bars)
   return overlay
 end
+Frames.CreateMember = createMember
 
-local function placeMember(overlay, place)
+local function placeMember(overlay, place, host)
   overlay.place = place
-  Party.Place(overlay.view, place)
+  Party.Place(overlay.view, place, host)
   Buttons.Move(overlay.dispel, place.dispel)
   overlay.label:SetWidth(place.labelWidth)
   for i, round in ipairs(overlay.buffs) do Buttons.Move(round, place.slot(i), place.scale) end
   if overlay.auras then ns.PartyAuras.Place(overlay.auras, overlay.view.frame, place) end
 end
+Frames.PlaceMember = placeMember
 
 local function placeEdges(overlay)
   local box = overlay.place.box
@@ -185,6 +188,8 @@ function Frames.Update()
   attachPlayer()
   attachFocus()
   attachParty()
+  local ok, err = pcall(ns.Preview.Update) -- the real frames do without it
+  if not ok then ns.Print(err) end
   Frames.UpdateUnits()
   local slots = ns.Buffs.Slots()
   for _, overlay in pairs(overlays) do

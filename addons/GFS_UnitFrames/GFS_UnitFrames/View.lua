@@ -98,7 +98,15 @@ function update.Power(view)
   end
 end
 
--- First name and name. Smaller when it is too long.
+-- Smaller when it is too long.
+local function fit(view)
+  for scale = view.nameScale or 100, SMALLEST, -5 do
+    Try(view.name.SetTextScale, view.name, scale / 100)
+    if Read(view.name.IsTruncated, view.name) ~= true then break end
+  end
+end
+
+-- First name and name.
 function update.Name(view)
   local fs, unit = view.name, view.unit
   local word = not view.tile and (ns.Offline(unit) or Read(UnitIsDeadOrGhost, unit) == true)
@@ -109,10 +117,7 @@ function update.Name(view)
       fs:SetText(name)
     end)
   end
-  for scale = view.nameScale or 100, SMALLEST, -5 do
-    Try(fs.SetTextScale, fs, scale / 100)
-    if Read(fs.IsTruncated, fs) ~= true then break end
-  end
+  fit(view)
   if view.label then
     Try(function()
       local first = UnitName(unit) -- the first of its results only
@@ -182,6 +187,34 @@ function update.All(view)
   for _, what in ipairs({ "Health", "Power", "Name", "Role", "Leader", "Portrait", "Away" }) do update[what](view) end
 end
 View.Update = update.All
+
+-- An invented member, for Preview.lua: { name, role, life and power in %, kind = of power, leader, attacked,
+-- offline }.
+function View.Sample(view, sample)
+  local offline = sample.offline == true
+  view.life:SetMinMaxValues(0, 100)
+  view.life:SetValue(sample.life)
+  paint(view.life, offline and OFFLINE or ALLY)
+  Try(view.percent.SetTextScale, view.percent, offline and WORD_SCALE or 1)
+  view.percent:SetText(offline and PLAYER_OFFLINE or sample.life .. "%")
+  view.power:SetMinMaxValues(0, 100)
+  view.power:SetValue(sample.power)
+  paint(view.power, POWERS[sample.kind])
+  view.powerText:SetText(offline and "" or sample.power .. "%")
+  view.name:SetWidth(view.nameWidth - (offline and not view.tile and WORD - PERCENT or 0))
+  view.name:SetText(sample.name)
+  fit(view)
+  view.label:SetText(sample.name:match("%S+"))
+  view.role:SetAtlas(ROLES[sample.role])
+  view.role:Show()
+  view.leader:SetShown(sample.leader == true)
+  view.frame:SetAlpha(offline and FADED or 1)
+  if view.portrait then Try(SetPortraitTexture, view.portrait.face, "player") end
+  if view.threat then
+    Art.Colour(view.threat, 1, 0, 0)
+    Art.Show(view.threat, sample.attacked == true)
+  end
+end
 
 local function fade(view)
   if view.unit and view.unit ~= "player" then

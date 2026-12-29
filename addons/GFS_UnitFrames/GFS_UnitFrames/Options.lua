@@ -158,6 +158,13 @@ local function build()
   end
   y = y - 9
   label(L.OPT_PORTRAIT, 50)
+  y = y - 20
+  checkbox(panel, y, ns.Preview.Enabled, function(on)
+    ns.db.preview = on
+    notice:SetText(ns.Frames.Update() and "" or L.AFTER_COMBAT)
+  end)
+  y = y - 9
+  label(L.OPT_PREVIEW, 50)
   y = y - 26
   local size = label(L.OPT_SIZE_HINT, 16, "GameFontDisableSmall")
   size:SetWidth(WIDTH)

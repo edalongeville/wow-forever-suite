@@ -143,6 +143,18 @@ function Buffs.Apply(round, slot)
   end
 end
 
+-- For an invented member (Preview.lua): what the slot looks like, its first buff "there" or "missing", or
+-- "unchosen".
+function Buffs.Sample(round, slot, state)
+  Buttons.SetShown(round, slot ~= nil, false)
+  if not slot then return end
+  local texture = Spells.Texture(knownBuffs(slot)[1].ids[1])
+  round.idle:SetTexture(texture)
+  round.idle:SetDesaturated(state ~= "there")
+  round.idle:SetShown(state ~= "unchosen")
+  Blink.Set(round, state == "missing" and texture or state == "unchosen" and "?" or nil)
+end
+
 -- The auras that these places show: { [spellID] = true }.
 function Buffs.Shown(rounds)
   local set = {}

@@ -52,18 +52,21 @@ end
 -- What the player chose: { mode = "bars" or "tiles", buffs = "right" or "below", portrait = }.
 function Party.Choice() return ns.db.party end
 
--- parent: the game's frame. own: the player's, there while the first member's frame is.
-function Party.Create(parent, own, place)
+-- parent: the game's frame. own: the player's, there while the first member's frame is. sample: an invented
+-- member (Preview.lua), who has no unit.
+function Party.Create(parent, own, place, sample)
   local view = View.Create(parent, {
-    gameFrame = own and PlayerFrame or parent, unit = own and "player" or nil, box = place.box, range = not own,
+    gameFrame = own and PlayerFrame or parent, unit = own and "player" or nil, box = place.box,
+    range = not own and not sample,
   })
   local container = PlayerFrame and PlayerFrame.PlayerFrameContainer
   View.FollowThreat(view, own and container and container.FrameFlash or not own and parent.Flash or nil)
   return view
 end
 
-function Party.Place(view, place)
-  view.frame:SetPoint("TOPLEFT", PartyFrame, "TOPLEFT", place.x, place.y)
+-- host: what the frames are placed from, the game's PartyFrame by default.
+function Party.Place(view, place, host)
+  view.frame:SetPoint("TOPLEFT", host or PartyFrame, "TOPLEFT", place.x, place.y)
   View.Place(view, place)
 end
 

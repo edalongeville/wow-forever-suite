@@ -100,6 +100,7 @@ function FrameMethods.SetAuraGroupMaxFrameCount(self, key, n) self._groups[key].
 function FrameMethods.SetStatusBarColor(self, ...) self._barColour = { ... } end
 function FrameMethods.SetStatusBarDesaturated(self, on) self._barGrey = on end
 function FrameMethods.SetScale(self, n) self._scale = n end
+function FrameMethods.GetScale(self) return self._scale or 1 end
 function FrameMethods.SetWidth(self, w) self._w = w end
 function FrameMethods.GetWidth(self) return self._w end
 function FrameMethods.ClearAllPoints(self) self._points = {} end
@@ -404,7 +405,11 @@ function M.game(opts)
     HealthBarsContainer = newFrame("Frame"), ManaBar = newFrame("StatusBar") } }
   M.party = {}
   for i = 1, opts.party or 4 do M.party[i] = partyFrame("party" .. i) end
+  _G.UIParent = newFrame("Frame")
   _G.PartyFrame = newFrame("Frame")
+  _G.PartyFrame:SetPoint("TOPLEFT", _G.UIParent, "TOPLEFT", 30, -150)
+  _G.EventRegistry = { calls = {} }
+  function _G.EventRegistry.RegisterCallback(self, event, fn) self.calls[event] = fn end
   -- the game stacks the frames, 63 apart
   function _G.PartyFrame.Layout()
     for i, f in ipairs(M.party) do
