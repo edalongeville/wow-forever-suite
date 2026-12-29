@@ -5,8 +5,8 @@
 -- own. So each click that casts has a guard: an invisible frame over the button, shown while the unit
 -- is out of reach, which takes that mouse button only and lets the others through.
 --
--- Too far away is for the buffs only. Never for the heals and the dispels: a click stopped wrongly there
--- can kill, one that lands on the target costs little. These are stopped for an offline unit alone.
+-- This holds back heals too: only when the game says that this very spell does not reach that unit. Whatever
+-- it does not say lets the click through.
 local _, ns = ...
 local Read, Try = ns.Read, ns.Try
 
@@ -17,8 +17,9 @@ local MOUSE = { "LeftButton", "RightButton", "MiddleButton", "Button4", "Button5
 local INTERVAL = 0.2 -- seconds between two checks
 local watched = {} -- every button with a guard, in the order they were made
 
--- Whether the unit is known to be too far away for the spell. Unknown is no.
+-- Whether the unit is known to be too far away for the spell. Unknown is no, and so is the player.
 function Guard.TooFar(spell, unit)
+  if unit == "player" or Read(UnitIsUnit, unit, "player") == true then return false end
   if Read(UnitIsVisible, unit) == false then return true end -- too far for the game to know them
   return Read(C_Spell.IsSpellInRange, spell, unit) == false
 end
@@ -27,7 +28,7 @@ local function outOfReach(button, guard)
   local unit = ns.UnitOf(button:GetParent())
   if not unit then return false end
   if ns.Offline(unit) then return true end
-  return guard.stopFar == true and Guard.TooFar(guard.spell, unit)
+  return not guard.anyRange and Guard.TooFar(guard.spell, unit)
 end
 
 local function check(button)
@@ -72,15 +73,15 @@ function Guard.Check()
   for _, button in ipairs(watched) do check(button) end
 end
 
--- spell: what click n casts on the button's unit, nil when there is nothing to guard. stopFar: also
--- when the unit is too far away, not only offline. Out of combat only. Called after the button's own
+-- spell: what click n casts on the button's unit, nil when there is nothing to guard. anyRange: only
+-- when the unit is offline, not when it is too far away. Out of combat only. Called after the button's own
 -- scripts are set: they would replace the hooks.
-function Guard.Set(button, n, spell, stopFar)
+function Guard.Set(button, n, spell, anyRange)
   if not spell and not (button.guards and button.guards[n]) then return end
   if not button.guards then watch(button) end
   local guard = button.guards[n] or create(button, n)
   button.guards[n] = guard
-  guard.spell, guard.stopFar = spell, stopFar
+  guard.spell, guard.anyRange = spell, anyRange
   check(button)
 end
 

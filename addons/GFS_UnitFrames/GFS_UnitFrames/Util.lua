@@ -25,8 +25,12 @@ function ns.Read(fn, ...)
   return ns.Plain(a), ns.Plain(b)
 end
 
--- The unit a frame of the game shows, nil for none.
-function ns.UnitOf(frame) return frame:GetAttribute("unit") end
+-- The unit a frame shows, its own or its parent's as the game's secure buttons have it; nil for none.
+function ns.UnitOf(frame)
+  local unit = frame:GetAttribute("unit")
+  if unit == nil and frame:GetAttribute("useparent-unit") then return ns.UnitOf(frame:GetParent()) end
+  return unit
+end
 
 -- Calls fn regularly while the frame is on screen, for what the game has no event for.
 function ns.Every(frame, seconds, fn)
