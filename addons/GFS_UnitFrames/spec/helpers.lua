@@ -454,7 +454,7 @@ function M.auras()
   }
   _G.C_Secrets = { ShouldAurasBeSecret = function() return M.secret or M.combat end }
   _G.UnitExists = function(unit) return unit == "player" or M.units[unit] ~= nil end
-  _G.PlaySoundFile = function() M.played = M.played + 1 end
+  _G.PlaySoundFile = function(file) M.played, M.lastPlayed = M.played + 1, file end
   _G.C_UnitAuras = {
     GetUnitAuras = function(unit, filter)
       assert(not (M.secret or M.combat), "secret auras read")
@@ -469,6 +469,7 @@ function M.auras()
       assert(trigger == 0 and info.soundFileID)
       count = count + 1
       M.sounds[count] = info.unitToken .. ":" .. info.spellID
+      M.soundFile = info.soundFileID
       return count
     end,
     RemoveAuraSound = function(id) M.sounds[id] = nil end,

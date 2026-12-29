@@ -9,7 +9,20 @@ local Try, Plain = ns.Try, ns.Plain
 local Alert = {}
 ns.Alert = Alert
 
-Alert.SOUND = 568154 -- the game's Sound/Spells/ShaysBell.ogg
+-- The sounds to choose from, the first by default: files of the game, by their ID (the game can only ring by itself
+-- with a file). Their names are in Locales.lua. IDs from the community's list of the game's files.
+Alert.SOUNDS = {
+  { "BELL", 568154 }, -- Sound/Spells/ShaysBell
+  { "BELL_ELF", 566558 }, -- Sound/Doodad/BellTollNightElf
+  { "BELL_ALLIANCE", 566564 }, -- Sound/Doodad/BellTollAlliance
+  { "ALARM", 567458 }, -- Sound/Interface/AlarmClockWarning3
+  { "ALARM_LONG", 567436 }, -- Sound/Interface/AlarmClockWarning1
+  { "READY", 567478 }, -- Sound/Interface/LevelUp2, the ready check's
+  { "RAID", 567397 }, -- Sound/Interface/RaidWarning
+  { "FLAG", 569200 }, -- Sound/Spells/PVPFlagTaken
+  { "WHISTLE", 569205 }, -- Sound/Spells/JennysWhistle
+  { "WHISPER", 567421 }, -- Sound/Interface/iTellMessage
+}
 local CHANNEL = "Master" -- heard with the sound effects off too
 local THROTTLE = 2 -- seconds: a debuff that comes back at once does not ring again
 
@@ -20,7 +33,17 @@ for _, unit in ipairs(UNITS) do WATCHED[unit] = true end
 local handed = {} -- unit -> { [spellID] = the game's ID of the sound }
 Alert.handed = handed
 
-function Alert.Play() Try(PlaySoundFile, Alert.SOUND, CHANNEL) end
+local handedSound -- the file of the sounds in there
+
+-- The file chosen.
+function Alert.Sound()
+  for _, sound in ipairs(Alert.SOUNDS) do
+    if sound[2] == ns.account.soundFile then return sound[2] end
+  end
+  return Alert.SOUNDS[1][2]
+end
+
+function Alert.Play() Try(PlaySoundFile, Alert.Sound(), CHANNEL) end
 
 -- The debuff types the character can dispel now: what its spells are known to remove, and what the
 -- game was seen to call removable (Forever has types of its own).
@@ -51,11 +74,14 @@ end
 function Alert.Sync()
   local types = ns.account.sound and Alert.Types() or {}
   local allowed = canHandOver()
+  -- another sound was chosen: all are handed over again, once the game takes them
+  local replaced = allowed and handedSound ~= Alert.Sound()
+  if replaced then handedSound = Alert.Sound() end
   for _, unit in ipairs(UNITS) do
     local sounds = handed[unit] or {}
     handed[unit] = sounds
     for spellID, soundID in pairs(sounds) do
-      if not types[ns.account.debuffs[spellID]] then
+      if replaced or not types[ns.account.debuffs[spellID]] then
         Try(C_UnitAuras.RemoveAuraSound, soundID)
         sounds[spellID] = nil
       end
@@ -64,7 +90,7 @@ function Alert.Sync()
       for spellID, name in pairs(ns.account.debuffs) do
         if types[name] and not sounds[spellID] then
           sounds[spellID] = Try(C_UnitAuras.AddAuraSound, Enum.UnitAuraSoundTrigger.Added, {
-            unitToken = unit, spellID = spellID, soundFileID = Alert.SOUND, outputChannel = CHANNEL,
+            unitToken = unit, spellID = spellID, soundFileID = handedSound, outputChannel = CHANNEL,
             throttleSeconds = THROTTLE,
           })
         end
@@ -136,5 +162,12 @@ end
 function Alert.SetEnabled(on)
   ns.account.sound = on
   if on then Alert.Play() end -- so that the player knows it
+  Alert.Update()
+end
+
+-- file: one of Alert.SOUNDS'. Played at once, to choose by ear.
+function Alert.SetSound(file)
+  ns.account.soundFile = file
+  Alert.Play()
   Alert.Update()
 end

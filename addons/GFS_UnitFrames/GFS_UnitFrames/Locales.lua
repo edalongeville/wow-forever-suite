@@ -6,9 +6,7 @@ local L = setmetatable({}, { __index = function(_, k) return k end })
 ns.L = L
 
 local enUS = {
-  OPT_INTRO = "Casts your spells when you click the name or the bars of your frame, your party's and your focus's "
-    .. "when it is an ally. A round button dispels: its spell lights up when it can remove a debuff. The round slots "
-    .. "hold your class's buffs: blinking red when missing or not chosen, a click applies or chooses them.",
+  OPT_INTRO = "Casts your spells when you click your frame, your party's, and an allied focus's. The round button dispels, and lights up when it can. The round slots hold your class's buffs: red and blinking when one is missing or not chosen.",
   OPTIONS = "Options",
   OPT_BARS = "Clicks on the name and the bars",
   OPT_LEFT = "Left click",
@@ -40,8 +38,19 @@ local enUS = {
   OPT_PREVIEW = "Show a sample party while you are alone, out of combat",
   OPT_SIZE_HINT = "Their size is a setting of the game: in Edit Mode, select the party frames and move \"Frame Size\".",
   OPT_ALERT = "Alert",
-  OPT_SOUND = "Ring a bell for a debuff you can dispel in your party",
-  OPT_SOUND_HINT = "In combat, the bell only rings for debuffs already seen out of combat or at the end of a fight, "
+  OPT_SOUND = "Play a sound for a debuff you can dispel in your party",
+  OPT_SOUND_FILE = "Sound",
+  SOUND_BELL = "Small bell",
+  SOUND_BELL_ELF = "Night elf bell",
+  SOUND_BELL_ALLIANCE = "Alliance bell",
+  SOUND_ALARM = "Alarm clock, short",
+  SOUND_ALARM_LONG = "Alarm clock",
+  SOUND_READY = "Ready check",
+  SOUND_RAID = "Raid warning",
+  SOUND_FLAG = "Flag taken",
+  SOUND_WHISTLE = "Whistle",
+  SOUND_WHISPER = "Whisper",
+  OPT_SOUND_HINT = "In combat, the alert only rings for debuffs already seen out of combat or at the end of a fight, "
     .. "by any of your characters: the game does not show the others to addons.",
   OPT_UNAVAILABLE = "The options page could not be opened.",
   RANGE_LINE = "%s, click %d, %s: stopped %s, seen %s, in range %s",
@@ -52,10 +61,7 @@ local enUS = {
 }
 
 local frFR = {
-  OPT_INTRO = "Lance vos sorts quand vous cliquez sur le nom ou les barres de votre cadre, de ceux de votre groupe et de votre "
-    .. "focalisation si c'est un allié. Un bouton rond dissipe : son sort s'allume quand il peut retirer un affaiblissement. "
-    .. "Les emplacements ronds portent les buffs de votre classe : rouges et clignotants quand ils manquent ou ne sont pas choisis, "
-    .. "un clic les applique ou les choisit.",
+  OPT_INTRO = "Lance vos sorts quand vous cliquez sur votre cadre, ceux du groupe et celui d'une focalisation alliée. Le bouton rond dissipe, et s'allume quand il le peut. Les emplacements ronds portent les buffs de votre classe : rouges et clignotants s'il en manque un ou s'il n'est pas choisi.",
   OPTIONS = "Options",
   OPT_BARS = "Clics sur le nom et les barres",
   OPT_LEFT = "Clic gauche",
@@ -87,8 +93,19 @@ local frFR = {
   OPT_PREVIEW = "Simuler un groupe quand vous êtes seul, hors combat",
   OPT_SIZE_HINT = "Leur taille est un réglage du jeu : en mode Édition, sélectionnez les cadres du groupe et changez leur taille.",
   OPT_ALERT = "Alerte",
-  OPT_SOUND = "Sonner une cloche si vous pouvez dissiper un effet dans le groupe",
-  OPT_SOUND_HINT = "En combat, la cloche ne sonne que pour les affaiblissements déjà vus hors combat ou à la fin d'un combat, "
+  OPT_SOUND = "Jouer un son si vous pouvez dissiper un effet dans le groupe",
+  OPT_SOUND_FILE = "Son",
+  SOUND_BELL = "Petite cloche",
+  SOUND_BELL_ELF = "Cloche elfe de la nuit",
+  SOUND_BELL_ALLIANCE = "Cloche de l'Alliance",
+  SOUND_ALARM = "Réveil, court",
+  SOUND_ALARM_LONG = "Réveil",
+  SOUND_READY = "Appel",
+  SOUND_RAID = "Alerte de raid",
+  SOUND_FLAG = "Drapeau pris",
+  SOUND_WHISTLE = "Sifflet",
+  SOUND_WHISPER = "Chuchotement",
+  OPT_SOUND_HINT = "En combat, l'alerte ne sonne que pour les affaiblissements déjà vus hors combat ou à la fin d'un combat, "
     .. "par n'importe lequel de vos personnages : le jeu ne montre pas les autres aux addons.",
   OPT_UNAVAILABLE = "La page d'options n'a pas pu s'ouvrir.",
   RANGE_LINE = "%s, clic %d, %s : bloqué %s, visible %s, à portée %s",

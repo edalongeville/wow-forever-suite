@@ -74,28 +74,38 @@ local function spellDropdown(panel, click, y)
   refreshers[#refreshers + 1] = show
 end
 
--- A choice about the party's frames: { value, text } each.
-local function partyDropdown(panel, key, choices, y)
+-- choices: { value, text } each.
+local function choiceDropdown(panel, y, choices, get, set)
   local dropdown = CreateFrame("DropdownButton", nil, panel, "WowStyle1DropdownTemplate")
   dropdown:SetPoint("TOPLEFT", panel, "TOPLEFT", 160, y + 6)
   dropdown:SetWidth(260)
-  local party = ns.Party.Choice()
   local function show()
     for _, choice in ipairs(choices) do
-      if party[key] == choice[1] then dropdown:OverrideText(choice[2]) end
+      if get() == choice[1] then dropdown:OverrideText(choice[2]) end
     end
   end
   dropdown:SetupMenu(function(_, root)
     for _, choice in ipairs(choices) do
-      root:CreateRadio(choice[2], function(value) return party[key] == value end, function(value)
-        party[key] = value
-        notice:SetText(ns.Frames.Update() and "" or L.AFTER_COMBAT)
+      root:CreateRadio(choice[2], function(value) return get() == value end, function(value)
+        set(value)
         refresh()
       end, choice[1])
     end
   end)
   refreshers[#refreshers + 1] = show
   return dropdown
+end
+
+-- After a change about the frames.
+local function applyFrames() notice:SetText(ns.Frames.Update() and "" or L.AFTER_COMBAT) end
+
+-- A choice about the party's frames.
+local function partyDropdown(panel, key, choices, y)
+  local party = ns.Party.Choice()
+  return choiceDropdown(panel, y, choices, function() return party[key] end, function(value)
+    party[key] = value
+    applyFrames()
+  end)
 end
 
 -- Its label is written by the caller.
@@ -135,7 +145,7 @@ local function build()
   for _, click in ipairs(ns.Spells.CLICKS) do
     label(L["OPT_" .. click.key:upper()], 16)
     spellDropdown(panel, click, y)
-    y = y - 34
+    y = y - 32
   end
 
   y = y - 4
@@ -145,31 +155,26 @@ local function build()
   label(L.OPT_MODE, 16)
   partyDropdown(panel, "mode", {
     { "original", L.MODE_ORIGINAL }, { "bars", L.MODE_BARS }, { "tiles", L.MODE_TILES } }, y)
-  y = y - 34
-  checkbox(panel, y + 4, ns.Preview.Enabled, function(on)
-    ns.db.preview = on
-    notice:SetText(ns.Frames.Update() and "" or L.AFTER_COMBAT)
-  end)
-  y = y - 5
-  label(L.OPT_PREVIEW, 50)
-  y = y - 21
-  checkbox(panel, y, ns.Mini.Enabled, function(on)
-    ns.db.mini.on = on
-    notice:SetText(ns.Frames.Update() and "" or L.AFTER_COMBAT)
-  end)
-  y = y - 9
-  label(L.OPT_MINI, 50)
   y = y - 32
   local buffsLabel = label(L.OPT_BUFFS, 16)
   local buffs = partyDropdown(panel, "buffs", { { "right", L.BUFFS_RIGHT }, { "below", L.BUFFS_BELOW } }, y)
   y = y - 28
-  local portrait = checkbox(panel, y, function() return party.portrait end, function(on)
-    party.portrait = on
-    notice:SetText(ns.Frames.Update() and "" or L.AFTER_COMBAT)
-  end)
-  y = y - 9
-  local portraitLabel = label(L.OPT_PORTRAIT, 50)
-  y = y - 26
+  -- a checkbox and its label, one under the other
+  local function option(text, get, set)
+    local box = checkbox(panel, y, get, function(on)
+      set(on)
+      applyFrames()
+    end)
+    y = y - 9
+    local fs = label(text, 50)
+    y = y - 18
+    return box, fs
+  end
+  local portrait, portraitLabel = option(L.OPT_PORTRAIT, function() return party.portrait end,
+    function(on) party.portrait = on end)
+  option(L.OPT_MINI, ns.Mini.Enabled, function(on) ns.db.mini.on = on end)
+  option(L.OPT_PREVIEW, ns.Preview.Enabled, function(on) ns.db.preview = on end)
+  y = y - 5
   -- both are about the bars only: greyed out for the other kinds, their labels too
   refreshers[#refreshers + 1] = function()
     local on = party.mode == "bars"
@@ -182,10 +187,22 @@ local function build()
 
   label(L.OPT_ALERT, 16, "GameFontNormal")
   y = y - 22
-  checkbox(panel, y, function() return ns.account.sound end, ns.Alert.SetEnabled)
+  checkbox(panel, y, function() return ns.account.sound end, function(on)
+    ns.Alert.SetEnabled(on)
+    refresh()
+  end)
   y = y - 9
   label(L.OPT_SOUND, 50)
-  y = y - 26
+  y = y - 32
+  local soundLabel = label(L.OPT_SOUND_FILE, 16)
+  local sounds = {}
+  for i, sound in ipairs(ns.Alert.SOUNDS) do sounds[i] = { sound[2], L["SOUND_" .. sound[1]] } end
+  local soundChoice = choiceDropdown(panel, y, sounds, ns.Alert.Sound, ns.Alert.SetSound)
+  refreshers[#refreshers + 1] = function()
+    Try(soundChoice.SetEnabled, soundChoice, ns.account.sound)
+    soundLabel:SetAlpha(ns.account.sound and 1 or 0.5)
+  end
+  y = y - 32
   local hint = label(L.OPT_SOUND_HINT, 16, "GameFontDisableSmall")
   hint:SetWidth(WIDTH)
   y = y - math.max(14, Try(hint.GetStringHeight, hint) or 14) - 8

@@ -108,16 +108,24 @@ describe("settings page", function()
       assert.are.same({ grey, grey, 1 }, { alpha[ns.L.OPT_BUFFS], alpha[ns.L.OPT_PORTRAIT], alpha[ns.L.OPT_PREVIEW] })
       local boxes = {}
       for _, f in ipairs(H.frames) do if f._kind == "CheckButton" then boxes[#boxes + 1] = f end end
-      boxes[1]:SetChecked(true) -- the first one, under the kind
-      boxes[1]:GetScript("OnClick")(boxes[1])
+      -- portraits, mini frames, sample party, sound
+      boxes[3]:SetChecked(true)
+      boxes[3]:GetScript("OnClick")(boxes[3])
       assert.is_true(ns.Preview.Enabled())
+      assert.is_false(ns.Mini.Enabled())
+      local first, second, third = H.last(boxes[1])[5], H.last(boxes[2])[5], H.last(boxes[3])[5]
+      assert.is_true(first > second and second > third)
+      local buffs, kind = H.last(H.dropdowns()[5])[5], H.last(H.dropdowns()[4])[5]
+      assert.is_true(kind > buffs and buffs > H.last(boxes[1])[5]) -- the buffs just under the kind
       assert.are.same({}, H.printed)
     end
   end)
 
   it("has labels short enough for the page next to a checkbox", function()
     for _, t in pairs(H.load().Locales) do
-      for _, key in ipairs({ "OPT_SOUND", "OPT_PREVIEW", "OPT_PORTRAIT" }) do assert.is_true(#t[key] <= 75, t[key]) end
+      for _, key in ipairs({ "OPT_SOUND", "OPT_PREVIEW", "OPT_PORTRAIT", "OPT_MINI" }) do
+        assert.is_true(#t[key] <= 75, t[key])
+      end
     end
   end)
 
