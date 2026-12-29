@@ -6,10 +6,10 @@ Helps with the quests already in the log: tracks those of the zone, makes the ga
 
 ## The quests of the zone
 
-A **map pin** (the game's) sits at the right of the title bar of the game's quest list, beside the button that folds it.
+A **quest icon** (the game's) sits at the right of the title bar of the game's quest list, beside the button that folds it.
 
 - **Left click**: the quests to do in the zone the player is in are tracked, and no other. A line in the chat says how many.
-- **Right click**: turns the **automatic mode** on or off (off by default). On, the pin is lit, and the same is done each time the player enters another zone, silently. It happens once per zone: what the player tracks or untracks afterwards stays until the next zone. During a flight it waits for the landing.
+- **Right click**: turns the **automatic mode** on or off (off by default). On, the icon is in colour instead of grey, and the same is done each time the player enters another zone, silently. It happens once per zone: what the player tracks or untracks afterwards stays until the next zone. During a flight it waits for the landing.
 - Its tooltip says what each click does and the state of the automatic mode.
 
 A quest is **of the zone** when its current goal is there: an objective still to do, or, once they are all done, whoever takes it back. In order:
@@ -56,7 +56,7 @@ A page in the game's Settings panel (Options → AddOns → GFS Quests), also op
 ## Commands
 
 - `/gfsquests`: opens the options.
-- `/gfsquests zone`: same as a left click on the pin.
+- `/gfsquests zone`: same as a left click on the button.
 - `/gfsquests auto`: same as a right click.
 - `/gfsquests status`: the zone, each quest of the log with whether it is of the zone and which source said so (`map`, `data`, `log`), and the state of the list.
 - Anything else: the help.
@@ -76,7 +76,7 @@ English and French, in `GFS_Quests/Locales.lua`. Quest, zone and item names come
 | `QuestData.lua` | reads `Data.lua` |
 | `Tracking.lua` | the quests of the zone, automatic mode |
 | `Items.lua`, `Tooltip.lua` | what an item is for; its tooltip |
-| `Button.lua`, `List.lua` | the pin; scrolling, text size, opacity |
+| `Button.lua`, `List.lua` | the button; scrolling, text size, opacity |
 | `Options.lua`, `Core.lua` | settings page; events, saved settings, commands |
 
 **The list must keep running its own code.** Its quest item buttons call `UseQuestLogSpecialItem`; if the addon runs the list's Lua (`Update`, `MarkDirty`...) or writes in its tables, the game may refuse them ("action blocked by an addon"). So `List.lua` only calls widget methods and `hooksecurefunc`:
@@ -89,7 +89,7 @@ Read in the interface source of Forever 1.60.1 (71619).
 
 ## To check in game
 
-- **Quest item buttons of the list**, in and out of combat, after a click on the pin and after a zone change in automatic mode: tracking a quest from an addon makes the game update its list at once. If one is ever "blocked", this is the cause.
+- **Quest item buttons of the list**, in and out of combat, after a click on the button and after a zone change in automatic mode: tracking a quest from an addon makes the game update its list at once. If one is ever "blocked", this is the cause.
 - That the game gives markers (`map` in `/gfsquests status`) for most quests, in dungeons too.
 - The list's place and scrolling in its default place, moved in Edit Mode, and during Edit Mode.
 - The text size: the lines are spaced again at once.

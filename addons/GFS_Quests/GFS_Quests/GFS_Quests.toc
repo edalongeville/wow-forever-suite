@@ -6,7 +6,7 @@
 ## Version: 0.1.0
 ## Author: Garzak
 ## X-License: GPL-3.0
-## IconTexture: Interface\Icons\INV_Misc_Map_01
+## IconAtlas: gamepad-radial-icon-quests
 ## AddonCompartmentFunc: GFS_Quests_OnAddonCompartmentClick
 ## SavedVariables: GFS_QuestsDB
 ## SavedVariablesPerCharacter: GFS_QuestsCharDB
@@ -21,7 +21,6 @@ Tracking.lua
 Items.lua
 Tooltip.lua
 Button.lua
-IconTest.lua
 List.lua
 Options.lua
 Core.lua
