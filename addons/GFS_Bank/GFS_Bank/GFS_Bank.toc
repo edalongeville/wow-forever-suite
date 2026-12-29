@@ -1,0 +1,26 @@
+## Interface: 16001
+## Title: GFS Bank
+## Notes: The bank sorted into collapsible categories, in the game's own window. /gfsbank
+## Notes-frFR: La banque triée en catégories repliables, dans la fenêtre du jeu. /gfsbank
+## Category: Garzak's Forever Suite
+## Version: 0.1.0
+## Author: Garzak
+## X-License: MIT
+## IconTexture: Interface\Icons\INV_Misc_Bag_10
+## AddonCompartmentFunc: GFS_Bank_OnAddonCompartmentClick
+## SavedVariables: GFS_BankDB
+## SavedVariablesPerCharacter: GFS_BankCharDB
+
+Locales.lua
+Util.lua
+Money.lua
+Categories.lua
+Layout.lua
+CraftedBy.lua
+Bank.lua
+Buttons.lua
+Window.lua
+View.lua
+GameBank.lua
+Options.lua
+Core.lua
