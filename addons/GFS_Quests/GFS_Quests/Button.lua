@@ -1,17 +1,29 @@
--- The button in the title bar of the game's list of tracked quests: a map pin, lit in automatic mode.
+-- The button in the title bar of the game's list of tracked quests: the game's quest icon, grey, in
+-- colour in automatic mode.
 local _, ns = ...
 local L = ns.L
 
 local Button = {}
 ns.Button = Button
 
-local ATLAS = { [true] = "Waypoint-MapPin-Tracked", [false] = "Waypoint-MapPin-Untracked" } -- the game's map pin
+local ATLAS = "gamepad-radial-icon-quests" -- the game's, from its gamepad menu
+local SIZE = 20
 
 local button
 
+-- In the middle of the button, as large as fits without stretching it.
+local function draw(texture)
+  local info = ns.Try(C_Texture and C_Texture.GetAtlasInfo, ATLAS)
+  local w, h = info and info.width or 1, info and info.height or 1
+  local scale = SIZE / math.max(w, h)
+  texture:SetAtlas(ATLAS)
+  texture:SetSize(w * scale, h * scale)
+  texture:SetPoint("CENTER", button, "CENTER")
+end
+
 function Button.Refresh()
   if not button then return end
-  button.icon:SetAtlas(ATLAS[ns.db.auto == true])
+  button.icon:SetDesaturated(ns.db.auto ~= true)
   if GameTooltip:IsOwned(button) then Button.ShowTooltip() end
 end
 
@@ -33,7 +45,7 @@ function Button.Create(tracker)
   local header = tracker.Header
   if button or not header then return end
   button = CreateFrame("Button", nil, header)
-  button:SetSize(20, 20)
+  button:SetSize(SIZE, SIZE)
   -- as far right as it goes: beside the game's own button that folds the list
   if header.MinimizeButton then
     button:SetPoint("RIGHT", header.MinimizeButton, "LEFT", -3, 0)
@@ -41,10 +53,9 @@ function Button.Create(tracker)
     button:SetPoint("RIGHT", header, "RIGHT", -2, 0)
   end
   button.icon = button:CreateTexture(nil, "ARTWORK")
-  button.icon:SetAllPoints(button)
+  draw(button.icon)
   local glow = button:CreateTexture(nil, "HIGHLIGHT")
-  glow:SetAllPoints(button)
-  glow:SetAtlas("Waypoint-MapPin-Highlight")
+  draw(glow)
   glow:SetBlendMode("ADD")
   button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   button:SetScript("OnClick", function(_, mouse)

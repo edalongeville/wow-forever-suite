@@ -23,7 +23,7 @@ read_globals = {
   "hooksecurefunc",
   -- the game's list of tracked quests
   "ObjectiveTrackerHeaderFont", "ObjectiveTrackerLineFont", "ObjectiveTrackerManager",
-  "C_AddOns", "CreateColor", "CreateFrame", "GetAddOnMetadata", "GetLocale", "issecretvalue", "Settings",
+  "C_AddOns", "CreateColor", "C_Texture", "CreateFrame", "GetAddOnMetadata", "GetLocale", "issecretvalue", "Settings",
 }
 
 files["spec/"] = { std = "+busted", globals = { "_G" } }

@@ -19,6 +19,8 @@ describe("button", function()
     local ns, tracker = start({ 100 })
     assert.are.equal(tracker.Header, ns.Button.frame:GetParent())
     assert.are.equal(tracker.Header.MinimizeButton, ns.Button.frame._points[1][2])
+    local icon = ns.Button.frame.icon
+    assert.are.same({ "gamepad-radial-icon-quests", 20, 10 }, { icon._atlas, icon._w, icon._h }) -- not stretched
   end)
 
   it("tracks the zone on a left click, and turns the automatic mode on and off on a right click", function()
@@ -26,10 +28,10 @@ describe("button", function()
     H.log, H.questMap = { H.quest(1) }, { [1] = 10 }
     click(ns, "LeftButton")
     assert.are.same({ 1 }, H.watched)
-    assert.are.equal("Waypoint-MapPin-Untracked", ns.Button.frame.icon._atlas)
+    assert.is_true(ns.Button.frame.icon._grey)
     click(ns, "RightButton")
     assert.is_true(_G.GFS_QuestsDB.auto)
-    assert.are.equal("Waypoint-MapPin-Tracked", ns.Button.frame.icon._atlas)
+    assert.is_false(ns.Button.frame.icon._grey)
     click(ns, "RightButton")
     assert.is_false(_G.GFS_QuestsDB.auto)
   end)

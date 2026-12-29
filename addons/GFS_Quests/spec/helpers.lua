@@ -29,6 +29,7 @@ function FrameMethods.GetPoint(self, i) return unpack(self._points[i or 1] or {}
 function FrameMethods.SetShown(self, on) self._shown = on and true or false end
 function FrameMethods.SetAlpha(self, a) self._alpha = a end
 function FrameMethods.SetAtlas(self, a) self._atlas = a end
+function FrameMethods.SetDesaturated(self, on) self._grey = on end
 function FrameMethods.IsProtected() return false end
 function FrameMethods.IsMouseOver(self) return self._over == true end
 function FrameMethods.GetEffectiveScale() return 1 end
@@ -114,6 +115,7 @@ function M.load(opts)
   M.tooltips()
   _G.SlashCmdList = {}
   _G.CreateFrame = newFrame
+  _G.C_Texture = { GetAtlasInfo = function() return { width = 64, height = 32 } end }
   _G.CreateColor = function(r, g, b, a) return { r, g, b, a } end
   _G.GetLocale = function() return opts.locale or "enUS" end
   _G.C_AddOns = {
