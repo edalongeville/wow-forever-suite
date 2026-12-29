@@ -45,13 +45,13 @@ function ns.ItemIDFromLink(link)
   return link and tonumber(link:match("item:(%d+)")) or nil
 end
 
--- A message in the game's red error area (top of the screen), else in the chat.
 -- In combat the game refuses to move items: C_Container.PickupContainerItem and SortBags are
 -- protected there (a call from an addon opens the "action blocked" popup), so we do not call them.
 function ns.InCombat()
   return InCombatLockdown ~= nil and InCombatLockdown() and true or false
 end
 
+-- A message in the game's red error area (top of the screen), else in the chat.
 function ns.ShowError(msg)
   if UIErrorsFrame and UIErrorsFrame.AddMessage then
     UIErrorsFrame:AddMessage(msg, 1, 0.1, 0.1)

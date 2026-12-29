@@ -39,8 +39,6 @@ C.TITLES = {
   keyring = L["Keyring"],
 }
 
--- Tabs (fixed): quest items, materials (with the special bags' free slots), and everything else.
--- Locked items go to the tab of their own category, in a Locked category shown first there.
 -- Categories whose title line shows the total vendor sell price: what can be sold. Not the locked
 -- items (kept on purpose), the quest items, the keyring, the special bags' free slots, nor the
 -- empty slots.
@@ -49,6 +47,8 @@ C.VALUED = {
   other = true, trash = true,
 }
 
+-- Tabs (fixed): quest items, materials (with the special bags' free slots), and everything else.
+-- Locked items go to the tab of their own category, in a Locked category shown first there.
 C.TABS = { "bags", "materials", "quests", "keyring" }
 local TAB_OF = {
   quest_usable = "quests", quest_start = "quests", quest = "quests", locked_quests = "quests",
@@ -134,50 +134,41 @@ function C.Rank(item)
   return 5
 end
 
--- Item order inside a category: priority items (C.Rank), then quality (best first), type (class, subclass), item level
--- (highest first), name, stack size (biggest first), then the bag and slot so the order is stable.
-function C.Compare(a, b)
-  local ia, ib = a.item, b.item
-  if ia and not ib then return true end -- items before empty slots (special bags)
-  if ib and not ia then return false end
-  if ia then
-    local ra, rb = C.Rank(ia), C.Rank(ib)
-    if ra ~= rb then return ra < rb end
-    local qa, qb = ia.quality or -1, ib.quality or -1
-    if qa ~= qb then return qa > qb end
-    local ca, cb = ia.classID or 99, ib.classID or 99
-    if ca ~= cb then return ca < cb end
-    local sa, sb = ia.subclassID or 99, ib.subclassID or 99
-    if sa ~= sb then return sa < sb end
-    local la, lb = ia.ilvl or 0, ib.ilvl or 0
-    if la ~= lb then return la > lb end
-    local na, nb = ia.name or "", ib.name or ""
-    if na ~= nb then return na < nb end
-    local ka, kb = ia.count or 1, ib.count or 1
-    if ka ~= kb then return ka > kb end
+-- A slot order made of the keys of the items, compared in turn (smallest first). Items go before empty
+-- slots (special bags); the bag and slot come last, so the order is stable.
+local function Order(keys)
+  return function(a, b)
+    local ia, ib = a.item, b.item
+    if ia and not ib then return true end
+    if ib and not ia then return false end
+    if ia then
+      for _, key in ipairs(keys) do
+        local ka, kb = key(ia), key(ib)
+        if ka ~= kb then return ka < kb end
+      end
+    end
+    if a.bag ~= b.bag then return a.bag < b.bag end
+    return a.slot < b.slot
   end
-  if a.bag ~= b.bag then return a.bag < b.bag end
-  return a.slot < b.slot
 end
+
+local function Biggest(item) return -(item.count or 1) end
+
+-- Item order inside a category: priority items (C.Rank), then quality (best first), type (class,
+-- subclass), item level (highest first), name, stack size (biggest first).
+C.Compare = Order({
+  C.Rank,
+  function(item) return -(item.quality or -1) end,
+  function(item) return item.classID or 99 end,
+  function(item) return item.subclassID or 99 end,
+  function(item) return -(item.ilvl or 0) end,
+  function(item) return item.name or "" end,
+  Biggest,
+})
 
 -- The materials tab is sorted by name: materials are looked up by name, not by quality.
 C.BY_NAME = { materials = true, locked_materials = true }
-
-function C.CompareByName(a, b)
-  local ia, ib = a.item, b.item
-  if ia and not ib then return true end
-  if ib and not ia then return false end
-  if ia then
-    local ra, rb = C.Rank(ia), C.Rank(ib)
-    if ra ~= rb then return ra < rb end
-    local na, nb = (ia.name or ""):lower(), (ib.name or ""):lower()
-    if na ~= nb then return na < nb end
-    local ka, kb = ia.count or 1, ib.count or 1
-    if ka ~= kb then return ka > kb end
-  end
-  if a.bag ~= b.bag then return a.bag < b.bag end
-  return a.slot < b.slot
-end
+C.CompareByName = Order({ C.Rank, function(item) return (item.name or ""):lower() end, Biggest })
 
 -- A quiver (family bit 1, arrows) or an ammo pouch (bit 2, bullets): its free slots are shown in
 -- the Ammunition category, after the ammo, so a hunter sees how many slots to refill.
