@@ -1,0 +1,28 @@
+-- luacheck configuration for GFS Quests (Lua 5.1, as embedded in the WoW client).
+std = "lua51"
+max_line_length = 120
+self = false
+
+-- Globals the addon defines.
+globals = {
+  "GFS_QuestsDB", "GFS_QuestsCharDB", -- SavedVariables
+  "GFS_Quests_OnAddonCompartmentClick", -- named by the .toc
+  "SlashCmdList",
+  "SLASH_GFSQUESTS1",
+}
+
+-- WoW API used (read only).
+read_globals = {
+  "InCombatLockdown",
+  "C_Container", "C_Item", "C_Map", "C_QuestLog", "C_Timer", "Enum", "EventRegistry", "GameTooltip",
+  "GetCursorPosition", "GetQuestDifficultyColor", "GetQuestLogSpecialItemInfo", "GetQuestUiMapID",
+  "NUM_BAG_SLOTS", "NUM_TOTAL_EQUIPPED_BAG_SLOTS", "TooltipDataProcessor", "UnitClass", "UnitOnTaxi", "UnitRace",
+  "hooksecurefunc",
+  -- the game's list of tracked quests
+  "ObjectiveTrackerHeaderFont", "ObjectiveTrackerLineFont", "ObjectiveTrackerManager",
+  "GetLibQuestieDB", -- the optional QuestieDB addon
+  "C_AddOns", "CreateColor", "CreateFrame", "GetAddOnMetadata", "GetLocale", "issecretvalue", "Settings",
+}
+
+files["spec/"] = { std = "+busted", globals = { "_G" } }
+files["GFS_Quests/Locales.lua"] = { max_line_length = false }

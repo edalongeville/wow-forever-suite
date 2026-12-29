@@ -1,0 +1,96 @@
+# GFS Quests: specification
+
+A World of Warcraft: Forever addon (Interface 16001), part of Garzak's Forever Suite. It follows the suite's [charter](../../CHARTER.md).
+
+Helps with the quests already in the log: tracks those of the zone, makes the game's list of tracked quests comfortable when it is long, and tells what a quest item is for. It never accepts, turns in or abandons a quest, never destroys an item, and shows no route nor quest to discover (CHARTER.md §1).
+
+## The quests of the zone
+
+A **map pin** (the game's) sits at the right of the title bar of the game's quest list, beside the button that folds it.
+
+- **Left click**: the quests to do in the zone the player is in are tracked, and no other. A line in the chat says how many.
+- **Right click**: turns the **automatic mode** on or off (off by default). On, the pin is lit, and the same is done each time the player enters another zone, silently. It happens once per zone: what the player tracks or untracks afterwards stays until the next zone. During a flight it waits for the landing.
+- Its tooltip says what each click does and the state of the automatic mode.
+
+A quest is **of the zone** when its current goal is there: an objective still to do, or, once they are all done, whoever takes it back. In order:
+
+1. The game's own quest markers (`C_QuestLog.GetQuestsOnMap`, `GetQuestUiMapID`). They follow the quest's progress. A marker on a neighbouring map does not count.
+2. When the game has none for a quest: QuestieDB, if installed (below). All the quest's objectives then count, done or not.
+3. Else the heading the quest log files it under, when it is the zone's name.
+
+A cave or building belongs to its zone, a city is a zone, and a dungeon is a place of its own, all its floors together.
+
+**No quest there**: nothing changes, and a click says so. An empty list disappears from the screen, and the button with it. When the list is hidden because nothing is tracked, `/gfsquests zone` does the same as the button.
+
+Tracking changes what the list shows, nothing in the game: the automatic mode is not an action done for the player (CHARTER.md §1).
+
+## The list
+
+It stays the game's, with its look, its place and its Edit Mode settings.
+
+- **Scroll bar**: the game stops drawing quests at the height of the list. Here they are all there, and a list that is too long scrolls: mouse wheel over it, or a very thin gold bar (3 px) at its right, which can be dragged. Neither is there when everything fits: the wheel then zooms the camera as usual. The height is the game's: down to the bottom of the screen, or the *Height* of Edit Mode when the player has moved the list.
+- **Text size**: 12 to 20, titles 2 more, or the game's (default), which is an Edit Mode setting too.
+- **Opacity**: one at rest, one with the mouse over the list (100 % both by default).
+
+## Quest items
+
+In the tooltip of an item (bags, links, vendors...), one line per quest it is for, five at most, those in the log first: the quest's name in the colour of its level (grey to red), and **in progress**, **ready to turn in**, **turned in** or **not in your quest log**. An item that starts a quest says so.
+
+**Useless item**: a red line above its name, in the tooltip's big font, "USELESS ITEM: YOU CAN DESTROY IT", and a red border. All of these must be true, because destroying is final:
+
+- the character has it;
+- it only serves quests: a quest item, a key, or an item bound to a quest. Cloth asked for by a quest never is;
+- every quest known for it is turned in. A quest abandoned or not taken yet keeps the item, and so does a repeatable one. With QuestieDB, quests of the other faction or of another class do not count.
+
+### Where the data comes from
+
+- **The game**: the objectives of the quests in the log name the items they ask for, and the log gives the item a quest makes you use. The game says nothing any more once the quest is turned in, so the addon saves the link while the quest is in the log, for all the characters.
+- **QuestieDB, optional**: when the player has this addon, it is read through its public API (`GetLibQuestieDB`, contract 6). It knows items no objective names, such as the key of a quest's chest, and quests done before GFS Quests was installed. **Its data is not in this addon**: CHARTER.md §7 forbids copying it (GPL, and its own licence file says that part of it should be considered "all rights reserved"), and its authors advise against bundling it.
+
+Without QuestieDB, a leftover key that no objective ever named shows nothing, and an item whose link was learnt from one quest can be called useless although a later quest asks for it: the warning only knows the quests the player has had.
+
+## Options
+
+A page in the game's Settings panel (Options → AddOns → GFS Quests), also opened by `/gfsquests` and by the addon's entry in the game's add-on menu by the minimap (not in combat: the game blocks it). It starts with the suite's header (CHARTER.md §3): **GFS Quests <version>**, a separator, what the addon does, a separator. Then: the automatic mode, the text size of the list, its opacity, its opacity under the mouse. Saved in `GFS_QuestsDB` (account-wide); `GFS_QuestsCharDB` holds the last zone the automatic mode ran for.
+
+## Commands
+
+- `/gfsquests`: opens the options.
+- `/gfsquests zone`: same as a left click on the pin.
+- `/gfsquests auto`: same as a right click.
+- `/gfsquests status`: the zone, each quest of the log with whether it is of the zone and which source said so (`map`, `questie`, `log`), and the state of the list.
+- Anything else: the help.
+
+## Strings
+
+English and French, in `GFS_Quests/Locales.lua`. Quest, zone and item names come from the game.
+
+## Implementation notes
+
+| File | Content |
+|---|---|
+| `Locales.lua`, `Util.lua` | strings; `ns.Try`, `ns.Read`, `ns.Plain` |
+| `Zones.lua` | which zone a map belongs to |
+| `QuestLog.lua` | the quests of the log, their status, the tracked ones |
+| `QuestieData.lua` | the only file that knows QuestieDB. It says which items a quest uses, but hardly ever the reverse, so that index is built once per session, 100 quests at a time |
+| `Tracking.lua` | the quests of the zone, automatic mode |
+| `Items.lua`, `Tooltip.lua` | what an item is for; its tooltip |
+| `Button.lua`, `List.lua` | the pin; scrolling, text size, opacity |
+| `Options.lua`, `Core.lua` | settings page; events, saved settings, commands |
+
+**The list must keep running its own code.** Its quest item buttons call `UseQuestLogSpecialItem`; if the addon runs the list's Lua (`Update`, `MarkDirty`...) or writes in its tables, the game may refuse them ("action blocked by an addon"). So `List.lua` only calls widget methods and `hooksecurefunc`:
+
+- The list cuts itself at the height of its frame. The frame is made 4000 high, after removing its `OnSizeChanged` script (which would run the list's update from the addon); the game lays everything out at its next quest event.
+- The sections are moved in a scroll frame as high as the list should be. The game anchors the first one to its parent, so scrolling needs nothing from the game's side.
+- The tall frame keeps its top: its anchor is shifted when it is not a top one, and its clamping to the screen is inset. In Edit Mode it gets back its real height and anchor.
+
+Read in the interface source of Forever 1.60.1 (71619).
+
+## To check in game
+
+- **Quest item buttons of the list**, in and out of combat, after a click on the pin and after a zone change in automatic mode: tracking a quest from an addon makes the game update its list at once. If one is ever "blocked", this is the cause.
+- That the game gives markers (`map` in `/gfsquests status`) for most quests, in dungeons too.
+- The list's place and scrolling in its default place, moved in Edit Mode, and during Edit Mode.
+- The text size: the lines are spaced again at once.
+- The colour of the tooltip's border after a useless item.
+- Item names in objectives: "Kobold Skull: 3/8" or "3/8 Kobold Skull", both are read.
