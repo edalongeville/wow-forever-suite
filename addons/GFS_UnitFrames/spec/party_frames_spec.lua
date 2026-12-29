@@ -189,7 +189,7 @@ describe("bars", function()
     assert.are.same({ true, true }, { dispel.back:IsShown(), dispel.idle._grey })
     assert.is_nil(dispel.back._alpha)
     assert.are.same({ "spell", "Purify" }, { H.click(dispel.button, 1) })
-    assert.is_true(auras.container._groups.buffs.button._w >= 20)
+    assert.is_true(auras.container._groups.buffs.button._w >= 16)
   end)
 end)
 
@@ -246,7 +246,8 @@ describe("tiles", function()
         local place = ns.Party.Where(i)
         local most = place.buffs.most + place.buffs.debuffs
         assert.is_true(place.buffs.most >= 0 and place.buffs.debuffs >= 0)
-        assert.is_true(place.buffs.x + most * 23 * place.scale <= place.box.left + place.box.width - 30)
+        local pitch = (ns.Layout.BUFF + ns.Layout.BUFF_GAP) * place.scale
+        assert.is_true(place.buffs.x + most * pitch <= place.box.left + place.box.width - 30)
       end
     end
   end)

@@ -16,7 +16,7 @@ local HOLE = 0.72 -- the inside of the minimap buttons' ring, for a button of si
 local LEVELS = { back = 20, blink = 21, container = 22, button = 27, time = 28 }
 Buttons.LEVELS = LEVELS
 local PULSE = 0.6 -- seconds from one opacity to the other
-local TIME_SIZE = 9 -- "36 m" no wider than a buff, so that two neighbours do not touch
+local TIME_SIZE = 9
 
 -- A secure button whose unit is the one of the game's frame, whoever that frame shows.
 function Buttons.Secure(unitFrame, level)
@@ -128,14 +128,14 @@ function Buttons.SetTooltip(button, write)
 end
 
 -- The time left of the aura that one of the game's buttons shows, in figures on its bottom edge. The
--- game writes it.
-function Buttons.TimeLeft(auraButton, level)
+-- game writes it. size: of the figures, 9 by default.
+function Buttons.TimeLeft(auraButton, level, size)
   Try(function()
     local holder = CreateFrame("Frame", nil, auraButton) -- above the shade, and the ring of a round one
     holder:SetAllPoints(auraButton)
     holder:SetFrameLevel(level)
     local text = holder:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
-    text:SetFont(STANDARD_TEXT_FONT, TIME_SIZE, "OUTLINE")
+    text:SetFont(STANDARD_TEXT_FONT, size or TIME_SIZE, "OUTLINE")
     text:SetPoint("CENTER", auraButton, "BOTTOM", 0, 1)
     auraButton:SetDurationText(text)
   end)

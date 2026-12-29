@@ -16,6 +16,7 @@ local DEBUFFS = { key = "debuffs", filter = "HARMFUL", edge = true,
   size = Layout.BUFF, gap = Layout.BUFF_GAP, most = 5 }
 local GOLD = { 1, 0.82, 0 }
 local LINE = { before = 2, width = 1.5, after = 4 } -- between the player's buffs and the others'
+local TIME_SIZE = 8 -- "36 m" no wider than a buff, so that two neighbours do not touch
 local INTERVAL = 0.1 -- seconds between two looks at the mouse
 
 -- Its icon, to fill, and the red edge of a debuff.
@@ -50,7 +51,7 @@ local function setUp(button, kind)
     count:SetPoint("TOPRIGHT", button, "TOPRIGHT", 3, 2)
     button:SetApplicationCount(count)
   end)
-  if kind.timed then ns.Buttons.TimeLeft(button, button:GetFrameLevel() + 5) end
+  if kind.timed then ns.Buttons.TimeLeft(button, button:GetFrameLevel() + 5, TIME_SIZE) end
 end
 
 -- newLine: starts one, when there is something before.
