@@ -104,6 +104,34 @@ describe("alert sound", function()
     assert.are.same({ "player:744", "player:745" }, H.held())
   end)
 
+  it("lets the player choose the sound, heard at once, which the game then plays too", function()
+    local ns = H.load({ units = PARTY, account = { debuffs = { [744] = "Poison" } } })
+    assert.are.equal(568154, H.soundFile) -- the small bell
+    local menu = H.menu(H.dropdowns()[6])
+    for _, sound in ipairs(ns.Alert.SOUNDS) do assert.is_truthy(menu[ns.L["SOUND_" .. sound[1]]]) end
+    menu[ns.L.SOUND_RAID].pick()
+    assert.are.same({ 1, 567397, 567397 }, { H.played, H.lastPlayed, H.soundFile })
+    assert.are.same({ "party1:744", "player:744" }, H.held()) -- each once
+    assert.are.equal(567397, _G.GFS_UnitFramesDB.soundFile)
+  end)
+
+  it("hands the new sound over after the fight when it was changed in combat", function()
+    local ns = H.load({ account = { debuffs = { [744] = "Poison" } } })
+    H.combat = true
+    ns.Alert.SetSound(567397)
+    assert.is_false(H.blocked)
+    assert.are.same({ "player:744" }, H.held()) -- the old one still rings
+    H.combat = false
+    H.fire("PLAYER_REGEN_ENABLED")
+    assert.are.equal(567397, H.soundFile)
+    assert.are.same({ "player:744" }, H.held())
+  end)
+
+  it("goes back to the small bell for a sound no longer offered", function()
+    local ns = H.load({ account = { soundFile = 1 } })
+    assert.are.equal(568154, ns.Alert.Sound())
+  end)
+
   it("knows the types every dispel removes", function()
     local ns = H.load()
     for _, class in pairs(ns.Classes) do

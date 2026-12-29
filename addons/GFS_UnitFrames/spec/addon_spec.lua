@@ -24,7 +24,7 @@ describe("combat", function()
     H.combat = true
     ns.db.spells.left = { id = 635 }
     H.party[1] = _G.CreateFrame("Button")
-    H.party[1].HealthBarContainer, H.party[1].ManaBar = _G.CreateFrame("Frame"), _G.CreateFrame("Frame")
+    H.party[1]._attributes.unit, H.party[1].layoutIndex = "party1", 1
     H.fire("GROUP_ROSTER_UPDATE")
     assert.is_nil(ns.Frames.overlays[H.party[1]])
     H.combat = false
@@ -97,6 +97,36 @@ describe("settings page", function()
     assert.are.equal("GFS UnitFrames", H.settings.registered.name)
     H.slash()
     assert.are.equal(H.settings.registered, H.settings.opened)
+  end)
+
+  it("greys out what is about the bars only, and offers the sample party for every kind", function()
+    for _, mode in ipairs({ "original", "bars", "tiles" }) do
+      local ns = H.load({ db = { party = { mode = mode } } })
+      local alpha = {}
+      for _, fs in ipairs(ns.Options.panel._fontStrings) do alpha[fs._text] = fs._alpha or 1 end
+      local grey = mode == "bars" and 1 or 0.5
+      assert.are.same({ grey, grey, 1 }, { alpha[ns.L.OPT_BUFFS], alpha[ns.L.OPT_PORTRAIT], alpha[ns.L.OPT_PREVIEW] })
+      local boxes = {}
+      for _, f in ipairs(H.frames) do if f._kind == "CheckButton" then boxes[#boxes + 1] = f end end
+      -- portraits, mini frames, sample party, sound
+      boxes[3]:SetChecked(true)
+      boxes[3]:GetScript("OnClick")(boxes[3])
+      assert.is_true(ns.Preview.Enabled())
+      assert.is_false(ns.Mini.Enabled())
+      local first, second, third = H.last(boxes[1])[5], H.last(boxes[2])[5], H.last(boxes[3])[5]
+      assert.is_true(first > second and second > third)
+      local buffs, kind = H.last(H.dropdowns()[5])[5], H.last(H.dropdowns()[4])[5]
+      assert.is_true(kind > buffs and buffs > H.last(boxes[1])[5]) -- the buffs just under the kind
+      assert.are.same({}, H.printed)
+    end
+  end)
+
+  it("has labels short enough for the page next to a checkbox", function()
+    for _, t in pairs(H.load().Locales) do
+      for _, key in ipairs({ "OPT_SOUND", "OPT_PREVIEW", "OPT_PORTRAIT", "OPT_MINI" }) do
+        assert.is_true(#t[key] <= 75, t[key])
+      end
+    end
   end)
 
   -- CHARTER.md §3: name and version, separator, what the addon does, separator, the settings
