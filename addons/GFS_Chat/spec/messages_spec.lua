@@ -1,0 +1,201 @@
+local H = dofile("spec/helpers.lua")
+
+local GUILD = "|Hchannel:GUILD|h[Guild]|h |Hplayer:Thrall:33:GUILD:|h[Thrall]|h: "
+
+describe("a message", function()
+  it("gets a short channel name, its link kept", function()
+    H.load()
+    assert.are.equal("|Hchannel:GUILD|h[G]|h |Hplayer:Thrall:33:GUILD:|h[Thrall]|h: hi [Guild]",
+      H.say(1, "CHAT_MSG_GUILD", GUILD .. "hi [Guild]", "hi [Guild]").message)
+    assert.are.equal("|Hchannel:channel:2|h[2]|h [Thrall]: hi",
+      H.say(1, "CHAT_MSG_CHANNEL", "|Hchannel:channel:2|h[2. Trade - City]|h [Thrall]: hi", "hi").message)
+  end)
+
+  it("gets clickable web links, the game's own links left alone", function()
+    local ns = H.load()
+    local line = H.say(1, "CHAT_MSG_SAY", "T: see https://a.io/x?b=1, |Hitem:1|h[www.b.com x]|h", "x").message
+    local link = line:match("|H(addon:[^|]+)|h%[https://a%.io/x%?b=1%]|h|r,")
+    assert.is_not_nil(link)
+    assert.truthy(line:find("|Hitem:1|h[www.b.com x]|h", 1, true))
+    _G.SetItemRef(link)
+    assert.are.equal("https://a.io/x?b=1", _G.GFS_ChatCopy.box:GetText())
+    assert.is_nil(ns.Text.LinkTarget("item:1"))
+  end)
+
+  it("hidden by the game is not touched, saved nor compared", function()
+    local ns = H.load()
+    local entry = H.say(1, "CHAT_MSG_PARTY", H.SECRET, H.SECRET, { sender = H.SECRET, line = H.SECRET })
+    assert.is_true(rawequal(H.SECRET, entry.message))
+    assert.is_nil(ns.char.history[1])
+    assert.are.equal(1, ns.Lines.hidden)
+    H.fire("CHAT_MSG_WHISPER", H.SECRET, H.SECRET)
+    assert.are.same({}, ns.char.waiting)
+    assert.are.equal("", ns.Copy.TextOf(_G.ChatFrame1))
+  end)
+
+  it("of the game or of an addon is left alone", function()
+    local ns = H.load()
+    _G.ChatFrame1:AddMessage("www.site.com", 1, 1, 1)
+    assert.are.equal("www.site.com", _G.ChatFrame1._lines[1].message)
+    assert.is_nil(ns.char.history[1])
+  end)
+end)
+
+describe("alerts", function()
+  local function alerted(said, more) return H.say(1, "CHAT_MSG_GUILD", "T: x", said, more).g == 0.55 end
+
+  it("colour a message that names the player, as a whole word, and ring once", function()
+    H.load()
+    assert.is_true(alerted("hey GARZAK!", { line = 5 }))
+    H.say(4, "CHAT_MSG_GUILD", "T: x", "hey garzak!", { line = 5 }) -- the same, in another tab
+    assert.are.equal(1, #H.sounds)
+    assert.is_false(alerted("garzakette"))
+    assert.is_false(alerted("i am garzak", { guid = "me" }))
+  end)
+
+  it("follow the player's words", function()
+    H.load({ db = { words = "tank, clé" } })
+    assert.is_true(alerted("need a tank"))
+    assert.is_true(alerted("ma clé ?"))
+    assert.is_false(alerted("clés"))
+    assert.is_false(alerted("nothing"))
+  end)
+
+  it("can be turned off", function()
+    H.load({ db = { alerts = false } })
+    assert.is_false(alerted("garzak"))
+  end)
+end)
+
+describe("a reload", function()
+  local FRIEND = { battleTag = "Bob#1234", accountName = "|Kq9|k", bnetAccountID = 9 }
+  local function reload(seconds)
+    local char = _G.GFS_ChatCharDB
+    local ns = H.load({ char = char, now = H.now + seconds, windows = function(w)
+      w[5] = { name = "Whispers", docked = 3, groups = { "WHISPER" }, channels = {} }
+    end })
+    H.friendList = { FRIEND }
+    _G.ChatFrame5._shown = false
+    H.enter(false, true)
+    return ns
+  end
+
+  it("brings the messages back in order, behind the new ones", function()
+    H.load()
+    H.say(1, "CHAT_MSG_GUILD", GUILD .. "one", "one")
+    H.say(1, "CHAT_MSG_GUILD", GUILD .. "two", "two")
+    reload(5)
+    local lines = _G.ChatFrame1._lines
+    assert.are.equal("------ before the reload ------", lines[1].message)
+    assert.are.equal("|cff80808012:34|r |Hchannel:GUILD|h[G]|h |Hplayer:Thrall:0:GUILD:|h[Thrall]|h: two",
+      lines[2].message)
+    assert.truthy(lines[3].message:find("one$"))
+  end)
+
+  it("brings a Battle.net friend's message back with a link that still answers, and says it waits", function()
+    H.load({ windows = function(w)
+      w[5] = { name = "Whispers", docked = 3, groups = { "WHISPER" }, channels = {} }
+    end })
+    H.friends[5] = { battleTag = "Bob#1234" }
+    H.say(5, "CHAT_MSG_BN_WHISPER", "|HBNplayer:|Kq2|k:5:3:BN_WHISPER:|Kq2|k|h[|Kq2|k]|h: you there?", "you there?",
+      { sender = "|Kq2|k", friend = 5 })
+    H.fire("CHAT_MSG_BN_WHISPER", "you there?", "|Kq2|k", "", "", "", "", 0, 0, "", 0, 1, "", 5)
+    assert.is_nil(_G.GFS_ChatCharDB.history[5][1].text:find("Kq2", 1, true))
+    reload(5)
+    local link = "|HBNplayer:|Kq9|k:9:0:BN_WHISPER:|Kq9|k|h[|Kq9|k]|h"
+    assert.truthy(_G.ChatFrame5._lines[2].message:find(link .. ": you there?", 1, true))
+    assert.truthy(H.printed[#H.printed]:find(link .. " wrote to you", 1, true))
+    assert.is_true(_G.ChatFrame5Tab._textures[1]:IsShown())
+    _G.ChatFrame5:Show()
+    assert.is_false(_G.ChatFrame5Tab._textures[1]:IsShown())
+  end)
+
+  it("says nothing of a message answered, or older", function()
+    H.load()
+    H.fire("CHAT_MSG_WHISPER", "hi", "Bob-Realm")
+    H.fire("CHAT_MSG_WHISPER_INFORM", "yo", "Bob-Realm")
+    reload(5)
+    assert.are.equal(0, #H.printed)
+    H.fire("CHAT_MSG_WHISPER", "hi", "Bob-Realm")
+    reload(600)
+    assert.are.equal(0, #H.printed)
+  end)
+
+  it("keeps the messages of a conversation window that will not come back", function()
+    local ns = H.load()
+    local temp = _G.ChatFrame9
+    temp.isTemporary, temp.chatType = true, "WHISPER"
+    H.say(9, "CHAT_MSG_WHISPER", "T: hi", "hi")
+    assert.are.equal(1, #ns.char.history[1])
+    H.cvars.whisperMode = "inline" -- then it is in a normal window too
+    H.say(9, "CHAT_MSG_WHISPER", "T: hi", "hi")
+    assert.are.equal(1, #ns.char.history[1])
+  end)
+
+  it("keeps 128 messages, and nothing at the next login", function()
+    local ns = H.load()
+    for i = 1, 200 do H.say(1, "CHAT_MSG_SAY", "T: " .. i, "x") end
+    assert.are.equal(128, #ns.char.history[1])
+    H.enter(true, false)
+    assert.are.same({}, ns.char.history)
+  end)
+end)
+
+describe("copying", function()
+  it("gives the text of the current tab without codes, oldest first", function()
+    H.load()
+    H.say(1, "CHAT_MSG_GUILD", GUILD .. "|cffff0000red|r |TInterface\\x:0|t", "red")
+    H.say(1, "CHAT_MSG_SAY", "T: www.a.com", "www.a.com")
+    H.slash("copy")
+    assert.are.equal("[G] [Thrall]: red \nT: [www.a.com]", _G.GFS_ChatCopy.box:GetText())
+  end)
+end)
+
+describe("typing", function()
+  it("recalls what was typed with the arrows, without Alt", function()
+    H.load()
+    assert.is_false(_G.ChatFrame1._alt)
+  end)
+end)
+
+describe("emotes", function()
+  local function cells(ns) return ns.Emotes.window.cells end
+
+  it("opens on Fun, and a click does the emote", function()
+    local ns = H.load()
+    _G.GFS_ChatEmotesButton._scripts.OnClick()
+    assert.are.equal("Dance", cells(ns)[1].label:GetText())
+    cells(ns)[1]._scripts.OnClick(cells(ns)[1])
+    assert.are.same({ "DANCE" }, H.emotes)
+    ns.Emotes.window.tabs[5]._scripts.OnClick()
+    assert.are.equal("For the Alliance", cells(ns)[9].label:GetText())
+  end)
+
+  it("has five tabs of nine, each emote once and named", function()
+    local ns = H.load({ faction = "Horde" })
+    local seen = {}
+    assert.are.equal(5, #ns.Emotes.TABS)
+    for _, tab in ipairs(ns.Emotes.TABS) do
+      assert.are.equal(9, #tab[1])
+      for _, e in ipairs(tab[1]) do
+        assert.is_nil(seen[e[1]])
+        seen[e[1]] = true
+        assert.is_not_nil(ns.Locales.enUS["EMOTE_" .. e[1]])
+      end
+    end
+    ns.Emotes.Toggle()
+    ns.Emotes.Tab(5)
+    assert.are.equal("For the Horde", cells(ns)[9].label:GetText())
+  end)
+end)
+
+describe("settings", function()
+  it("creates the tabs from its button, and saves the words", function()
+    local ns = H.load()
+    ns.Options.words:SetText("tank")
+    ns.Options.words._scripts.OnTextChanged(ns.Options.words, true)
+    assert.are.equal("tank", _G.GFS_ChatDB.words)
+    ns.Options.create._scripts.OnClick()
+    assert.is_true(H.reloaded)
+  end)
+end)

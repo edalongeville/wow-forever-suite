@@ -1,0 +1,256 @@
+-- A stubbed WoW API, enough to load the addon files and drive them through events.
+-- The stub is strict: a widget method it does not know is missing, like on a plain frame of the
+-- game. Add a real game method to NOOP or implement it; never make unknown methods succeed.
+local M = {}
+
+local ADDON = "GFS_Chat"
+
+M.noop = function() end
+local NOOP = {}
+for _, name in ipairs({
+  "SetFrameStrata", "SetJustifyH", "SetToplevel", "SetClampedToScreen", "EnableMouse", "SetMovable",
+  "RegisterForDrag", "StartMoving", "StopMovingOrSizing", "SetTitle", "SetPortraitToAsset", "SetFontObject",
+  "SetFocus", "HighlightText", "SetAllPoints", "SetHighlightTexture", "SetAutoFocus", "ClearFocus",
+  "SetBlendMode", "SetVertexColor", "SetHeight",
+}) do NOOP[name] = true end
+
+local FrameMethods = {}
+local newFrame
+
+function FrameMethods.SetScript(self, n, fn) self._scripts[n] = fn end
+function FrameMethods.GetScript(self, n) return self._scripts[n] end
+function FrameMethods.HookScript(self, n, fn) self._hooks[n] = fn end
+function FrameMethods.GetParent(self) return self._parent end
+function FrameMethods.SetShown(self, on) if on then self:Show() else self:Hide() end end
+function FrameMethods.SetEnabled(self, on) self._enabled = on end
+function FrameMethods.SetChecked(self, on) self._checked = on end
+function FrameMethods.GetChecked(self) return self._checked end
+function FrameMethods.SetTexture(self, t) self._texture = t end
+function FrameMethods.RegisterEvent(self, e)
+  M.events[e] = M.events[e] or {}
+  table.insert(M.events[e], self)
+end
+function FrameMethods.Show(self)
+  self._shown = true
+  if self._hooks.OnShow then self._hooks.OnShow(self) end
+end
+function FrameMethods.Hide(self) self._shown = false end
+function FrameMethods.IsShown(self) return self._shown end
+function FrameMethods.SetPoint(self, ...) self._points[#self._points + 1] = { ... } end
+function FrameMethods.SetSize(self, w, h) self._w, self._h = w, h end
+function FrameMethods.SetWidth(self, w) self._w = w end
+function FrameMethods.SetText(self, t) self._text = t end
+function FrameMethods.GetText(self) return self._text end
+function FrameMethods.GetStringHeight() return 28 end
+function FrameMethods.SetColorTexture(self, ...) self._color = { ... } end
+function FrameMethods.SetGradient(self, ...) self._gradient = { ... } end
+function FrameMethods.SetRotation(self, r) self._rotation = r end
+function FrameMethods.CreateTexture(self)
+  local t = newFrame("Texture", nil, self)
+  table.insert(self._textures, t)
+  return t
+end
+-- font strings are listed on their parent in creation order, so a test can read the page
+function FrameMethods.CreateFontString(self, _, _, template)
+  local fs = newFrame("FontString", nil, self)
+  fs._template = template
+  table.insert(self._fontStrings, fs)
+  return fs
+end
+
+newFrame = function(kind, name, parent)
+  local f = {
+    _kind = kind, _name = name, _parent = parent, _scripts = {}, _hooks = {}, _shown = true,
+    _points = {}, _textures = {}, _fontStrings = {},
+  }
+  setmetatable(f, {
+    __index = function(_, k)
+      if FrameMethods[k] then return FrameMethods[k] end
+      if NOOP[k] then return M.noop end
+    end,
+  })
+  if kind == "ScrollFrame" then -- InputScrollFrameTemplate
+    f.EditBox, f.CharCount = newFrame("EditBox"), newFrame("FontString")
+  end
+  if name then _G[name] = f end
+  return f
+end
+M.newFrame = newFrame
+
+---------------------------------------------------------------------------
+-- The game's chat windows. M.windows[id]: what the game saves; ChatFrame<id>: what is on the screen
+---------------------------------------------------------------------------
+M.SECRET = setmetatable({}, { __tostring = function() error("a secret value was read") end })
+
+local function chatFrame(id)
+  local f = newFrame("ScrollingMessageFrame", "ChatFrame" .. id)
+  newFrame("Button", "ChatFrame" .. id .. "Tab")
+  local lines = {} -- newest first
+  rawset(f, "_lines", lines)
+  rawset(f, "GetID", function() return id end)
+  rawset(f, "historyBuffer", { GetEntryAtIndex = function(_, i) return lines[i] end })
+  rawset(f, "AddMessage", function(_, text, r, g, b)
+    table.insert(lines, 1, { message = text, r = r, g = g, b = b })
+  end)
+  rawset(f, "BackFillMessage", function(_, text, r, g, b)
+    table.insert(lines, { message = text, r = r, g = g, b = b })
+  end)
+  rawset(f, "GetNumMessages", function() return #lines end)
+  rawset(f, "GetMessageInfo", function(_, i) return lines[#lines - i + 1].message end) -- 1 is the oldest
+  rawset(f, "editBox", { SetAltArrowKeyMode = function(_, on) f._alt = on end })
+  return f
+end
+
+local function chat()
+  M.windows = {
+    { name = "General", shown = true, docked = 1,
+      groups = { "SAY", "GUILD", "OFFICER", "WHISPER", "BN_WHISPER", "PARTY" }, channels = { "Trade", 2 } },
+    { name = "Combat Log", docked = 2, groups = {}, channels = {} },
+  }
+  for id = 3, 10 do M.windows[id] = { name = "", groups = {}, channels = {} } end
+  for id = 1, 10 do chatFrame(id) end
+  local w = M.windows
+  _G.DEFAULT_CHAT_FRAME = _G.ChatFrame1
+  _G.GENERAL_CHAT_DOCK = { selected = _G.ChatFrame1 }
+  _G.FCFDock_GetSelectedWindow = function(dock) return dock.selected end
+  _G.FCF_SelectDockFrame = function(f) _G.GENERAL_CHAT_DOCK.selected = f end
+  _G.GetChatWindowInfo = function(id)
+    return w[id].name, w[id].size or 14, 0, 0, 0, 0.25, w[id].shown, false, w[id].docked
+  end
+  _G.GetChatWindowMessages = function(id) return unpack(w[id].groups) end
+  _G.GetChatWindowChannels = function(id) return unpack(w[id].channels) end
+  _G.AddChatWindowMessages = function(id, group) table.insert(w[id].groups, group) end
+  _G.RemoveChatWindowMessages = function(id, group)
+    for i, g in ipairs(w[id].groups) do if g == group then table.remove(w[id].groups, i) return end end
+  end
+  _G.RemoveChatWindowChannel = function(id, name)
+    for i, c in ipairs(w[id].channels) do
+      if c == name then
+        table.remove(w[id].channels, i)
+        table.remove(w[id].channels, i)
+        return
+      end
+    end
+  end
+  for _, field in ipairs({ "Name", "Size", "Locked", "Docked", "Shown", "Color", "Alpha" }) do
+    _G["SetChatWindow" .. field] = function(id, v) w[id][field:lower()] = v end
+  end
+  _G.ReloadUI = function() M.reloaded = true end
+  M.cvars = { whisperMode = "popout", showTimestamps = "none" }
+  _G.GetCVar = function(k) return M.cvars[k] end
+  _G.SetCVar = function(k, v) M.cvars[k] = v end
+  -- like the game's: the original first, then the hook
+  _G.hooksecurefunc = function(a, b, c)
+    local t, k, fn = _G, a, b
+    if type(a) == "table" then t, k, fn = a, b, c end
+    local old = t[k]
+    rawset(t, k, function(...)
+      old(...)
+      fn(...)
+    end)
+  end
+  _G.SetItemRef, _G.FCF_SetTemporaryWindowType = M.noop, M.noop
+  _G.C_BattleNet = {
+    GetAccountInfoByID = function(id) return M.friends[id] end,
+    GetFriendAccountInfo = function(i) return M.friendList[i] end,
+  }
+  _G.BNGetNumFriends = function() return #M.friendList end
+  M.friends, M.friendList = {}, {}
+end
+
+-- Someone says something: the message in a window, with what the game passes along.
+function M.say(id, event, shown, said, more)
+  more = more or {}
+  local args = { said, more.sender or "Thrall", n = 17, [11] = more.line or 1, [12] = more.guid or "other",
+    [13] = more.friend }
+  _G["ChatFrame" .. id]:AddMessage(shown, 1, 1, 1, 1, 1, 1, event, args, M.noop)
+  return _G["ChatFrame" .. id]._lines[1]
+end
+
+-- Loads the addon's files in .toc order with a fresh game state.
+-- opts.locale: the client language (default "enUS").
+-- opts.settings: false for a client without the game's Settings panel.
+function M.load(opts)
+  opts = opts or {}
+  M.events = {}
+  M.combat = false
+  _G.InCombatLockdown = function() return M.combat end
+  M.printed = {}
+  M.settings = { registered = nil, opened = nil }
+  _G[ADDON .. "DB"] = opts.db
+  _G[ADDON .. "CharDB"] = opts.char
+  M.reloaded, M.sounds, M.emotes, M.now, M.timers = false, {}, {}, opts.now or 1000, {}
+  chat()
+  if opts.windows then opts.windows(M.windows) end
+  _G.UIParent, _G.UISpecialFrames = newFrame("Frame"), {}
+  _G.GameTooltip = nil
+  newFrame("Button", "ChatFrameMenuButton", newFrame("Frame"))
+  _G.issecretvalue = function(v) return v == M.SECRET end
+  _G.time = function() return M.now end
+  _G.date = function() return "12:34" end
+  _G.C_Timer = { After = function(_, fn) table.insert(M.timers, fn) end }
+  _G.PlaySound = function(id) table.insert(M.sounds, id) end
+  _G.C_ChatInfo = { PerformEmote = function(e) table.insert(M.emotes, e) end }
+  _G.UnitName = function() return "Garzak" end
+  _G.UnitGUID = function() return "me" end
+  _G.UnitFactionGroup = function() return opts.faction or "Alliance" end
+  M.inside = false
+  _G.IsInInstance = function() return M.inside, M.inside and "party" or "none" end
+  _G.SlashCmdList = {}
+  _G.CreateFrame = newFrame
+  _G.CreateColor = function(r, g, b, a) return { r, g, b, a } end
+  _G.GetLocale = function() return opts.locale or "enUS" end
+  _G.C_AddOns = {
+    GetAddOnMetadata = function(addon, key)
+      if addon == ADDON and key == "Version" then return "9.9.9" end
+    end,
+  }
+  if opts.settings == false then
+    _G.Settings = nil
+  else
+    _G.Settings = {
+      RegisterCanvasLayoutCategory = function(panel, name)
+        return { panel = panel, name = name, GetID = function() return name end }
+      end,
+      RegisterAddOnCategory = function(c) M.settings.registered = c end,
+      OpenToCategory = function(id)
+        if id == M.settings.registered:GetID() then M.settings.opened = M.settings.registered end
+      end,
+    }
+  end
+  _G.print = function(...)
+    local parts = {}
+    for i = 1, select("#", ...) do parts[i] = tostring(select(i, ...)) end
+    M.printed[#M.printed + 1] = table.concat(parts, " ")
+  end
+
+  local ns = {}
+  local toc = assert(io.open(ADDON .. "/" .. ADDON .. ".toc")):read("*a")
+  for file in toc:gmatch("\n([%w_/]+%.lua)") do
+    local chunk = assert(loadfile(ADDON .. "/" .. file))
+    chunk(ADDON, ns)
+  end
+  M.fire("ADDON_LOADED", ADDON)
+  return ns
+end
+
+function M.fire(event, ...)
+  for _, f in ipairs(M.events[event] or {}) do f._scripts.OnEvent(f, event, ...) end
+end
+
+function M.enter(login, reload)
+  M.fire("PLAYER_ENTERING_WORLD", login or false, reload or false)
+  local timers = M.timers
+  M.timers = {}
+  for _, fn in ipairs(timers) do fn() end
+end
+
+function M.slash(msg) _G.SlashCmdList.GFSCHAT(msg or "") end
+
+-- The y offset of an element anchored to its page's top left (the page grows downwards).
+function M.y(region)
+  local p = region._points[1]
+  return p and p[5]
+end
+
+return M

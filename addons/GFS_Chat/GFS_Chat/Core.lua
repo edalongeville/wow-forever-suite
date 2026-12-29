@@ -1,0 +1,81 @@
+-- Events, saved settings and /gfschat.
+local ADDON, ns = ...
+local L = ns.L
+
+local DEFAULTS = {
+  autoGroup = true, shortNames = true, history = true, alerts = true, words = "", moveOut = true,
+}
+
+local function initDB()
+  GFS_ChatDB = GFS_ChatDB or {}
+  for key, value in pairs(DEFAULTS) do
+    if GFS_ChatDB[key] == nil then GFS_ChatDB[key] = value end
+  end
+  GFS_ChatCharDB = GFS_ChatCharDB or {}
+  for _, key in ipairs({ "tabs", "history", "waiting" }) do GFS_ChatCharDB[key] = GFS_ChatCharDB[key] or {} end
+  ns.db, ns.char = GFS_ChatDB, GFS_ChatCharDB
+end
+
+local events = {}
+
+function events.ADDON_LOADED(name)
+  if name ~= ADDON then return end
+  initDB()
+  ns.Options.Build()
+  ns.Buttons.Build()
+  ns.Lines.Start()
+end
+
+function events.PLAYER_ENTERING_WORLD(login, reload)
+  if login then ns.History.Forget() end
+  -- the game sets its chat windows up, and hears from Battle.net, just after this event
+  C_Timer.After(1, function()
+    if reload then ns.History.Reloaded() end
+    ns.Tabs.Follow(reload)
+  end)
+end
+
+local function whisper(event)
+  events[event] = function(...) ns.History.Whisper(event, ...) end
+end
+whisper("CHAT_MSG_WHISPER")
+whisper("CHAT_MSG_WHISPER_INFORM")
+whisper("CHAT_MSG_BN_WHISPER")
+whisper("CHAT_MSG_BN_WHISPER_INFORM")
+
+local frame = CreateFrame("Frame")
+frame:SetScript("OnEvent", function(_, event, ...) events[event](...) end)
+for event in pairs(events) do frame:RegisterEvent(event) end
+
+-- A click on the addon's entry in the game's add-on menu by the minimap (## AddonCompartmentFunc
+-- in the .toc, which can only name a global).
+function GFS_Chat_OnAddonCompartmentClick()
+  ns.Options.Open()
+end
+
+local function Status()
+  local found = {}
+  for _, kind in ipairs(ns.Tabs.KINDS) do
+    found[#found + 1] = kind.name .. ": " .. tostring(ns.Tabs.Find(kind.key) or "-")
+  end
+  local hiding = ns.Read(C_ChatInfo and C_ChatInfo.InChatMessagingLockdown)
+  ns.Print(("version %s, tabs %s"):format(ns.Options.Version(), table.concat(found, ", ")))
+  print(("  messages read %d, hidden by the game %d, hiding now: %s"):format(
+    ns.Lines.seen, ns.Lines.hidden, hiding == nil and "unknown" or tostring(hiding)))
+end
+
+SLASH_GFSCHAT1 = "/gfschat"
+SlashCmdList.GFSCHAT = function(msg)
+  local cmd = (msg or ""):lower():match("^%s*(%S*)")
+  if cmd == "" then
+    ns.Options.Open()
+  elseif cmd == "emotes" then
+    ns.Emotes.Toggle()
+  elseif cmd == "copy" then
+    ns.Copy.Open()
+  elseif cmd == "status" then
+    Status()
+  else
+    ns.Print("\n" .. L.HELP)
+  end
+end
