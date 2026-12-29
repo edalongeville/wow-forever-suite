@@ -77,6 +77,7 @@ read_globals = {
   "SetAbandonQuest",
   "C_Spell",
   "UnitCanAttack",
+  "UnitIsEnemy",
   "UnitCreatureType",
   "UnitClass",
   "UnitClassFromGUID",

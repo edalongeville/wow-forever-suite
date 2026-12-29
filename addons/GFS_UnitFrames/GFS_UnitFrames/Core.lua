@@ -13,6 +13,12 @@ local function initDB()
   GFS_UnitFramesCharDB.spells = GFS_UnitFramesCharDB.spells or {}
   GFS_UnitFramesCharDB.buffs = GFS_UnitFramesCharDB.buffs or {}
   GFS_UnitFramesCharDB.cures = GFS_UnitFramesCharDB.cures or {} -- debuff types seen to be removable
+  local party = GFS_UnitFramesCharDB.party or {} -- the party's frames, see Party.lua
+  party.mode, party.buffs = party.mode or "original", party.buffs or "right"
+  party.portrait, party.noOwn = party.portrait == true, party.noOwn == true
+  GFS_UnitFramesCharDB.party = party
+  -- the mini frames: on, at = { point, point of the screen, x, y } once moved
+  GFS_UnitFramesCharDB.mini = GFS_UnitFramesCharDB.mini or {}
   ns.db = GFS_UnitFramesCharDB
 end
 
@@ -34,6 +40,7 @@ end
 function events.PLAYER_LOGIN()
   ready = true
   ns.PlayerNameText.Build()
+  ns.Target.Build()
   update()
   -- the game sets its party frames up again each time they show
   if PartyFrame then PartyFrame:HookScript("OnShow", update) end
@@ -41,6 +48,7 @@ end
 
 events.PLAYER_ENTERING_WORLD = update
 events.GROUP_ROSTER_UPDATE = update
+events.PLAYER_ROLES_ASSIGNED = update -- the tank has a button more
 function events.PLAYER_FOCUS_CHANGED()
   if ready then ns.Frames.UpdateUnits() end
 end
@@ -52,7 +60,10 @@ function events.UNIT_PET(unit) -- a warlock's dispel is the felhunter's
   if unit == "player" then update() end
 end
 
-function events.PLAYER_REGEN_DISABLED() ns.Trace.CombatStarted() end
+function events.PLAYER_REGEN_DISABLED()
+  ns.Trace.CombatStarted()
+  ns.Mini.Drop()
+end
 function events.GLOBAL_MOUSE_UP() ns.Trace.MouseUp() end
 function events.UI_ERROR_MESSAGE(...) ns.Trace.Error(...) end
 

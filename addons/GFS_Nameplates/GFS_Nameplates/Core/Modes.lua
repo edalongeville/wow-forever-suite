@@ -31,6 +31,19 @@ function Core.Enemy(info, settings)
   return info.attackable == true and info.self ~= true
 end
 
+-- EnemyNameColor returns the colour of the name of the unmarked plate described by info (see
+-- UnitInfo), whose name Blizzard draws in c ({ r, g, b, ... }): ENEMY_COLOR for a hostile unit
+-- (Enemy, and info.enemy exactly true: not a neutral one), else c. Only a white name changes: the
+-- game's modern plates leave every name white, while a colour of the game's own says something
+-- (grey: dead or tapped by others; the reaction colours of its legacy plates).
+function Core.EnemyNameColor(info, settings, c)
+  local white = c[1] > 0.99 and c[2] > 0.99 and c[3] > 0.99
+  if white and Core.Enemy(info, settings) and info.enemy == true then
+    return Core.ENEMY_COLOR
+  end
+  return c
+end
+
 -- FriendlyNPC is true when info (see UnitInfo) is known to be a friendly NPC: not a player,
 -- friendly, not attackable (exact booleans only).
 function Core.FriendlyNPC(info)

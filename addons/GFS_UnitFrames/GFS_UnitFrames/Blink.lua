@@ -10,7 +10,6 @@ ns.Blink = Blink
 
 local RED = { 1, 0.15, 0.15 }
 local DARK_RED = { 0.5, 0, 0 } -- behind the "?", which stays readable on it
-local SECONDS = 0.6 -- from red to faded, and back
 
 local function create(round)
   local blink = CreateFrame("Frame", nil, round.back)
@@ -27,13 +26,7 @@ local function create(round)
   blink.mark:SetTextColor(unpack(RED))
   blink.mark:SetText("?")
 
-  local group = blink:CreateAnimationGroup()
-  group:SetLooping("BOUNCE")
-  local fade = group:CreateAnimation("Alpha")
-  fade:SetFromAlpha(1)
-  fade:SetToAlpha(0.1)
-  fade:SetDuration(SECONDS)
-  fade:SetSmoothing("IN_OUT")
+  local group = Buttons.Pulse(blink, 1, 0.1)
   -- the game stops the animations of a hidden frame
   blink:SetScript("OnShow", function() group:Play() end)
   blink:SetScript("OnHide", function() group:Stop() end)

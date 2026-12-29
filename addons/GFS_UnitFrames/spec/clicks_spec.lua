@@ -22,16 +22,19 @@ describe("bars", function()
       assert.are.same({ "spell", "Holy Light" }, { click(bars, 1) }) -- by name: the highest rank
       assert.are.equal("click", (click(bars, 2)))
       assert.are.same({ "spell", 635 }, { click(bars, 3) }) -- that exact rank
-      assert.are.equal(frame, bars._parent)
+      assert.are.equal(ns.UnitOf(frame), ns.UnitOf(bars))
       assert.is_true(bars._attributes["useparent-unit"])
     end
   end)
 
   it("cover the name and the health and mana bars, not the portrait", function()
     local ns = H.load()
-    local points = ns.Frames.overlays[H.party[1]].bars._points
-    assert.are.same({ "TOPLEFT", H.party[1].HealthBarContainer, "TOPLEFT", 0, 16 }, points[1])
-    assert.are.equal(H.party[1].ManaBar, points[2][2])
+    local overlay = ns.Frames.overlays[H.party[1]]
+    local points = overlay.bars._points
+    assert.are.equal(overlay.view.life, points[1][2]) -- the name is on it
+    assert.are.equal(overlay.view.power, points[2][2])
+    points = ns.Frames.overlays[_G.PlayerFrame].bars._points
+    assert.are.same({ "TOPLEFT", _G.PlayerFrame.HealthBarContainer, "TOPLEFT", 0, 18 }, points[1])
   end)
 
   it("change nothing on the game's own frames", function()

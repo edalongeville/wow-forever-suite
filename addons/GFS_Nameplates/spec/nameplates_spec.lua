@@ -6225,6 +6225,25 @@ describe("GFS Nameplates every plate's name", function()
     assert.is_false(holder.shown)
   end)
 
+  it("draws a hostile unit's name in red where Blizzard leaves it white", function()
+    local overrides, hostile = layout(), { nameplate3 = true }
+    overrides.UnitIsEnemy = function(a, b) return a == "player" and hostile[b] == true end
+    local env = load({ overrides = overrides })
+    local function colorOf(unit, player, color)
+      local plate = newTreePlate(unit)
+      plate.UnitFrame.name:SetTextColor(unpack(color))
+      env.world.players[unit] = player
+      enemy(env, plate, unit, "Thazigo Zin")
+      -- Blizzard's own name is never recoloured.
+      assert.are.same(color, plate.UnitFrame.name.color)
+      return hex(env.label(plate).color)
+    end
+    assert.are.equal("#FF2020", colorOf("nameplate3", true, WHITE)) -- an enemy player
+    assert.are.equal("#FF2020", colorOf("nameplate3", nil, WHITE)) -- a hostile mob
+    assert.are.equal("#808080", colorOf("nameplate3", nil, { 0.5, 0.5, 0.5, 1 })) -- dead or tapped
+    assert.are.equal("#FFFFFF", colorOf("nameplate4", nil, WHITE)) -- neutral
+  end)
+
   describe("the size of enemies' plates in dungeons", function()
     -- A client in an instance of kind (nil: outside), with one enemy plate on screen.
     local function dungeon(kind, saved, extra)

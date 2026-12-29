@@ -1,253 +1,307 @@
--- Tests for GFS UnitFrames: the enlarged frames of the party.
+-- Tests for GFS UnitFrames: the party's frames, in bars and in tiles.
 local H = dofile("spec/helpers.lua")
 local last = H.last
+local UNITS = { party1 = { "Laure", "PRIEST" }, party2 = { "Brom", "WARRIOR" } }
 
-describe("the party's longer bars", function()
-  local function sizes(frame)
-    local h, m = frame.HealthBarContainer.HealthBar, frame.ManaBar
-    return { h._w, h._h, m._w, m._h, frame.Name._w }
+local function load(party, opts)
+  opts = opts or {}
+  opts.units = opts.units or UNITS
+  opts.db = opts.db or {}
+  opts.db.party = party
+  return H.load(opts)
+end
+local function of(ns, i) return ns.Frames.overlays[H.party[i or 1]] end
+local function own(ns)
+  for key, overlay in pairs(ns.Frames.overlays) do
+    if overlay.view and key ~= _G.FocusFrame and ns.UnitOf(key) == "player" then return overlay end
   end
-  local WIDE, GAME = { 117, 15.3, 117, 15.3, 102 }, { 70, 10, 74, 7, 55 }
-
-  it("are longer, taller and of the same height, on the four frames", function()
-    local ns = H.load()
-    for _, frame in ipairs(H.party) do
-      assert.are.same(WIDE, sizes(frame))
-      assert.are.equal(0, frame.Texture._alpha)
-      for _, piece in ipairs(ns.PartyBars.looks[frame].pictures[1].pieces) do assert.is_true(piece:IsShown()) end
-    end
-    assert.is_nil(_G.PlayerFrame.HealthBarContainer._w) -- the party's only
-  end)
-
-  -- a piece: its place in the frame, and in the player's art (198 x 71, centred on 116, 50)
-  local function place(p)
-    local at, c = p._points[1], p._coords
-    return { x = at[4], y = -at[5], w = p._w, h = p._h,
-      from = c[1] / 0.5 * 198 + 17, to = c[2] / 0.5 * 198 + 17,
-      top = c[3] / 0.25 * 71 + 14.5, bottom = c[4] / 0.25 * 71 + 14.5 }
+end
+-- left, top, right, bottom of a widget placed from its frame's top left corner, in PartyFrame
+local function rect(overlay, widget, centred)
+  local at, view = last(widget), last(overlay.view.frame)
+  local x, y = view[4] + at[4], view[5] + at[5]
+  if centred then -- a round button: what is seen of it, its ring
+    local radius = widget._w * 0.82 / 2
+    return { x - radius, y + radius, x + radius, y - radius }
   end
+  return { x, y, x + widget._w, y - widget._h }
+end
+local function apart(a, b) return a[3] <= b[1] or b[3] <= a[1] or a[4] >= b[2] or b[4] >= a[2] end
+local function bars(overlay)
+  local life, power = rect(overlay, overlay.view.life), rect(overlay, overlay.view.power)
+  return { life[1], life[2], life[3], power[4] }
+end
 
-  it("are drawn from the player's art, without a gap", function()
-    local pieces = H.load().PartyBars.looks[H.party[1]].pictures[1].pieces
-    assert.are.equal(4 * 7 + 1, #pieces) -- columns by rows, and the ring
-    local left, right, top, bottom, area = 99, 0, 99, 0, 0
-    for i, p in ipairs(pieces) do
-      assert.are.equal("UI-HUD-UnitFrame-Player-PortraitOn", p._texture)
-      if i < #pieces then
-        local at = place(p)
-        assert.is_true(at.w > 0 and at.h > 0)
-        assert.is_true(at.to > at.from and at.bottom > at.top)
-        left, right = math.min(left, at.x), math.max(right, at.x + at.w)
-        top, bottom = math.min(top, at.y), math.max(bottom, at.y + at.h)
-        area = area + at.w * at.h
+describe("the party's frames", function()
+  it("take the place of the game's, transparent and deaf, also after the game makes them visible", function()
+    local ns = load()
+    for i, frame in ipairs(H.party) do
+      assert.are.equal(0, frame._alpha)
+      frame:SetAlpha(0.6) -- a member in another phase
+      assert.are.equal(0, frame._alpha)
+      for _, part in ipairs({ frame, frame.HealthBarContainer.HealthBar, frame.ManaBar }) do
+        assert.is_false(part._mouse)
       end
+      assert.is_true(last(frame.AuraFrameContainer)[5] > 5000)
+      local view = of(ns, i).view
+      assert.is_true(view.frame._ignoresAlpha)
+      assert.are.equal(frame, view.frame._parent) -- shows and hides with it
+      assert.are.equal(_G.PartyFrame, last(view.frame)[2])
     end
-    assert.is_true(math.abs(area - (right - left) * (bottom - top)) < 1e-6)
+    assert.is_nil(_G.PlayerFrame._alpha)
   end)
 
-  it("keep the edges as thick as each other, and stretch only what is between", function()
-    local pieces = H.load().PartyBars.looks[H.party[1]].pictures[1].pieces
-    for i = 1, 7 do -- the rows of the first column; edges are the odd ones
-      local at = place(pieces[i])
-      if i % 2 == 1 then assert.is_true(math.abs(at.h / (at.bottom - at.top) - 0.9) < 1e-6) end
-      assert.is_true(math.abs(at.w / (at.to - at.from) - 0.9) < 1e-6) -- the upright by the bars
+  it("show the health, the power, the whole name and the health in %", function()
+    local ns = load()
+    local view = of(ns).view
+    assert.are.same({ 1000, 1000, 50 }, { view.life._value, view.life._max, view.power._value })
+    assert.are.same({ "Laure Surname", "100%" }, { view.name._text, view.percent._text })
+    H.life.party1 = 620
+    H.fire("UNIT_HEALTH", "party1")
+    assert.are.same({ 620, "62%" }, { view.life._value, view.percent._text })
+    assert.is_true(view.power._barColour[3] > 0.5)
+    assert.are.same({ "50%", true }, { view.powerText._text, view.powerText:IsShown() })
+    for _, fs in ipairs({ view.name, view.percent, view.powerText }) do -- one font
+      assert.are.equal("GameFontNormalSmall", fs._template)
     end
-  end)
-
-  it("have their left end behind the ring, taken clear of it", function()
-    local ns = H.load()
-    local looks = ns.PartyBars.looks[H.party[1]].pictures
-    local pieces = looks[1].pieces
-    for i = 1, #pieces - 1 do assert.is_true(place(pieces[i]).from >= 85) end -- the ring ends there
-    local ring, end_ = place(pieces[#pieces]), place(pieces[#pieces - 1])
-    assert.is_true(end_.x > ring.x and end_.x < ring.x + ring.w)
-    assert.is_true(math.abs(ring.w / (ring.to - ring.from) - ring.h / (ring.bottom - ring.top)) < 1e-6)
-    assert.is_truthy(pieces[#pieces]._mask)
-    assert.are.equal(3 * 7 + 1, #looks[3].pieces) -- the glow above the portrait goes without it
-  end)
-
-  it("fill their boxes, whose corners the game's masks would cut", function()
-    H.load()
-    local frame = H.party[1]
-    local health, mana = frame.HealthBarContainer, frame.ManaBar
-    local function at(f) local p = last(f) return { p[4], f._w, f._h } end
-    assert.are.same(at(health), at(mana))
-    for _, mask in ipairs({ health.HealthBarMask, mana.ManaBarMask }) do
-      assert.are.equal("Interface\\Buttons\\WHITE8X8", mask._texture)
+    for _, statusBar in ipairs({ view.life, view.power }) do -- plain, shaded: no art whose pixels show
+      local fill = statusBar:GetStatusBarTexture()
+      assert.are.same({ 1, 1, 1, 1 }, fill._color)
+      assert.are.equal("VERTICAL", fill._gradient[1])
+      assert.is_true(fill._gradient[2][2] < fill._gradient[3][2]) -- darker at the bottom
     end
+    assert.is_true(of(ns, 2).view.power._barColour[1] > 0.5) -- rage
   end)
 
-  describe("are filled edge to edge", function()
-    local CLASSIC = "Interface\\TargetingFrame\\UI-StatusBar"
-    local function bars() return H.party[1].HealthBarContainer.HealthBar, H.party[1].ManaBar end
-    local function file(bar) return bar:GetStatusBarTexture()._texture end
-
-    it("by the classic bar, in the colour of the game's art", function()
-      H.load()
-      local health, mana = bars()
-      assert.are.equal(CLASSIC, file(health))
-      assert.are.equal(CLASSIC, file(mana))
-      assert.is_true(health._barColour[2] > 0.5 and mana._barColour[3] > 0.5)
-      mana:SetStatusBarTexture("UI-HUD-UnitFrame-Party-PortraitOn-Bar-Rage")
-      mana:SetStatusBarColor(1, 1, 1)
-      assert.are.equal(CLASSIC, file(mana))
-      assert.is_true(mana._barColour[1] > 0.5 and mana._barColour[3] < 0.5)
-    end)
-
-    it("but for a kind of power unknown to the addon, which keeps the game's art and colour", function()
-      H.load()
-      local _, mana = bars()
-      mana:SetStatusBarTexture("UI-HUD-UnitFrame-Party-PortraitOn-Bar-Mana-Status")
-      mana:SetStatusBarColor(0.1, 0.2, 0.3)
-      assert.is_nil(file(mana))
-      assert.are.same({ 0.1, 0.2, 0.3 }, mana._barColour)
-    end)
-
-    it("in grey for someone offline", function()
-      H.load()
-      local health = bars()
-      H.offline = { party1 = true }
-      health:SetStatusBarDesaturated(true)
-      assert.are.same({ 0.5, 0.5, 0.5 }, health._barColour)
-      H.offline = {}
-      health:SetStatusBarDesaturated(false)
-      assert.is_true(health._barColour[2] > 0.8)
-    end)
-
-    it("and have the game's art back with its size, until the fight ends", function()
-      H.load()
-      H.combat = true
-      H.party[1]:ToPlayerArt()
-      for _, bar in ipairs({ bars() }) do
-        assert.is_truthy(bar:GetStatusBarTexture()._atlas)
-        assert.are.same({ 1, 1, 1 }, bar._barColour)
-      end
-      H.combat = false
-      H.fire("PLAYER_REGEN_ENABLED")
-      for _, bar in ipairs({ bars() }) do assert.are.equal(CLASSIC, file(bar)) end
-    end)
+  it("hand the values the game hides to its widgets only", function()
+    local ns = load()
+    local secret = setmetatable({}, { __eq = error, __lt = error, __add = error, __concat = error })
+    _G.issecretvalue = function(v) return rawequal(v, secret) end
+    _G.UnitHealth = function() return secret end
+    _G.UnitGroupRolesAssignedEnum = function() return secret end
+    local view = of(ns).view
+    view.role:Show()
+    ns.View.Update(view)
+    _G.issecretvalue = nil
+    assert.is_true(rawequal(view.life._value, secret))
+    assert.is_true(view.role:IsShown()) -- the last role known stays
   end)
 
-  it("stay level with the portrait", function()
-    H.load()
-    local frame = H.party[1]
-    local health, mana = frame.HealthBarContainer, frame.ManaBar
-    assert.are.equal(-13, last(health)[5])
-    local top, bottom = -5, -last(mana)[5] + mana._h + 3
-    assert.is_true(math.abs((top + bottom) / 2 - 23.7) < 3)
-  end)
-
-  it("have a larger portrait, still in its ring, and the game's while it lays the frame out in combat", function()
-    local ns = H.load()
-    local frame = H.party[1]
-    local function centre(f)
-      local at = last(f)
-      return at[4] + f._w / 2, at[5] - f._h / 2
-    end
-    local x, y = centre(frame.Portrait)
-    assert.is_true(frame.Portrait._w > 37 * 1.4)
-    local ring = ns.PartyBars.looks[frame].pictures[1].pieces[29]
-    local ringX, ringY = centre(ring)
-    assert.is_true(math.abs(x - ringX) < 4 and math.abs(y - ringY) < 4)
+  it("say who is dead or offline, and fade out of range", function()
+    local ns = load()
+    local view = of(ns).view
+    H.dead.party1 = true
+    H.fire("UNIT_FLAGS", "party1")
+    assert.are.equal("Dead", view.percent._text)
+    H.dead, H.offline = {}, { party1 = true }
+    H.fire("UNIT_CONNECTION", "party1", false)
+    assert.are.equal("Offline", view.percent._text)
+    assert.are.same({ 0.5, 0.5, 0.5 }, view.life._barColour)
+    H.reach.party1 = false
     H.combat = true
-    frame:ToPlayerArt()
-    assert.are.equal(37, frame.Portrait._w)
-    assert.are.same({ 7, -6 }, { last(frame.Portrait)[4], last(frame.Portrait)[5] })
-    assert.are.equal(0.6, frame.PartyMemberOverlay.PVPIcon._scale)
-    local crest = last(frame.PartyMemberOverlay.PVPIcon)
-    assert.is_true(math.abs(crest[4] - 24) < 1e-6 and math.abs(crest[5] + 68) < 1e-6)
+    for _, f in ipairs(H.frames) do
+      if f._parent == view.frame and f._scripts.OnUpdate then f._scripts.OnUpdate(f, 1) end
+    end
+    assert.is_true(view.frame._alpha < 0.5)
   end)
 
-  it("have the dispel button over their corner, under the debuffs and clear of the row", function()
-    local button = H.load().Frames.overlays[H.party[1]].dispel.button
-    local at = button._points[1]
-    local left, top, bottom = at[4] - button._w / 2, at[5] + button._h / 2, at[5] - button._h / 2
-    assert.is_true(left < 185 and left > 176) -- the art ends at 185
-    assert.is_true(top < -15) -- the debuffs are 15 high
-    assert.is_true(bottom >= -53) -- where the row starts
-    assert.is_true(H.party[1].NotPresentIcon._points[1][4] + 120 > at[4] + button._w / 2)
+  it("show the role, the leader, a ready check and the glow of who is attacked", function()
+    local ns = load()
+    local view = of(ns).view
+    assert.is_false(view.role:IsShown())
+    H.roles.party1 = 0
+    H.fire("PLAYER_ROLES_ASSIGNED")
+    assert.is_true(view.role:IsShown())
+    H.leader = "party1"
+    H.fire("PARTY_LEADER_CHANGED")
+    assert.is_true(view.leader:IsShown())
+    H.readyCheck = "ready"
+    H.fire("READY_CHECK")
+    assert.are.equal("Interface\\RaidFrame\\ReadyCheck-Ready", view.ready._texture)
+    H.fire("READY_CHECK_FINISHED")
+    for _, fn in ipairs(H.later) do fn() end
+    assert.is_false(view.ready:IsShown())
+    H.party[1].Flash:Show() -- the game's own glow
+    assert.is_true(view.threat.pieces[1]:IsShown())
+    H.party[1].Flash:Hide()
+    assert.is_false(view.threat.pieces[1]:IsShown())
   end)
 
-  it("come back after the game lays the frame out, at the end of the fight if in combat", function()
-    local ns = H.load()
-    local frame = H.party[1]
-    frame:ToPlayerArt()
-    assert.are.same(WIDE, sizes(frame))
-    H.combat = true
-    frame:ToPlayerArt()
-    assert.are.same(GAME, sizes(frame))
-    assert.are.equal(1, frame.Texture._alpha)
-    assert.is_false(ns.PartyBars.looks[frame].pictures[1].pieces[1]:IsShown())
-    H.combat = false
-    H.fire("PLAYER_REGEN_ENABLED")
-    assert.are.same(WIDE, sizes(frame))
-    assert.are.equal(0, frame.Texture._alpha)
+  it("target and open the menu where no spell is", function()
+    local ns = load()
+    local frame = of(ns).view.frame
+    assert.are.equal("target", (H.click(frame, 1)))
+    assert.are.equal(H.party[1], frame:GetAttribute("*clickbutton2"))
+    assert.are.equal(H.party[1], of(ns).bars:GetAttribute("*clickbutton2"))
+    assert.are.equal("party1", ns.UnitOf(of(ns).bars))
   end)
 
-  it("have the glows follow the game's", function()
-    local ns = H.load()
-    local frame = H.party[1]
-    local glow = ns.PartyBars.looks[frame].pictures[2].pieces[1]
-    assert.is_false(glow:IsShown())
-    frame.Flash:SetVertexColor(1, 0, 0)
-    frame.Flash:Show()
-    assert.is_true(glow:IsShown())
-    assert.are.same({ 1, 0, 0 }, glow._vertex)
-    frame.Flash:Hide()
-    assert.is_false(glow:IsShown())
+  it("are drawn without a gap", function()
+    local view = of(load()).view
+    local area, left, right, top, bottom = 0, 999, -999, -999, 999
+    for _, piece in ipairs(view.box.pieces) do
+      local at = last(piece)
+      assert.is_true(piece._w > 0 and piece._h > 0)
+      area = area + piece._w * piece._h
+      left, right = math.min(left, at[4]), math.max(right, at[4] + piece._w)
+      top, bottom = math.max(top, at[5]), math.min(bottom, at[5] - piece._h)
+    end
+    assert.is_true(math.abs(area - (right - left) * (top - bottom)) < 1e-6)
   end)
 
-  it("write a name still too long smaller, and the next one at its size", function()
-    H.load()
-    local name = H.party[1].Name
-    name:SetText("Garzak Barbecuivre")
-    assert.is_true(name._textScale < 1 and name._textScale >= 0.75)
-    name:SetText("Panda Moisi")
-    assert.are.equal(1, name._textScale)
-  end)
-
-  it("are left to the game on a client whose frame is made otherwise", function()
-    local ns = H.load({ noAtlas = true })
-    assert.is_nil(H.party[1].HealthBarContainer._w)
-    assert.is_nil(H.party[1].Texture._alpha)
-    assert.are.equal(122, ns.Frames.overlays[H.party[1]].dispel.button._points[1][4])
+  it("work on a client without the game's art or aura containers", function()
+    assert.is_nil(of(load(nil, { noAtlas = true })).view.box)
+    assert.is_nil(of(load(nil, { noContainer = true })).auras)
   end)
 end)
 
-describe("the room between the party's frames", function()
-  local function y(i) return last(H.party[i])[5] end
+describe("bars", function()
+  for _, case in ipairs({ { "right", false }, { "right", true }, { "below", false }, { "below", true } }) do
+    it("do not overlap, buffs " .. case[1] .. (case[2] and ", portraits" or ""), function()
+      local ns = load({ mode = "bars", buffs = case[1], portrait = case[2] }, { class = "PRIEST",
+        book = { { 1243, "Fortitude", "", true }, { 14752, "Divine Spirit", "", true },
+          { 527, "Dispel Magic", "", true } } })
+      local before, line = nil, nil
+      for i = 0, 4 do
+        local overlay = i == 0 and own(ns) or of(ns, i)
+        local zone = bars(overlay)
+        assert.is_true(zone[3] - zone[1] == 156 and zone[2] - zone[4] >= 33) -- easy to click
+        local dispel = rect(overlay, overlay.dispel.button, true)
+        assert.is_true(line == nil or dispel[1] >= line[3] and math.abs(dispel[2] - line[2]) < 1e-6)
+        line = dispel
+        assert.is_true(dispel[2] < last(of(ns, 4).view.frame)[5] - 38) -- under the last frame
+        local parts = { zone, dispel, rect(overlay, overlay.buffs[1].button, true),
+          rect(overlay, overlay.buffs[2].button, true) }
+        local mine = last(overlay.auras.main.container)
+        local x, y = mine[4], last(overlay.view.frame)[5] + mine[5]
+        parts[#parts + 1] = { x, y, x + 100, y - 20 }
+        for a = 1, #parts do
+          for b = a + 1, #parts do assert.is_true(apart(parts[a], parts[b])) end
+          for _, other in ipairs(before or {}) do assert.is_true(apart(parts[a], other)) end
+        end
+        before = parts
+        assert.are.equal(case[2], overlay.view.portrait ~= nil and overlay.view.portrait.holder:IsShown())
+        if case[2] then assert.are.equal(i == 0 and "player" or "party" .. i, overlay.view.portrait.face._portrait) end
+      end
+    end)
+  end
 
-  it("is larger than the game's, also after it stacks them again", function()
-    local more = H.load().PartyLayout.between
-    for _ = 1, 2 do
-      for i = 1, 4 do assert.are.equal(-(63 + more) * (i - 1), y(i)) end
-      _G.PartyFrame:Layout()
+  it("have the dispel button always there, in grey, and icons easy to read", function()
+    local ns = load()
+    local dispel, auras = of(ns).dispel, of(ns).auras
+    assert.are.same({ true, true }, { dispel.back:IsShown(), dispel.idle._grey })
+    assert.is_nil(dispel.back._alpha)
+    assert.are.same({ "spell", "Purify" }, { H.click(dispel.button, 1) })
+    assert.is_true(auras.main.container._groups.buffs.button._w >= 16)
+  end)
+end)
+
+describe("tiles", function()
+  it("have their dispel buttons close together, as the bars have, and the slots close to the bars", function()
+    for _, choice in ipairs({ { mode = "tiles" }, { mode = "bars" }, { mode = "bars", buffs = "below" } }) do
+      local ns = load(choice)
+      local all = { own(ns), of(ns, 1), of(ns, 2), of(ns, 3), of(ns, 4) }
+      for i = 2, 5 do
+        local a, b = rect(all[i - 1], all[i - 1].dispel.button, true), rect(all[i], all[i].dispel.button, true)
+        assert.is_true(b[1] > a[3] and b[1] - a[3] < 7)
+      end
+      if choice.mode == "bars" then
+        local one, two = rect(all[2], all[2].buffs[1].button, true), ns.Party.Where(1).slot(2)
+        local gap = two[1] - last(all[2].buffs[1].button)[4] - (one[3] - one[1])
+        assert.is_true(gap > 0 and gap < 3)
+        local frame = bars(all[2])
+        if choice.buffs ~= "below" then assert.is_true(one[1] - frame[3] - 3 > 0 and one[1] - frame[3] - 3 < 3) end
+      end
     end
-    assert.is_nil(_G.PartyFrame.spacing) -- never written
   end)
 
-  it("does not add up on a hidden frame, which the game leaves in place", function()
-    local more = H.load().PartyLayout.between
-    H.party[3]:Hide()
-    for _ = 1, 3 do _G.PartyFrame:Layout() end
-    assert.are.equal(-2 * (63 + more), y(3))
-    H.party[3]:Show()
-    _G.PartyFrame:Layout()
-    assert.are.equal(-2 * (63 + more), y(3))
+  it("have the player's own above two columns, and the five dispel buttons in one line", function()
+    local ns = load({ mode = "tiles" })
+    local mine = own(ns)
+    assert.are.equal(H.party[1], mine.view.frame._parent) -- there while the group is
+    assert.are.equal(_G.PlayerFrame, mine.view.frame.gameFrame)
+    local all = { mine, of(ns, 1), of(ns, 2), of(ns, 3), of(ns, 4) }
+    local parts, x, y = {}, nil, nil
+    for _, overlay in ipairs(all) do
+      parts[#parts + 1] = bars(overlay)
+      local at = rect(overlay, overlay.dispel.button, true)
+      assert.is_true(x == nil or at[1] > x)
+      assert.is_true(y == nil or math.abs(at[2] - y) < 1e-6)
+      x, y = at[3], at[2]
+      parts[#parts + 1] = at
+      assert.is_true(overlay.label:IsShown())
+      assert.is_true(overlay.auras.opens == overlay.auras.detail)
+    end
+    for a = 1, #parts do
+      for b = a + 1, #parts do assert.is_true(apart(parts[a], parts[b])) end
+    end
+    assert.are.same({ "Garzak", "Laure" }, { mine.label._text, all[2].label._text })
+    assert.are.equal("player", ns.UnitOf(mine.bars))
+    assert.are.equal("player", mine.dispel.container._unit)
   end)
 
-  it("comes back at the end of the fight when the group changed in combat", function()
-    local more = H.load().PartyLayout.between
+  it("have their edge in place from the start: later the game may refuse to move it", function()
+    local ns = load({ mode = "tiles" })
+    local moved = ns.Art.PlaceBox
+    ns.Art.PlaceBox = function(drawn, ...)
+      if drawn.pieces[1]._parent ~= drawn.host then error("refused") end -- the edges, on the game's buttons
+      return moved(drawn, ...)
+    end
+    assert.has_no.errors(function() ns.Frames.Update() end)
+    assert.is_true(#of(ns).edges[1].pieces[1]._points > 0)
+  end)
+
+  it("light their edge with the dispel button", function()
+    local overlay = of(load({ mode = "tiles" }))
+    local edge = overlay.edges[1]
+    assert.are.equal(overlay.dispel.container._slots.left.frame, edge.pieces[1]._parent._parent)
+    assert.are.equal(overlay.view.frame, last(edge.pieces[1])[2])
+    assert.is_true(edge.pieces[1]:IsShown())
+  end)
+
+  it("keep the slots and buffs inside, whatever the class", function()
+    for _, class in ipairs({ "PRIEST", "PALADIN", "WARRIOR", "ROGUE" }) do
+      local ns = load({ mode = "tiles" }, { class = class, book = { { 1243, "Fortitude", "", true },
+        { 14752, "Divine Spirit", "", true }, { 976, "Shadow Protection", "", true }, { 19740, "Might", "", true } } })
+      for i = 0, 4 do
+        local place = ns.Party.Where(i)
+        local most = place.buffs.most + place.debuffs.most
+        assert.is_true(place.buffs.most >= 0 and place.debuffs.most >= 0)
+        local pitch = (ns.Layout.BUFF + ns.Layout.BUFF_GAP) * place.scale
+        assert.is_true(place.buffs.x + most * pitch <= place.box.left + place.box.width - 30)
+      end
+    end
+  end)
+
+  it("come and go with the choice, at the end of the fight if in combat", function()
+    local ns = load()
+    local mode = H.menu(H.dropdowns()[4])
+    mode[ns.L.MODE_TILES].pick()
+    local mine = own(ns)
+    assert.are.equal(H.party[1], mine.view.frame._parent)
     H.combat = true
-    _G.PartyFrame:Layout()
-    assert.are.equal(-63, y(2))
+    mode[ns.L.MODE_BARS].pick()
+    assert.are.equal(H.party[1], mine.view.frame._parent)
     H.combat = false
     H.fire("PLAYER_REGEN_ENABLED")
-    assert.are.equal(-(63 + more), y(2))
+    assert.are.equal(156, mine.view.life._w)
+    assert.are.equal(156, of(ns).view.life._w)
   end)
 
-  it("is the game's where the addon does not lengthen the frames", function()
-    H.load({ noAtlas = true })
-    assert.are.equal(-63, y(2))
+  it("put the leader's crown on the portrait's head, or on the corner without portraits", function()
+    for _, portrait in ipairs({ true, false }) do
+      local ns = H.load({ db = { party = { mode = "bars", buffs = "right", portrait = portrait } } })
+      local view = of(ns, 1).view
+      local crown, box = H.last(view.leader), H.last(view.life)
+      if portrait then
+        local face = H.last(view.portrait.holder)
+        assert.are.equal(face[4], crown[4]) -- in the middle
+        local top = face[5] + ns.Layout.PORTRAIT
+        assert.is_true(crown[5] + view.leader._h / 2 > top and crown[5] - view.leader._h / 2 < top)
+        assert.is_true(view.over:GetFrameLevel() > view.portrait.holder:GetFrameLevel())
+      else
+        assert.is_true(crown[4] > box[4] + view.life._w / 2)
+      end
+    end
   end)
 end)
