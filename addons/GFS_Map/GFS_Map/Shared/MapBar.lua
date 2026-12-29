@@ -10,12 +10,12 @@
 --   id        = unique name,
 --   order     = place in the column: 10 transports and other places, 20 flight masters, 30 quests,
 --   icon, iconSize = texture path, or atlas = name of a game atlas,
---   title, hide, show = the tooltip's title, and what a click does when shown / hidden,
+--   title, hide, show = the addon's name, and what a click does when shown / hidden (the tooltip),
 --   IsOn()    = is what it controls shown?  Toggle() = the click,
 --   Visible() = is there anything to control on the map shown? }
 -- GFS_MapBar:Update() after one of these answers changed.
 local ADDON = ...
-local VERSION = 1
+local VERSION = 2
 
 local Bar = _G.GFS_MapBar
 if Bar and Bar.version >= VERSION then return end
@@ -31,8 +31,9 @@ local LEFT, STEP = 3, 32
 local function ShowTooltip(button)
   local def = button.def
   GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
+  -- the first line is the large one: what a click does, then whose button it is
+  GameTooltip:AddLine(def.IsOn() and def.hide or def.show, 1, 0.82, 0)
   GameTooltip:AddLine(def.title, 1, 1, 1)
-  GameTooltip:AddLine(def.IsOn() and def.hide or def.show)
   GameTooltip:Show()
 end
 
