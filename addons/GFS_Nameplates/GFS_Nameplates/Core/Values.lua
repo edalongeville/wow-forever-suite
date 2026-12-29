@@ -16,6 +16,8 @@ Core.DEFAULT_FRIEND_COLOR = { 63 / 255, 167 / 255, 255 / 255 }
 Core.DEFAULT_GUILD_COLOR = { 64 / 255, 255 / 255, 64 / 255 }
 -- DEFAULT_HOSTILE_COLOR is #FFFF00 (yellow): hostile units tied to one of the player's quests.
 Core.DEFAULT_HOSTILE_COLOR = { 255 / 255, 255 / 255, 0 / 255 }
+-- ENEMY_COLOR is #FF2020 (the game's own RED_FONT_COLOR): the name of a hostile unit, player or NPC.
+Core.ENEMY_COLOR = { 1, 32 / 255, 32 / 255 }
 -- DEFAULT_PARTYQUEST_COLOR is #FFFFFF (white): hostile units tied to a party member's quest.
 Core.DEFAULT_PARTYQUEST_COLOR = { 1, 1, 1 }
 -- DEFAULT_FOCUS_COLOR is #FF8000 (orange): the marker of the focus's target.

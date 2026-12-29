@@ -15,14 +15,16 @@ local RestoreFadedNames, SafeCall, ScaleBar = P.RestoreFadedNames, P.SafeCall, P
 local ShowFullName, SyncName, Try, Uncompact = P.ShowFullName, P.SyncName, P.Try, P.Uncompact
 local unitAPI, UnitFrameOf, Unmark = P.unitAPI, P.UnitFrameOf, P.Unmark
 
--- ShowOtherName draws the name of an unmarked full plate (Blizzard's colour, at size, gap above
+-- ShowOtherName draws the name of an unmarked full plate (Blizzard's colour, or red for a hostile
+-- unit whose name Blizzard leaves white: Core.EnemyNameColor, at size, gap above
 -- Blizzard's place) with our own FontString, so every plate has the same font and a name that is
 -- never cut; the rest of the plate stays Blizzard's. No level: the full plate's health bar shows
 -- Blizzard's. Without a readable colour, Blizzard's name stays as it is (size 1).
-local function ShowOtherName(uf, size, gap, subtitle)
+local function ShowOtherName(uf, info, size, gap, subtitle)
   local fs = FindName(uf)
   local c = fs and ReadColor(fs)
   if c then
+    c = Core.EnemyNameColor(info, ModeSettings(), c)
     ShowFullName(uf, fs, size, c[1], c[2], c[3], gap, nil, subtitle)
   else
     HideFullName(uf)
@@ -49,14 +51,14 @@ local function DefaultFullPlate(uf, info, subtitle)
   if not Core.OtherSizes(info, ModeSettings()) then
     RestoreBar(uf)
     if Core.Enemy(info, ModeSettings()) then
-      ShowOtherName(uf, Factor("enemysize"), Core.NAME_GAP, nil)
+      ShowOtherName(uf, info, Factor("enemysize"), Core.NAME_GAP, nil)
     else
-      ShowOtherName(uf, Core.DEFAULT_FACTOR, Core.NO_GAP, nil)
+      ShowOtherName(uf, info, Core.DEFAULT_FACTOR, Core.NO_GAP, nil)
     end
     return
   end
   local bar = Factor("otherbarsize")
-  ShowOtherName(uf, Factor("othersize"), Core.NAME_GAP, subtitle)
+  ShowOtherName(uf, info, Factor("othersize"), Core.NAME_GAP, subtitle)
   if bar ~= Core.DEFAULT_FACTOR then
     ScaleBar(uf, BarPart(uf), bar)
   else
