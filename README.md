@@ -52,4 +52,4 @@ For local testing, link an addon into the game: `ln -s "$PWD/addons/GFS_Bags/GFS
 
 ## Licence
 
-[MIT](LICENSE).
+[MIT](LICENSE), except GFS Quests: [GPL v3](addons/GFS_Quests/GFS_Quests/LICENSE), because it contains data derived from [QuestieDB](https://github.com/Questie/QuestieDB).

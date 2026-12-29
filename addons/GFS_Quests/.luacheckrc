@@ -20,9 +20,11 @@ read_globals = {
   "hooksecurefunc",
   -- the game's list of tracked quests
   "ObjectiveTrackerHeaderFont", "ObjectiveTrackerLineFont", "ObjectiveTrackerManager",
-  "GetLibQuestieDB", -- the optional QuestieDB addon
   "C_AddOns", "CreateColor", "CreateFrame", "GetAddOnMetadata", "GetLocale", "issecretvalue", "Settings",
 }
 
 files["spec/"] = { std = "+busted", globals = { "_G" } }
 files["GFS_Quests/Locales.lua"] = { max_line_length = false }
+files["GFS_Quests/Data.lua"] = { max_line_length = false } -- generated
+-- run in a clone of QuestieDB, with its loader
+files["tools/generate-data.lua"] = { read_globals = { "GetLibQuestieDB" } }

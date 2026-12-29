@@ -66,48 +66,39 @@ describe("the zone's quests", function()
   end)
 end)
 
--- QuestieDB, as its public API gives it
-local function questie(fields)
-  local function entity(name)
-    return setmetatable({}, { __index = function(_, field)
-      return function(id) return fields[name] and fields[name][field] and fields[name][field][id] end
-    end })
-  end
-  local lib = { Quest = entity("Quest"), Npc = entity("Npc"), Item = entity("Item"), Object = entity("Object") }
-  lib.Support = { Get = function() return { private = { areaIdToUiMapId = "return { [40] = 10, [41] = 20 }" } } end }
-  lib.Enum = { raceMaskById = { [1] = 1, [2] = 2 } }
-  rawset(lib.Quest, "GetAllIds", function() return fields.ids or {} end)
-  return lib
+local function data(fields)
+  return { quests = fields.quests or {}, items = fields.items or {}, starts = fields.starts or {},
+    races = { [1] = 1, [2] = 2 } }
 end
 
-describe("QuestieDB, when installed", function()
-  local data = {
-    Quest = {
-      objectives = { [1] = { { { 100 } } }, [2] = { nil, nil, { { 500 } } } },
-      finishedBy = { [1] = { { 101 } } },
-    },
-    Item = { npcDrops = { [500] = { 101 } } },
-    Npc = { spawns = { [100] = { [40] = {} }, [101] = { [41] = {} } } },
-  }
+describe("a quest the game has no marker for", function()
+  local DATA = data({ quests = { [1] = "10;10,99;20;0;0;0;", [2] = "10;20;20;0;0;0;" } })
 
-  it("says where a quest the game has no marker for takes place", function()
-    local ns = H.load({ questie = questie(data) })
+  it("is where the addon's data puts its objectives", function()
+    local ns = H.load({ data = DATA })
     H.log = { H.header("Duskwood"), H.quest(1), H.quest(2) }
     local quests = ns.Tracking.Look()
-    assert.are.same({ true, "questie" }, { quests[1].here, quests[1].source })
-    assert.is_false(quests[2].here) -- its item drops in the other zone
+    assert.are.same({ true, "data" }, { quests[1].here, quests[1].source })
+    assert.is_false(quests[2].here)
   end)
 
-  it("looks for whoever takes back a finished quest", function()
-    local ns = H.load({ questie = questie(data) })
+  it("is where it is taken back once finished", function()
+    local ns = H.load({ data = DATA })
     H.log = { H.quest(1, { ready = true }) }
     assert.is_false(ns.Tracking.Look()[1].here)
     H.map = 20
     assert.is_true(ns.Tracking.Look()[1].here)
   end)
 
-  it("never overrules the game's own marker", function()
-    local ns = H.load({ questie = questie(data) })
+  it("is where it is taken back when it has no objective", function()
+    local ns = H.load({ data = data({ quests = { [3] = "10;;20;0;0;0;" } }) })
+    H.log = { H.quest(3) }
+    H.map = 20
+    assert.is_true(ns.Tracking.Look()[1].here)
+  end)
+
+  it("follows the game when it has a marker", function()
+    local ns = H.load({ data = DATA })
     H.log = { H.quest(1) }
     H.questMap[1] = 20
     assert.are.same({ false, "map" }, { ns.Tracking.Look()[1].here, ns.Tracking.Look()[1].source })
@@ -221,40 +212,69 @@ describe("item tooltips", function()
     learn(51)
     H.log, H.done = {}, { [1] = true }
     assert.is_nil(H.hover(51)._border)
-    assert.are.equal("turned in", _G.GameTooltip._lines[1][2])
   end)
 
-  describe("with QuestieDB", function()
-    local function data(quest)
-      quest.requiredSourceItems = quest.requiredSourceItems or { [7] = { 52 }, [8] = { 52 } }
-      quest.name = { [7] = "The Treasure", [8] = "The Treasure (Horde)" }
-      return questie({ ids = { 7, 8 }, Quest = quest })
-    end
-    local function load(quest)
-      H.load({ items = ITEMS, questie = data(quest) })
-      H.fire("PLAYER_LOGIN")
-      H.runTimers()
+  it("only names the quests in the log for a material", function()
+    H.load({ items = ITEMS, data = data({ items = { [51] = "1,2,3" } }) })
+    assert.are.equal(0, #H.hover(51)._lines)
+    H.log = { H.quest(2) }
+    assert.are.equal(1, #H.hover(51)._lines)
+  end)
+
+  describe("a key no objective names", function()
+    local function load(quests)
+      H.load({ items = ITEMS, data = data({ items = { [52] = "7,8" }, quests = quests }) })
       H.bag = { 52 }
     end
+    local FOR_ALL, HORDE = "10;;;0;0;0;", "10;;;2;0;0;"
 
-    it("knows a key the quest's objectives do not name, for this character's faction only", function()
-      load({ requiredRaces = { [8] = 2 } })
+    it("is useless once this character's quest is turned in, whatever the other faction's", function()
+      load({ [7] = FOR_ALL, [8] = HORDE })
       assert.are.equal(1, #H.hover(52)._lines)
       assert.is_nil(_G.GameTooltip._border)
       H.done = { [7] = true }
       assert.are.same({ 1, 0.1, 0.1, 1 }, H.hover(52)._border)
     end)
 
-    it("keeps an item another quest still needs", function()
-      load({})
+    it("is kept while another quest needs it", function()
+      load({ [7] = FOR_ALL, [8] = FOR_ALL })
       H.done = { [7] = true }
       assert.is_nil(H.hover(52)._border)
     end)
 
-    it("keeps the item of a repeatable quest", function()
-      load({ requiredRaces = { [8] = 2 }, specialFlags = { [7] = 1 } })
+    it("is kept for a repeatable quest, not for the other choice of an either-or", function()
+      load({ [7] = "10;;;0;0;1;", [8] = HORDE })
       H.done = { [7] = true }
       assert.is_nil(H.hover(52)._border)
+      load({ [7] = FOR_ALL, [8] = "10;;;0;0;0;7" })
+      H.done = { [7] = true }
+      assert.is_not_nil(H.hover(52)._border)
     end)
+
+    it("has its quest's name asked for before the mouse comes", function()
+      load({ [7] = FOR_ALL, [8] = HORDE })
+      H.fire("BAG_UPDATE_DELAYED")
+      H.runTimers()
+      assert.are.same({ 7 }, H.requested)
+    end)
+  end)
+end)
+
+describe("the addon's data", function()
+  local ns = H.load({ realData = true })
+
+  it("has every quest line in the format it is read in", function()
+    local count = 0
+    for id, line in pairs(ns.Data.quests) do
+      count = count + 1
+      if not line:match("^%d+;[%d,]*;[%d,]*;%d+;%d+;%d;[%d,]*$") then error("quest " .. id .. ": " .. line) end
+    end
+    assert.is_true(count > 5000)
+  end)
+
+  it("knows Cozzle's Key (Goblin Sponsorship) and Rackmore's keys", function()
+    assert.are.same({ [1182] = true }, ns.QuestData.ItemQuests(5851))
+    assert.are.same({ [6161] = true }, ns.QuestData.ItemQuests(15878))
+    assert.are.equal(37, ns.QuestData.Level(1182))
   end)
 end)

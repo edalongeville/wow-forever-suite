@@ -1,7 +1,7 @@
 -- Tracks the quests of the zone the player is in, and stops tracking the others.
 local _, ns = ...
 local L, Read, Try = ns.L, ns.Read, ns.Try
-local Zones, QuestLog, Questie = ns.Zones, ns.QuestLog, ns.Questie
+local Zones, QuestLog, QuestData = ns.Zones, ns.QuestLog, ns.QuestData
 
 local Tracking = {}
 ns.Tracking = Tracking
@@ -22,15 +22,15 @@ end
 
 -- Is the quest to be done in zone? Returns the answer and where it comes from:
 --  "map"     the game shows its marker here, or says on which other map it is
---  "questie" the game has no marker for it: QuestieDB, when installed
+--  "data"    the game has no marker for it: the addon's own data (QuestData.lua)
 --  "log"     neither: the quest log files it under this zone's name
 local function InZone(quest, zone, onMap, zoneName)
   if onMap[quest.id] then return true, "map" end
   local where = Zones.Of(Read(GetQuestUiMapID, quest.id, true))
   if where then return where == zone, "map" end
   local ready = QuestLog.Status(quest.id) == "ready"
-  local zones = Questie.Zones(quest.id, ready)
-  if zones then return zones[zone] == true, "questie" end
+  local zones = QuestData.Zones(quest.id, ready)
+  if zones then return zones[zone] == true, "data" end
   return zoneName ~= nil and quest.header == zoneName, "log"
 end
 

@@ -30,10 +30,6 @@ function events.ADDON_LOADED(name)
   ns.Tooltip.Hook()
 end
 
-function events.PLAYER_LOGIN()
-  C_Timer.After(5, ns.Questie.BuildIndex) -- once the login rush is over
-end
-
 function events.PLAYER_ENTERING_WORLD()
   -- the game fills its list on this same event
   C_Timer.After(0, function() ns.Try(ns.List.SetUp) end)
@@ -58,8 +54,8 @@ end
 -- What the addon sees, for a bug report.
 local function Status()
   local quests, zone, name = ns.Tracking.Look()
-  ns.Print(("version %s, QuestieDB %s, zone %s (%s)"):format(ns.Options.Version(),
-    ns.Questie.Installed() and "yes" or "no", tostring(name), tostring(zone)))
+  ns.Print(("version %s, zone %s (%s)"):format(ns.Options.Version(),
+    tostring(name), tostring(zone)))
   for _, q in ipairs(quests or {}) do
     ns.Print(("  %s %d %s [%s, %s]"):format(q.here and "+" or "-", q.id, q.title or "?", q.source,
       ns.QuestLog.Status(q.id)))

@@ -6,6 +6,8 @@ Part of [Garzak's Forever Suite](../../README.md), quality-of-life addons for Wo
 - **A scroll bar** when the list is longer than its place on the screen, and settings for its text size and its opacity, at rest and under the mouse. The list keeps the game's look.
 - **What a quest item is for**, in its tooltip: its quest, coloured by level, and whether it is in progress, ready to turn in or turned in. An item left over from a finished quest says in red that you can destroy it.
 
-Works by itself. With the [QuestieDB](https://www.curseforge.com/wow/addons/questiedb) addon installed, it knows more items (a key dropped for a quest's chest, for example) and more places.
+Works by itself: no other addon is needed.
+
+Licence: GPL v3. The quest data comes from [QuestieDB](https://github.com/Questie/QuestieDB), by the Questie contributors ([details](GFS_Quests/NOTICE.md)).
 
 `/gfsquests` in game. Behaviour in detail: [SPEC.md](SPEC.md).

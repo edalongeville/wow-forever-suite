@@ -138,10 +138,15 @@ function M.load(opts)
   end
 
   local ns = {}
+  M.requested = {}
   local toc = assert(io.open(ADDON .. "/" .. ADDON .. ".toc")):read("*a")
   for file in toc:gmatch("\n([%w_/]+%.lua)") do
     local chunk = assert(loadfile(ADDON .. "/" .. file))
     chunk(ADDON, ns)
+    -- the tests have their own quests, unless they ask for the addon's data
+    if file == "Data.lua" and not opts.realData then
+      ns.Data = opts.data or { quests = {}, items = {}, starts = {}, races = {} }
+    end
   end
   M.fire("ADDON_LOADED", ADDON)
   return ns
@@ -200,6 +205,7 @@ function M.world(opts)
     GetQuestsOnMap = function(map) return M.markers[map] end,
     GetQuestObjectives = function(id) return quest(id) and quest(id).objectives or {} end,
     GetTitleForQuestID = function(id) return quest(id) and quest(id).title end,
+    RequestLoadQuestByID = function(id) table.insert(M.requested, id) end,
     GetQuestDifficultyLevel = function(id) return quest(id) and quest(id).level or 0 end,
   }
   _G.GetQuestUiMapID = function(id) return M.questMap[id] or 0 end
@@ -223,7 +229,6 @@ function M.world(opts)
     end,
     GetItemCount = function(id) return index(M.bag, id) and 1 or 0 end,
   }
-  _G.GetLibQuestieDB = opts.questie and function() return opts.questie end or nil
   _G.hooksecurefunc = function(t, name, fn)
     local old = assert(t[name], "hook of a missing function " .. name)
     rawset(t, name, function(...)

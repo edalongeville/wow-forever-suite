@@ -15,7 +15,7 @@ A **map pin** (the game's) sits at the right of the title bar of the game's ques
 A quest is **of the zone** when its current goal is there: an objective still to do, or, once they are all done, whoever takes it back. In order:
 
 1. The game's own quest markers (`C_QuestLog.GetQuestsOnMap`, `GetQuestUiMapID`). They follow the quest's progress. A marker on a neighbouring map does not count.
-2. When the game has none for a quest: QuestieDB, if installed (below). All the quest's objectives then count, done or not.
+2. When the game has none for a quest: the addon's own data (below). All the quest's objectives then count, done or not, or its turn-in when it has none.
 3. Else the heading the quest log files it under, when it is the zone's name.
 
 A cave or building belongs to its zone, a city is a zone, and a dungeon is a place of its own, all its floors together.
@@ -34,20 +34,20 @@ It stays the game's, with its look, its place and its Edit Mode settings.
 
 ## Quest items
 
-In the tooltip of an item (bags, links, vendors...), one line per quest it is for, five at most, those in the log first: the quest's name in the colour of its level (grey to red), and **in progress**, **ready to turn in**, **turned in** or **not in your quest log**. An item that starts a quest says so.
+In the tooltip of an item (bags, links, vendors...), one line per quest it is for, five at most, those in the log first: the quest's name in the colour of its level (grey to red), and **in progress**, **ready to turn in**, **turned in** or **not in your quest log**. For a material (cloth, meat...), only the quests in the log: dozens can ask for it. An item that starts a quest says so.
 
 **Useless item**: a red line above its name, in the tooltip's big font, "USELESS ITEM: YOU CAN DESTROY IT", and a red border. All of these must be true, because destroying is final:
 
 - the character has it;
 - it only serves quests: a quest item, a key, or an item bound to a quest. Cloth asked for by a quest never is;
-- every quest known for it is turned in. A quest abandoned or not taken yet keeps the item, and so does a repeatable one. With QuestieDB, quests of the other faction or of another class do not count.
+- every quest known for it is turned in. A quest abandoned or not taken yet keeps the item, and so does a repeatable one. Quests of the other faction, of another class, or closed by the other choice of an either-or do not count.
 
 ### Where the data comes from
 
-- **The game**: the objectives of the quests in the log name the items they ask for, and the log gives the item a quest makes you use. The game says nothing any more once the quest is turned in, so the addon saves the link while the quest is in the log, for all the characters.
-- **QuestieDB, optional**: when the player has this addon, it is read through its public API (`GetLibQuestieDB`, contract 6). It knows items no objective names, such as the key of a quest's chest, and quests done before GFS Quests was installed. **Its data is not in this addon**: CHARTER.md §7 forbids copying it (GPL, and its own licence file says that part of it should be considered "all rights reserved"), and its authors advise against bundling it.
+- **The addon's data**, `Data.lua`, derived from QuestieDB (GPL v3, see `NOTICE.md`): for each quest its level, the zones of its objectives and of its turn-in, its races and classes, whether it is repeatable; for each item the quests it is used for (asked for, needed on the way such as the key of a chest, or given) and the quest it starts. No name: those come from the game, in its language.
+- **The game**, for quests that are not in that data: the objectives of the quests in the log name the items they ask for, and the log gives the item a quest makes you use. The game says nothing any more once the quest is turned in, so the addon saves the link while the quest is in the log, for all the characters.
 
-Without QuestieDB, a leftover key that no objective ever named shows nothing, and an item whose link was learnt from one quest can be called useless although a later quest asks for it: the warning only knows the quests the player has had.
+A quest new in Forever and missing from the data is only known once a character has had it. An item can then be called useless although such a quest asks for it later.
 
 ## Options
 
@@ -58,7 +58,7 @@ A page in the game's Settings panel (Options → AddOns → GFS Quests), also op
 - `/gfsquests`: opens the options.
 - `/gfsquests zone`: same as a left click on the pin.
 - `/gfsquests auto`: same as a right click.
-- `/gfsquests status`: the zone, each quest of the log with whether it is of the zone and which source said so (`map`, `questie`, `log`), and the state of the list.
+- `/gfsquests status`: the zone, each quest of the log with whether it is of the zone and which source said so (`map`, `data`, `log`), and the state of the list.
 - Anything else: the help.
 
 ## Strings
@@ -72,7 +72,8 @@ English and French, in `GFS_Quests/Locales.lua`. Quest, zone and item names come
 | `Locales.lua`, `Util.lua` | strings; `ns.Try`, `ns.Read`, `ns.Plain` |
 | `Zones.lua` | which zone a map belongs to |
 | `QuestLog.lua` | the quests of the log, their status, the tracked ones |
-| `QuestieData.lua` | the only file that knows QuestieDB. It says which items a quest uses, but hardly ever the reverse, so that index is built once per session, 100 quests at a time |
+| `Data.lua` | generated by `tools/generate-data.lua` from a clone of QuestieDB (its header says how to run it): 320 KB, under 1 MB in memory |
+| `QuestData.lua` | reads `Data.lua` |
 | `Tracking.lua` | the quests of the zone, automatic mode |
 | `Items.lua`, `Tooltip.lua` | what an item is for; its tooltip |
 | `Button.lua`, `List.lua` | the pin; scrolling, text size, opacity |
@@ -93,4 +94,5 @@ Read in the interface source of Forever 1.60.1 (71619).
 - The list's place and scrolling in its default place, moved in Edit Mode, and during Edit Mode.
 - The text size: the lines are spaced again at once.
 - The colour of the tooltip's border after a useless item.
+- The name of a quest never had by the character, in an item's tooltip: the game is asked for it when the item is in the bags.
 - Item names in objectives: "Kobold Skull: 3/8" or "3/8 Kobold Skull", both are read.
