@@ -143,12 +143,15 @@ function PartyAuras.SetUnit(set, unit)
   end
 end
 
--- Leaves out the buffs that the slots show: { [spellID] = true }. Not from the detail, which has everything.
-function PartyAuras.Without(set, ids)
-  local filters = { excludeSpellIDs = ids }
-  local main, others = set.main.container, set.others.container
-  for _, container in ipairs({ main, others }) do
-    Try(container.SetAuraGroupCandidateFilters, container, "buffs", filters)
+-- Leaves out the buffs that the slots show: { [spellID] = true }. own: more of them, only when the player's.
+-- Not from the detail, which has everything.
+function PartyAuras.Without(set, ids, own)
+  local filters, mine = { excludeSpellIDs = ids }, {}
+  for _, list in ipairs({ ids, own }) do
+    for id in pairs(list) do mine[id] = true end
   end
+  local main, others = set.main.container, set.others.container
+  Try(main.SetAuraGroupCandidateFilters, main, "buffs", { excludeSpellIDs = mine })
+  Try(others.SetAuraGroupCandidateFilters, others, "buffs", filters)
   Try(others.SetAuraSlotCandidateFilters, others, "line", filters)
 end

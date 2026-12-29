@@ -55,9 +55,27 @@ function Party.Choice() return ns.db.party end
 
 function Party.HasOwn() return Layout.Kind(Party.Choice()).own == true end
 
--- index: 1 to 4 for a member, 0 for the player.
-function Party.Where(index)
-  return Layout.Kind(Party.Choice()).place(index, Party.Choice(), #ns.Buffs.Slots())
+-- index: 1 to 4 for a member, 0 for the player. kept: with a place for the buff kept on one ally.
+function Party.Where(index, kept)
+  local slots = #ns.Buffs.Slots() + (kept and 1 or 0)
+  local place = Layout.Kind(Party.Choice()).place(index, Party.Choice(), slots)
+  if kept then place.kept = place.slot(slots) end
+  return place
+end
+
+local tanks = {} -- index -> whether they have the role, as last known: the game may hide it
+
+-- The first member with the tank's role, by index; nil for none. Never the player.
+local function findTank()
+  local first
+  for index = 1, 4 do
+    local role = Try(UnitGroupRolesAssignedEnum, "party" .. index)
+    if role == nil or ns.Plain(role) ~= nil then
+      tanks[index] = role ~= nil and Enum.LFGRole ~= nil and role == Enum.LFGRole.Tank
+    end
+    if tanks[index] and not first then first = index end
+  end
+  return first
 end
 
 -- The player's, besides their own frame of the game. parent: the frame it shows with.
@@ -71,7 +89,9 @@ end
 local function createMember(gameFrame)
   local view = View.Create(gameFrame, { gameFrame = gameFrame, range = true })
   View.FollowThreat(view, gameFrame.Flash)
-  return Member.Create(view, Party.Where(gameFrame.layoutIndex), ns.PartyAuras.Create)
+  local overlay = Member.Create(view, Party.Where(gameFrame.layoutIndex), ns.PartyAuras.Create)
+  overlay.focus = ns.Focus.CreateInstead(view.frame, Party.Where(gameFrame.layoutIndex, true).kept)
+  return overlay
 end
 
 local members = {} -- the game's frame -> overlay
@@ -96,14 +116,17 @@ end
 function Party.Attach()
   if not PartyFrame then return end
   local first
+  local tank = ns.Focus.Known() and findTank()
   ns.EachPartyFrame(function(gameFrame)
     local index = gameFrame.layoutIndex
     if not index then return end
     if index == 1 then first = gameFrame end
     hideGame(gameFrame)
     members[gameFrame] = members[gameFrame] or createMember(gameFrame)
-    Member.Place(members[gameFrame], Party.Where(index), PartyFrame)
-    ns.Frames.Set(gameFrame, members[gameFrame])
+    local overlay = members[gameFrame]
+    if overlay.focus then overlay.focus.unwanted = index ~= tank end
+    Member.Place(overlay, Party.Where(index, index == tank), PartyFrame)
+    ns.Frames.Set(gameFrame, overlay)
   end)
   attachOwn(first)
 end

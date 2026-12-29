@@ -75,6 +75,7 @@ end
 function Preview.NoMouse(overlay)
   local parts = { overlay.frame, overlay.bars, overlay.dispel.button }
   for _, round in ipairs(overlay.buffs) do parts[#parts + 1] = round.button end
+  if overlay.focus then parts[#parts + 1] = overlay.focus.button end
   for _, part in ipairs(parts) do part:EnableMouse(false) end
 end
 
@@ -90,12 +91,16 @@ function Preview.Who(index)
 end
 
 local function drawMember(index)
-  if not members[index] then
-    members[index] = Member.Create(View.Create(host, {}), Party.Where(index), ns.Sample.CreateAuras)
-    Preview.NoMouse(members[index])
+  local tank = MEMBERS[index].role == "Tank"
+  local overlay = members[index]
+  if not overlay then
+    overlay = Member.Create(View.Create(host, {}), Party.Where(index), ns.Sample.CreateAuras)
+    if tank then overlay.focus = ns.Focus.CreateInstead(overlay.frame, Party.Where(index, true).kept, true) end
+    Preview.NoMouse(overlay)
+    members[index] = overlay
   end
-  Member.Place(members[index], Party.Where(index), host)
-  ns.Sample.Fill(members[index], Preview.Who(index))
+  Member.Place(overlay, Party.Where(index, tank and ns.Focus.Known() ~= nil), host)
+  ns.Sample.Fill(overlay, Preview.Who(index))
 end
 
 -- The player's, where the kind of frames has one.

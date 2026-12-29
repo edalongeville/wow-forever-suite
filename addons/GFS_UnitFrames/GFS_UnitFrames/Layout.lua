@@ -17,6 +17,7 @@
 --   name = { x, y, width, short = its width next to "Offline", lines, scale };
 --   crown = { x, y, width, height } or nil; powerText = the power is also in %;
 --   slot = function(i): { x, y, size } of the centre of a buff slot, nil for none; scale = the slots' and buffs';
+--   kept = the same for the buff kept on one ally, after the slots (added by Party.Where), nil for none;
 --   dispel = { x, y, size }, labelWidth = of the name under it, nil for none;
 --   buffs = { x, y, most, others = everyone else's open after them, zone = x where the mouse may cross to them };
 --   debuffs = { most }, before the buffs, with newLine in a line under them, with x, y at a place of their own;
@@ -74,21 +75,24 @@ end
 
 function Layout.Kind(choice) return Layout.Kinds[choice.mode] or Layout.Kinds.original end
 
--- The addon's focus frame: the oath, the box, all its buffs under it, and the focus's own target on its
--- right, level with it, a little smaller; enemies have long names: in two lines, written smaller.
+-- The addon's focus frame: the oath, the portrait, for the clicks of the game's frame, the box, all its buffs
+-- under it, and the focus's own target on its right, level with it, a little smaller; enemies have long names:
+-- in two lines, written smaller.
 do
-  local box = { left = 32, top = -12, width = 156, life = 25, power = 10 }
+  local box = { left = 61, top = -12, width = 156, life = 25, power = 10 }
+  local middle = box.top - Layout.Height(box) / 2
+  local portrait = { x = 48, y = middle, radius = Layout.PORTRAIT }
   local target = Layout.OneLine({
-    x = 206, y = -13, box = { left = EDGE, top = -EDGE, width = 138, life = 30, power = 0 },
+    x = 235, y = -13, box = { left = EDGE, top = -EDGE, width = 138, life = 30, power = 0 },
   }, { noRole = true })
   target.name.lines, target.name.scale = 2, 90
   target.crown = Layout.Crown(target.box)
   Layout.FOCUS = Layout.OneLine({
-    box = box, powerText = true, crown = Layout.Crown(box),
-    oath = { 14, box.top - Layout.Height(box) / 2, 27 },
-    buffs = { x = 32, y = -56, line = 156 },
+    box = box, portrait = portrait, powerText = true, crown = Layout.Crown(box, portrait),
+    oath = { 14, middle, 27 },
+    buffs = { x = box.left, y = -56, line = 156 },
     target = target,
-  }, {})
+  }, { portrait = portrait })
 end
 -- Over the game's focus frame: the oath, at the bottom of the portrait's ring, left of the level, and how far
 -- above the health bar the clicks on the name reach.

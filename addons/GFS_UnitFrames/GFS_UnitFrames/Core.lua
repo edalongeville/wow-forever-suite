@@ -48,6 +48,7 @@ end
 
 events.PLAYER_ENTERING_WORLD = update
 events.GROUP_ROSTER_UPDATE = update
+events.PLAYER_ROLES_ASSIGNED = update -- the tank has a button more
 function events.PLAYER_FOCUS_CHANGED()
   if ready then ns.Frames.UpdateUnits() end
 end
