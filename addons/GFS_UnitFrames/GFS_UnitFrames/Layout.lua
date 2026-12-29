@@ -12,6 +12,9 @@ Layout.EDGE = 3 -- how far the edges are drawn around the box
 Layout.LINE = 2.97 -- between the two bars
 Layout.SLOT, Layout.BUFF, Layout.OTHER, Layout.DISPEL = 24, 20, 16, 27
 Layout.PORTRAIT = 20 -- the ring's radius
+-- the leader's crown: worn by the portrait, its middle that far above the ring's top; without portrait,
+-- smaller, on the box's top right corner
+Layout.CROWN = { worn = { 20, 15, 2 }, corner = { 16, 12, 2 } }
 
 local EDGE, LINE = Layout.EDGE, Layout.LINE
 local SLOT, BUFF, DISPEL = Layout.SLOT, Layout.BUFF, Layout.DISPEL

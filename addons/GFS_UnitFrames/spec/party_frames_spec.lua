@@ -265,4 +265,21 @@ describe("tiles", function()
     assert.are.equal(156, mine.view.life._w)
     assert.are.equal(156, of(ns).view.life._w)
   end)
+
+  it("put the leader's crown on the portrait's head, or on the corner without portraits", function()
+    for _, portrait in ipairs({ true, false }) do
+      local ns = H.load({ db = { party = { mode = "bars", buffs = "right", portrait = portrait } } })
+      local view = of(ns, 1).view
+      local crown, box = H.last(view.leader), H.last(view.life)
+      if portrait then
+        local face = H.last(view.portrait.holder)
+        assert.are.equal(face[4], crown[4]) -- in the middle
+        local top = face[5] + ns.Layout.PORTRAIT
+        assert.is_true(crown[5] + view.leader._h / 2 > top and crown[5] - view.leader._h / 2 < top)
+        assert.is_true(view.over:GetFrameLevel() > view.portrait.holder:GetFrameLevel())
+      else
+        assert.is_true(crown[4] > box[4] + view.life._w / 2)
+      end
+    end
+  end)
 end)

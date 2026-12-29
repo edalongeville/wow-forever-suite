@@ -64,7 +64,7 @@ The player's own frame of the game stays, besides. On each of the addon's frames
 - the role icon, the whole name (written smaller, down to 70 %, when it is too long) and the health in %; "Dead" or "Offline" in place of the %. Grey health for someone offline;
 - the power in its colour: mana, rage, energy, focus; in % too, except on tiles, for lack of room;
 - the frame fades for a member out of range;
-- the leader's crown, the answer to a ready check, a summon or another phase of the world;
+- the leader's crown, on top of the portrait as if worn, or on the frame's top right corner without portraits; the answer to a ready check, a summon or another phase of the world;
 - the red glow of a member under attack, when the game shows its own.
 
 They are at the place and size of the game's party frames, set in Edit Mode, whose box does not have their exact shape. They show when the game's would: not in a raid, nor with raid-style party frames. A change of layout made in combat waits for its end.

@@ -266,7 +266,6 @@ function View.Create(parent, options)
   view.role:SetSize(ICON, ICON)
   view.leader = view.over:CreateTexture(nil, "OVERLAY")
   view.leader:SetAtlas("UI-HUD-UnitFrame-Player-Group-LeaderIcon")
-  view.leader:SetSize(12, 9)
   view.ready = view.over:CreateTexture(nil, "OVERLAY", nil, 2)
   view.ready:SetSize(22, 22)
   view.away = view.over:CreateTexture(nil, "OVERLAY", nil, 1)
@@ -334,7 +333,15 @@ function View.Place(view, place)
   Try(view.name.SetMaxLines, view.name, place.lines or 1)
   view.name:SetPoint("LEFT", frame, "TOPLEFT", start + icon, line)
   view.percent:SetPoint("RIGHT", frame, "TOPLEFT", right - 3, place.tile and top - box.life + 10 or line)
-  view.leader:SetPoint("CENTER", frame, "TOPLEFT", right - 10, top + 2)
+  local portrait, worn, corner = place.portrait, Layout.CROWN.worn, Layout.CROWN.corner
+  view.leader:ClearAllPoints()
+  if portrait then
+    view.leader:SetSize(worn[1], worn[2])
+    view.leader:SetPoint("CENTER", frame, "TOPLEFT", portrait.x, portrait.y + Layout.PORTRAIT + worn[3])
+  else
+    view.leader:SetSize(corner[1], corner[2])
+    view.leader:SetPoint("CENTER", frame, "TOPLEFT", right - 10, top + corner[3])
+  end
   view.ready:SetPoint("CENTER", frame, "TOPLEFT", (left + right) / 2, top - box.life / 2)
   view.away:SetPoint("CENTER", frame, "TOPLEFT", (left + right) / 2 + 22, top - box.life / 2)
 
