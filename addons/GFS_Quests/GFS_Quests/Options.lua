@@ -128,11 +128,8 @@ local function build()
   end
 
   Options.auto = checkbox(L.OPT_AUTO, function() return ns.db.auto end, function(on) ns.Tracking.SetAuto(on) end)
-  -- the step under the smallest size is "the game's"
-  local GAME = ns.List.MIN_TEXT - 1
-  Options.textSize = slider(L.OPT_TEXT_SIZE, GAME, ns.List.MAX_TEXT, 1, "textSize",
-    function(v) return v == GAME and L.OPT_TEXT_GAME or tostring(v) end,
-    function(v) ns.List.SetTextSize(v == GAME and 0 or v) end)
+  Options.textDelta = slider(L.OPT_TEXT_SIZE, ns.List.MIN_DELTA, ns.List.MAX_DELTA, 1, "textDelta",
+    function(v) return v == 0 and L.OPT_TEXT_GAME or ("%+d"):format(v) end, ns.List.SetTextDelta)
   Options.alphaRest = slider(L.OPT_ALPHA_REST, 0, 100, 5, "alphaRest", percent, opacity("alphaRest"))
   Options.alphaHover = slider(L.OPT_ALPHA_HOVER, 0, 100, 5, "alphaHover", percent, opacity("alphaHover"))
 

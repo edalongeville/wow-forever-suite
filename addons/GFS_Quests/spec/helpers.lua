@@ -345,11 +345,18 @@ function M.tracker(height, sections, anchor)
       _object = name .. "Game",
       GetFontObject = function(self) return self._object end,
       SetFontObject = function(self, o) self._object = o end,
+      GetFont = function(self)
+        return "file", type(self._object) == "string" and tonumber(self._object:match("%d+$")) or 12, ""
+      end,
     }
   end
   font("ObjectiveTrackerLineFont")
   font("ObjectiveTrackerHeaderFont")
   for size = 12, 22 do _G["ObjectiveTrackerFont" .. size] = "font" .. size end
+  _G.ObjectiveTrackerFont12 = { GetFontObjectForAlphabet = function()
+    return { GetFont = function() return "file", 12, "" end }
+  end }
+  _G.CreateFontFamily = function(_, members) return "small" .. members[1].height end
   _G.ObjectiveTrackerManager = { SetTextSize = function(_, size)
     _G.ObjectiveTrackerLineFont:SetFontObject("game" .. size)
     _G.ObjectiveTrackerHeaderFont:SetFontObject("game" .. size + 2)

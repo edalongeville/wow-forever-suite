@@ -4,7 +4,7 @@ local L = ns.L
 
 local DEFAULTS = {
   auto = false,     -- track the zone's quests at each change of zone
-  textSize = 0,     -- 0: the game's
+  textDelta = 0,    -- text size of the list, against the game's
   alphaRest = 100,  -- opacity of the list, in %
   alphaHover = 100, -- and with the mouse over it
   offers = false,   -- the quests to take, on the world map

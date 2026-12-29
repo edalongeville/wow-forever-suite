@@ -29,7 +29,7 @@ Tracking changes what the list shows, nothing in the game: the automatic mode is
 It stays the game's, with its look, its place and its Edit Mode settings.
 
 - **Scroll bar**: the game stops drawing quests at the height of the list. Here they are all there, and a list that is too long scrolls: mouse wheel over it, or a very thin gold bar (3 px) at its right, which can be dragged. Neither is there when everything fits: the wheel then zooms the camera as usual. The height is the game's: down to the bottom of the screen, or the *Height* of Edit Mode when the player has moved the list.
-- **Text size**: 12 to 20, titles 2 more, or the game's (default), which is an Edit Mode setting too.
+- **Text size**: from 4 smaller to 8 larger than the game's, which is an Edit Mode setting and stays the starting point. The game's by default; between 8 and 20 whatever the two settings, titles 2 more.
 - **Opacity**: one at rest, one with the mouse over the list (100 % both by default).
 
 ## Quest items

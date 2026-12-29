@@ -116,16 +116,28 @@ describe("text size", function()
     assert.are.equal("game13", _G.ObjectiveTrackerLineFont:GetFontObject())
   end)
 
-  it("replaces the game's, and gives it back", function()
-    local ns = start({ 100 }, { db = { textSize = 16 } })
-    assert.are.equal("font16", _G.ObjectiveTrackerLineFont:GetFontObject())
-    assert.are.equal("font18", _G.ObjectiveTrackerHeaderFont:GetFontObject())
-    _G.ObjectiveTrackerManager:SetTextSize(13)
-    assert.are.equal("font16", _G.ObjectiveTrackerLineFont:GetFontObject())
-    ns.Options.textSize:SetValue(11) -- "the game's"
-    assert.are.equal(0, _G.GFS_QuestsDB.textSize)
-    assert.are.equal("game13", _G.ObjectiveTrackerLineFont:GetFontObject())
-    assert.are.equal(1, H.sorted) -- the game lays out its list again
+  local function fonts()
+    return { _G.ObjectiveTrackerLineFont:GetFontObject(), _G.ObjectiveTrackerHeaderFont:GetFontObject() }
+  end
+
+  it("is larger or smaller than the game's, whatever that one is, and gives it back", function()
+    local ns = start({ 100 }, { db = { textDelta = 4 } })
+    assert.are.same({ "font16", "font18" }, fonts())
+    _G.ObjectiveTrackerManager:SetTextSize(15)
+    assert.are.same({ "font19", "font21" }, fonts())
+    ns.Options.textDelta:SetValue(-4)
+    assert.are.same({ "small11", "font13" }, fonts())
+    ns.Options.textDelta:SetValue(0)
+    assert.are.same({ "game15", "game17" }, fonts())
+    assert.are.equal(2, H.sorted) -- the game lays out its list again
+  end)
+
+  it("stays between 8 and 20", function()
+    local ns = start({ 100 }, { db = { textDelta = -4 } })
+    assert.are.same({ "small8", "small10" }, fonts())
+    ns.Options.textDelta:SetValue(8)
+    _G.ObjectiveTrackerManager:SetTextSize(20)
+    assert.are.same({ "font20", "font22" }, fonts())
   end)
 end)
 

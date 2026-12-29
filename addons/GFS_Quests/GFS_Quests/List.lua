@@ -183,22 +183,44 @@ local function SetUpScrolling()
 end
 
 ---------------------------------------------------------------------------
--- Text size: the list's two fonts, as the game's own Edit Mode setting does
+-- Text size: the list's two fonts, as the game's own Edit Mode setting does. ns.db.textDelta is added
+-- to the size of that setting.
 ---------------------------------------------------------------------------
-List.MIN_TEXT, List.MAX_TEXT = 12, 20
+List.MIN_DELTA, List.MAX_DELTA = -4, 8
 local HEADER_EXTRA = 2 -- titles are this much bigger
+local SMALLEST, LARGEST = 8, 20
 local gameFonts        -- what the game's own setting gives
+local gameSize
 
 local function KeepGameFonts()
   gameFonts = { ObjectiveTrackerLineFont:GetFontObject(), ObjectiveTrackerHeaderFont:GetFontObject() }
+  local _, size = ObjectiveTrackerLineFont:GetFont()
+  gameSize = math.floor((size or 12) + 0.5)
+end
+
+-- The game has this font from 12 to 22. Below, the same one made smaller, for every alphabet.
+local ALPHABETS = { "roman", "korean", "simplifiedchinese", "traditionalchinese", "russian" }
+local small = {} -- [size] = font
+local function FontOf(size)
+  local font = _G["ObjectiveTrackerFont" .. size] or small[size]
+  local model = _G.ObjectiveTrackerFont12
+  if font or not model then return font end
+  local members = {}
+  for _, alphabet in ipairs(ALPHABETS) do
+    local file, points, flags = model:GetFontObjectForAlphabet(alphabet):GetFont()
+    members[#members + 1] = { alphabet = alphabet, file = file, height = points * size / 12, flags = flags or "" }
+  end
+  small[size] = CreateFontFamily("GFS_QuestsListFont" .. size, members)
+  return small[size]
 end
 
 function List.ApplyTextSize()
   if not gameFonts then return end
-  local size = ns.db.textSize
   local line, header = gameFonts[1], gameFonts[2]
-  if size > 0 then
-    line, header = _G["ObjectiveTrackerFont" .. size], _G["ObjectiveTrackerFont" .. (size + HEADER_EXTRA)]
+  if ns.db.textDelta ~= 0 then
+    local size = math.max(SMALLEST, math.min(LARGEST, gameSize + ns.db.textDelta))
+    local newLine, newHeader = Try(FontOf, size), Try(FontOf, size + HEADER_EXTRA)
+    if newLine and newHeader then line, header = newLine, newHeader end
   end
   if line then ObjectiveTrackerLineFont:SetFontObject(line) end
   if header then ObjectiveTrackerHeaderFont:SetFontObject(header) end
@@ -206,8 +228,8 @@ end
 
 -- The player's change: the game must also lay out the list again, which it does when its quests
 -- are sorted (as at each change of zone).
-function List.SetTextSize(size)
-  ns.db.textSize = size
+function List.SetTextDelta(delta)
+  ns.db.textDelta = delta
   List.ApplyTextSize()
   Try(C_QuestLog.SortQuestWatches)
 end

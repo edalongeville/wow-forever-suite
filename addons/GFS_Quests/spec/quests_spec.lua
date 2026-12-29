@@ -20,7 +20,7 @@ end)
 describe("loading", function()
   it("creates its saved variables", function()
     H.load()
-    assert.are.same({ auto = false, textSize = 0,
+    assert.are.same({ auto = false, textDelta = 0,
       offers = false, offersGrey = false, alphaRest = 100, alphaHover = 100, items = {}, quests = {} },
       _G.GFS_QuestsDB)
   end)
