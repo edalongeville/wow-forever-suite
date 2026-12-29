@@ -9,6 +9,7 @@ exclude_files = { "GFS_Map/Libs/" }
 -- Globals the addon defines.
 globals = {
   "GFS_MapDB", -- SavedVariables
+  "GFS_MapBar", -- Shared/MapBar.lua
   "SlashCmdList",
   "StaticPopupDialogs",
   "SLASH_GFSMAP1",

@@ -16,7 +16,7 @@ done
 changed="$(git diff --name-only "$(git merge-base "$base" HEAD)" HEAD)"
 if echo "$changed" | grep -qvE '^addons/GFS_[^/]+/'; then
   # something outside the addons, other than the root docs, can change how every addon is checked
-  if echo "$changed" | grep -qE '^(tools/|\.github/)'; then
+  if echo "$changed" | grep -qE '^(tools/|shared/|\.github/)'; then
     printf '%s\n' "${all[@]}"
     exit 0
   fi
