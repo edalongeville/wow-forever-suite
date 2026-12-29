@@ -6,7 +6,8 @@
 --   own = the party has a frame for the player too;
 --   gameFocus = the focus keeps the game's frame, with buttons over it, else it has the addon's;
 --   place = function(index, choice, slots): what is where on a frame. index: 1 to 4, 0 for the player's own;
---     choice: the settings (Party.lua); slots: how many buff slots the character has.
+--     choice: the settings (Party.lua), where noOwn leaves no room for the player's; slots: how many buff slots
+--     the character has.
 -- }
 -- place returns {
 --   x, y = the frame's, from the party's top left corner;
@@ -66,10 +67,10 @@ function Layout.OneLine(place, options)
 end
 
 -- All the dispel buttons are in one line under the frames, the player's first, then the members in their
--- order: always at the same place. left: where the line starts; line: the y of its middle; x, y: the frame's.
--- Returns the button's place, and the width of its name.
-function Layout.DispelInLine(index, left, line, x, y)
-  return { left + DISPEL_STEP * (index + 0.5) - x, line - y, Layout.DISPEL }, DISPEL_STEP - 1
+-- order: always at the same place. row: 0 for the first one there; left: where the line starts; line: the y
+-- of its middle; x, y: the frame's. Returns the button's place, and the width of its name.
+function Layout.DispelInLine(row, left, line, x, y)
+  return { left + DISPEL_STEP * (row + 0.5) - x, line - y, Layout.DISPEL }, DISPEL_STEP - 1
 end
 
 function Layout.Kind(choice) return Layout.Kinds[choice.mode] or Layout.Kinds.original end
@@ -95,20 +96,22 @@ end
 Layout.GAME_FOCUS = { oath = { 174, -79.5, 28 }, nameClick = 18 }
 
 -- The mini frames (Mini.lua), side by side: the role and the first name on one line, the % under it, the
--- dispel button in the corner of the bar. index: 0 for the player, 1 to 4 for the members.
+-- dispel button in the corner of the bar. index: 0 for the player, 1 to 4 for the members. noOwn: without the
+-- player's.
 do
   local WIDTH, LIFE, GAP = 62, 31, 1 -- high enough for the button to be clear of the name
   local STEP = WIDTH + 2 * EDGE + GAP
   local ROLE, BUTTON = 10, 19
-  Layout.MINI_WIDTH, Layout.MINI_HEIGHT = 5 * STEP - GAP, LIFE + 2 * EDGE
+  -- the size of the line
+  function Layout.MiniSize(noOwn) return (noOwn and 4 or 5) * STEP - GAP, LIFE + 2 * EDGE end
 
-  function Layout.Mini(index)
+  function Layout.Mini(index, noOwn)
     local box = { left = EDGE, top = -EDGE, width = WIDTH, life = LIFE, power = 0 }
     local right, bottom, line = box.left + WIDTH, box.top - LIFE, box.top - 8
     local name = box.left + 2 + ROLE + 2
     local ring = BUTTON * Layout.RING / 2
     return {
-      x = index * STEP, y = 0, box = box,
+      x = (noOwn and index - 1 or index) * STEP, y = 0, box = box,
       role = { box.left + 2 + ROLE / 2, line, ROLE },
       name = { x = name, y = line, width = right - 1 - name },
       percent = { box.left + 3, bottom + 1 + ring, "LEFT" }, wordScale = 0.7,

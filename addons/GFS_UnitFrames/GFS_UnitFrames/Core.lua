@@ -15,7 +15,7 @@ local function initDB()
   GFS_UnitFramesCharDB.cures = GFS_UnitFramesCharDB.cures or {} -- debuff types seen to be removable
   local party = GFS_UnitFramesCharDB.party or {} -- the party's frames, see Party.lua
   party.mode, party.buffs = party.mode or "original", party.buffs or "right"
-  party.portrait = party.portrait == true
+  party.portrait, party.noOwn = party.portrait == true, party.noOwn == true
   GFS_UnitFramesCharDB.party = party
   -- the mini frames: on, at = { point, point of the screen, x, y } once moved
   GFS_UnitFramesCharDB.mini = GFS_UnitFramesCharDB.mini or {}

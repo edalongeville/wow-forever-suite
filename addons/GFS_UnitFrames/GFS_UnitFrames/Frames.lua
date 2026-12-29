@@ -32,10 +32,11 @@ local PLAYER = {
   },
 }
 
-local function attachPlayer()
-  if not PlayerFrame or overlays[PlayerFrame] then return end
+local player -- its overlay, once made
+
+local function createPlayer()
   local health, mana = Try(PlayerFrame_GetHealthBarContainer), Try(PlayerFrame_GetManaBar)
-  if not health or not mana then return end
+  if not health or not mana then return nil end
   local slots = Spells.Class().underBars and PLAYER.slotsAround or PLAYER.slots
   local overlay = {
     bars = Member.Bars(PlayerFrame), dispel = ns.Dispel.Create(PlayerFrame, PLAYER.dispel),
@@ -43,7 +44,23 @@ local function attachPlayer()
   }
   Member.PlaceBars(overlay.bars, health, mana, PLAYER.nameClick)
   for i = 1, #(Spells.Class().buffs or {}) do overlay.buffs[i] = ns.Buffs.Create(PlayerFrame, slots[i]) end
-  Frames.Set(PlayerFrame, overlay)
+  return overlay
+end
+
+-- Nothing of the addon on it when the player wants it left alone.
+local function attachPlayer()
+  if not PlayerFrame then return end
+  local wanted = not ns.Party.Choice().noOwn
+  if wanted and not player then player = createPlayer() end
+  if not player then return end
+  player.bars:SetShown(wanted)
+  player.gear:SetShown(wanted)
+  if not wanted then -- else each one's Apply decides
+    Buttons.SetShown(player.dispel, false, false)
+    for _, round in ipairs(player.buffs) do Buttons.SetShown(round, false, false) end
+  end
+  Frames.Set(PlayerFrame, wanted and player or nil)
+  Try(ns.PlayerNameText.Place)
 end
 
 -- Calls fn for each round button that blinks when its buff is missing.

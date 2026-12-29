@@ -167,13 +167,14 @@ local function build()
     end)
     y = y - 9
     local fs = label(text, 50)
-    y = y - 18
+    y = y - 17
     return box, fs
   end
   local portrait, portraitLabel = option(L.OPT_PORTRAIT, function() return party.portrait end,
     function(on) party.portrait = on end)
   option(L.OPT_MINI, ns.Mini.Enabled, function(on) ns.db.mini.on = on end)
   option(L.OPT_PREVIEW, ns.Preview.Enabled, function(on) ns.db.preview = on end)
+  option(L.OPT_NO_OWN, function() return party.noOwn end, function(on) party.noOwn = on end)
   y = y - 5
   -- both are about the bars only: greyed out for the other kinds, their labels too
   refreshers[#refreshers + 1] = function()

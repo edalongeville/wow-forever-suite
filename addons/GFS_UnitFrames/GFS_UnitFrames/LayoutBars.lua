@@ -19,9 +19,10 @@ local function place(index, choice, slots)
   -- the middle of the two lines, or of the only one, is the slots'
   local top = below and rowY + BUFF / 2 or rowY + BUFF + Layout.LINES / 2
   local pitch = height + 2 * EDGE + (below and SLOT + 3 or portrait and 2 or 1)
-  local y = -index * pitch
-  local dispel, labelWidth = Layout.DispelInLine(index, 0,
-    -5 * pitch - (below and 4 or 1) - DISPEL / 2, 0, y)
+  local first = choice.noOwn and 1 or 0 -- whose frame is on top
+  local y = (first - index) * pitch
+  local dispel, labelWidth = Layout.DispelInLine(index - first, 0,
+    (first - 5) * pitch - (below and 4 or 1) - DISPEL / 2, 0, y)
   return Layout.OneLine({
     x = 0, y = y, box = box, portrait = portrait, powerText = true, crown = Layout.Crown(box, portrait),
     slot = function(i) return { rowX + SLOT / 2 + (i - 1) * STEP, rowY, SLOT } end, scale = 1,

@@ -53,7 +53,8 @@ end
 -- portrait = }.
 function Party.Choice() return ns.db.party end
 
-function Party.HasOwn() return Layout.Kind(Party.Choice()).own == true end
+-- noOwn: the addon leaves the player's frame alone, and makes none of its own for them.
+function Party.HasOwn() return Layout.Kind(Party.Choice()).own == true and not Party.Choice().noOwn end
 
 -- index: 1 to 4 for a member, 0 for the player.
 function Party.Where(index)
