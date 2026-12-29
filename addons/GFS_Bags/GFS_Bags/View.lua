@@ -439,7 +439,7 @@ function UI:UpdateFooter()
   else
     f.free:SetPoint("RIGHT", f.zoomOut, "LEFT", -8, 0)
   end
-  if self.lockMode then
+  if locking then
     f.free:SetText("|cffff3333" .. L["Lock mode: click items to lock or unlock them."] .. "|r")
   elseif ns.HoldingItem() then
     f.free:SetText("|cff33ff99" .. L["Click to put it in a free slot"] .. "|r")

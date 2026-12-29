@@ -23,9 +23,8 @@ end
 -- Positions for the categories (Categories.Build) at this width.
 -- Returns { cols, size, width, height, blocks = { {
 --   cat, collapsed, headerY, separatorY (nil for the first), slots = { { rec, x, y } },
---   rows = { { row, y } } } } }
+--   rows = { { row, y } } } } }, with y growing downwards from the top of the content.
 -- A category has slots, or rows: a list, one below the other at the full width.
--- with y growing downwards from the top of the content.
 function Layout.Compute(cats, collapsed, width, preferred)
   local sp = Layout.SPACING
   local cols, size = Layout.Grid(width, preferred, sp)
