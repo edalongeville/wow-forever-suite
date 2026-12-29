@@ -122,6 +122,11 @@ Up to three round slots, for the buffs the class gives to allies: under the bars
 - Right click opens the choice: none, or one of the slot's known buffs. Left click opens it too while the slot is empty.
 - The choice is saved by player name. Someone never chosen for gets the last buff chosen for their class, else what the table says.
 
+### Oath of Light on the tank
+For a paladin who knows **Oath of Light**, without an ally as focus: the first member who has the tank's role has the oath's round button, after the blessing, in the three kinds of frames. It works as on the focus: in colour while the paladin's own oath is there, else blinking in red; left click casts it. No member with that role: no button, and nobody is guessed to be the tank from their class. Never on the player.
+
+With an ally as focus the oath is watched there only, and the tank's button hides, in combat too; its place stays empty. A change of roles made in combat waits for its end. Not on the mini frames. In tiles it takes the place of the player's own buffs. In the sample party it is shown missing, on the tank.
+
 ### Focus
 While the focus is an ally the player can help (the player included), in combat too. With the original frames, the game's focus frame stays, with the same clicks on its name and bars, and the oath's button at the bottom of its portrait. With the compact ones, a frame of the addon takes its place:
 - the same bar as the party's, without portrait, with the same clicks;
@@ -178,7 +183,7 @@ English and French, in `GFS_UnitFrames/Locales.lua`. Spell names and ranks come 
 - The colour of a debuff's type may be secret: the game puts it itself, on the textures given to `AddDispelTypeTexture`, and plays the blinking given to `AddAuraShownAnimation`.
 - `Alert.lua`: the bell, the debuffs learned and the sounds handed to the game. No list of debuffs is shipped (charter §7).
 - `Buffs.lua`: lit by `HELPFUL` and the buff's spell IDs.
-- `Focus.lua`: its two faces, the game's frame with buttons over it or the addon's, shown by the game's state driver `[@focus,help]`; the one not chosen is told to hide. While the addon's shows, the game's is made transparent, which an addon may do in combat. The oath is lit by `HELPFUL|PLAYER` and its spell ID.
+- `Focus.lua`: its two faces, the game's frame with buttons over it or the addon's, shown by the game's state driver `[@focus,help]`; the one not chosen is told to hide. While the addon's shows, the game's is made transparent, which an addon may do in combat. The oath is lit by `HELPFUL|PLAYER` and its spell ID. The tank's button is the same one (`Focus.CreateInstead`), on a frame with the opposite state driver, `[@focus,help] hide; show`. `Party.lua` finds the tank (`UnitGroupRolesAssignedEnum`; the last role known stays when the game hides it). Every member has the button, armed: only showing it depends on the role.
 - A container handed the unit it already has does nothing: `Buttons.SetUnit` also has it read the auras again, for a new focus or a party that changed.
 - `Blink.lua`: the red blinking of a missing buff, an animation of the game, no `OnUpdate`.
 - `Layout.lua`, `LayoutOriginal.lua`, `LayoutBars.lua`, `LayoutTiles.lua`: **where everything is on the addon's frames, and its size. To move or resize something there, edit those files only.** One file per kind of frames, which returns the same description of places; its fields are at the top of `Layout.lua`. No other file knows the kinds, so a new one is a new file and an entry in the options.

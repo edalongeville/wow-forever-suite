@@ -17,6 +17,7 @@
 --   name = { x, y, width, short = its width next to "Offline", lines, scale };
 --   crown = { x, y, width, height } or nil; powerText = the power is also in %;
 --   slot = function(i): { x, y, size } of the centre of a buff slot, nil for none; scale = the slots' and buffs';
+--   kept = the same for the buff kept on one ally, after the slots (added by Party.Where), nil for none;
 --   dispel = { x, y, size }, labelWidth = of the name under it, nil for none;
 --   buffs = { x, y, most, others = everyone else's open after them, zone = x where the mouse may cross to them };
 --   debuffs = { most }, before the buffs, with newLine in a line under them, with x, y at a place of their own;

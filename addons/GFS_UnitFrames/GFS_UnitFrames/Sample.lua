@@ -143,5 +143,13 @@ function Sample.Fill(overlay, who)
   setDispel(overlay, who.colour)
   local slots = ns.Buffs.Slots()
   for i, round in ipairs(overlay.buffs) do setSlot(round, slots[i], who.slots[i]) end
+  if overlay.focus then
+    local id = ns.Focus.Known()
+    Buttons.SetShown(overlay.focus, id ~= nil, false)
+    if id then
+      overlay.focus.idle:SetTexture(ns.Spells.Texture(id))
+      ns.Blink.Set(overlay.focus, ns.Spells.Texture(id))
+    end
+  end
   if overlay.auras then setAuras(overlay.auras, overlay.place, who) end
 end

@@ -98,7 +98,9 @@ local function arm(overlay, slots)
   if overlay.dispel then ns.Dispel.Apply(overlay.dispel) end
   if overlay.focus then ns.Focus.Apply(overlay.focus) end
   for i, round in ipairs(overlay.buffs) do ns.Buffs.Apply(round, slots[i]) end
-  if overlay.auras then ns.PartyAuras.Without(overlay.auras, ns.Buffs.Shown(overlay.buffs)) end
+  if overlay.auras then
+    ns.PartyAuras.Without(overlay.auras, ns.Buffs.Shown(overlay.buffs), ns.Focus.Shown(overlay.focus))
+  end
 end
 
 -- Creates what is missing and applies the choices. The game forbids it in combat: it is then done when

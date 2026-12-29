@@ -2,7 +2,8 @@
 -- buffs. The same for every kind of frames: only the places change, which are in the Layout files.
 --
 -- It is an overlay { view = the frame (View.lua), bars = secure button, dispel = round button, label = the name
--- under it, edges = the frame's edge that lights up with it, buffs = { round buttons }, auras = PartyAuras },
+-- under it, edges = the frame's edge that lights up with it, buffs = { round buttons }, focus = the button of
+-- the buff kept on one ally (Focus.lua) or nil, auras = PartyAuras },
 -- which Frames.lua keeps and arms.
 local _, ns = ...
 local Try, Buttons, View, Art = ns.Try, ns.Buttons, ns.View, ns.Art
@@ -96,6 +97,7 @@ function Member.Place(overlay, place, party)
   if overlay.label then overlay.label:SetShown(place.labelWidth ~= nil) end
   if place.labelWidth then overlay.label:SetWidth(place.labelWidth) end
   for i, round in ipairs(overlay.buffs) do Buttons.Move(round, place.slot(i), place.scale) end
+  if overlay.focus and place.kept then Buttons.Move(overlay.focus, place.kept, place.scale) end
   if overlay.auras then ns.PartyAuras.Place(overlay.auras, place) end
   for _, edge in ipairs(overlay.edges) do Try(Art.PlaceBox, edge, place.box) end
 end
