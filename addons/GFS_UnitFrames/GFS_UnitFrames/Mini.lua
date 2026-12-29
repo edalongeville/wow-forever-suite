@@ -21,15 +21,11 @@ local samples, handle -- the invented members' parent, and what the mouse holds 
 local overlays = {} -- 0 for the player, 1 to 4 for the members
 local invented = {}
 
-local function noOwn() return ns.Party.Choice().noOwn == true end
-local function where(index) return Layout.Mini(index, noOwn()) end
-
 function Mini.Enabled() return ns.db.mini.on == true end
 
 local function place()
   local at = ns.db.mini.at or HOME
   host:ClearAllPoints()
-  host:SetSize(Layout.MiniSize(noOwn()))
   host:SetScale(Read(PartyFrame.GetScale, PartyFrame) or 1) -- as large as the party's frames are asked to be
   host:SetPoint(at[1], UIParent, at[2], at[3], at[4])
 end
@@ -56,7 +52,7 @@ end
 
 local function createOverlay(parent, options, index)
   options.noPower, options.simple = true, true
-  return Member.Create(View.Create(parent, options), where(index))
+  return Member.Create(View.Create(parent, options), Layout.Mini(index))
 end
 
 local function createReal(index)
@@ -81,6 +77,7 @@ end
 local function create()
   host = CreateFrame("Frame", nil, UIParent)
   host:SetFrameStrata("LOW")
+  host:SetSize(Layout.MINI_WIDTH, Layout.MINI_HEIGHT)
   host:SetMovable(true)
   host:SetClampedToScreen(true)
   host:HookScript("OnHide", Mini.Drop)
@@ -93,6 +90,7 @@ local function drawSamples(on)
     samples = CreateFrame("Frame", nil, host)
     samples:SetAllPoints(host)
     handle = CreateFrame("Frame", nil, samples) -- their own buttons do not take the mouse
+    handle:SetPoint("TOPLEFT", host, "TOPLEFT", Layout.Mini(1).x, 0)
     handle:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT")
     handle:EnableMouse(true)
     movable(handle)
@@ -104,9 +102,8 @@ local function drawSamples(on)
   if not samples then return end
   RegisterStateDriver(samples, "visibility", on and SAMPLE or HIDDEN)
   if not on then return end
-  handle:SetPoint("TOPLEFT", host, "TOPLEFT", where(1).x, 0)
   for index, overlay in ipairs(invented) do
-    Member.Place(overlay, where(index), host)
+    Member.Place(overlay, Layout.Mini(index), host)
     ns.Sample.Fill(overlay, ns.Preview.Who(index))
   end
 end
@@ -120,10 +117,8 @@ function Mini.Update()
   RegisterStateDriver(host, "visibility", not on and HIDDEN or sample and WITH_SAMPLE or IN_PARTY)
   if on and not host.moving then place() end
   for index, overlay in pairs(overlays) do
-    local wanted = on and not (index == 0 and noOwn())
-    if index == 0 then overlay.frame:SetShown(wanted) end -- the game shows the others
-    ns.Frames.Set(overlay.frame, wanted and overlay or nil)
-    if wanted then Member.Place(overlay, where(index), host) end
+    ns.Frames.Set(overlay.frame, on and overlay or nil)
+    if on then Member.Place(overlay, Layout.Mini(index), host) end
   end
   drawSamples(sample)
 end

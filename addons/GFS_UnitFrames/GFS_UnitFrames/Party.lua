@@ -50,11 +50,10 @@ local function hideGame(frame)
 end
 
 -- What the player chose: { mode = "original", "bars" or "tiles"; for the bars, buffs = "right" or "below", and
--- portrait = }.
+-- portrait = ; noOwn = the game's own frame of the player is left alone (Frames.lua) }.
 function Party.Choice() return ns.db.party end
 
--- noOwn: the addon leaves the player's frame alone, and makes none of its own for them.
-function Party.HasOwn() return Layout.Kind(Party.Choice()).own == true and not Party.Choice().noOwn end
+function Party.HasOwn() return Layout.Kind(Party.Choice()).own == true end
 
 -- index: 1 to 4 for a member, 0 for the player.
 function Party.Where(index)
