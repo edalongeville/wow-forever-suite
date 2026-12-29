@@ -54,7 +54,7 @@ Every addon has a settings page in the game's Settings panel (Options → AddOns
 ## 7. Data and code we may use
 
 - Data is our own or read from the game at run time. Never copy another addon's or database's code or data files (Questie and VMaNGOS are GPL, Wowhead forbids bulk reuse).
-- One exception, decided by the owner: `GFS_Quests` embeds data derived from QuestieDB, and is therefore under the GPL v3, alone in the suite, with its own `LICENSE` and `NOTICE.md`. None of its code or data goes into another addon. It may show on the map the quests the character can take now (owner's decision, an exception to §1): hidden until the player asks for it.
+- One exception, decided by the owner: `GFS_Quests` embeds data derived from QuestieDB, and is therefore under the GPL v3, alone in the suite, with its own `LICENSE` and `NOTICE.md`. None of its code or data goes into another addon. It may show on the map the quests the character can take now (owner's decision, an exception to §1); a button on the map hides them.
 - Anything new in WoW: Forever compared to Classic is checked in the Forever client, and the pull request says how.
 
 ## 8. Naming convention

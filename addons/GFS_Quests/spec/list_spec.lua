@@ -24,7 +24,7 @@ describe("button", function()
   end)
 
   it("tracks the zone on a left click, and turns the automatic mode on and off on a right click", function()
-    local ns = start({ 100 })
+    local ns = start({ 100 }, { db = { auto = false } })
     H.log, H.questMap = { H.quest(1) }, { [1] = 10 }
     click(ns, "LeftButton")
     assert.are.same({ 1 }, H.watched)
@@ -37,7 +37,7 @@ describe("button", function()
   end)
 
   it("says in its tooltip what both clicks do and the mode's state", function()
-    local ns = start({ 100 })
+    local ns = start({ 100 }, { db = { auto = false } })
     local L = ns.L
     ns.Button.frame._scripts.OnEnter(ns.Button.frame)
     local lines = _G.GameTooltip._lines
@@ -143,7 +143,7 @@ end)
 
 describe("opacity", function()
   it("does nothing at all while both opacities are the same", function()
-    local ns, tracker, view = start({ 100 })
+    local ns, tracker, view = start({ 100 }, { db = { alphaRest = 100 } })
     assert.are.equal(1, view._alpha)
     ns.Options.alphaRest:SetValue(50)
     ns.Options.alphaHover:SetValue(50)

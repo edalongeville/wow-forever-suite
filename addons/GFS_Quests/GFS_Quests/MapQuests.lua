@@ -1,5 +1,5 @@
 -- The quests to take on the world map, and their button in the column the suite's addons share
--- (Shared/MapBar.lua). Hidden until the player asks for them.
+-- (Shared/MapBar.lua). Shown by default.
 local ADDON, ns = ...
 local L, Read, Try = ns.L, ns.Read, ns.Try
 

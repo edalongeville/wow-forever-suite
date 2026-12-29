@@ -2,14 +2,14 @@
 
 A World of Warcraft: Forever addon (Interface 16001), part of Garzak's Forever Suite. It follows the suite's [charter](../../CHARTER.md).
 
-Helps with the quests already in the log: tracks those of the zone, makes the game's list of tracked quests comfortable when it is long, and tells what a quest item is for. It never accepts, turns in or abandons a quest, never destroys an item, and shows no route. The quests to take are on the map only when the player asks for them (CHARTER.md §7).
+Helps with the quests already in the log: tracks those of the zone, makes the game's list of tracked quests comfortable when it is long, and tells what a quest item is for. It never accepts, turns in or abandons a quest, never destroys an item, and shows no route. The quests to take are on the map unless the player hides them (CHARTER.md §7).
 
 ## The quests of the zone
 
 A **quest icon** (the game's) sits at the right of the title bar of the game's quest list, beside the button that folds it.
 
 - **Left click**: the quests to do in the zone the player is in are tracked, and no other. A line in the chat says how many.
-- **Right click**: turns the **automatic mode** on or off (off by default). On, the icon is in colour instead of grey, and the same is done each time the player enters another zone, silently. It happens once per zone: what the player tracks or untracks afterwards stays until the next zone. During a flight it waits for the landing.
+- **Right click**: turns the **automatic mode** on or off (on by default). On, the icon is in colour instead of grey, and the same is done each time the player enters another zone, silently. It happens once per zone: what the player tracks or untracks afterwards stays until the next zone. During a flight it waits for the landing.
 - Its tooltip says what each click does and the state of the automatic mode.
 
 A quest is **of the zone** when its current goal is there: an objective still to do, or, once they are all done, whoever takes it back. In order:
@@ -30,7 +30,7 @@ It stays the game's, with its look, its place and its Edit Mode settings.
 
 - **Scroll bar**: the game stops drawing quests at the height of the list. Here they are all there, and a list that is too long scrolls: mouse wheel over it, or a very thin gold bar (3 px) at its right, which can be dragged. Neither is there when everything fits: the wheel then zooms the camera as usual. The height is the game's: down to the bottom of the screen, or the *Height* of Edit Mode when the player has moved the list.
 - **Text size**: from 4 smaller to 8 larger than the game's, which is an Edit Mode setting and stays the starting point. The game's by default; between 8 and 20 whatever the two settings, titles 2 more.
-- **Opacity**: one at rest, one with the mouse over the list (100 % both by default).
+- **Opacity**: one at rest, one with the mouse over the list (70 % and 100 % by default).
 
 ## Quest items
 
@@ -51,12 +51,12 @@ A quest new in Forever and missing from the data is only known once a character 
 
 ## The quests to take, on the world map
 
-A round button with a yellow exclamation mark, at the top left of the world map, shows or hides them. **Hidden by default**; the choice is saved for the account. It is in the column the suite's addons share (`Shared/MapBar.lua`), with the same tooltip (what a click does, large and yellow, then the addon's name, small and white), always in this order: GFS Map's places (ships, zeppelins, portals), its flight masters, then the quests. No hole when GFS Map is not there. It shows on the maps of regions, cities and dungeons, not on continents.
+A round button with a yellow exclamation mark, at the top left of the world map, shows or hides them. **Shown by default**; the choice is saved for the account. It is in the column the suite's addons share (`Shared/MapBar.lua`), with the same tooltip (what a click does, large and yellow, then the addon's name, small and white), always in this order: GFS Map's places (ships, zeppelins, portals), its flight masters, then the quests. No hole when GFS Map is not there. It shows on the maps of regions, cities and dungeons, not on continents.
 
 - An exclamation mark where a quest **this character can take now** is given. The tooltip lists the quests of that place, with their level and its colour. The game sends the name of a quest never met a moment after it is asked for.
 - "Can take now": level, faction, race, class, profession and its rank, reputation, spells, the quests to do before, the other choice of an either-or, a quest that leads to one already taken.
 - Drawn over the game's own quest markers (the "?" of the quests in the log), under the player's arrow. Where they overlap, the mouse finds the exclamation mark first.
-- Grey quests, too low for the character, are left out; an option shows them, greyed.
+- Grey quests are those too low for the character; an option, on by default, shows them, greyed.
 - What the game itself shows on the map as to be taken is not shown twice.
 - Left out: quests an item starts (its tooltip says so), repeatable ones, those of seasonal events and past world events, those for one specialisation of a profession, and those whose giver is in more than three places or has no known place.
 - Up to date when the map opens or changes, and while it is open when the quest log changes or the character gains a level.

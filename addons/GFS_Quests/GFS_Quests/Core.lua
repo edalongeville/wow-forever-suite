@@ -3,12 +3,12 @@ local ADDON, ns = ...
 local L = ns.L
 
 local DEFAULTS = {
-  auto = false,     -- track the zone's quests at each change of zone
+  auto = true,      -- track the zone's quests at each change of zone
   textDelta = 0,    -- text size of the list, against the game's
-  alphaRest = 100,  -- opacity of the list, in %
+  alphaRest = 70,   -- opacity of the list, in %
   alphaHover = 100, -- and with the mouse over it
-  offers = false,   -- the quests to take, on the world map
-  offersGrey = false, -- with the grey ones
+  offers = true,    -- the quests to take, on the world map
+  offersGrey = true, -- with the grey ones
 }
 
 local function initDB()

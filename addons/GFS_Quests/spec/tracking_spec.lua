@@ -115,8 +115,13 @@ describe("automatic mode", function()
     return ns
   end
 
-  it("is off by default", function()
+  it("is on by default", function()
     start(nil)
+    assert.are.same({ 1 }, tracked())
+  end)
+
+  it("does nothing when it is off", function()
+    start(false)
     H.map = 20
     H.fire("ZONE_CHANGED_NEW_AREA")
     H.runTimers()

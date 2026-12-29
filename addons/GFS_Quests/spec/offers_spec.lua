@@ -78,8 +78,14 @@ describe("the world map", function()
     return ns
   end
 
-  it("shows nothing until its button is clicked, and remembers it", function()
-    local ns = load()
+  it("shows the quests by default", function()
+    load()
+    open(10)
+    assert.are.equal(1, #H.pins)
+  end)
+
+  it("shows and hides them with its button, and remembers it", function()
+    local ns = load({ db = { offers = false } })
     open(10)
     assert.are.equal(0, #H.pins)
     local button = ns.MapQuests.button
