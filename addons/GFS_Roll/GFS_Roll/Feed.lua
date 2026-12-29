@@ -1,7 +1,3 @@
-local _, ns = ...
-local L = ns.L
-
----------------------------------------------------------------------------
 -- List of recent rolls, like a notification area.
 --
 -- A round button anywhere on screen (shift + left drag moves it). A click opens or closes a list
@@ -15,7 +11,8 @@ local L = ns.L
 -- size while scrolling; a scroll bar on the right goes through the older rolls.
 -- The list opens up or down (where there is room) and left or right, depending on where the button
 -- is (or as set in the options). By default the button sits right of the loot roll windows.
----------------------------------------------------------------------------
+local _, ns = ...
+local L = ns.L
 
 local BTN = 36
 local LIST_W = 300
@@ -83,7 +80,7 @@ ns.WaitingRolls = WaitingRolls
 local promptSeen = false -- the list was opened since the box appeared (this session)
 
 local function MySpecs()
-  return ns.SPECS and ns.SPECS[ns.MyClass() or ""]
+  return ns.SPECS[ns.MyClass() or ""]
 end
 
 local function SpecPrompt()
@@ -95,10 +92,10 @@ function ns.ChooseSpec(i)
   ns.SetSpec(i) -- refreshes the list too
   if not S().advice then
     S().advice = true
-    if ns.RefreshAdvice then ns.RefreshAdvice() end
+    ns.RefreshAdvice()
   end
   ns.Print(L.SPEC_SET:format(ns.SpecName(ns.MyClass(), i)))
-  if ns.FeedRefresh then ns.FeedRefresh() end
+  ns.FeedRefresh()
 end
 
 local function UnreadCount()
@@ -128,10 +125,6 @@ local function ResultText(d)
 end
 
 local PENDING_ICON = "|T" .. WATCH .. ":14:14|t"
-local function ChoiceMark(s)
-  if s == "pending" then return PENDING_ICON end
-  return ns.STATE_ICON[s] or (ns.STATE_COLOR[s] .. ns.STATE_LABEL[s] .. "|r")
-end
 
 -- { result, { { player line, roll }, ... } }: one line per player, winner first, then by choice
 -- (Need, Transmog, Greed, Pass, still choosing) and roll.
@@ -139,7 +132,7 @@ local function FeedLines(d)
   local rows = {}
   for _, r in ipairs(ns.SortedRolls(d)) do
     local s = r.state or "pending"
-    local text = ChoiceMark(s) .. " " .. ns.Colored(r.name, r.class)
+    local text = (s == "pending" and PENDING_ICON or ns.ChoiceIcon(s)) .. " " .. ns.Colored(r.name, r.class)
     if s == "pending" then text = text .. " |cff888888…|r" end
     rows[#rows + 1] = { text, r.roll and tostring(r.roll) or "" }
   end
@@ -169,8 +162,8 @@ local function ListHeight(n)
 end
 
 local function Num(...)
-  local ok, v = pcall(...)
-  return ok and tonumber(v) or nil
+  local v = ns.Try(...)
+  return tonumber(v)
 end
 
 -- Which way the list opens, and how many boxes fit that way.
@@ -229,12 +222,6 @@ local function QualityRGB(link)
   return tonumber(hex:sub(1, 2), 16) / 255, tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255
 end
 
-local function NewText(parent, template)
-  local fs = parent:CreateFontString(nil, "OVERLAY", template or "GameFontHighlightSmall")
-  fs:SetJustifyH("LEFT")
-  return fs
-end
-
 local function GetEntry(i)
   local e = entries[i]
   if e then return e end
@@ -247,33 +234,21 @@ local function GetEntry(i)
   local item = CreateFrame("Button", nil, e)
   item:SetSize(GROUP_W, ICON)
   item:SetPoint("TOPLEFT", e, "TOPLEFT", ENTRY_PAD, -ENTRY_PAD)
-  item:SetScript("OnEnter", function(self)
-    if not e.drop or not e.drop.link then return end
-    GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
-    pcall(GameTooltip.SetHyperlink, GameTooltip, e.drop.link)
-    GameTooltip:Show()
-  end)
-  item:SetScript("OnLeave", function() GameTooltip:Hide() end)
-  item:SetScript("OnClick", function(self, mouse)
-    local link = e.drop and e.drop.link
-    if link then SetItemRef(link, link, mouse, self) end
-  end)
+  ns.ItemLinkScripts(item, "ANCHOR_CURSOR", function() return e.drop and e.drop.link end)
   e.item = item
 
   e.icon = item:CreateTexture(nil, "ARTWORK")
   e.icon:SetSize(ICON, ICON)
   e.icon:SetPoint("TOPLEFT", item, "TOPLEFT", 0, 0)
-  e.name = NewText(item, "GameFontNormalSmall")
+  e.name = ns.NewLine(item, "GameFontNormalSmall")
   e.name:SetPoint("TOPLEFT", item, "TOPLEFT", ICON + 6, -1)
   e.name:SetWidth(GROUP_W - ICON - 6 - 44)
-  if e.name.SetWordWrap then e.name:SetWordWrap(false) end
-  e.when = NewText(item, "GameFontDisableSmall")
+  e.when = ns.NewLine(item, "GameFontDisableSmall")
   e.when:SetPoint("TOPRIGHT", item, "TOPRIGHT", 0, -1)
   e.when:SetJustifyH("RIGHT")
-  e.result = NewText(item)
+  e.result = ns.NewLine(item)
   e.result:SetPoint("TOPLEFT", item, "TOPLEFT", ICON + 6, -15)
   e.result:SetWidth(GROUP_W - ICON - 6)
-  if e.result.SetWordWrap then e.result:SetWordWrap(false) end
 
   e.groups = {}
   entries[i] = e
@@ -283,7 +258,7 @@ end
 -- Fills box e with roll d.
 local function FillEntry(e, d)
   e.drop = d
-  e.icon:SetTexture(d.itemID and ns.ItemIcon(d.itemID) or "Interface\\Icons\\INV_Misc_QuestionMark")
+  e.icon:SetTexture(ns.ItemIcon(d.itemID))
   e.name:SetText(d.link or "?")
   local when = d.time and date("%H:%M", d.time) or ""
   if d.test then when = L.TEST_TAG .. " " .. when end
@@ -303,9 +278,8 @@ local function FillEntry(e, d)
     local row = e.groups[k]
     if not row and lines[k] then
       local y = -ENTRY_PAD - ICON - 4 - (k - 1) * LINE_H
-      row = { name = NewText(e), roll = NewText(e) }
+      row = { name = ns.NewLine(e), roll = ns.NewLine(e) }
       row.name:SetSize(GROUP_W - ROLL_W - 4, LINE_H)
-      if row.name.SetWordWrap then row.name:SetWordWrap(false) end
       row.name:SetPoint("TOPLEFT", e, "TOPLEFT", ENTRY_PAD, y)
       row.roll:SetSize(ROLL_W, LINE_H)
       row.roll:SetJustifyH("RIGHT")
@@ -327,7 +301,6 @@ end
 -- The list
 ---------------------------------------------------------------------------
 local Render -- defined below
-local CreateSpecIcon -- defined below
 
 local function SmallButton(parent, text, width, onClick)
   local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
@@ -385,7 +358,7 @@ local function ToggleSpecMenu(anchor)
 end
 ns.ToggleSpecMenu = function() if list then ToggleSpecMenu(list.spec) end end -- for the tests
 
-CreateSpecIcon = function()
+local function CreateSpecIcon()
   local b = CreateFrame("Button", nil, list)
   b:SetSize(18, 18)
   b.icon = b:CreateTexture(nil, "ARTWORK")
@@ -416,7 +389,7 @@ local function SpecPromptBox()
   ns.ApplyBackdrop(box)
   if box.SetBackdropColor then box:SetBackdropColor(0.1, 0.08, 0, 0.9) end
   if box.SetBackdropBorderColor then box:SetBackdropBorderColor(1, 0.82, 0) end
-  box.text = NewText(box)
+  box.text = ns.NewLine(box)
   box.text:SetPoint("TOPLEFT", box, "TOPLEFT", ENTRY_PAD, -ENTRY_PAD)
   box.text:SetSize(GROUP_W, 28)
   if box.text.SetWordWrap then box.text:SetWordWrap(true) end
@@ -797,79 +770,3 @@ end
 ns.feedButton = function() return button end -- for the tests
 ns.feedList = function() return list end
 ns.feedEntries = entries
-
----------------------------------------------------------------------------
--- Options sub-page: GFS Roll > Recent rolls
----------------------------------------------------------------------------
-local DIR_LABEL = {
-  auto = L.FEED_DIR_AUTO, up = L.FEED_DIR_UP, down = L.FEED_DIR_DOWN, left = L.FEED_DIR_LEFT, right = L.FEED_DIR_RIGHT,
-}
-
-function ns.BuildFeedOptions(parentCategory)
-  if not (Settings and Settings.RegisterCanvasLayoutSubcategory and parentCategory) then return end
-  local panel = CreateFrame("Frame")
-  panel.name = L.FEED_OPT_TITLE
-  local refreshers = {}
-  local y = -16
-  local function Text(text, x, template)
-    local fs = panel:CreateFontString(nil, "ARTWORK", template or "GameFontHighlight")
-    fs:SetPoint("TOPLEFT", panel, "TOPLEFT", x, y)
-    fs:SetJustifyH("LEFT")
-    fs:SetText(text)
-    return fs
-  end
-  local function PanelButton(text, x, width, onClick)
-    local b = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    b:SetSize(width, 24)
-    b:SetPoint("TOPLEFT", panel, "TOPLEFT", x, y)
-    b:SetText(text)
-    b:SetScript("OnClick", onClick)
-    return b
-  end
-
-  Text(L.FEED_OPT_TITLE, 16, "GameFontNormalLarge")
-  y = y - 28
-  Text(L.FEED_OPT_INTRO, 16):SetWidth(580)
-  y = y - 52
-
-  local enable = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
-  enable:SetPoint("TOPLEFT", panel, "TOPLEFT", 16, y)
-  local label = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-  label:SetPoint("TOPLEFT", panel, "TOPLEFT", 48, y - 6)
-  label:SetText(L.FEED_OPT_ENABLE)
-  enable:SetScript("OnClick", function(self) ns.SetFeed(self:GetChecked() and true or false) end)
-  refreshers[#refreshers + 1] = function() enable:SetChecked(S().feed) end
-  y = y - 36
-
-  local _, showSize = ns.OptionSlider(panel, L.FEED_OPT_SIZE, y, 5, 50, 5,
-    function() return S().feedSize end, ns.SetFeedSize)
-  refreshers[#refreshers + 1] = showSize
-  y = y - 40
-
-  local _, showVisible = ns.OptionSlider(panel, L.FEED_OPT_VISIBLE, y, 1, 10, 1,
-    function() return S().feedVisible end, ns.SetFeedVisible)
-  refreshers[#refreshers + 1] = showVisible
-  y = y - 40
-
-  local vButton, hButton
-  vButton = PanelButton("", 16, 260, function()
-    ns.CycleFeedDirection("feedV")
-    vButton:SetText(L.FEED_OPT_V:format(DIR_LABEL[S().feedV]))
-  end)
-  hButton = PanelButton("", 284, 260, function()
-    ns.CycleFeedDirection("feedH")
-    hButton:SetText(L.FEED_OPT_H:format(DIR_LABEL[S().feedH]))
-  end)
-  refreshers[#refreshers + 1] = function()
-    vButton:SetText(L.FEED_OPT_V:format(DIR_LABEL[S().feedV]))
-    hButton:SetText(L.FEED_OPT_H:format(DIR_LABEL[S().feedH]))
-  end
-  y = y - 34
-  PanelButton(L.FEED_OPT_RESET, 16, 260, function() ns.ResetFeedPosition() end)
-
-  local function refreshAll() for _, r in ipairs(refreshers) do r() end end
-  panel:SetScript("OnShow", refreshAll)
-  ns.RefreshOnOpen(refreshAll)
-  Settings.RegisterCanvasLayoutSubcategory(parentCategory, panel, L.FEED_OPT_TITLE)
-  ns.feedOptions = panel
-end
