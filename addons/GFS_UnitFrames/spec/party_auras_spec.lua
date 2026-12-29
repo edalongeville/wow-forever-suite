@@ -108,4 +108,41 @@ describe("the party members' buffs", function()
     assert.is_true(group.options.layout.layoutIndex < r.container._groups.buffs.options.layout.layoutIndex)
     assert.are.equal(2, #group.button._textures) -- the icon and its red edge
   end)
+
+  it("show all of them on the right of the tiles, on hover, at the same place for all", function()
+    local ns = H.load({ db = { party = { mode = "tiles", buffs = "right", portrait = false } } })
+    local x, y
+    for i = 1, 4 do
+      local overlay = ns.Frames.overlays[H.party[i]]
+      local r, detail = overlay.auras, overlay.auras.detail.container
+      assert.are.equal("party" .. i, detail._unit)
+      assert.are.same({ "HELPFUL", "HARMFUL" }, { detail._groups.buffs.filter, detail._groups.debuffs.filter })
+      assert.is_true(detail._groups.debuffs.options.layout.forceNewLine)
+      assert.is_false(detail:IsShown())
+      H.combat = true
+      H.over = overlay.bars
+      r.zone._scripts.OnUpdate(r.zone, 0.2)
+      assert.are.same({ true, false, true },
+        { detail:IsShown(), r.others.container:IsShown(), r.container:IsShown() })
+      H.over = nil
+      r.zone._scripts.OnUpdate(r.zone, 0.2)
+      assert.is_false(detail:IsShown())
+      H.combat = false
+      local at, from = last(detail), last(overlay.view.frame)
+      x, y = x or at[4] + from[4], y or at[5] + from[5]
+      assert.is_true(math.abs(at[4] + from[4] - x) < 0.01 and math.abs(at[5] + from[5] - y) < 0.01)
+      assert.is_true(from[4] + overlay.view.frame._w < x) -- clear of the tiles
+    end
+  end)
+
+  it("open the right ones after a change of layout", function()
+    local ns = H.load({ db = { party = { mode = "tiles", buffs = "right", portrait = false } } })
+    ns.db.party.mode = "bars"
+    ns.Frames.Update()
+    local overlay = ns.Frames.overlays[H.party[1]]
+    H.over = overlay.bars
+    overlay.auras.zone._scripts.OnUpdate(overlay.auras.zone, 0.2)
+    assert.are.same({ false, true },
+      { overlay.auras.detail.container:IsShown(), overlay.auras.others.container:IsShown() })
+  end)
 end)

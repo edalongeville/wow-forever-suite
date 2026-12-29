@@ -77,7 +77,7 @@ An option, off by default: while the player is alone and out of combat, a sample
 ### Party members' buffs and debuffs
 On the right of the bars, in two lines: the buffs, then the debuffs (alone, they go up to the first). Below the bars and in tiles, in one line, the debuffs first.
 - **The player's own buffs**, always shown, a little smaller than the slots (three quarters of that size in tiles), with their time left (a shade and figures) and charges; at most 5.
-- **Everyone else's**, smaller, after them and a thin gold line, only while the mouse is over the bars, then over the row, to read their tooltips; at most 8. Nothing moves when they show. Not in tiles.
+- **Everyone else's**, smaller, after them and a thin gold line, only while the mouse is over the bars, then over the row, to read their tooltips; at most 8. Nothing moves when they show. In tiles, **all of the unit's buffs, then its debuffs,** show instead on the right of the tiles, always at the same place, at most 16 and 8, eight a line.
 - **The debuffs**, edged in red; at most 5, 3 below the bars, 2 in tiles.
 - The buffs that the slots show are left out, whoever cast them.
 - The player's own buffs and debuffs stay where the game shows them.

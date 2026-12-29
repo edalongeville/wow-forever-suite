@@ -50,7 +50,7 @@ local function bar(index, below, portrait, slots)
     slot = function(i) return { rowX + SLOT / 2 + (i - 1) * STEP, rowY, SLOT } end, scale = 1,
     dispel = button, labelWidth = labelWidth,
     buffs = { x = rowX + slots * STEP, y = top, most = 5, debuffs = below and 3 or 5, others = true,
-      twoLines = not below },
+      twoLines = not below, zone = not below and right or nil },
     powerText = true,
   }
 end
@@ -58,6 +58,7 @@ end
 local TILE, GAP, OWN_LIFE = 105, 1, 24
 local OWN_ROW = 108 -- on the player's tile, where the slots start, after the name
 local COLUMN = TILE + 2 * EDGE + GAP
+local DETAIL = 6 -- from the tiles to the buffs shown on their right
 
 -- Two columns of tiles under the player's own.
 local function tile(index, slots)
@@ -81,11 +82,14 @@ local function tile(index, slots)
   local buffs = math.max(0, math.min(5, free - debuffs))
   local line = -ownHeight - 2 * rowHeight - 1 - DISPEL / 2
   local button, labelWidth = dispel(index, EDGE, COLUMN + TILE, line, x, y)
+  local edge = COLUMN + TILE + 2 * EDGE - x -- the right of all the tiles
   return {
     x = x, y = y, box = box, tile = not own, nameEnd = own and rowX - 2 or nil,
     slot = function(i) return { rowX + slot / 2 + (i - 1) * step, rowY, SLOT } end, scale = INSIDE,
     dispel = button, labelWidth = labelWidth,
-    buffs = { x = rowX + slots * step, y = rowY + buff / 2, most = buffs, debuffs = debuffs },
+    buffs = { x = rowX + slots * step, y = rowY + buff / 2, most = buffs, debuffs = debuffs, zone = edge,
+      -- with the mouse over the tile: at the same place for all, by the members' first row
+      detail = { x = edge + DETAIL, y = -ownHeight - EDGE - y } },
   }
 end
 
