@@ -71,24 +71,31 @@ local function files(names)
   return list
 end
 
-local function createMember(index)
-  local view = View.Create(host, {})
-  local overlay = Member.Create(view, Party.Where(index), ns.Sample.CreateAuras)
+-- An invented member: nothing on it takes the mouse.
+function Preview.NoMouse(overlay)
   local parts = { overlay.frame, overlay.bars, overlay.dispel.button }
   for _, round in ipairs(overlay.buffs) do parts[#parts + 1] = round.button end
   for _, part in ipairs(parts) do part:EnableMouse(false) end
-  return overlay
 end
 
--- kind: of the debuff that the character can dispel, or nil.
-local function drawMember(index, kind)
-  members[index] = members[index] or createMember(index)
-  Member.Place(members[index], Party.Where(index), host)
+-- What Sample.Fill shows on the member of that index, 1 to 4, with a debuff that the character can dispel.
+function Preview.Who(index)
   local who = setmetatable({}, { __index = MEMBERS[index] })
+  local types = dispelled()
+  local kind = not who.offline and types[(index - 1) % math.max(1, #types) + 1] or nil
   who.buffs, who.others = files(who.buffs), files(who.others)
   who.debuffs = kind and files({ DEBUFFS[kind].icon }) or {}
   who.colour = kind and { colour(kind) } or nil
-  ns.Sample.Fill(members[index], who)
+  return who
+end
+
+local function drawMember(index)
+  if not members[index] then
+    members[index] = Member.Create(View.Create(host, {}), Party.Where(index), ns.Sample.CreateAuras)
+    Preview.NoMouse(members[index])
+  end
+  Member.Place(members[index], Party.Where(index), host)
+  ns.Sample.Fill(members[index], Preview.Who(index))
 end
 
 -- The player's, where the kind of frames has one.
@@ -128,8 +135,5 @@ function Preview.Update()
   if on then placeHost() end
   drawOwn(on)
   if not on then return end
-  local types = dispelled()
-  for index, who in ipairs(MEMBERS) do
-    drawMember(index, not who.offline and types[(index - 1) % math.max(1, #types) + 1] or nil)
-  end
+  for index in ipairs(MEMBERS) do drawMember(index) end
 end

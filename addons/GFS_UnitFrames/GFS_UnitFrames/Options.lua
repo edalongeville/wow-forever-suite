@@ -152,6 +152,13 @@ local function build()
   end)
   y = y - 5
   label(L.OPT_PREVIEW, 50)
+  y = y - 21
+  checkbox(panel, y, ns.Mini.Enabled, function(on)
+    ns.db.mini.on = on
+    notice:SetText(ns.Frames.Update() and "" or L.AFTER_COMBAT)
+  end)
+  y = y - 9
+  label(L.OPT_MINI, 50)
   y = y - 32
   local buffsLabel = label(L.OPT_BUFFS, 16)
   local buffs = partyDropdown(panel, "buffs", { { "right", L.BUFFS_RIGHT }, { "below", L.BUFFS_BELOW } }, y)

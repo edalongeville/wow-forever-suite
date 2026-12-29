@@ -11,12 +11,18 @@ for _, name in ipairs({
   "SetFrameStrata", "SetJustifyH", "SetBlendMode", "SetAllPoints", "RegisterForClicks",
   "SetPropagateMouseMotion", "SetAtlas", "SetFont", "SetTextColor",
   "SetReverse", "SetHideCountdownNumbers", "SetMouseClickEnabled", "SetMouseMotionEnabled",
+  "SetMovable", "SetClampedToScreen",
   "SetNumConstrainedFlowLayoutLines", "SetSnapToPixelGrid", "SetTexelSnappingBias", "SetEnabled",
 }) do NOOP[name] = true end
 
 local FrameMethods = {}
 local newFrame
 
+function FrameMethods.StartMoving(self)
+  assert(not M.combat, "ADDON_ACTION_BLOCKED")
+  self._moving = true
+end
+function FrameMethods.StopMovingOrSizing(self) self._moving = false end
 function FrameMethods.SetScript(self, n, fn) self._scripts[n] = fn end
 function FrameMethods.GetScript(self, n) return self._scripts[n] end
 function FrameMethods.HookScript(self, n, fn) self._hooks[n] = fn end
@@ -356,7 +362,10 @@ function M.game(opts)
   _G.CurveConstants = { ScaleTo100 = "to100" }
   _G.UnitHealth = function(unit) return M.life[unit] or 1000 end
   _G.UnitHealthMax = function() return 1000 end
-  _G.UnitHealthPercent = function(unit, _, curve) return (M.life[unit] or 1000) / (curve == "to100" and 10 or 1000) end
+  _G.UnitHealthPercent = function(unit, _, curve)
+    if type(curve) == "table" then return curve:Evaluate((M.life[unit] or 1000) / 1000) end
+    return (M.life[unit] or 1000) / (curve == "to100" and 10 or 1000)
+  end
   _G.UnitPower, _G.UnitPowerMax = function() return 50 end, function() return 100 end
   _G.UnitPowerPercent = function(_, _, _, curve) return curve == "to100" and 50 or 0.5 end
   _G.UnitPowerType = function(unit)
@@ -504,7 +513,24 @@ function M.load(opts)
     if kind == "AuraContainer" and opts.noContainer then error("unknown frame type") end
     return newFrame(kind, ...)
   end
-  _G.CreateColor = function(r, g, b, a) return { r, g, b, a } end
+  local Color = { __index = { GetRGB = function(self) return self[1], self[2], self[3] end } }
+  _G.CreateColor = function(r, g, b, a) return setmetatable({ r, g, b, a }, Color) end
+  _G.C_CurveUtil = { CreateColorCurve = function()
+    local curve = { points = {} }
+    function curve:AddPoint(x, color) self.points[#self.points + 1] = { x, color } end
+    function curve:Evaluate(x)
+      for i = 2, #self.points do
+        local a, b = self.points[i - 1], self.points[i]
+        if x <= b[1] then
+          local t, mixed = (x - a[1]) / (b[1] - a[1]), {}
+          for k = 1, 4 do mixed[k] = a[2][k] + (b[2][k] - a[2][k]) * t end
+          return _G.CreateColor(unpack(mixed))
+        end
+      end
+    end
+    return curve
+  end }
+  _G.IsShiftKeyDown = function() return M.shift == true end
   _G.GetLocale = function() return opts.locale or "enUS" end
   _G.C_AddOns = {
     GetAddOnMetadata = function(addon, key)

@@ -96,8 +96,10 @@ function Frames.Update()
   attachPlayer()
   ns.Focus.Attach()
   ns.Party.Attach()
-  local ok, err = pcall(ns.Preview.Update) -- the real frames do without it
-  if not ok then ns.Print(err) end
+  for _, extra in ipairs({ ns.Preview.Update, ns.Mini.Update }) do -- the main frames do without them
+    local ok, err = pcall(extra)
+    if not ok then ns.Print(err) end
+  end
   Frames.UpdateUnits()
   local slots = ns.Buffs.Slots()
   for _, overlay in pairs(overlays) do arm(overlay, slots) end

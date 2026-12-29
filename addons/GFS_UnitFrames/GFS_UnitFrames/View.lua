@@ -38,6 +38,8 @@ local EVENTS = {
   READY_CHECK = "Ready", READY_CHECK_CONFIRM = "Ready", READY_CHECK_FINISHED = "ReadyEnd",
 }
 
+local SIMPLE = { All = true, Health = true, Name = true, Role = true } -- what a simple view shows
+
 local update = {}
 
 local function bar(view, level)
@@ -60,6 +62,51 @@ function View.Paint(statusBar, colour)
   end)
 end
 
+-- The health bar's colour by the health left, from 0 to 1, for a view that says it so. The game applies it: the
+-- health may be secret. Its shade is a layer over the bar, since the game refuses to shade a secret colour.
+local STEPS = {
+  { 0, 0.75, 0.05, 0.03 }, { 0.25, 0.8, 0.12, 0.05 }, { 0.5, 0.85, 0.5, 0.05 }, { 0.75, 0.6, 0.72, 0.1 },
+  { 0.95, 0.27, 0.72, 0.16 }, { 1, 0.27, 0.72, 0.16 },
+}
+local curve
+
+local function lifeCurve()
+  if curve == nil then
+    curve = Try(function()
+      local made = C_CurveUtil.CreateColorCurve()
+      for _, step in ipairs(STEPS) do made:AddPoint(step[1], CreateColor(step[2], step[3], step[4], 1)) end
+      return made
+    end) or false
+  end
+  return curve or nil
+end
+
+local function shadeOver(statusBar)
+  local over = statusBar:CreateTexture(nil, "OVERLAY")
+  over:SetAllPoints(statusBar)
+  over:SetColorTexture(1, 1, 1, 1)
+  if not Try(function()
+    over:SetGradient("VERTICAL", CreateColor(0, 0, 0, 0.5), CreateColor(0, 0, 0, 0.05))
+    return true
+  end) then
+    over:Hide()
+  end
+end
+
+-- color: the game's, that such a curve gave. Returns whether it was done.
+function View.PaintByHealth(statusBar, color)
+  return Try(function()
+    statusBar:SetStatusBarColor(color:GetRGB())
+    return true
+  end) == true
+end
+
+-- The same curve for a health that is known: the sample party's.
+function View.ColourAt(health)
+  local color = Try(function() return lifeCurve():Evaluate(health) end)
+  return color
+end
+
 -- "Offline", "Dead" or nil.
 local function wordFor(unit)
   return ns.Offline(unit) and PLAYER_OFFLINE or Read(UnitIsDeadOrGhost, unit) == true and DEAD or nil
@@ -72,7 +119,10 @@ function update.Health(view)
     view.life:SetValue(UnitHealth(unit))
   end)
   local enemy = view.hostile and Read(UnitCanAttack, "player", unit) == true
-  View.Paint(view.life, offline and LIFE.offline or enemy and LIFE.enemy or LIFE.ally)
+  if offline or not view.simple
+    or not View.PaintByHealth(view.life, Try(UnitHealthPercent, unit, true, lifeCurve())) then
+    View.Paint(view.life, offline and LIFE.offline or enemy and LIFE.enemy or LIFE.ally)
+  end
   local word = wordFor(unit)
   View.WriteWord(view, word)
   if not word and not Try(function()
@@ -124,7 +174,7 @@ end
 
 -- Writes text in place of the health's %: a word, or nil for a %, which the caller writes.
 function View.WriteWord(view, word)
-  Try(view.percent.SetTextScale, view.percent, word and WORD_SCALE or 1)
+  Try(view.percent.SetTextScale, view.percent, word and (view.wordScale or WORD_SCALE) or 1)
   if word then view.percent:SetText(word) end
 end
 
@@ -132,7 +182,7 @@ end
 function update.Name(view)
   local unit = view.unit
   View.WriteName(view, wordFor(unit) ~= nil, function(fs)
-    if Try(function() fs:SetText(GetUnitName(unit, true)) return true end) then return end
+    if not view.simple and Try(function() fs:SetText(GetUnitName(unit, true)) return true end) then return end
     Try(function()
       local name = UnitName(unit)
       fs:SetText(name)
@@ -206,7 +256,9 @@ function update.ReadyEnd(view)
 end
 
 function update.All(view)
-  for _, what in ipairs({ "Health", "Power", "Name", "Role", "Leader", "Portrait", "Away" }) do update[what](view) end
+  for _, what in ipairs({ "Health", "Power", "Name", "Role", "Leader", "Portrait", "Away" }) do
+    if not view.simple or SIMPLE[what] then update[what](view) end
+  end
 end
 View.Update = update.All
 
@@ -227,6 +279,7 @@ local function text(view, justify)
 end
 
 -- options: gameFrame, the game's frame that opens the unit's menu; unit, else the parent's; noPower, one bar only;
+-- simple, the health, by its colour too, the first name and the role, nothing else (Mini.lua);
 -- hostile, the unit may be an enemy; range, fades out of range; polled, the game has no event for the unit
 -- (someone's target). It is nowhere before View.Place. Out of combat only.
 function View.Create(parent, options)
@@ -240,10 +293,11 @@ function View.Create(parent, options)
   Buttons.CastOrGame(frame, 2, nil)
   Try(frame.SetIgnoreParentAlpha, frame, true) -- the game's frame it hangs from is made transparent
 
-  local view = { frame = frame, hostile = options.hostile }
+  local view = { frame = frame, hostile = options.hostile, simple = options.simple }
   view.box, view.threat = Art.Box(frame, "frame"), Art.Box(frame, "threat")
   if view.threat then Art.Show(view.threat, false) end
   view.life = bar(view, 1)
+  if view.simple then shadeOver(view.life) end
   view.power = not options.noPower and bar(view, 1) or nil
 
   view.over = CreateFrame("Frame", nil, frame) -- above the bars
@@ -256,7 +310,6 @@ function View.Create(parent, options)
     Try(view.powerText.SetTextScale, view.powerText, POWER_SCALE)
   end
   view.role = view.over:CreateTexture(nil, "OVERLAY")
-  view.role:SetSize(Layout.ROLE, Layout.ROLE)
   view.leader = view.over:CreateTexture(nil, "OVERLAY")
   view.leader:SetAtlas("UI-HUD-UnitFrame-Player-Group-LeaderIcon")
   view.ready = view.over:CreateTexture(nil, "OVERLAY", nil, 2)
@@ -267,7 +320,8 @@ function View.Create(parent, options)
 
   view.events = CreateFrame("Frame")
   view.events:SetScript("OnEvent", function(_, event)
-    if view.unit then update[UNIT_EVENTS[event] or EVENTS[event]](view) end
+    local what = UNIT_EVENTS[event] or EVENTS[event]
+    if view.unit and (not view.simple or SIMPLE[what]) then update[what](view) end
   end)
   frame:SetScript("OnEnter", function()
     Try(function()
@@ -332,10 +386,15 @@ function View.Place(view, place)
   Try(view.name.SetWordWrap, view.name, name.lines ~= nil)
   Try(view.name.SetMaxLines, view.name, name.lines or 1)
   view.name:SetPoint("LEFT", frame, "TOPLEFT", name.x, name.y)
-  view.role:SetPoint("CENTER", frame, "TOPLEFT", unpack(place.role))
-  view.percent:SetPoint("RIGHT", frame, "TOPLEFT", unpack(place.percent))
-  view.leader:SetSize(crown[3], crown[4])
-  view.leader:SetPoint("CENTER", frame, "TOPLEFT", crown[1], crown[2])
+  local role, percent = place.role, place.percent
+  view.role:SetSize(role[3] or Layout.ROLE, role[3] or Layout.ROLE)
+  view.role:SetPoint("CENTER", frame, "TOPLEFT", role[1], role[2])
+  view.percent:SetPoint(percent[3] or "RIGHT", frame, "TOPLEFT", percent[1], percent[2])
+  view.wordScale = place.wordScale
+  if crown then
+    view.leader:SetSize(crown[3], crown[4])
+    view.leader:SetPoint("CENTER", frame, "TOPLEFT", crown[1], crown[2])
+  end
   local middle, life = left + box.width / 2, top - box.life / 2
   view.ready:SetPoint("CENTER", frame, "TOPLEFT", middle, life)
   view.away:SetPoint("CENTER", frame, "TOPLEFT", middle + 22, life)

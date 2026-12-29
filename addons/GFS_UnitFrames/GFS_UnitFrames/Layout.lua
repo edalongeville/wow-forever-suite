@@ -12,10 +12,11 @@
 --   x, y = the frame's, from the party's top left corner;
 --   box = { left, top, width, life, power = the heights of the two bars (power 0: none), name = the height of a
 --     box above them for the name, lead = how far the box goes on the left, behind the portrait };
---   portrait = { x, y, radius } or nil; role = { x, y }; percent = { x, y };
+--   portrait = { x, y, radius } or nil; role = { x, y, size or nil };
+--   percent = { x, y of its right end, or of its left one with "LEFT" }, wordScale = the size of "Offline" there;
 --   name = { x, y, width, short = its width next to "Offline", lines, scale };
---   crown = { x, y, width, height }; powerText = the power is also in %;
---   slot = function(i): { x, y, size } of the centre of a buff slot, scale = the slots' and buffs';
+--   crown = { x, y, width, height } or nil; powerText = the power is also in %;
+--   slot = function(i): { x, y, size } of the centre of a buff slot, nil for none; scale = the slots' and buffs';
 --   dispel = { x, y, size }, labelWidth = of the name under it, nil for none;
 --   buffs = { x, y, most, others = everyone else's open after them, zone = x where the mouse may cross to them };
 --   debuffs = { most }, before the buffs, with newLine in a line under them, with x, y at a place of their own;
@@ -92,3 +93,26 @@ end
 -- Over the game's focus frame: the oath, at the bottom of the portrait's ring, left of the level, and how far
 -- above the health bar the clicks on the name reach.
 Layout.GAME_FOCUS = { oath = { 174, -79.5, 28 }, nameClick = 18 }
+
+-- The mini frames (Mini.lua), side by side: the role and the first name on one line, the % under it, the
+-- dispel button in the corner of the bar. index: 0 for the player, 1 to 4 for the members.
+do
+  local WIDTH, LIFE, GAP = 62, 26, 1
+  local STEP = WIDTH + 2 * EDGE + GAP
+  local ROLE, BUTTON = 10, 19
+  Layout.MINI_WIDTH, Layout.MINI_HEIGHT = 5 * STEP - GAP, LIFE + 2 * EDGE
+
+  function Layout.Mini(index)
+    local box = { left = EDGE, top = -EDGE, width = WIDTH, life = LIFE, power = 0 }
+    local right, bottom, line = box.left + WIDTH, box.top - LIFE, box.top - 8
+    local name = box.left + 2 + ROLE + 2
+    local ring = BUTTON * Layout.RING / 2
+    return {
+      x = index * STEP, y = 0, box = box,
+      role = { box.left + 2 + ROLE / 2, line, ROLE },
+      name = { x = name, y = line, width = right - 1 - name },
+      percent = { box.left + 3, bottom + 7.5, "LEFT" }, wordScale = 0.7,
+      dispel = { right - 1 - ring, bottom + 1 + ring, BUTTON },
+    }
+  end
+end

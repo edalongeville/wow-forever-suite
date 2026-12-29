@@ -12,23 +12,28 @@ local function setView(view, who)
   local offline = who.offline == true
   view.life:SetMinMaxValues(0, 100)
   view.life:SetValue(who.life)
-  View.Paint(view.life, offline and View.LIFE.offline or View.LIFE.ally)
+  if offline or not view.simple or not View.PaintByHealth(view.life, View.ColourAt(who.life / 100)) then
+    View.Paint(view.life, offline and View.LIFE.offline or View.LIFE.ally)
+  end
   View.WriteWord(view, offline and PLAYER_OFFLINE or nil)
   if not offline then view.percent:SetText(who.life .. "%") end
-  view.power:SetMinMaxValues(0, 100)
-  view.power:SetValue(who.power)
-  View.Paint(view.power, View.POWERS[who.kind])
-  view.powerText:SetText(offline and "" or who.power .. "%")
-  View.WriteName(view, offline, function(fs) fs:SetText(who.name) end)
-  View.WriteLabel(view, function(fs) fs:SetText(who.name:match("%S+")) end)
+  if view.power then
+    view.power:SetMinMaxValues(0, 100)
+    view.power:SetValue(who.power)
+    View.Paint(view.power, View.POWERS[who.kind])
+    view.powerText:SetText(offline and "" or who.power .. "%")
+  end
+  local first = who.name:match("%S+")
+  View.WriteName(view, offline, function(fs) fs:SetText(view.simple and first or who.name) end)
+  if view.label then View.WriteLabel(view, function(fs) fs:SetText(first) end) end
   view.role:SetAtlas(View.ROLES[who.role])
   view.role:Show()
-  view.leader:SetShown(who.leader == true)
+  view.leader:SetShown(who.leader == true and not view.simple)
   view.frame:SetAlpha(offline and View.FADED or 1)
   if view.portrait then Try(SetPortraitTexture, view.portrait.face, "player") end
   if view.threat then
     Art.Colour(view.threat, 1, 0, 0)
-    Art.Show(view.threat, who.attacked == true)
+    Art.Show(view.threat, who.attacked == true and not view.simple)
   end
 end
 
@@ -138,5 +143,5 @@ function Sample.Fill(overlay, who)
   setDispel(overlay, who.colour)
   local slots = ns.Buffs.Slots()
   for i, round in ipairs(overlay.buffs) do setSlot(round, slots[i], who.slots[i]) end
-  setAuras(overlay.auras, overlay.place, who)
+  if overlay.auras then setAuras(overlay.auras, overlay.place, who) end
 end

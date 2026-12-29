@@ -17,6 +17,8 @@ local function initDB()
   party.mode, party.buffs = party.mode or "original", party.buffs or "right"
   party.portrait = party.portrait == true
   GFS_UnitFramesCharDB.party = party
+  -- the mini frames: on, at = { point, point of the screen, x, y } once moved
+  GFS_UnitFramesCharDB.mini = GFS_UnitFramesCharDB.mini or {}
   ns.db = GFS_UnitFramesCharDB
 end
 
@@ -57,7 +59,10 @@ function events.UNIT_PET(unit) -- a warlock's dispel is the felhunter's
   if unit == "player" then update() end
 end
 
-function events.PLAYER_REGEN_DISABLED() ns.Trace.CombatStarted() end
+function events.PLAYER_REGEN_DISABLED()
+  ns.Trace.CombatStarted()
+  ns.Mini.Drop()
+end
 function events.GLOBAL_MOUSE_UP() ns.Trace.MouseUp() end
 function events.UI_ERROR_MESSAGE(...) ns.Trace.Error(...) end
 

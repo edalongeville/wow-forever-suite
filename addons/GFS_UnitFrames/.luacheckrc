@@ -14,10 +14,10 @@ globals = {
 
 -- WoW API used (read only).
 read_globals = {
-  "C_AddOns", "C_CVar", "C_IncomingSummon", "C_RestrictedActions", "C_Secrets", "C_Spell", "C_SpellBook", "C_Texture", "C_Timer",
+  "C_AddOns", "C_CurveUtil", "C_CVar", "C_IncomingSummon", "C_RestrictedActions", "C_Secrets", "C_Spell", "C_SpellBook", "C_Texture", "C_Timer",
   "AuraUtil", "C_UnitAuras", "CreateColor", "CreateFrame", "CurveConstants", "DEAD", "Enum", "EventRegistry", "FocusFrame", "GameTooltip", "GameTooltip_SetDefaultAnchor", "GetAddOnMetadata",
   "GetFlyoutInfo", "GetFlyoutSlotInfo", "GetLocale", "GetMouseFoci", "GetReadyCheckStatus", "GetTime", "GetUnitName", "hooksecurefunc",
-  "InCombatLockdown", "issecretvalue", "MenuUtil", "PartyFrame", "PLAYER_OFFLINE",
+  "InCombatLockdown", "IsShiftKeyDown", "issecretvalue", "MenuUtil", "PartyFrame", "PLAYER_OFFLINE",
   "PlayerFrame", "PlayerFrame_GetHealthBarContainer", "PlayerFrame_GetManaBar",
   "PlayerFrame_UpdatePlayerNameTextAnchor", "PlayerName", "PlaySoundFile", "RegisterStateDriver", "SetPortraitTexture", "Settings",
   "SPELL_FAILED_OUT_OF_RANGE", "STANDARD_TEXT_FONT", "TargetFrame", "UIErrorsFrame", "UIParent", "UnitCanAttack", "UnitClass", "UnitExists",

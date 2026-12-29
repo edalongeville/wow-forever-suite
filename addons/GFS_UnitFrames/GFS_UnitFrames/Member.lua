@@ -61,19 +61,22 @@ local function createLabel(overlay)
   return label
 end
 
--- view: a new one, on the frame it hangs from. createAuras: PartyAuras.Create, or another for the sample party.
+-- view: a new one, on the frame it hangs from. createAuras: PartyAuras.Create, or another for the sample party;
+-- nil for none.
 -- Out of combat only.
 function Member.Create(view, place, createAuras)
   local frame = view.frame
   local overlay = { frame = frame, view = view, place = place, buffs = {}, unscaled = {} }
   overlay.bars = Member.Bars(frame)
   overlay.dispel = ns.Dispel.Create(frame, place.dispel)
-  overlay.label = createLabel(overlay)
-  view.label = overlay.label
+  if place.labelWidth or place.slot then -- else it never has one
+    overlay.label = createLabel(overlay)
+    view.label = overlay.label
+  end
   lightEdge(overlay)
-  -- only the places the class can fill
-  for i = 1, #(ns.Spells.Class().buffs or {}) do overlay.buffs[i] = ns.Buffs.Create(frame, place.slot(i)) end
-  overlay.auras = createAuras(frame, overlay.bars)
+  local slots = place.slot and #(ns.Spells.Class().buffs or {}) or 0 -- only the places the class can fill
+  for i = 1, slots do overlay.buffs[i] = ns.Buffs.Create(frame, place.slot(i)) end
+  overlay.auras = createAuras and createAuras(frame, overlay.bars) or nil
   overlay.setUnit = function(unit)
     View.SetUnit(view, unit)
     if overlay.auras then ns.PartyAuras.SetUnit(overlay.auras, unit) end
@@ -87,10 +90,10 @@ function Member.Place(overlay, place, party)
   overlay.place = place
   view.frame:SetPoint("TOPLEFT", party, "TOPLEFT", place.x, place.y)
   View.Place(view, place)
-  Member.PlaceBars(overlay.bars, view.life, view.power, place.box.name or 0)
+  Member.PlaceBars(overlay.bars, view.life, view.power or view.life, place.box.name or 0)
   Buttons.Move(overlay.dispel, place.dispel)
   for _, part in ipairs(overlay.unscaled) do Try(part.SetScale, part, 1 / overlay.dispel.scale) end
-  overlay.label:SetShown(place.labelWidth ~= nil)
+  if overlay.label then overlay.label:SetShown(place.labelWidth ~= nil) end
   if place.labelWidth then overlay.label:SetWidth(place.labelWidth) end
   for i, round in ipairs(overlay.buffs) do Buttons.Move(round, place.slot(i), place.scale) end
   if overlay.auras then ns.PartyAuras.Place(overlay.auras, place) end
