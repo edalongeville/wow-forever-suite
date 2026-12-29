@@ -55,6 +55,7 @@ A round button with a yellow exclamation mark, at the top left of the world map,
 
 - An exclamation mark where a quest **this character can take now** is given. The tooltip lists the quests of that place, with their level and its colour. The game sends the name of a quest never met a moment after it is asked for.
 - "Can take now": level, faction, race, class, profession and its rank, reputation, spells, the quests to do before, the other choice of an either-or, a quest that leads to one already taken.
+- Drawn over the game's own quest markers (the "?" of the quests in the log), under the player's arrow. Where they overlap, the mouse finds the exclamation mark first.
 - Grey quests, too low for the character, are left out; an option shows them, greyed.
 - What the game itself shows on the map as to be taken is not shown twice.
 - Left out: quests an item starts (its tooltip says so), repeatable ones, those of seasonal events and past world events, those for one specialisation of a profession, and those whose giver is in more than three places or has no known place.

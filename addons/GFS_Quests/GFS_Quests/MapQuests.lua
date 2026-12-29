@@ -8,6 +8,8 @@ ns.MapQuests = MapQuests
 
 local ATLAS = "QuestNormal" -- the game's yellow exclamation mark
 local SIZE = 20
+-- just above the game's own quest markers, the followed one included, and under the player's arrow
+local LEVEL = "PIN_FRAME_LEVEL_VEHICLE_BELOW_GROUP_MEMBER"
 
 local HBDPins = LibStub("HereBeDragons-Pins-2.0")
 local icons = {} -- reused from one map to the next
@@ -69,7 +71,7 @@ function MapQuests.Refresh()
     icon.place = place
     icon.texture:SetDesaturated(place.grey)
     for _, quest in ipairs(place.quests) do AskTitle(quest.id) end
-    HBDPins:AddWorldMapIconMap(ADDON, icon, map, place.x / 100, place.y / 100, nil, "PIN_FRAME_LEVEL_QUEST_OFFER")
+    HBDPins:AddWorldMapIconMap(ADDON, icon, map, place.x / 100, place.y / 100, nil, LEVEL)
   end
 end
 

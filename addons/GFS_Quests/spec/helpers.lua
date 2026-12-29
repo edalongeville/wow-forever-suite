@@ -153,8 +153,8 @@ function M.load(opts)
   _G.LibStub = function()
     return {
       RemoveAllWorldMapIcons = function() M.pins = {} end,
-      AddWorldMapIconMap = function(_, _, icon, map, x, y)
-        table.insert(M.pins, { icon = icon, map = map, x = x, y = y })
+      AddWorldMapIconMap = function(_, _, icon, map, x, y, _, level)
+        table.insert(M.pins, { icon = icon, map = map, x = x, y = y, level = level })
       end,
     }
   end

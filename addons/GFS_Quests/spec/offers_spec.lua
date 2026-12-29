@@ -88,6 +88,7 @@ describe("the world map", function()
     button._scripts.OnClick(button)
     assert.is_false(button.icon._grey)
     assert.are.same({ 10, 0.5, 0.25 }, { H.pins[1].map, H.pins[1].x, H.pins[1].y })
+    assert.are.equal("PIN_FRAME_LEVEL_VEHICLE_BELOW_GROUP_MEMBER", H.pins[1].level) -- over the game's quests
     assert.is_true(_G.GFS_QuestsDB.offers)
     button._scripts.OnClick(button)
     assert.are.equal(0, #H.pins)
