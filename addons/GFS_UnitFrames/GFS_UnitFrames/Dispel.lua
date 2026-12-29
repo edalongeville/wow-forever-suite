@@ -60,8 +60,8 @@ local function inReach(round)
   return false
 end
 
--- Out of range the button stays grey: only the light goes, never the click (Guard.lua). The game may show
--- and hide the light itself, so it is made transparent. Allowed in combat.
+-- Out of range the button stays grey, and its click is stopped (Guard.lua). The game may show and hide the
+-- light itself, so it is made transparent. Allowed in combat.
 local function checkReach(round)
   if round.container then ns.Try(round.container.SetAlpha, round.container, inReach(round) and 1 or 0) end
 end
@@ -83,54 +83,25 @@ function Dispel.ColourByType(light, texture)
   })
 end
 
--- A disc over the spell's icon, to colour, on a frame of its own which is to come and go.
-local function cover(round, light)
+-- A disc over the spell's icon, to colour, on a frame of its own that comes and goes. Returns that frame, the
+-- disc and the animation, to play.
+function Dispel.Cover(round, light)
   local holder = CreateFrame("Frame", nil, light)
   holder:SetAllPoints(light)
   holder:SetFrameLevel(light:GetFrameLevel() + 1)
   holder:SetAlpha(0.4) -- a mere tint, should it not blink
   local disc = Buttons.RoundIcon(holder, round.size)
   disc:SetColorTexture(1, 1, 1, 1)
-  return holder, disc
+  return holder, disc, Buttons.Pulse(holder, 0.9, 0)
 end
-
-local BRIGHT, CLEAR = 0.9, 0 -- the disc's opacity, from one to the other
 
 local function blink(round, light)
-  local holder, disc = cover(round, light)
+  local holder, disc, pulse = Dispel.Cover(round, light)
   local ok = pcall(function()
     Dispel.ColourByType(light, disc)
-    light:AddAuraShownAnimation(Buttons.Pulse(holder, BRIGHT, CLEAR)) -- the game plays it when the light shows
+    light:AddAuraShownAnimation(pulse) -- the game plays it when the light shows
   end)
   if not ok then holder:Hide() end
-end
-
--- For an invented member (Preview.lua): what the button looks like, lit in that colour or not.
-function Dispel.Sample(round, lit, r, g, b)
-  local known = Dispel.Known()
-  Buttons.SetShown(round, known ~= nil, false)
-  if not known then return end
-  local texture = Spells.Texture(known.left or known.right)
-  round.idle:SetTexture(texture)
-  local light = round.sample
-  if lit and not light then
-    light = CreateFrame("Frame", nil, round.back)
-    light:SetAllPoints(round.back)
-    light:SetFrameLevel(round.unitFrame:GetFrameLevel() + Buttons.LEVELS.container + 1)
-    light.icon = Buttons.RoundIcon(light, round.size)
-    local holder
-    holder, light.disc = cover(round, light)
-    if round.draw then round.draw(light) end
-    local pulse = Buttons.Pulse(holder, BRIGHT, CLEAR)
-    holder:SetScript("OnShow", function() pulse:Play() end) -- the game stops a hidden frame's
-    pulse:Play()
-    round.sample = light
-  end
-  if light then light:SetShown(lit) end
-  if lit then
-    light.icon:SetTexture(texture)
-    light.disc:SetVertexColor(r, g, b)
-  end
 end
 
 -- What the clicks cast; no button for a character that cannot dispel. Out of combat only.
@@ -142,7 +113,8 @@ function Dispel.Apply(round)
   checkReach(round)
   for _, click in ipairs(CLICKS) do
     local id = known[click.key]
-    Buttons.CastOrGame(round.button, click.n, id and Spells.Name(id))
+    -- a pet's spell is cast from the pet, not from the player: its range is the game's business
+    Buttons.CastOrGame(round.button, click.n, id and Spells.Name(id), { anyRange = Dispel.IsPet() })
     if id then
       local filter, candidates = filters(click.key)
       -- with debuffs for both clicks, the left one's spell is on top

@@ -30,22 +30,23 @@ function Buttons.Secure(unitFrame, level)
 end
 
 -- What a click casts: a spell's name or ID, or nil for nothing. Out of combat only, like every
--- change to a secure button. options: onSelf, on the player and not on the frame's unit; stopFar, nothing
--- is cast while the unit is too far away (Guard.lua). Nothing ever is while it is offline.
+-- change to a secure button. options: onSelf, on the player and not on the frame's unit; anyRange, not
+-- stopped by the range. Else nothing is cast while the unit is out of the spell's range, and never while it is
+-- offline (Guard.lua).
 function Buttons.Cast(button, n, spell, options)
   local onSelf = options and options.onSelf
   button:SetAttribute("*type" .. n, spell and "spell" or nil)
   button:SetAttribute("*spell" .. n, spell)
   button:SetAttribute("*unit" .. n, spell and onSelf and "player" or nil)
-  ns.Guard.Set(button, n, not onSelf and spell or nil, options and options.stopFar)
+  ns.Guard.Set(button, n, not onSelf and spell or nil, options and options.anyRange)
 end
 
 -- The same, a click without a spell doing what the game's frames do: target on the left button, the
 -- unit's menu on the right one. The right click is handed to the game's own frame: a menu that belongs to
 -- a button of an addon runs as the addon's, and its submenus fail on what the game hides in a dungeon.
 local GAME = { "target", "click" }
-function Buttons.CastOrGame(button, n, spell)
-  Buttons.Cast(button, n, spell)
+function Buttons.CastOrGame(button, n, spell, options)
+  Buttons.Cast(button, n, spell, options)
   if spell then return end
   button:SetAttribute("*type" .. n, GAME[n])
   if GAME[n] == "click" then button:SetAttribute("*clickbutton" .. n, button.gameFrame) end

@@ -20,28 +20,62 @@ describe("a unit out of reach", function()
 
   local function slotOf(ns) return ns.Frames.overlays[H.party[1]].buffs[1].button end
 
-  it("stops the buffs, in combat too, and never a heal or a dispel", function()
-    local ns = load({ db = { spells = { left = { id = 635 }, right = { id = 635 }, middle = { id = 635 } },
-      buffs = { blessing = { players = { Laure = "might" }, classes = {} } } } })
-    local party, focus = ns.Frames.overlays[H.party[1]], ns.Frames.focus
-    local buffs = { party.buffs[1].button, focus.focus.button }
-    for _, b in ipairs(buffs) do
+  it("stops every spell, heals and dispels too, in combat too, for every kind of frames", function()
+    for _, mode in ipairs({ "original", "bars", "tiles" }) do
+      local spells = { left = { id = 635 }, right = { id = 635 }, middle = { id = 635, rank = true } }
+      local ns = load({ db = { spells = spells,
+        buffs = { blessing = { players = { Laure = "might" }, classes = {} } }, party = { mode = mode } } })
+      local party, focus = ns.Frames.overlays[H.party[1]], ns.Frames.focus
+      local clicks = { { party.bars, 1 }, { party.bars, 2 }, { party.bars, 3 }, { party.dispel.button, 1 },
+        { party.buffs[1].button, 1 }, { focus.bars, 1 }, { focus.focus.button, 1 } }
+      for _, c in ipairs(clicks) do
+        hover(c[1])
+        assert.is_false(stopped(c[1], c[2]))
+      end
+      H.combat = true
+      H.far = { party1 = true, focus = true }
+      for _, c in ipairs(clicks) do
+        hover(c[1])
+        assert.is_true(stopped(c[1], c[2]))
+        assert.is_true(c[1].guards[c[2]]:GetFrameLevel() > c[1]:GetFrameLevel())
+      end
+      assert.is_false(stopped(party.dispel.button, 2)) -- the menu
+      party.bars.guards[1]:GetScript("OnMouseUp")(party.bars.guards[1])
+      assert.are.same({ "Out of range." }, H.errors)
+    end
+  end)
+
+  it("goes by the range of each spell, and lets through what the game does not tell", function()
+    local ns = load()
+    local party = ns.Frames.overlays[H.party[1]]
+    H.noRange["Holy Light:party1"] = true
+    hover(party.bars)
+    hover(party.dispel.button)
+    assert.are.same({ true, false }, { stopped(party.bars, 1), stopped(party.dispel.button, 1) })
+    _G.C_Spell.IsSpellInRange = function() return nil end
+    hover(party.bars)
+    assert.is_false(stopped(party.bars, 1))
+  end)
+
+  it("never is the player, even as the focus", function()
+    local ns = load()
+    H.same.focus = true
+    H.noRange["Holy Light:focus"], H.noRange["Holy Light:player"] = true, true
+    for _, b in ipairs({ ns.Frames.focus.bars, ns.Frames.overlays[_G.PlayerFrame].bars }) do
       hover(b)
       assert.is_false(stopped(b, 1))
     end
-    H.combat = true
-    H.far = { party1 = true, focus = true }
-    for _, b in ipairs(buffs) do
-      hover(b)
-      assert.is_true(stopped(b, 1))
-      assert.is_true(b.guards[1]:GetFrameLevel() > b:GetFrameLevel())
-    end
-    buffs[1].guards[1]:GetScript("OnMouseUp")(buffs[1].guards[1])
-    assert.are.same({ "Out of range." }, H.errors)
-    for _, b in ipairs({ party.bars, party.dispel.button, focus.bars }) do
-      hover(b)
-      for n = 1, 3 do assert.is_false(stopped(b, n)) end
-    end
+  end)
+
+  it("does not stop a pet's dispel, cast from the pet", function()
+    local ns = H.load({ class = "WARLOCK", pet = { [19505] = true }, book = {} })
+    local b = ns.Frames.overlays[H.party[1]].dispel.button
+    H.far = { party1 = true }
+    hover(b)
+    assert.is_false(stopped(b, 1))
+    H.offline = { party1 = true }
+    hover(b)
+    assert.is_true(stopped(b, 1))
   end)
 
   it("stops every spell for someone offline, whom the game would replace by the player", function()

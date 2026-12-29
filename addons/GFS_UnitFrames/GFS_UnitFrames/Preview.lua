@@ -1,15 +1,16 @@
--- A sample party, to see the party's frames while alone: the player's real frame, and four invented members
--- drawn by the same code as the real ones. Nothing on those four can be clicked.
+-- A sample party, to see the party's frames while alone: four invented members on the same frames as the real
+-- ones (Sample.lua fills them), and the player's real frame where the kind of frames has one. Nothing on
+-- those four can be clicked.
 --
 -- The game shows and hides it by itself: never in a group nor in combat.
 local _, ns = ...
-local Try, Read, View, Party = ns.Try, ns.Read, ns.View, ns.Party
+local Try, Read, View, Party, Member = ns.Try, ns.Read, ns.View, ns.Party, ns.Member
 
 local Preview = {}
 ns.Preview = Preview
 
 local ICONS = "Interface\\Icons\\"
--- What the members have, so that every part of a frame can be seen. slots: what each buff slot shows.
+-- What the members have, so that every part of a frame can be seen. See Sample.Fill.
 local MEMBERS = {
   { name = "Thorgrim Ironvein", role = "Tank", life = 64, power = 35, kind = "RAGE", attacked = true,
     slots = { "there", "there", "there" }, buffs = { "Spell_Holy_DevotionAura", "Spell_Holy_PowerWordShield" },
@@ -70,33 +71,34 @@ local function files(names)
   return list
 end
 
-local function drawMember(index, kind)
-  local place, sample = Party.Where(index), MEMBERS[index]
-  local overlay = members[index]
-  if not overlay then
-    overlay = ns.Frames.CreateMember(host, false, place, true)
-    members[index] = overlay
-    local parts = { overlay.view.frame, overlay.bars, overlay.dispel.button }
-    for _, round in ipairs(overlay.buffs) do parts[#parts + 1] = round.button end
-    for _, part in ipairs(parts) do part:EnableMouse(false) end
-  end
-  ns.Frames.PlaceMember(overlay, place, host)
-  View.Sample(overlay.view, sample)
-  local slots = ns.Buffs.Slots()
-  for i, round in ipairs(overlay.buffs) do ns.Buffs.Sample(round, slots[i], sample.slots[i]) end
+local function createMember(index)
+  local view = View.Create(host, {})
+  local overlay = Member.Create(view, Party.Where(index), ns.Sample.CreateAuras)
+  local parts = { overlay.frame, overlay.bars, overlay.dispel.button }
+  for _, round in ipairs(overlay.buffs) do parts[#parts + 1] = round.button end
+  for _, part in ipairs(parts) do part:EnableMouse(false) end
+  return overlay
+end
 
-  if sample.offline then kind = nil end
-  local r, g, b
-  if kind then r, g, b = colour(kind) end
-  ns.Dispel.Sample(overlay.dispel, kind ~= nil, r, g, b)
-  for _, edge in ipairs(overlay.edges) do
-    ns.Art.PlaceBox(edge, place.box, place.box.left, place.box.top)
-    if kind then ns.Art.Colour(edge, r, g, b) end
-  end
-  ns.PartyAuras.Sample(overlay.auras, place, {
-    buffs = files(sample.buffs), others = files(sample.others),
-    debuffs = kind and files({ DEBUFFS[kind].icon }) or {},
-  })
+-- kind: of the debuff that the character can dispel, or nil.
+local function drawMember(index, kind)
+  members[index] = members[index] or createMember(index)
+  Member.Place(members[index], Party.Where(index), host)
+  local who = setmetatable({}, { __index = MEMBERS[index] })
+  who.buffs, who.others = files(who.buffs), files(who.others)
+  who.debuffs = kind and files({ DEBUFFS[kind].icon }) or {}
+  who.colour = kind and { colour(kind) } or nil
+  ns.Sample.Fill(members[index], who)
+end
+
+-- The player's, where the kind of frames has one.
+local function drawOwn(on)
+  local wanted = on and Party.HasOwn()
+  if wanted and not own then own = Party.CreateOwn(host) end
+  if not own then return end
+  own.frame:SetShown(wanted)
+  ns.Frames.Set(own.frame, wanted and own or nil)
+  if wanted then Member.Place(own, Party.Where(0), host) end
 end
 
 local function create()
@@ -123,16 +125,11 @@ function Preview.Update()
   if not on and not host then return end
   if not host then create() end
   RegisterStateDriver(host, "visibility", on and not editing and SHOWN or HIDDEN)
-  if not on then
-    if own then ns.Frames.overlays[own.view.frame] = nil end
-    return
-  end
-  placeHost()
-  own = own or ns.Frames.CreateMember(host, true, Party.Where(0))
-  ns.Frames.overlays[own.view.frame] = own
-  ns.Frames.PlaceMember(own, Party.Where(0), host)
+  if on then placeHost() end
+  drawOwn(on)
+  if not on then return end
   local types = dispelled()
-  for index in ipairs(MEMBERS) do
-    drawMember(index, #types > 0 and types[(index - 1) % #types + 1] or nil)
+  for index, who in ipairs(MEMBERS) do
+    drawMember(index, not who.offline and types[(index - 1) % math.max(1, #types) + 1] or nil)
   end
 end

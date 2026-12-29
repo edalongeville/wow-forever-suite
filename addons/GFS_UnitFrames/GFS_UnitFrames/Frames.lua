@@ -1,19 +1,21 @@
--- Puts everything on the unit frames: over the game's own for the player, on the addon's for the party
--- (Party.lua) and the focus (Focus.lua). Those hang from the game's frames: they show, hide and move with
--- them, in combat too.
+-- The overlays: what the addon puts on each unit frame. It keeps them, tells them their unit and arms their
+-- buttons. The player's is over the game's frame; the party's and the focus's come from Party.lua and Focus.lua.
+-- All hang from the game's frames: they show, hide and move with them, in combat too.
 local _, ns = ...
 local Try = ns.Try
-local Buttons, Spells, View, Party, Art = ns.Buttons, ns.Spells, ns.View, ns.Party, ns.Art
+local Buttons, Spells, Member = ns.Buttons, ns.Spells, ns.Member
 
 local Frames = {}
 ns.Frames = Frames
 
--- unit frame -> { bars = secure button, dispel = round button, buffs = { round buttons },
--- gear = button, focus = round button, auras = buffs and debuffs, view = the addon's frame, label = }.
--- The key is the game's frame; for the player's in the party and the focus, the addon's.
+-- unit frame -> { bars = secure button, buffs = { round buttons }, dispel, focus = round button or nil,
+-- setUnit = function(unit) or nil }, and what is said in Member.lua and Focus.lua. The key has the unit.
 local overlays = {}
 Frames.overlays = overlays
 local pending = false
+
+-- overlay: nil to leave a frame alone, which does not show any more.
+function Frames.Set(unitFrame, overlay) overlays[unitFrame] = overlay end
 
 -- Where things go on the player's frame, from its top left corner: { x, y, size } of their centre.
 -- nameClick: how far above the health bar the click on the name reaches.
@@ -29,122 +31,19 @@ local PLAYER = {
     { 37.5, -24, 24 }, -- top left
   },
 }
-local GREEN = { 0.3, 1, 0.35 } -- that edge, where the game does not colour it by the debuff's type
-
--- One button from the top of the health bar, or of the name above it, to the bottom of the other bar.
-local function barsButton(unitFrame, health, mana, nameClick)
-  local button = Buttons.Secure(unitFrame, 20)
-  button:SetPoint("TOPLEFT", health, "TOPLEFT", 0, nameClick)
-  button:SetPoint("BOTTOMRIGHT", mana, "BOTTOMRIGHT")
-  -- the frame under it keeps showing the unit's tooltip
-  Try(button.SetPropagateMouseMotion, button, true)
-  ns.Trace.Watch(button, "bars")
-  return button
-end
 
 local function attachPlayer()
-  if overlays[PlayerFrame or false] or not PlayerFrame then return end
+  if not PlayerFrame or overlays[PlayerFrame] then return end
   local health, mana = Try(PlayerFrame_GetHealthBarContainer), Try(PlayerFrame_GetManaBar)
   if not health or not mana then return end
   local slots = Spells.Class().underBars and PLAYER.slotsAround or PLAYER.slots
   local overlay = {
-    bars = barsButton(PlayerFrame, health, mana, PLAYER.nameClick),
-    dispel = ns.Dispel.Create(PlayerFrame, PLAYER.dispel),
+    bars = Member.Bars(PlayerFrame), dispel = ns.Dispel.Create(PlayerFrame, PLAYER.dispel),
     gear = ns.Menus.CreateGear(PlayerFrame, PLAYER.gear), buffs = {},
   }
-  -- only the places the class can fill
+  Member.PlaceBars(overlay.bars, health, mana, PLAYER.nameClick)
   for i = 1, #(Spells.Class().buffs or {}) do overlay.buffs[i] = ns.Buffs.Create(PlayerFrame, slots[i]) end
-  overlays[PlayerFrame] = overlay
-end
-
--- The dispel buttons are away from their frames: a name under each, and the frame's edge lights up with
--- the button.
-local function addMarks(overlay, view, dispel)
-  overlay.label = dispel.back:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-  overlay.label:SetPoint("TOP", dispel.back, "BOTTOM", 0, 1)
-  Try(overlay.label.SetTextScale, overlay.label, 0.85)
-  Try(overlay.label.SetWordWrap, overlay.label, false)
-  view.label = overlay.label
-  dispel.draw = function(frame)
-    -- on the light, which the game shows, but placed around the bars
-    local drawn = Art.Box(frame, "light", overlay.place.box, view.frame)
-    if not drawn then return end
-    overlay.edges[#overlay.edges + 1] = drawn
-    -- placed at once: later the game may refuse it, in a dungeon for one
-    Art.PlaceBox(drawn, overlay.place.box, overlay.place.box.left, overlay.place.box.top)
-    Art.Colour(drawn, unpack(GREEN))
-    for _, piece in ipairs(drawn.pieces) do Try(ns.Dispel.ColourByType, frame, piece) end
-  end
-end
-
--- sample: an invented member (Preview.lua), whose buffs are drawn by the addon.
-local function createMember(parent, isOwn, place, sample)
-  local view = Party.Create(parent, isOwn, place, sample)
-  local frame = view.frame
-  local overlay = { view = view, place = place, buffs = {}, edges = {} }
-  overlay.bars = barsButton(frame, view.life, view.power, 0)
-  overlay.dispel = ns.Dispel.Create(frame, place.dispel)
-  addMarks(overlay, view, overlay.dispel)
-  for i = 1, #(Spells.Class().buffs or {}) do overlay.buffs[i] = ns.Buffs.Create(frame, place.slot(i)) end
-  overlay.auras = (sample and ns.PartyAuras.CreateSample or ns.PartyAuras.Create)(frame, overlay.bars)
-  return overlay
-end
-Frames.CreateMember = createMember
-
-local function placeMember(overlay, place, host)
-  overlay.place = place
-  Party.Place(overlay.view, place, host)
-  Buttons.Move(overlay.dispel, place.dispel)
-  overlay.label:SetWidth(place.labelWidth)
-  for i, round in ipairs(overlay.buffs) do Buttons.Move(round, place.slot(i), place.scale) end
-  if overlay.auras then ns.PartyAuras.Place(overlay.auras, overlay.view.frame, place) end
-end
-Frames.PlaceMember = placeMember
-
-local function placeEdges(overlay)
-  local box = overlay.place.box
-  for _, edge in ipairs(overlay.edges) do
-    Try(Art.PlaceBox, edge, box, box.left, box.top)
-  end
-end
-
-local own -- the player's overlay in the party
-local function attachParty()
-  if not PartyFrame then return end
-  local first
-  ns.EachPartyFrame(function(frame)
-    local index = frame.layoutIndex
-    if not index then return end
-    if index == 1 then first = frame end
-    local place = Party.Where(index)
-    Party.HideGame(frame)
-    overlays[frame] = overlays[frame] or createMember(frame, false, place)
-    placeMember(overlays[frame], place)
-  end)
-
-  if not first then return end
-  local place = Party.Where(0)
-  if not own then
-    own = createMember(first, true, place)
-    overlays[own.view.frame] = own
-  end
-  -- it shows with the first member's frame
-  local frame = own.view.frame
-  if frame:GetParent() ~= first then
-    frame:SetParent(first)
-    frame:SetFrameLevel(first:GetFrameLevel() + 10)
-  end
-  placeMember(own, place)
-end
-
-local function attachFocus()
-  if Frames.focus or not FocusFrame then return end
-  local view = ns.Focus.Create(FocusFrame)
-  Frames.focus = {
-    view = view, bars = barsButton(view.frame, view.life, view.power, 0), buffs = {},
-    focus = Spells.Class().focus and ns.Focus.CreateOath(view.frame),
-  }
-  overlays[view.frame] = Frames.focus
+  Frames.Set(PlayerFrame, overlay)
 end
 
 -- Calls fn for each round button that blinks when its buff is missing.
@@ -158,10 +57,8 @@ function Frames.UpdateUnits()
   for unitFrame, overlay in pairs(overlays) do
     local unit = ns.UnitOf(unitFrame)
     if unit then
-      if overlay == Frames.focus then ns.Focus.Update(overlay.view)
-      elseif overlay.view then View.SetUnit(overlay.view, unit) end
+      if overlay.setUnit then overlay.setUnit(unit) end
       if overlay.dispel then Buttons.SetUnit(overlay.dispel, unit) end
-      if overlay.auras then ns.PartyAuras.SetUnit(overlay.auras, unit) end
       eachBlinking(overlay, function(round)
         Buttons.SetUnit(round, unit)
         ns.Blink.Update(round)
@@ -176,6 +73,17 @@ function Frames.ConnectionChanged()
   ns.Guard.Check()
 end
 
+-- What the clicks of an overlay cast. slots: the character's buff slots.
+local function arm(overlay, slots)
+  for _, click in ipairs(Spells.CLICKS) do
+    Buttons.CastOrGame(overlay.bars, click.n, Spells.Cast(ns.db.spells[click.key]))
+  end
+  if overlay.dispel then ns.Dispel.Apply(overlay.dispel) end
+  if overlay.focus then ns.Focus.Apply(overlay.focus) end
+  for i, round in ipairs(overlay.buffs) do ns.Buffs.Apply(round, slots[i]) end
+  if overlay.auras then ns.PartyAuras.Without(overlay.auras, ns.Buffs.Shown(overlay.buffs)) end
+end
+
 -- Creates what is missing and applies the choices. The game forbids it in combat: it is then done when
 -- combat ends. Returns whether it was done.
 function Frames.Update()
@@ -186,22 +94,13 @@ function Frames.Update()
   end
   pending = false
   attachPlayer()
-  attachFocus()
-  attachParty()
+  ns.Focus.Attach()
+  ns.Party.Attach()
   local ok, err = pcall(ns.Preview.Update) -- the real frames do without it
   if not ok then ns.Print(err) end
   Frames.UpdateUnits()
   local slots = ns.Buffs.Slots()
-  for _, overlay in pairs(overlays) do
-    for _, click in ipairs(Spells.CLICKS) do
-      Buttons.CastOrGame(overlay.bars, click.n, Spells.Cast(ns.db.spells[click.key]))
-    end
-    if overlay.dispel then ns.Dispel.Apply(overlay.dispel) end
-    if overlay.edges then placeEdges(overlay) end
-    if overlay.focus then ns.Focus.Apply(overlay.focus) end
-    for i, round in ipairs(overlay.buffs) do ns.Buffs.Apply(round, slots[i]) end
-    if overlay.auras then ns.PartyAuras.Without(overlay.auras, ns.Buffs.Shown(overlay.buffs)) end
-  end
+  for _, overlay in pairs(overlays) do arm(overlay, slots) end
   return true
 end
 

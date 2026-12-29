@@ -159,6 +159,7 @@ function FrameMethods.AddAuraGroup(self, key, filter, options)
   self._groups[key] = { filter = filter, options = options, button = button,
     filters = options.candidateFilters }
 end
+function FrameMethods.SetAuraGroupEnabled(self, key, on) self._groups[key].off = not on end
 function FrameMethods.SetAuraGroupLayout(self, key, layout) self._groups[key].options.layout = layout end
 function FrameMethods.SetAuraGroupCandidateFilters(self, key, filters) self._groups[key].filters = filters end
 function FrameMethods.CreateAnimationGroup(self)
@@ -364,6 +365,8 @@ function M.game(opts)
     return 0, "MANA"
   end
   _G.GetUnitName = function(unit) return M.units[unit] and M.units[unit][1] .. " Surname" or unit end
+  M.same = {} -- a unit that is also the player
+  _G.UnitIsUnit = function(a, b) return a == b or b == "player" and M.same[a] == true end
   _G.UnitIsDeadOrGhost = function(unit) return M.dead[unit] == true end
   _G.UnitCanAttack = function(_, unit) return M.enemy[unit] == true end
   _G.UnitInRange = function(unit) return M.reach[unit] ~= false, true end
@@ -489,6 +492,11 @@ function M.load(opts)
   M.auras()
   M.printed = {}
   M.settings = { registered = nil, opened = nil }
+  -- most tests are about the compact bars; opts.fresh: a character that never had the addon
+  if not opts.fresh then
+    opts.db = opts.db or {}
+    opts.db.party = opts.db.party or { mode = "bars" }
+  end
   _G.GFS_UnitFramesCharDB = opts.db
   _G.GFS_UnitFramesDB = opts.account
   _G.SlashCmdList = {}

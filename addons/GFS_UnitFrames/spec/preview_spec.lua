@@ -3,7 +3,8 @@ local H = dofile("spec/helpers.lua")
 local last = H.last
 
 describe("the sample party", function()
-  local KINDS = { { "bars", "right", true }, { "bars", "below", false }, { "tiles", "right", false } }
+  local KINDS = { { "original", "right", false },
+    { "bars", "right", true }, { "bars", "below", false }, { "tiles", "right", false } }
 
   local function host()
     for _, f in ipairs(H.frames) do
@@ -69,7 +70,7 @@ describe("the sample party", function()
       for _, class in ipairs({ "PALADIN", "PRIEST", "DRUID", "ROGUE" }) do
         H.load({ class = class, db = { preview = true,
           party = { mode = kind[1], buffs = kind[2], portrait = kind[3] } } })
-        assert.are.equal(5, #views())
+        assert.are.equal(kind[1] == "original" and 4 or 5, #views())
         assert.are.same({}, H.printed) -- no error told
       end
     end

@@ -2,7 +2,8 @@
 -- frame, so that they look like the game's.
 --
 -- The box is in pieces: its edges and corners keep their thickness, only the plain parts between them
--- are stretched. Its left end is the right one, mirrored. The ring is one piece, cut out by a round mask.
+-- are stretched. Without portrait, its left end is the right one, mirrored. The ring is one piece, cut
+-- out by a round mask.
 local _, ns = ...
 local Try, Layout = ns.Try, ns.Layout
 
@@ -11,16 +12,18 @@ ns.Art = Art
 
 -- Places in the player's frame, measured on screen, in its units, y downwards.
 local RING = { x = 53.3, y = 49.3, radius = 32.5, portrait = { x = 54, y = 49, size = 60 } }
-local TOP, LIFE_END, POWER_END, RIGHT = 25.4, 59.4, 70.1, 209.2
+local TOP, LIFE, LIFE_END, POWER_END, LEFT, RIGHT = 25.4, 46.7, 59.4, 70.1, 89.7, 209.2
 local SCALE = 0.9 -- the size of the edges, next to the player's frame
 local BORDER = 2.5 -- from the top of the drawn edge to the health bar
 
 -- atlas, and where the game puts it: its centre, or its top left corner.
+-- bare: drawn over the portrait.
 local PICTURES = {
   frame = { atlas = "UI-HUD-UnitFrame-Player-PortraitOn", centre = { 116, 50 }, layer = "BACKGROUND", level = -8 },
   threat = { atlas = "UI-HUD-UnitFrame-Player-PortraitOn-InCombat", centre = { 116, 50 },
     layer = "BACKGROUND", level = -7 },
-  light = { atlas = "UI-HUD-UnitFrame-Player-PortraitOn-Status", corner = { 17, 14 }, layer = "ARTWORK", level = 1 },
+  light = { atlas = "UI-HUD-UnitFrame-Player-PortraitOn-Status", corner = { 17, 14 }, layer = "ARTWORK", level = 1,
+    bare = true },
 }
 
 -- The picture's place in the game's files and in the player's frame; nil where the client lacks it.
@@ -54,58 +57,99 @@ local function place(host, art, piece, column, row, x, y)
   piece:SetSize(column.till - column.at, row.till - row.at)
 end
 
-local function columns(art, width)
-  local last = art.x + art.w
+-- A piece of an edge or a corner keeps its size: known in the art is drawn at place, the rest around it.
+local function edge(from, to, known, at)
+  return { from = from, to = to, at = at + (from - known) * SCALE, till = at + (to - known) * SCALE }
+end
+
+-- Behind a portrait (box.lead), the box has no left end: a strip of the art clear of its ring, widened, then the
+-- upright on the left of the bars. bare: without that strip, for what is drawn over the portrait.
+local function columns(art, box, bare)
+  local width, last = box.width, art.x + art.w
+  local finish = edge(205, last, RIGHT, width)
+  if box.lead then
+    local upright = edge(86.2, 92, LEFT, 0)
+    local list = { upright, { from = 92, to = 205, at = upright.till, till = finish.at }, finish }
+    if not bare then table.insert(list, 1, { from = 85.2, to = 86.2, at = -box.lead, till = upright.at }) end
+    return list
+  end
   local inside, outside = (RIGHT - 205) * SCALE, (last - RIGHT) * SCALE
   return {
     { from = last, to = 205, at = -outside, till = inside },
     { from = 95, to = 200, at = inside, till = width - inside },
-    { from = 205, to = last, at = width - inside, till = width + outside },
+    finish,
   }
 end
 
 local function rows(art, box)
   local first, last = art.y, art.y + art.h
   local height = Layout.Height(box)
-  local top = { from = first, to = 30, at = -BORDER - (TOP - first) * SCALE, till = -BORDER + (30 - TOP) * SCALE }
-  local bottom = { from = 69, to = last, at = height - (POWER_END - 69) * SCALE,
-    till = height + (last - POWER_END) * SCALE }
-  if box.power == 0 then return { top, { from = 49, to = 57, at = top.till, till = bottom.at }, bottom } end
-  local line = { from = 58, to = 64, at = box.life - (LIFE_END - 58) * SCALE,
-    till = box.life + (64 - LIFE_END) * SCALE }
-  return {
-    top, { from = 49, to = 57, at = top.till, till = line.at },
-    line, { from = 65, to = 68, at = line.till, till = bottom.at }, bottom,
-  }
+  local bottom = edge(69, last, POWER_END, height)
+  local list
+  if box.name then
+    local top, line = edge(first, 30, TOP, -box.name), edge(41, 48, LIFE, 0)
+    list = { top, { from = 30, to = 41, at = top.till, till = line.at }, line }
+  else
+    list = { edge(first, 30, TOP, -BORDER) }
+  end
+  local function add(row) list[#list + 1] = row end
+  local above = list[#list].till
+  if box.power == 0 then
+    add({ from = 49, to = 57, at = above, till = bottom.at })
+  else
+    local line = edge(58, 64, LIFE_END, box.life)
+    add({ from = 49, to = 57, at = above, till = line.at })
+    add(line)
+    add({ from = 65, to = 68, at = line.till, till = bottom.at })
+  end
+  add(bottom)
+  return list
 end
 
 -- A picture of the box: name is "frame", "threat" or "light". host has the textures; anchor, the frame they
--- are placed from, the same by default. box.power is 0 or not for good. nil where the client lacks the art.
-function Art.Box(host, name, box, anchor)
+-- are placed from, the same by default. nil where the client lacks the art. PlaceBox makes and places its
+-- pieces: their number depends on the box. onNew: called with each one made.
+function Art.Box(host, name, anchor, onNew)
   local picture = PICTURES[name]
   local art = find(picture)
   if not art then return nil end
-  local drawn = { host = anchor or host, art = art, pieces = {} }
-  for i = 1, 3 * #rows(art, box) do drawn.pieces[i] = create(host, art, picture) end
-  return drawn
+  return { parent = host, host = anchor or host, picture = picture, art = art, pieces = {}, onNew = onNew }
 end
 
--- x, y: the box's top left corner on that frame.
-function Art.PlaceBox(drawn, box, x, y)
+local function pieceOf(drawn, n)
+  local texture = drawn.pieces[n]
+  if texture then
+    texture:SetTexture(drawn.art.file)
+    return texture
+  end
+  texture = create(drawn.parent, drawn.art, drawn.picture)
+  drawn.pieces[n] = texture
+  if drawn.shown ~= nil then texture:SetShown(drawn.shown) end
+  if drawn.colour then Try(texture.SetVertexColor, texture, unpack(drawn.colour)) end
+  if drawn.onNew then drawn.onNew(texture) end
+  return texture
+end
+
+-- box: from Layout.lua, on that frame.
+function Art.PlaceBox(drawn, box)
   local n = 0
-  for _, column in ipairs(columns(drawn.art, box.width)) do
+  for _, column in ipairs(columns(drawn.art, box, drawn.picture.bare)) do
     for _, row in ipairs(rows(drawn.art, box)) do
       n = n + 1
-      place(drawn.host, drawn.art, drawn.pieces[n], column, row, x, y)
+      place(drawn.host, drawn.art, pieceOf(drawn, n), column, row, box.left, box.top)
     end
   end
+  -- those left from another box are emptied, not hidden: the game shows the light's again by itself
+  for i = n + 1, #drawn.pieces do drawn.pieces[i]:SetTexture(nil) end
 end
 
 function Art.Show(drawn, shown)
+  drawn.shown = shown
   for _, piece in ipairs(drawn.pieces) do piece:SetShown(shown) end
 end
 
 function Art.Colour(drawn, ...)
+  drawn.colour = { ... }
   for _, piece in ipairs(drawn.pieces) do Try(piece.SetVertexColor, piece, ...) end
 end
 

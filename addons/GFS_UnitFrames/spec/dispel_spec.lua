@@ -68,7 +68,7 @@ describe("dispel button", function()
     assert.is_nil(round.container._slots.left.frame._shownAnimation)
   end)
 
-  it("does not light for a member out of range, in combat too, but still casts", function()
+  it("does not light for a member out of range, in combat too, and casts nothing", function()
     local ns = H.load()
     local b = dispel(ns, H.party[1])
     local function tick()
@@ -81,7 +81,7 @@ describe("dispel button", function()
     H.noRange = { ["Purify:party1"] = true }
     tick()
     assert.are.equal(0, b.container._alpha)
-    assert.is_false(b.button.guards[1]:IsShown())
+    assert.is_true(b.button.guards[1]:IsShown())
     H.noRange = {}
     tick()
     assert.are.equal(1, b.container._alpha)

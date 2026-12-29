@@ -15,15 +15,15 @@ ns.View = View
 -- size of these bars, its pixels show. That art is only kept where the game refuses a plain colour.
 local BAR = "Interface\\TargetingFrame\\UI-StatusBar"
 local TOP, BOTTOM = 0.85, 0.45 -- how bright the colour is there
-local ALLY, ENEMY, OFFLINE = { 0.36, 0.83, 0.21 }, { 0.85, 0.1, 0.06 }, { 0.5, 0.5, 0.5 }
+local LIFE = { ally = { 0.36, 0.83, 0.21 }, enemy = { 0.85, 0.1, 0.06 }, offline = { 0.5, 0.5, 0.5 } }
 local POWERS = {
   MANA = { 0.02, 0.34, 0.89 }, RAGE = { 0.85, 0.1, 0.06 }, ENERGY = { 0.9, 0.85, 0.1 }, FOCUS = { 0.95, 0.5, 0.26 },
 }
 local ROLES = { Tank = "roleicon-tiny-tank", Healer = "roleicon-tiny-healer", Damage = "roleicon-tiny-dps" }
-local ICON, PERCENT, WORD = 13, 32, 50 -- the role icon's size, the room for the %, for "Offline" in its place
-local WORD_SCALE, POWER_SCALE = 0.85, 0.8 -- the size of that word and of the power's %
+local WORD_SCALE, POWER_SCALE = 0.85, 0.8 -- the size of "Offline" in place of the %, and of the power's %
 local SMALLEST = 70 -- % of its size, for a long name
 local FADED = 0.45 -- out of range
+View.LIFE, View.POWERS, View.ROLES, View.FADED = LIFE, POWERS, ROLES, FADED
 local INTERVAL = 0.2 -- seconds: the game has no event for the range of every unit
 local READY_STAYS = 10 -- seconds after a ready check, as the game's own
 
@@ -52,11 +52,16 @@ local function shade(colour, light)
 end
 
 -- The flat colour first: it stays if the game refuses the shading.
-local function paint(statusBar, colour)
+function View.Paint(statusBar, colour)
   statusBar:SetStatusBarColor(unpack(colour))
   Try(function()
     statusBar:GetStatusBarTexture():SetGradient("VERTICAL", shade(colour, BOTTOM), shade(colour, TOP))
   end)
+end
+
+-- "Offline", "Dead" or nil.
+local function wordFor(unit)
+  return ns.Offline(unit) and PLAYER_OFFLINE or Read(UnitIsDeadOrGhost, unit) == true and DEAD or nil
 end
 
 function update.Health(view)
@@ -66,14 +71,10 @@ function update.Health(view)
     view.life:SetValue(UnitHealth(unit))
   end)
   local enemy = view.hostile and Read(UnitCanAttack, "player", unit) == true
-  paint(view.life, offline and OFFLINE or enemy and ENEMY or ALLY)
-  local dead = Read(UnitIsDeadOrGhost, unit) == true
-  Try(view.percent.SetTextScale, view.percent, (offline or dead) and WORD_SCALE or 1)
-  if offline then
-    view.percent:SetText(PLAYER_OFFLINE)
-  elseif dead then
-    view.percent:SetText(DEAD)
-  elseif not Try(function()
+  View.Paint(view.life, offline and LIFE.offline or enemy and LIFE.enemy or LIFE.ally)
+  local word = wordFor(unit)
+  View.WriteWord(view, word)
+  if not word and not Try(function()
     view.percent:SetFormattedText("%.0f%%", UnitHealthPercent(unit, true, CurveConstants.ScaleTo100))
     return true
   end) then
@@ -89,7 +90,7 @@ function update.Power(view)
     view.power:SetMinMaxValues(0, UnitPowerMax(unit))
     view.power:SetValue(UnitPower(unit))
   end)
-  paint(view.power, POWERS[token or "MANA"] or POWERS.MANA)
+  View.Paint(view.power, POWERS[token or "MANA"] or POWERS.MANA)
   if ns.Offline(unit) or not Try(function()
     view.powerText:SetFormattedText("%.0f%%", UnitPowerPercent(unit, nil, false, CurveConstants.ScaleTo100))
     return true
@@ -98,26 +99,33 @@ function update.Power(view)
   end
 end
 
--- Smaller when it is too long.
-local function fit(view)
-  for scale = view.nameScale or 100, SMALLEST, -5 do
-    Try(view.name.SetTextScale, view.name, scale / 100)
-    if Read(view.name.IsTruncated, view.name) ~= true then break end
+-- Writes the name, smaller when it is too long. write(name's font string); word: "Offline" is in place of the %.
+function View.WriteName(view, word, write)
+  local fs, at = view.name, view.nameAt
+  fs:SetWidth(word and at.short or at.width)
+  write(fs)
+  for scale = at.scale or 100, SMALLEST, -5 do
+    Try(fs.SetTextScale, fs, scale / 100)
+    if Read(fs.IsTruncated, fs) ~= true then break end
   end
+end
+
+-- Writes text in place of the health's %: a word, or nil for a %, which the caller writes.
+function View.WriteWord(view, word)
+  Try(view.percent.SetTextScale, view.percent, word and WORD_SCALE or 1)
+  if word then view.percent:SetText(word) end
 end
 
 -- First name and name.
 function update.Name(view)
-  local fs, unit = view.name, view.unit
-  local word = not view.tile and (ns.Offline(unit) or Read(UnitIsDeadOrGhost, unit) == true)
-  fs:SetWidth(view.nameWidth - (word and WORD - PERCENT or 0))
-  if not Try(function() fs:SetText(GetUnitName(unit, true)) return true end) then
+  local unit = view.unit
+  View.WriteName(view, wordFor(unit) ~= nil, function(fs)
+    if Try(function() fs:SetText(GetUnitName(unit, true)) return true end) then return end
     Try(function()
       local name = UnitName(unit)
       fs:SetText(name)
     end)
-  end
-  fit(view)
+  end)
   if view.label then
     Try(function()
       local first = UnitName(unit) -- the first of its results only
@@ -188,34 +196,6 @@ function update.All(view)
 end
 View.Update = update.All
 
--- An invented member, for Preview.lua: { name, role, life and power in %, kind = of power, leader, attacked,
--- offline }.
-function View.Sample(view, sample)
-  local offline = sample.offline == true
-  view.life:SetMinMaxValues(0, 100)
-  view.life:SetValue(sample.life)
-  paint(view.life, offline and OFFLINE or ALLY)
-  Try(view.percent.SetTextScale, view.percent, offline and WORD_SCALE or 1)
-  view.percent:SetText(offline and PLAYER_OFFLINE or sample.life .. "%")
-  view.power:SetMinMaxValues(0, 100)
-  view.power:SetValue(sample.power)
-  paint(view.power, POWERS[sample.kind])
-  view.powerText:SetText(offline and "" or sample.power .. "%")
-  view.name:SetWidth(view.nameWidth - (offline and not view.tile and WORD - PERCENT or 0))
-  view.name:SetText(sample.name)
-  fit(view)
-  view.label:SetText(sample.name:match("%S+"))
-  view.role:SetAtlas(ROLES[sample.role])
-  view.role:Show()
-  view.leader:SetShown(sample.leader == true)
-  view.frame:SetAlpha(offline and FADED or 1)
-  if view.portrait then Try(SetPortraitTexture, view.portrait.face, "player") end
-  if view.threat then
-    Art.Colour(view.threat, 1, 0, 0)
-    Art.Show(view.threat, sample.attacked == true)
-  end
-end
-
 local function fade(view)
   if view.unit and view.unit ~= "player" then
     Try(function() view.frame:SetAlphaFromBoolean(UnitInRange(view.unit), 1, FADED) end)
@@ -232,11 +212,11 @@ local function text(view, justify)
   return fs
 end
 
--- options: gameFrame, the game's frame that opens the unit's menu; box, as in Layout.lua; unit, else the
--- parent's; hostile, the unit may be an enemy; range, fades out of range; polled, the game has no event
--- for the unit (someone's target). Out of combat only.
+-- options: gameFrame, the game's frame that opens the unit's menu; unit, else the parent's; noPower, one bar only;
+-- hostile, the unit may be an enemy; range, fades out of range; polled, the game has no event for the unit
+-- (someone's target). It is nowhere before View.Place. Out of combat only.
 function View.Create(parent, options)
-  local frame = Buttons.Secure(parent, options.level or 10)
+  local frame = Buttons.Secure(parent, 10)
   if options.unit then
     frame:SetAttribute("useparent-unit", nil)
     frame:SetAttribute("unit", options.unit)
@@ -247,11 +227,10 @@ function View.Create(parent, options)
   Try(frame.SetIgnoreParentAlpha, frame, true) -- the game's frame it hangs from is made transparent
 
   local view = { frame = frame, hostile = options.hostile }
-  view.box = Art.Box(frame, "frame", options.box)
-  view.threat = Art.Box(frame, "threat", options.box)
+  view.box, view.threat = Art.Box(frame, "frame"), Art.Box(frame, "threat")
   if view.threat then Art.Show(view.threat, false) end
   view.life = bar(view, 1)
-  view.power = options.box.power > 0 and bar(view, 1) or nil
+  view.power = not options.noPower and bar(view, 1) or nil
 
   view.over = CreateFrame("Frame", nil, frame) -- above the bars
   view.over:SetAllPoints(frame)
@@ -263,7 +242,7 @@ function View.Create(parent, options)
     Try(view.powerText.SetTextScale, view.powerText, POWER_SCALE)
   end
   view.role = view.over:CreateTexture(nil, "OVERLAY")
-  view.role:SetSize(ICON, ICON)
+  view.role:SetSize(Layout.ROLE, Layout.ROLE)
   view.leader = view.over:CreateTexture(nil, "OVERLAY")
   view.leader:SetAtlas("UI-HUD-UnitFrame-Player-Group-LeaderIcon")
   view.ready = view.over:CreateTexture(nil, "OVERLAY", nil, 2)
@@ -293,6 +272,7 @@ function View.Create(parent, options)
   return view
 end
 
+-- In a frame of its own, scaled to the ring's size in each layout.
 local function createPortrait(view)
   local radius = Layout.PORTRAIT
   local holder = CreateFrame("Frame", nil, view.frame)
@@ -306,13 +286,24 @@ local function createPortrait(view)
   view.portrait = { holder = holder, face = face }
 end
 
--- place: from Layout.lua. Out of combat only.
+local function placePortrait(view, at)
+  if at and not view.portrait then createPortrait(view) end
+  if not view.portrait then return end
+  local holder = view.portrait.holder
+  holder:SetShown(at ~= nil)
+  if not at then return end
+  local scale = at.radius / Layout.PORTRAIT
+  holder:SetScale(scale)
+  holder:SetPoint("CENTER", view.frame, "TOPLEFT", at.x / scale, at.y / scale) -- in units of its scale
+end
+
+-- place: from the Layout files. Out of combat only.
 function View.Place(view, place)
   local box, frame = place.box, view.frame
-  local left, top, right, height = box.left, box.top, box.left + box.width, Layout.Height(box)
-  frame:SetSize(right + Layout.EDGE, height - top + Layout.EDGE)
-  if view.box then Art.PlaceBox(view.box, box, left, top) end
-  if view.threat then Art.PlaceBox(view.threat, box, left, top) end
+  local left, top, height = box.left, box.top, Layout.Height(box)
+  frame:SetSize(left + box.width + Layout.EDGE, height - top + Layout.EDGE)
+  if view.box then Art.PlaceBox(view.box, box) end
+  if view.threat then Art.PlaceBox(view.threat, box) end
   view.life:SetSize(box.width, box.life)
   view.life:SetPoint("TOPLEFT", frame, "TOPLEFT", left, top)
   if view.power then
@@ -322,36 +313,19 @@ function View.Place(view, place)
     view.powerText:SetShown(place.powerText == true)
   end
 
-  -- a tile has its name at the top and the % at the bottom right, the others all in one line
-  local line = place.tile and top - 9 or top - box.life / 2
-  local start = left + (place.portrait and 9 or 3)
-  local icon = view.hostile and 0 or ICON + 3
-  local nameWidth = (place.nameEnd or right - 2 - (place.tile and 0 or PERCENT)) - start - icon
-  view.role:SetPoint("CENTER", frame, "TOPLEFT", start + ICON / 2, line)
-  view.nameWidth, view.tile, view.nameScale = nameWidth, place.tile, place.nameScale
-  Try(view.name.SetWordWrap, view.name, place.lines ~= nil)
-  Try(view.name.SetMaxLines, view.name, place.lines or 1)
-  view.name:SetPoint("LEFT", frame, "TOPLEFT", start + icon, line)
-  view.percent:SetPoint("RIGHT", frame, "TOPLEFT", right - 3, place.tile and top - box.life + 10 or line)
-  local portrait, worn, corner = place.portrait, Layout.CROWN.worn, Layout.CROWN.corner
-  view.leader:ClearAllPoints()
-  if portrait then
-    view.leader:SetSize(worn[1], worn[2])
-    view.leader:SetPoint("CENTER", frame, "TOPLEFT", portrait.x, portrait.y + Layout.PORTRAIT + worn[3])
-  else
-    view.leader:SetSize(corner[1], corner[2])
-    view.leader:SetPoint("CENTER", frame, "TOPLEFT", right - 10, top + corner[3])
-  end
-  view.ready:SetPoint("CENTER", frame, "TOPLEFT", (left + right) / 2, top - box.life / 2)
-  view.away:SetPoint("CENTER", frame, "TOPLEFT", (left + right) / 2 + 22, top - box.life / 2)
-
-  if place.portrait and not view.portrait then createPortrait(view) end
-  if view.portrait then
-    view.portrait.holder:SetShown(place.portrait ~= nil)
-    if place.portrait then
-      view.portrait.holder:SetPoint("CENTER", frame, "TOPLEFT", place.portrait.x, place.portrait.y)
-    end
-  end
+  local name, crown = place.name, place.crown
+  view.nameAt = name
+  Try(view.name.SetWordWrap, view.name, name.lines ~= nil)
+  Try(view.name.SetMaxLines, view.name, name.lines or 1)
+  view.name:SetPoint("LEFT", frame, "TOPLEFT", name.x, name.y)
+  view.role:SetPoint("CENTER", frame, "TOPLEFT", unpack(place.role))
+  view.percent:SetPoint("RIGHT", frame, "TOPLEFT", unpack(place.percent))
+  view.leader:SetSize(crown[3], crown[4])
+  view.leader:SetPoint("CENTER", frame, "TOPLEFT", crown[1], crown[2])
+  local middle, life = left + box.width / 2, top - box.life / 2
+  view.ready:SetPoint("CENTER", frame, "TOPLEFT", middle, life)
+  view.away:SetPoint("CENTER", frame, "TOPLEFT", middle + 22, life)
+  placePortrait(view, place.portrait)
 end
 
 -- Whose frame it is. Allowed in combat: the clicks have their unit from the frame's attributes.

@@ -8,7 +8,7 @@ local Buffs = {}
 ns.Buffs = Buffs
 
 -- The buffs of a slot that the character knows.
-local function knownBuffs(slot)
+function Buffs.Known(slot)
   local known = {}
   for _, buff in ipairs(slot.buffs) do
     if Spells.FirstKnown(buff.ids) then known[#known + 1] = buff end
@@ -20,7 +20,7 @@ end
 function Buffs.Slots()
   local slots = {}
   for _, slot in ipairs(Spells.Class().buffs or {}) do
-    if #knownBuffs(slot) > 0 then slots[#slots + 1] = slot end
+    if #Buffs.Known(slot) > 0 then slots[#slots + 1] = slot end
   end
   return slots
 end
@@ -64,7 +64,7 @@ function Buffs.For(slot, unit)
   if key == nil then
     if slot.manaOnly and ns.NO_MANA[class or ""] then key = false else key = slot.wanted end
   end
-  for _, buff in ipairs(knownBuffs(slot)) do
+  for _, buff in ipairs(Buffs.Known(slot)) do
     if buff.key == key then return buff end
   end
   return nil, key == false and not slot.needed
@@ -97,7 +97,7 @@ local function openMenu(round)
       end)
     end
     add(L.NO_BUFF, false)
-    for _, buff in ipairs(knownBuffs(slot)) do add(Buffs.Name(buff), buff.key) end
+    for _, buff in ipairs(Buffs.Known(slot)) do add(Buffs.Name(buff), buff.key) end
   end)
 end
 
@@ -129,7 +129,7 @@ function Buffs.Apply(round, slot)
   if slot and unit then buff, decided = Buffs.For(slot, unit) end
   round.slot, round.buff = slot, buff
   Buttons.SetShown(round, slot ~= nil, buff ~= nil)
-  Buttons.Cast(round.button, 1, buff and Buffs.Name(buff), { onSelf = buff and buff.onSelf, stopFar = true })
+  Buttons.Cast(round.button, 1, buff and Buffs.Name(buff), { onSelf = buff and buff.onSelf })
   round.idle:SetShown(buff ~= nil)
   if not buff then
     Blink.Set(round, not decided and "?" or nil)
@@ -141,18 +141,6 @@ function Buffs.Apply(round, slot)
       filter = "HELPFUL", candidates = { includeSpellIDs = auraIDs(buff) }, level = 1, timed = true,
     })
   end
-end
-
--- For an invented member (Preview.lua): what the slot looks like, its first buff "there" or "missing", or
--- "unchosen".
-function Buffs.Sample(round, slot, state)
-  Buttons.SetShown(round, slot ~= nil, false)
-  if not slot then return end
-  local texture = Spells.Texture(knownBuffs(slot)[1].ids[1])
-  round.idle:SetTexture(texture)
-  round.idle:SetDesaturated(state ~= "there")
-  round.idle:SetShown(state ~= "unchosen")
-  Blink.Set(round, state == "missing" and texture or state == "unchosen" and "?" or nil)
 end
 
 -- The auras that these places show: { [spellID] = true }.

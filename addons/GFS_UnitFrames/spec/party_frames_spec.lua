@@ -169,7 +169,7 @@ describe("bars", function()
         assert.is_true(dispel[2] < last(of(ns, 4).view.frame)[5] - 38) -- under the last frame
         local parts = { zone, dispel, rect(overlay, overlay.buffs[1].button, true),
           rect(overlay, overlay.buffs[2].button, true) }
-        local mine = last(overlay.auras.container)
+        local mine = last(overlay.auras.main.container)
         local x, y = mine[4], last(overlay.view.frame)[5] + mine[5]
         parts[#parts + 1] = { x, y, x + 100, y - 20 }
         for a = 1, #parts do
@@ -189,7 +189,7 @@ describe("bars", function()
     assert.are.same({ true, true }, { dispel.back:IsShown(), dispel.idle._grey })
     assert.is_nil(dispel.back._alpha)
     assert.are.same({ "spell", "Purify" }, { H.click(dispel.button, 1) })
-    assert.is_true(auras.container._groups.buffs.button._w >= 16)
+    assert.is_true(auras.main.container._groups.buffs.button._w >= 16)
   end)
 end)
 
@@ -209,7 +209,7 @@ describe("tiles", function()
       x, y = at[3], at[2]
       parts[#parts + 1] = at
       assert.is_true(overlay.label:IsShown())
-      assert.is_true(overlay.auras.hover)
+      assert.is_true(overlay.auras.opens == overlay.auras.detail)
     end
     for a = 1, #parts do
       for b = a + 1, #parts do assert.is_true(apart(parts[a], parts[b])) end
@@ -244,8 +244,8 @@ describe("tiles", function()
         { 14752, "Divine Spirit", "", true }, { 976, "Shadow Protection", "", true }, { 19740, "Might", "", true } } })
       for i = 0, 4 do
         local place = ns.Party.Where(i)
-        local most = place.buffs.most + place.buffs.debuffs
-        assert.is_true(place.buffs.most >= 0 and place.buffs.debuffs >= 0)
+        local most = place.buffs.most + place.debuffs.most
+        assert.is_true(place.buffs.most >= 0 and place.debuffs.most >= 0)
         local pitch = (ns.Layout.BUFF + ns.Layout.BUFF_GAP) * place.scale
         assert.is_true(place.buffs.x + most * pitch <= place.box.left + place.box.width - 30)
       end

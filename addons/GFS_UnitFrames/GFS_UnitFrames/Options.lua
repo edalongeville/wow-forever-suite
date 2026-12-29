@@ -143,7 +143,8 @@ local function build()
   y = y - 26
   local party = ns.Party.Choice()
   label(L.OPT_MODE, 16)
-  partyDropdown(panel, "mode", { { "bars", L.MODE_BARS }, { "tiles", L.MODE_TILES } }, y)
+  partyDropdown(panel, "mode", {
+    { "original", L.MODE_ORIGINAL }, { "bars", L.MODE_BARS }, { "tiles", L.MODE_TILES } }, y)
   y = y - 34
   label(L.OPT_BUFFS, 16)
   local buffs = partyDropdown(panel, "buffs", { { "right", L.BUFFS_RIGHT }, { "below", L.BUFFS_BELOW } }, y)
