@@ -1,15 +1,20 @@
 ## Interface: 16001
 ## Title: GFS Quests
-## Notes: Track the quests of your zone in one click, scroll the quest list, see what quest items are for. /gfsquests
-## Notes-frFR: Suivre les quêtes de sa zone en un clic, faire défiler la liste des quêtes, voir à quoi sert un objet de quête. /gfsquests
+## Notes: Track the quests of your zone in one click, scroll the quest list, see what quest items are for and which quests you can take on the map. /gfsquests
+## Notes-frFR: Suivre les quêtes de sa zone en un clic, faire défiler la liste des quêtes, voir à quoi sert un objet de quête et, sur la carte, les quêtes à prendre. /gfsquests
 ## Category: Garzak's Forever Suite
-## Version: 0.1.0
+## Version: 0.2.0
 ## Author: Garzak
 ## X-License: GPL-3.0
 ## IconTexture: Interface\Icons\INV_Misc_Map_01
 ## AddonCompartmentFunc: GFS_Quests_OnAddonCompartmentClick
 ## SavedVariables: GFS_QuestsDB
 ## SavedVariablesPerCharacter: GFS_QuestsCharDB
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\HereBeDragons\HereBeDragons-2.0.lua
+Libs\HereBeDragons\HereBeDragons-Pins-2.0.lua
 
 Locales.lua
 Util.lua
@@ -22,5 +27,8 @@ Items.lua
 Tooltip.lua
 Button.lua
 List.lua
+Offers.lua
+Shared\MapBar.lua
+MapQuests.lua
 Options.lua
 Core.lua

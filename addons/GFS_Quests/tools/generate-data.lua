@@ -78,6 +78,71 @@ for _, id in ipairs(Quest.GetAllIds()) do
   use(id)(Quest.sourceItemId(id))         -- given with the quest
 end
 
+-- Where a quest is taken, and what it takes. Left out: quests that only an item starts (the item's
+-- tooltip tells), repeatable ones, those of the seasonal events and of world events that came once
+-- (nothing says when they are on), those the game never got ("<NYI>") and those for one
+-- specialisation or rank of a profession.
+local EVENTS = { [-22] = true, [-364] = true, [-365] = true, [-366] = true, [-368] = true, [-369] = true }
+local MAX_PLACES = 3 -- a giver found in more places (any chicken) is nowhere in particular
+
+local function placesOf(by)
+  local places, seen, sides = {}, {}, {}
+  local function add(entity, npc)
+    return function(id)
+      local here = {}
+      for area, spots in pairs(entity.spawns(id) or {}) do
+        for _, spot in ipairs(areaToMap[area] and spots or {}) do
+          if spot[1] >= 0 and spot[2] >= 0 then -- negative: inside a dungeon without a map
+            here[#here + 1] = ("%d:%.0f:%.0f"):format(areaToMap[area], spot[1] * 100, spot[2] * 100)
+          end
+        end
+      end
+      if #here == 0 or #here > MAX_PLACES then return end
+      table.sort(here)
+      for _, place in ipairs(here) do
+        if not seen[place] then places[#places + 1] = place end
+        seen[place] = true
+      end
+      sides[npc and Npc.friendlyToFaction(id) or "AH"] = true
+    end
+  end
+  each(by[1], add(Npc, true))
+  each(by[2], add(Object, false))
+  local side = not sides.AH and not (sides.A and sides.H) and (sides.A and "A" or sides.H and "H") or nil
+  return table.concat(places, ","), side
+end
+
+local offers = {}
+for _, id in ipairs(Quest.GetAllIds()) do
+  local places, side = placesOf(Quest.startedBy(id) or {})
+  if places ~= "" and not EVENTS[Quest.zoneOrSort(id) or 0] and Quest.specialFlags(id) % 2 == 0
+    and not (Quest.name(id) or ""):find("^<") and (Quest.requiredSpecialization(id) or 0) == 0
+    and not next(Quest.requiredRanks(id) or {}) then
+    local parts = { places, "l" .. (Quest.requiredLevel(id) or 0) }
+    local function part(letter, value)
+      if type(value) == "table" then value = table.concat(value, ",") end
+      if value and value ~= 0 and value ~= "" then parts[#parts + 1] = letter .. value end
+    end
+    part("m", Quest.requiredMaxLevel(id))
+    part("f", side)
+    part("s", Quest.preQuestSingle(id))
+    local group = {} -- a negative one (two warlock quests) has no documented meaning: ignored
+    each(Quest.preQuestGroup(id), function(q) if q > 0 then group[#group + 1] = q end end)
+    part("g", group)
+    part("p", Quest.parentQuest(id))
+    part("n", Quest.nextQuestInChain(id))
+    part("b", Quest.breadcrumbForQuestId(id))
+    part("u", Quest.availableUntilCompleted(id))
+    part("w", Quest.availableStartingWith(id))
+    part("d", Quest.disabledByQuest(id))
+    part("k", Quest.requiredSkill(id))
+    part("r", Quest.requiredMinRep(id))
+    part("x", Quest.requiredMaxRep(id))
+    part("t", Quest.requiredSpell(id))
+    offers[#offers + 1] = ("[%d]=%q"):format(id, table.concat(parts, " "))
+  end
+end
+
 local items, starts = {}, {}
 for _, id in ipairs(Item.GetAllIds()) do
   local start = Item.startQuest(id)
@@ -134,8 +199,18 @@ Data.starts = {
 %s
 }
 
+-- [quest ID] = "where it is taken, then what it takes", the parts separated by spaces.
+-- Places: map:x:y (x and y in hundredths of a percent), separated by commas. Then a letter and its value:
+--   l level, m level at most, f faction of who gives it (A or H), k skill line,rank,
+--   r reputation at least (faction,value), x reputation below (faction,value), t spell known (negative: not known),
+--   s one of these quests done, g all of these done, p this quest in progress,
+--   w this quest in progress or done, n and b neither in progress nor done, u not done, d not in progress
+Data.offers = {
+%s
+}
+
 -- [race ID] = its bit in the masks of races
 Data.races = { %s }
-]]):format(commit, lines(quests), lines(items), lines(starts), table.concat(races, ", ")))
+]]):format(commit, lines(quests), lines(items), lines(starts), lines(offers), table.concat(races, ", ")))
 file:close()
-print(#quests .. " quests, " .. #items .. " items, " .. #starts .. " quest starters")
+print(#quests .. " quests, " .. #items .. " items, " .. #starts .. " quest starters, " .. #offers .. " quests to take")

@@ -7,6 +7,8 @@ local DEFAULTS = {
   textSize = 0,     -- 0: the game's
   alphaRest = 100,  -- opacity of the list, in %
   alphaHover = 100, -- and with the mouse over it
+  offers = false,   -- the quests to take, on the world map
+  offersGrey = false, -- with the grey ones
 }
 
 local function initDB()
@@ -33,13 +35,19 @@ end
 function events.PLAYER_ENTERING_WORLD()
   -- the game fills its list on this same event
   C_Timer.After(0, function() ns.Try(ns.List.SetUp) end)
+  ns.Try(ns.MapQuests.SetUp)
   ns.Tracking.ZoneChanged()
 end
 
 events.ZONE_CHANGED_NEW_AREA = ns.Tracking.ZoneChanged
 events.PLAYER_CONTROL_GAINED = ns.Tracking.ZoneChanged -- the end of a flight
 events.BAG_UPDATE_DELAYED = ns.Items.ScanSoon
-events.QUEST_LOG_UPDATE = ns.Items.ScanSoon
+function events.QUEST_LOG_UPDATE()
+  ns.Items.ScanSoon()
+  ns.MapQuests.RefreshSoon()
+end
+events.PLAYER_LEVEL_UP = ns.MapQuests.RefreshSoon
+events.QUEST_DATA_LOAD_RESULT = ns.MapQuests.TitleLoaded
 
 local frame = CreateFrame("Frame")
 frame:SetScript("OnEvent", function(_, event, ...) events[event](...) end)
@@ -67,6 +75,7 @@ local commands = {
   [""] = function() ns.Options.Open() end,
   zone = function() ns.Tracking.TrackZone() end,
   auto = function() ns.Tracking.SetAuto(not ns.db.auto) end,
+  map = function() ns.MapQuests.Set(not ns.db.offers) end,
   status = Status,
 }
 

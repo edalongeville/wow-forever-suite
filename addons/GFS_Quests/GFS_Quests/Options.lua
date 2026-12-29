@@ -136,6 +136,12 @@ local function build()
   Options.alphaRest = slider(L.OPT_ALPHA_REST, 0, 100, 5, "alphaRest", percent, opacity("alphaRest"))
   Options.alphaHover = slider(L.OPT_ALPHA_HOVER, 0, 100, 5, "alphaHover", percent, opacity("alphaHover"))
 
+  Options.offers = checkbox(L.OPT_OFFERS, function() return ns.db.offers end, function(on) ns.MapQuests.Set(on) end)
+  Options.offersGrey = checkbox(L.OPT_OFFERS_GREY, function() return ns.db.offersGrey end, function(on)
+    ns.db.offersGrey = on
+    ns.MapQuests.Refresh()
+  end)
+
   category = Settings.RegisterCanvasLayoutCategory(panel, ns.TITLE)
   Settings.RegisterAddOnCategory(category)
   Options.Refresh()

@@ -9,7 +9,8 @@ M.noop = function() end
 local NOOP = {}
 for _, name in ipairs({
   "SetFrameStrata", "SetJustifyH", "SetAllPoints", "SetBlendMode", "RegisterForClicks", "SetHitRectInsets",
-  "SetMinMaxValues", "SetValueStep", "SetObeyStepOnDrag",
+  "SetMinMaxValues", "EnableMouse", "SetTexture", "SetVertexColor", "SetFrameLevel", "SetHighlightTexture",
+  "SetValueStep", "SetObeyStepOnDrag",
 }) do NOOP[name] = true end
 
 local FrameMethods = {}
@@ -35,6 +36,8 @@ function FrameMethods.EnableMouseWheel(self, on) self._wheel = on end
 function FrameMethods.SetScrollChild(self, c) self._child = c end
 function FrameMethods.SetVerticalScroll(self, v) self._scroll = v end
 function FrameMethods.SetClampRectInsets(self, ...) self._insets = { ... } end
+function FrameMethods.SetDesaturated(self, on) self._grey = on end
+function FrameMethods.ClearAllPoints(self) self._points = {} end
 function FrameMethods.SetChecked(self, on) self._checked = on end
 function FrameMethods.GetChecked(self) return self._checked end
 function FrameMethods.SetValue(self, v)
@@ -137,15 +140,47 @@ function M.load(opts)
     M.printed[#M.printed + 1] = table.concat(parts, " ")
   end
 
+  -- the world map: M.shownMap is the map on it, nil while it is closed
+  M.shownMap, M.level, M.pins, M.offered = nil, 10, {}, {}
+  _G.GFS_MapBar = opts.bar
+  _G.UIParent = newFrame("Frame")
+  _G.WorldMapFrame = newFrame("Frame")
+  rawset(_G.WorldMapFrame, "IsVisible", function() return M.shownMap ~= nil end)
+  rawset(_G.WorldMapFrame, "GetMapID", function() return M.shownMap end)
+  rawset(_G.WorldMapFrame, "OnMapChanged", M.noop)
+  _G.LibStub = function()
+    return {
+      RemoveAllWorldMapIcons = function() M.pins = {} end,
+      AddWorldMapIconMap = function(_, _, icon, map, x, y)
+        table.insert(M.pins, { icon = icon, map = map, x = x, y = y })
+      end,
+    }
+  end
+  _G.UnitLevel = function() return M.level end
+  _G.UnitFactionGroup = function() return "Alliance" end
+  _G.UnitQuestTrivialLevelRange = function() return 5 end
+  _G.C_QuestLine = { GetAvailableQuestLines = function() return M.offered end }
+  _G.GetProfessions = function() return 1, nil, 2 end
+  _G.GetProfessionInfo = function(i)
+    if i == 2 then return "Skinning", 0, 50, 75, 0, 0, 393 end
+    return "Mining", 0, 1, 75, 0, 0, 186
+  end
+  _G.C_Reputation = { GetFactionDataByID = function(id) return id == 72 and { currentStanding = 3000 } or nil end }
+  _G.IsPlayerSpell = function(id) return id == 33388 end
+
   local ns = {}
   M.requested = {}
   local toc = assert(io.open(ADDON .. "/" .. ADDON .. ".toc")):read("*a")
-  for file in toc:gmatch("\n([%w_/]+%.lua)") do
-    local chunk = assert(loadfile(ADDON .. "/" .. file))
-    chunk(ADDON, ns)
-    -- the tests have their own quests, unless they ask for the addon's data
-    if file == "Data.lua" and not opts.realData then
-      ns.Data = opts.data or { quests = {}, items = {}, starts = {}, races = {} }
+  for file in toc:gmatch("\n([%w_/\\]+%.lua)") do
+    file = file:gsub("\\", "/")
+    if not file:find("^Libs/") then
+      local chunk = assert(loadfile(ADDON .. "/" .. file))
+      chunk(ADDON, ns)
+      -- the tests have their own quests, unless they ask for the addon's data
+      if file == "Data.lua" and not opts.realData then
+        ns.Data = opts.data or { quests = {}, items = {}, starts = {}, races = {} }
+        ns.Data.offers = ns.Data.offers or {}
+      end
     end
   end
   M.fire("ADDON_LOADED", ADDON)

@@ -33,7 +33,7 @@ Each point joins the first group whose first point it overlaps, in data order. A
 
 ### Buttons on the world map
 
-Two round buttons in the top left corner of the world map, one under the other, below the game's map pin button, in the style of the minimap's buttons. The first (a gold compass rose, `Media/compass.tga`, made by `tools/make_compass.py`) hides or shows the markers of every layer but the flight masters (ships, zeppelins, portals, personal markers) on the world map frame; the second (the game's flight master icon) does the same for the flight masters alone. The minimap keeps its own setting. A button's icon is greyed while its markers are hidden. The choices are saved for the account. The buttons are only there on maps that can have markers: not on the world map of Azeroth, nor on a kind of map unticked in the settings; the flight masters' one also goes when the layer is off. Tooltip: `GFS Map` and what a click does.
+Two round buttons in the top left corner of the world map, one under the other, below the game's map pin button, in a column shared with the suite's other addons (`Shared/MapBar.lua`: places first, then flight masters, then the quests of GFS Quests; no hole when one is missing), in the style of the minimap's buttons. The first (a gold compass rose, `Media/compass.tga`, made by `tools/make_compass.py`) hides or shows the markers of every layer but the flight masters (ships, zeppelins, portals, personal markers) on the world map frame; the second (the game's flight master icon) does the same for the flight masters alone. The minimap keeps its own setting. A button's icon is greyed while its markers are hidden. The choices are saved for the account. The buttons are only there on maps that can have markers: not on the world map of Azeroth, nor on a kind of map unticked in the settings; the flight masters' one also goes when the layer is off. Tooltip: `GFS Map` and what a click does.
 
 ### Tooltip
 
@@ -130,7 +130,8 @@ Id `markers`. The character's own points, saved in `GFS_MapCharDB.markers` = `{ 
 | `Data/<Name>.lua` | a layer's points |
 | `Layers/<Name>.lua` | a layer's own filters, art, title, tooltip lines, settings and commands |
 | `Pins.lua` | the icon frames, measuring overlaps on the world map and minimap, HereBeDragons-Pins placement, tooltip display |
-| `MapButton.lua` | the button on the world map |
+| `MapButton.lua` | the two buttons on the world map |
+| `Shared/MapBar.lua` | the column of buttons, the same file in every addon that uses it (source: `shared/` at the root) |
 | `MarkerEditor.lua` | adding, renaming and deleting personal markers, and the hint |
 | `Options.lua` | the settings page |
 | `Core.lua` | settings, the player's faction and race, events, `/gfsmap`, the add-on menu entry |

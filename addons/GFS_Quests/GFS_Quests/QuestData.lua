@@ -38,8 +38,14 @@ end
 -- Is bit in the mask? The masks of races go past 32 bits on Forever, so no bit library.
 local function Has(mask, bit) return math.floor(mask / bit) % 2 == 1 end
 
+-- The other choices of an either-or: taking one closes the rest.
+function QuestData.Exclusive(questID)
+  local quest = Quest(questID)
+  return Numbers(quest and quest.exclusive)
+end
+
 -- Can this character ever have the quest? (An item often belongs to one quest per faction.)
-local function ForMe(questID)
+function QuestData.ForMe(questID)
   local quest = Quest(questID)
   if not quest then return true end
   local race = Data.races[select(3, Try(UnitRace, "player")) or 0]
@@ -47,7 +53,7 @@ local function ForMe(questID)
   local class = select(3, Try(UnitClass, "player"))
   if quest.classes ~= 0 and class and not Has(quest.classes, 2 ^ (class - 1)) then return false end
   -- the other choice of an either-or: never available again once one is turned in
-  for _, other in ipairs(Numbers(quest.exclusive)) do
+  for _, other in ipairs(QuestData.Exclusive(questID)) do
     if Read(C_QuestLog.IsQuestFlaggedCompleted, other) then return false end
   end
   return true
@@ -57,7 +63,7 @@ end
 function QuestData.ItemQuests(itemID)
   local starts, quests = Data.starts[itemID], {}
   for _, id in ipairs(Numbers(Data.items[itemID])) do
-    if id ~= starts and ForMe(id) then quests[id] = true end
+    if id ~= starts and QuestData.ForMe(id) then quests[id] = true end
   end
   if not starts and not next(quests) then return nil end
   return quests, starts

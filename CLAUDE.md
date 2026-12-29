@@ -13,6 +13,7 @@ A monorepo of World of Warcraft: Forever addons (Interface 16001), each distribu
   - `SPEC.md`: the source of truth for the addon's behaviour. Update it in the same pull request as the change.
   - `CLAUDE.md`: notes for agents specific to that addon; they add to this file, never override the charter.
   - `.luacheckrc`, `README.md`.
+- `shared/`: files shipped as identical copies in `GFS_<Name>/Shared/` of several addons (CHARTER.md §5). Change the one here, raise its `VERSION`, copy it over the others and bump those addons; `tools/check.sh` compares them.
 - `tools/`: scripts for the whole repository. `CHARTER.md` and `README.md` (with the roadmap) at the root.
 
 ## New addon

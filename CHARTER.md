@@ -41,6 +41,7 @@ Every addon has a settings page in the game's Settings panel (Options → AddOns
 
 - Each addon works alone: no dependency on another suite addon, no shared "core" addon, no `## Dependencies` on a suite addon.
 - Installing several of them adds up to the full suite experience: they share the `Garzak's Forever Suite` category in the addon list, the naming convention and the look, not code at run time.
+- A small piece two addons need to draw side by side without overlapping (today the column of buttons on the world map, `shared/MapBar.lua`) is shipped as an identical copy in each of them, under `Shared/`. Each addon still works alone; the copies agree in game on the newest one.
 - Third-party libraries are embedded in the addon that uses them (`Libs/`, with their licence), never required as separate addons. GPL libraries are not embedded: the suite is MIT (one exception, §7).
 
 ## 6. English and French
@@ -53,7 +54,7 @@ Every addon has a settings page in the game's Settings panel (Options → AddOns
 ## 7. Data and code we may use
 
 - Data is our own or read from the game at run time. Never copy another addon's or database's code or data files (Questie and VMaNGOS are GPL, Wowhead forbids bulk reuse).
-- One exception, decided by the owner: `GFS_Quests` embeds data derived from QuestieDB, and is therefore under the GPL v3, alone in the suite, with its own `LICENSE` and `NOTICE.md`. None of its code or data goes into another addon.
+- One exception, decided by the owner: `GFS_Quests` embeds data derived from QuestieDB, and is therefore under the GPL v3, alone in the suite, with its own `LICENSE` and `NOTICE.md`. None of its code or data goes into another addon. It may show on the map the quests the character can take now (owner's decision, an exception to §1): hidden until the player asks for it.
 - Anything new in WoW: Forever compared to Classic is checked in the Forever client, and the pull request says how.
 
 ## 8. Naming convention

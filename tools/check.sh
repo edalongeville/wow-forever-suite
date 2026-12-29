@@ -41,6 +41,13 @@ if [ "${#addons[@]}" -eq 0 ]; then
   exit 0
 fi
 
+# the files of shared/ are shipped as identical copies in Shared/ of the addons that use them
+for copy in "$root"/addons/GFS_*/GFS_*/Shared/*; do
+  [ -f "$copy" ] || continue
+  cmp "$root/shared/$(basename "$copy")" "$copy" \
+    || { echo "Copy shared/$(basename "$copy") again over ${copy#"$root"/}" >&2; exit 1; }
+done
+
 for addon in "${addons[@]}"; do
   addon="${addon##*/}"
   dir="$root/addons/$addon"
