@@ -1,5 +1,6 @@
 -- The channel each tab writes in: party chat in Group, guild chat in Guild, or the last one the player
--- used there, whispers aside. The other tabs keep what the game remembers.
+-- used there, whispers aside. General: /say until another one is used. The other tabs keep what the
+-- game remembers.
 --
 -- With one chat style each window has its own input box, with the other they share General's: what
 -- counts is the box that Enter opens, and the tab on the screen.
@@ -14,6 +15,7 @@ ns.TabChannel = TabChannel
 
 local HOME, INSTANCE = 1, 2 -- LE_PARTY_CATEGORY_*
 local GROUP = "GROUP" -- remembered instead of the one that fits: party, raid or instance
+local GROUP_KINDS = { PARTY = true, RAID = true, INSTANCE_CHAT = true }
 local ATTRIBUTES = { "stickyType", "chatType", "tellTarget", "channelTarget" }
 
 local applied = {} -- [box] = { key = tab, kind =, target = }: what was written in it
@@ -29,6 +31,7 @@ end
 
 local function Default(key)
   if key == "group" then return GroupKind() end
+  if key == "general" then return "SAY" end
   return Try(IsInGuild) and "GUILD" or nil
 end
 
@@ -56,7 +59,9 @@ local function Learn(box)
   local kind = Read(box.GetAttribute, box, "stickyType")
   local target = kind == "CHANNEL" and Read(box.GetAttribute, box, "channelTarget") or nil
   if not kind or kind == was.kind and target == was.target or kind:find("WHISPER", 1, true) then return end
-  if kind == "SAY" and was.key == "group" and not Grouped() then return end -- alone, the game falls back to it
+  if kind == "SAY" and not Grouped() and (was.key == "group" or GROUP_KINDS[was.kind]) then
+    return -- alone, the game falls back to it
+  end
   if kind == "CHANNEL" then
     local _, name = Read(GetChannelName, target)
     if not name then return end
@@ -76,6 +81,7 @@ end
 
 local function SelectedKey()
   local id = ns.db.tabChannel and ns.Tabs.Selected()
+  if id == ns.Tabs.GENERAL then return "general" end
   for _, kind in ipairs(ns.Tabs.KINDS) do
     if id and ns.Tabs.Find(kind.key) == id then return kind.key end
   end

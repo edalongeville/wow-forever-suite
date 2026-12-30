@@ -14,7 +14,7 @@ describe("creating the tabs", function()
     assert.are.same({ "Group", "Guild" }, { w[4].name, w[5].name })
     assert.are.same({ 3, 4 }, { w[4].docked, w[5].docked })
     assert.are.same({ "PARTY", "PARTY_LEADER", "RAID", "RAID_LEADER", "RAID_WARNING", "INSTANCE_CHAT",
-      "INSTANCE_CHAT_LEADER", "SAY", "EMOTE", "YELL", "WHISPER", "BN_WHISPER" }, w[4].groups)
+      "INSTANCE_CHAT_LEADER", "SAY", "EMOTE", "YELL" }, w[4].groups)
     assert.are.same({ "GUILD", "OFFICER", "GUILD_ACHIEVEMENT" }, w[5].groups)
     assert.are.same({}, w[4].channels)
     assert.are.equal(6, #w[1].groups) -- General is left as it was
@@ -51,7 +51,7 @@ describe("the tabs by default", function()
   end)
 
   it("stay closed once the player has closed them", function()
-    H.load({ char = { made = 2 } })
+    H.load({ char = { made = 3 } })
     H.enter(true)
     assert.are.equal("", H.windows[4].name)
   end)
@@ -73,6 +73,21 @@ describe("what earlier versions made", function()
     H.windows[1].groups = { "SAY" } -- the player's own choice, later
     H.enter(true)
     assert.are.equal("SAY", has(1))
+  end)
+
+  it("moves the whispers from Group to General, once", function()
+    local ns = H.load({ char = { made = 2 }, windows = function(w)
+      w[1].groups = { "SAY", "WHISPER" }
+      w[5] = { name = "Group", docked = 3, groups = { "PARTY", "WHISPER", "YELL", "BN_WHISPER" }, channels = {} }
+    end })
+    H.enter(true)
+    assert.are.same({ "PARTY", "YELL" }, H.windows[5].groups)
+    assert.are.same({ "SAY", "WHISPER", "BN_WHISPER" }, H.windows[1].groups)
+    assert.is_nil(ns.Tabs.Whispers())
+    assert.is_true(_G.GFS_ChatReload:IsShown())
+    H.windows[5].groups = { "PARTY", "WHISPER" } -- the player's own choice, later
+    H.enter(true)
+    assert.are.same({ "PARTY", "WHISPER" }, H.windows[5].groups)
   end)
 
   it("leaves General alone when the addon had not changed it", function()
