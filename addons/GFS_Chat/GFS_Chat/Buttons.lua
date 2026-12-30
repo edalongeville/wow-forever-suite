@@ -29,5 +29,5 @@ function Buttons.Build()
   if not menu or Buttons.emotes then return end
   Buttons.emotes = Button("GFS_ChatEmotesButton", "INV_Mask_01", menu, L.EMOTES_TITLE, L.EMOTES_TIP, ns.Emotes.Toggle)
   Buttons.copy = Button("GFS_ChatCopyButton", "INV_Misc_Note_01", Buttons.emotes, L.COPY_TITLE, L.COPY_TIP,
-    ns.Copy.Open)
+    ns.Copy.Toggle)
 end

@@ -45,7 +45,7 @@ The game has no icon for its emotes: these are chosen among its other icons.
 
 ## Copy and typing
 
-- A second button (or `/gfschat copy`) opens the text of the current tab, without colours, to select and copy.
+- A second button (or `/gfschat copy`) opens the text of the current tab, without colours, to select and copy; again, it closes it.
 - Up and down arrows recall what was typed, without holding Alt.
 
 ## Options
@@ -56,7 +56,7 @@ A page in the game's Settings panel (Options → AddOns → GFS Chat), also open
 
 - `/gfschat`: opens the options.
 - `/gfschat emotes`: opens or closes the emotes window.
-- `/gfschat copy`: the text of the current tab.
+- `/gfschat copy`: opens or closes the text of the current tab.
 - `/gfschat status`: the tabs found, the messages read and hidden.
 - `/gfschat help` (or anything else): shows the help.
 

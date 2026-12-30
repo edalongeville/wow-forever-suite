@@ -72,7 +72,7 @@ SlashCmdList.GFSCHAT = function(msg)
   elseif cmd == "emotes" then
     ns.Emotes.Toggle()
   elseif cmd == "copy" then
-    ns.Copy.Open()
+    ns.Copy.Toggle()
   elseif cmd == "status" then
     Status()
   else

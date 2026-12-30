@@ -42,7 +42,12 @@ function Copy.TextOf(frame)
   return table.concat(lines, "\n")
 end
 
-function Copy.Open()
+-- The button and /gfschat copy: opens the window on the current tab, or closes it.
+function Copy.Toggle()
+  if window and window:IsShown() then
+    window:Hide()
+    return
+  end
   local frame = Try(FCFDock_GetSelectedWindow, _G.GENERAL_CHAT_DOCK) or DEFAULT_CHAT_FRAME
   Copy.Show(Copy.TextOf(frame))
 end
