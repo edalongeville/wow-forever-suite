@@ -9,7 +9,7 @@ ns.QuestData = QuestData
 
 local function Numbers(text)
   local out = {}
-  for n in (text or ""):gmatch("-?%d+") do out[#out + 1] = tonumber(n) end
+  for n in (text or ""):gmatch("%d+") do out[#out + 1] = tonumber(n) end
   return out
 end
 
@@ -18,13 +18,13 @@ local function Quest(questID)
   local line = Data.quests[questID]
   if not line then return nil end
   local level, goals, turnIn, races, classes, repeatable, exclusive =
-    line:match("^(%d+);([%d,-]*);([%d,-]*);(%d+);(%d+);(%d);([%d,]*)$")
+    line:match("^(%d+);([%d,]*);([%d,]*);(%d+);(%d+);(%d);([%d,]*)$")
   return { level = tonumber(level), goals = goals, turnIn = turnIn, races = tonumber(races),
     classes = tonumber(classes), repeatable = repeatable == "1", exclusive = exclusive }
 end
 
--- The zones of the quest's current goal (dungeons as in Zones.lua), as a set: of its objectives,
--- or of whoever takes it back once they are done or when there is none to do (a message to deliver).
+-- The zones of the quest's current goal, as a set: of its objectives, or of whoever takes it back
+-- once they are done or when there is none to do (a message to deliver).
 function QuestData.Zones(questID, ready)
   local quest = Quest(questID)
   local zones = {}

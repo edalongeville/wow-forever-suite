@@ -10,7 +10,7 @@ ns.Tracking = Tracking
 -- The game also returns those of the maps around it: they are left out.
 local function QuestsOnMap(map, zone)
   local set = {}
-  if not map then return set end -- a dungeon without a map has no marker
+  if not map then return set end -- in a dungeon
   local maps = map == zone and { map } or { map, zone }
   for _, m in ipairs(maps) do
     for _, poi in ipairs(Try(C_QuestLog.GetQuestsOnMap, m) or {}) do
@@ -25,17 +25,11 @@ end
 --  "map"     the game shows its marker here, or says on which other map it is
 --  "data"    the game has no marker for it: the addon's own data (QuestData.lua)
 --  "log"     neither: the quest log files it under this zone's name
--- In a dungeon without a map the game's marker is at the entrance, outside: the data and the log come first.
+-- In a dungeon only the log counts (Eric's decision): all the quests it files under the
+-- dungeon, wherever their current goal is, those ready to turn in outside included.
 local function InZone(quest, zone, onMap, names)
   if onMap[quest.id] then return true, "map" end
-  if zone < 0 then
-    local ready = QuestLog.Status(quest.id) == "ready"
-    local zones = QuestData.Zones(quest.id, ready)
-    if zones and zones[zone] then return true, "data" end
-    -- the log says which dungeon a quest is about, not that it is taken back there
-    if not ready and names[quest.header or ""] then return true, "log" end
-    return false, zones and "data" or "log"
-  end
+  if zone < 0 then return names[quest.header or ""] == true, "log" end
   local where = Zones.Of(Read(GetQuestUiMapID, quest.id, true))
   if where then return where == zone, "map" end
   local ready = QuestLog.Status(quest.id) == "ready"

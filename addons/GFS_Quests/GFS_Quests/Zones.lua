@@ -1,6 +1,6 @@
 -- Which zone a map belongs to. Two maps are the same place when they have the same zone: a cave
 -- belongs to the zone around it, and the floors of a dungeon are one dungeon.
--- Dungeons without a map (all of them on Forever 1.60) are known by their instance ID, made negative.
+-- The dungeon the player is in is known by its instance ID, made negative: the game may have no map of it.
 local _, ns = ...
 local Read, Try = ns.Read, ns.Try
 
@@ -50,11 +50,12 @@ local function Instance()
   return -id, names
 end
 
--- The player's map (where the game's quest markers are asked for; nil in a dungeon without one),
+-- The player's map (where the game's quest markers are asked for; nil in a dungeon, which needs none),
 -- its zone, and the names of that zone.
 function Zones.Current()
+  local instance, names = Instance()
+  if instance then return nil, instance, names end
   local map = Read(C_Map.GetBestMapForUnit, "player")
   local zone = Zones.Of(map)
-  if zone then return map, zone, { Name(zone) } end
-  return nil, Instance()
+  return map, zone, { Name(zone) }
 end

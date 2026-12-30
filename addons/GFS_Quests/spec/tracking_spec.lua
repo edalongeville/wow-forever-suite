@@ -106,44 +106,47 @@ describe("a quest the game has no marker for", function()
   end)
 end)
 
-describe("a dungeon the game has no map of", function()
-  -- 1 is done there, 2 outside, 3 there but taken back outside; 4 and 5 are not in the data
-  local DATA = data({ quests = { [1] = "10;-70,10;20;0;0;0;", [2] = "10;10;20;0;0;0;", [3] = "10;-70;20;0;0;0;" } })
+describe("in a dungeon", function()
+  -- the log files 1 under the instance's name, 2 and 3 under its area's, 4 elsewhere
   local ns
 
   before_each(function()
-    ns = H.load({ data = DATA })
-    H.map, H.instance = nil, { "Uldaman", "party", 70 }
-    H.log = { H.quest(1), H.quest(2), H.quest(3, { ready = true }),
-      H.header("Area 1337"), H.quest(4), H.quest(5, { ready = true }) }
-    H.questMap = { [1] = 10, [4] = 10 } -- the game's marker is at the entrance
+    ns = H.load({ data = data({ quests = { [2] = "10;10;20;0;0;0;" } }) })
+    H.map, H.instance = nil, { "Sunken Temple", "party", 70 }
+    H.log = { H.header("Sunken Temple"), H.quest(1), H.header("Area 1337"), H.quest(2), H.quest(3, { ready = true }),
+      H.header("Duskwood"), H.quest(4) }
+    H.questMap = { [1] = 10, [3] = 20, [4] = 20 } -- the game's markers are outside
   end)
 
-  it("tracks the quests to do there", function()
-    H.watched = { 2, 3, 5 }
+  it("tracks all the quests the log files under it, those to turn in outside too", function()
+    H.watched = { 2, 4 }
     H.slash("zone")
-    assert.are.same({ 1, 4 }, tracked())
+    assert.are.same({ 1, 2, 3 }, tracked())
     assert.are.same({}, H.warned)
-    local quests = ns.Tracking.Look()
-    assert.are.same({ "data", "log" }, { quests[1].source, quests[4].source })
+    assert.are.equal("log", ns.Tracking.Look()[1].source)
+  end)
+
+  it("does the same when the game has a map of it", function()
+    H.map = 30
+    H.slash("zone")
+    assert.are.same({ 1, 2, 3 }, tracked())
   end)
 
   it("names it when there is none", function()
-    H.log = { H.quest(2) }
+    H.log = { H.header("Duskwood"), H.quest(4) }
     H.slash("zone")
-    assert.truthy(H.warned[1]:find("Uldaman", 1, true))
+    assert.truthy(H.warned[1]:find("Sunken Temple", 1, true))
   end)
 
   it("is a change of zone for the automatic mode, on the way in and out", function()
     H.map, H.instance = 20, nil
-    H.questMap[2] = 20
     H.fire("PLAYER_ENTERING_WORLD")
     H.runTimers()
-    assert.are.same({ 2, 3 }, tracked())
-    H.map, H.instance = nil, { "Uldaman", "party", 70 }
+    assert.are.same({ 3, 4 }, tracked())
+    H.map, H.instance = nil, { "Sunken Temple", "party", 70 }
     H.fire("PLAYER_ENTERING_WORLD")
     H.runTimers()
-    assert.are.same({ 1, 4 }, tracked())
+    assert.are.same({ 1, 2, 3 }, tracked())
   end)
 
   it("is unknown out of an instance", function()
@@ -331,7 +334,7 @@ describe("the addon's data", function()
     local count = 0
     for id, line in pairs(ns.Data.quests) do
       count = count + 1
-      if not line:match("^%d+;[%d,-]*;[%d,-]*;%d+;%d+;%d;[%d,]*$") then error("quest " .. id .. ": " .. line) end
+      if not line:match("^%d+;[%d,]*;[%d,]*;%d+;%d+;%d;[%d,]*$") then error("quest " .. id .. ": " .. line) end
     end
     assert.is_true(count > 5000)
   end)

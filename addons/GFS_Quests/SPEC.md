@@ -20,10 +20,7 @@ A quest is **of the zone** when its current goal is there: an objective still to
 
 A cave or building belongs to its zone, a city is a zone, and a dungeon is a place of its own, all its floors together.
 
-**In a dungeon or raid the game has no map of** (seen on Forever 1.60), the place is the instance itself (`GetInstanceInfo`). The game's markers only show the entrance, outside, so a quest is of the dungeon when:
-
-1. the addon's data puts one of its objectives there, or its turn-in once they are done;
-2. or, while it still has something to do, the quest log files it under the dungeon's name (the instance's or the area's).
+**In a dungeon or raid**, the place is the instance itself (`GetInstanceInfo`): the game may have no map of it (seen on Forever 1.60). Its quests are then **all those the quest log files under its name** (the instance's or the area's), wherever their current goal is: a quest ready to turn in outside stays tracked (Eric's decision). Neither the game's markers nor the addon's data count there.
 
 **No quest there**: nothing changes, and a click says so in the middle of the screen. An empty list disappears from the screen, and the button with it. When the list is hidden because nothing is tracked, `/gfsquests zone` does the same as the button.
 
@@ -49,7 +46,7 @@ In the tooltip of an item (bags, links, vendors...), one line per quest it is fo
 
 ### Where the data comes from
 
-- **The addon's data**, `Data.lua`, derived from QuestieDB (GPL v3, see `NOTICE.md`): for each quest its level, the zones and dungeons of its objectives and of its turn-in, its races and classes, whether it is repeatable; where it is taken and what it takes; for each item the quests it is used for (asked for, needed on the way such as the key of a chest, or given) and the quest it starts. No name: those come from the game, in its language.
+- **The addon's data**, `Data.lua`, derived from QuestieDB (GPL v3, see `NOTICE.md`): for each quest its level, the zones of its objectives and of its turn-in, its races and classes, whether it is repeatable; where it is taken and what it takes; for each item the quests it is used for (asked for, needed on the way such as the key of a chest, or given) and the quest it starts. No name: those come from the game, in its language.
 - **The game**, for quests that are not in that data: the objectives of the quests in the log name the items they ask for, and the log gives the item a quest makes you use. The game says nothing any more once the quest is turned in, so the addon saves the link while the quest is in the log, for all the characters.
 
 A quest new in Forever and missing from the data is only known once a character has had it. The note can then be wrong, which is why it says "may".
