@@ -6,7 +6,7 @@ Heal, dispel and buff straight from the unit frames, with any class:
 
 - **Clicks**: a left, right or middle click on the name or the bars casts the spell you chose.
 - **Party frames**, three kinds: original, the game's look but larger; or compact, yours included, with all the dispel buttons in one line under them: bars, with the buffs on the right or below and with or without portraits, or tiles for healers. Move and resize them in the game's Edit Mode.
-- **Mini frames**, an option: five narrow frames in one line, with the first name, the health from green to red and the dispel button. Shift + left click moves them.
+- **Mini frames**, an option: five narrow frames in one line, with the first name, the health from green to red and the dispel button. Shift + left click moves them. Yours shows while alone too, unless you turn that off.
 - **The game's frame of your character** can be left as it is.
 - **No wasted mana**: a click on someone out of range or offline casts nothing.
 - **Dispel button** for each member: its spell lights up when it can remove a debuff.

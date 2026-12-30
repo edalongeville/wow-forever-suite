@@ -16,6 +16,7 @@ local category
 local refreshers = {} -- fill the widgets from the saved settings, each time the page shows
 
 local WIDTH, GOLD = 560, { 0.85, 0.7, 0.4 }
+local ROW = 28 -- a drop-down menu and the space under it: the page has no scroll bar and must fit
 
 function Options.Version()
   return Try(C_AddOns and C_AddOns.GetAddOnMetadata, ADDON, "Version")
@@ -145,7 +146,7 @@ local function build()
   for _, click in ipairs(ns.Spells.CLICKS) do
     label(L["OPT_" .. click.key:upper()], 16)
     spellDropdown(panel, click, y)
-    y = y - 32
+    y = y - ROW
   end
 
   y = y - 4
@@ -155,7 +156,7 @@ local function build()
   label(L.OPT_MODE, 16)
   partyDropdown(panel, "mode", {
     { "original", L.MODE_ORIGINAL }, { "bars", L.MODE_BARS }, { "tiles", L.MODE_TILES } }, y)
-  y = y - 32
+  y = y - ROW
   local buffsLabel = label(L.OPT_BUFFS, 16)
   local buffs = partyDropdown(panel, "buffs", { { "right", L.BUFFS_RIGHT }, { "below", L.BUFFS_BELOW } }, y)
   y = y - 28
@@ -172,7 +173,16 @@ local function build()
   end
   local portrait, portraitLabel = option(L.OPT_PORTRAIT, function() return party.portrait end,
     function(on) party.portrait = on end)
-  option(L.OPT_MINI, ns.Mini.Enabled, function(on) ns.db.mini.on = on end)
+  option(L.OPT_MINI, ns.Mini.Enabled, function(on)
+    ns.db.mini.on = on
+    refresh()
+  end)
+  local solo, soloLabel = option(L.OPT_MINI_SOLO, ns.Mini.Solo, function(on) ns.db.mini.solo = on end)
+  refreshers[#refreshers + 1] = function()
+    local on = ns.Mini.Enabled()
+    Try(solo.SetEnabled, solo, on)
+    soloLabel:SetAlpha(on and 1 or 0.5)
+  end
   option(L.OPT_PREVIEW, ns.Preview.Enabled, function(on) ns.db.preview = on end)
   option(L.OPT_NO_OWN, function() return party.noOwn end, function(on) party.noOwn = on end)
   y = y - 5
@@ -184,7 +194,7 @@ local function build()
   end
   local size = label(L.OPT_SIZE_HINT, 16, "GameFontDisableSmall")
   size:SetWidth(WIDTH)
-  y = y - math.max(14, Try(size.GetStringHeight, size) or 14) - 14
+  y = y - math.max(14, Try(size.GetStringHeight, size) or 14) - 12
 
   label(L.OPT_ALERT, 16, "GameFontNormal")
   y = y - 22
@@ -194,7 +204,7 @@ local function build()
   end)
   y = y - 9
   label(L.OPT_SOUND, 50)
-  y = y - 32
+  y = y - ROW
   local soundLabel = label(L.OPT_SOUND_FILE, 16)
   local sounds = {}
   for i, sound in ipairs(ns.Alert.SOUNDS) do sounds[i] = { sound[2], L["SOUND_" .. sound[1]] } end
@@ -203,7 +213,7 @@ local function build()
     Try(soundChoice.SetEnabled, soundChoice, ns.account.sound)
     soundLabel:SetAlpha(ns.account.sound and 1 or 0.5)
   end
-  y = y - 32
+  y = y - ROW
   local hint = label(L.OPT_SOUND_HINT, 16, "GameFontDisableSmall")
   hint:SetWidth(WIDTH)
   y = y - math.max(14, Try(hint.GetStringHeight, hint) or 14) - 8

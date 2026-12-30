@@ -17,7 +17,7 @@ local function initDB()
   party.mode, party.buffs = party.mode or "original", party.buffs or "right"
   party.portrait, party.noOwn = party.portrait == true, party.noOwn == true
   GFS_UnitFramesCharDB.party = party
-  -- the mini frames: on, at = { point, point of the screen, x, y } once moved
+  -- the mini frames: on, solo = false for not while alone, at = { point, point of the screen, x, y } once moved
   GFS_UnitFramesCharDB.mini = GFS_UnitFramesCharDB.mini or {}
   ns.db = GFS_UnitFramesCharDB
 end
