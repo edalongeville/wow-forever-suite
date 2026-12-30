@@ -113,6 +113,8 @@ local unitAPI = {
   -- Hostiles: UnitCanAttack("player", unit), then C_QuestLog.UnitIsRelatedToActiveQuest(unit)
   -- (a boolean, documented for the Forever client 1.60.1); missing = no hostile is ever marked.
   UnitCanAttack = UnitCanAttack,
+  -- Hostile, not neutral: red names (Core.EnemyNameColor); missing = Blizzard's colour stays.
+  UnitIsEnemy = UnitIsEnemy,
   -- Enemy totem icons (Totems.lua): what the unit is, and its totem spell's name and icon.
   UnitCreatureType = UnitCreatureType,
   GetSpellName = Field(C_Spell, "GetSpellName"),

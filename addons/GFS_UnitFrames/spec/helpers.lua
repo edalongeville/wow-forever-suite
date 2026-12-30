@@ -11,11 +11,18 @@ for _, name in ipairs({
   "SetFrameStrata", "SetJustifyH", "SetBlendMode", "SetAllPoints", "RegisterForClicks",
   "SetPropagateMouseMotion", "SetAtlas", "SetFont", "SetTextColor",
   "SetReverse", "SetHideCountdownNumbers", "SetMouseClickEnabled", "SetMouseMotionEnabled",
+  "SetMovable", "SetClampedToScreen",
+  "SetNumConstrainedFlowLayoutLines", "SetSnapToPixelGrid", "SetTexelSnappingBias", "SetEnabled",
 }) do NOOP[name] = true end
 
 local FrameMethods = {}
 local newFrame
 
+function FrameMethods.StartMoving(self)
+  assert(not M.combat, "ADDON_ACTION_BLOCKED")
+  self._moving = true
+end
+function FrameMethods.StopMovingOrSizing(self) self._moving = false end
 function FrameMethods.SetScript(self, n, fn) self._scripts[n] = fn end
 function FrameMethods.GetScript(self, n) return self._scripts[n] end
 function FrameMethods.HookScript(self, n, fn) self._hooks[n] = fn end
@@ -41,7 +48,17 @@ function FrameMethods.IsVisible(self)
 end
 function FrameMethods.IsMouseOver(self) return M.over == self end
 function FrameMethods.GetPoint(self, i) return unpack(self._points[i] or {}) end
-function FrameMethods.SetPoint(self, ...) self._points[#self._points + 1] = { ... } end
+-- The game sizes a container of aura groups, and keeps that from addons: only such a container, an aura
+-- button or a frame of DisableUntrustedLayoutScriptsTemplate may be anchored to it.
+local LAYOUT_FRAMES = { Frame = true, Button = true, AuraContainer = true, StatusBar = true }
+function FrameMethods.SetPoint(self, ...)
+  local to = select(2, ...)
+  if type(to) == "table" and to._groups and LAYOUT_FRAMES[self._kind] and not self._groups
+    and not (self._template or ""):find("DisableUntrustedLayoutScripts") then
+    error("anchored to a container of aura groups")
+  end
+  self._points[#self._points + 1] = { ... }
+end
 function FrameMethods.SetSize(self, w, h) self._w, self._h = w, h end
 function FrameMethods.SetTexture(self, t) self._texture = t end
 function FrameMethods.SetDesaturated(self, on) self._grey = on end
@@ -57,9 +74,39 @@ function FrameMethods.SetStatusBarTexture(self, asset)
   local file = asset:find("\\", 1, true) ~= nil
   fill._texture, fill._atlas = file and asset or nil, not file and asset or nil
 end
+function FrameMethods.SetMinMaxValues(self, a, b) self._min, self._max = a, b end
+function FrameMethods.SetValue(self, v) self._value = v end
+function FrameMethods.SetFormattedText(self, form, ...) self._text = form:format(...) end
+function FrameMethods.SetIgnoreParentAlpha(self, on) self._ignoresAlpha = on end
+function FrameMethods.SetAlphaFromBoolean(self, value, yes, no) self._alpha = value and yes or no end
+function FrameMethods.EnableMouse(self, on)
+  assert(not M.combat, "ADDON_ACTION_BLOCKED")
+  self._mouse = on
+end
+function FrameMethods.SetParent(self, parent)
+  assert(not M.combat, "ADDON_ACTION_BLOCKED")
+  self._parent = parent
+end
+function FrameMethods.RegisterUnitEvent(self, e, unit)
+  self:RegisterEvent(e)
+  self._unitEvents = self._unitEvents or {}
+  self._unitEvents[e] = unit
+end
+function FrameMethods.UnregisterAllEvents(self)
+  self._unitEvents = nil
+  for _, list in pairs(M.events) do
+    for i = #list, 1, -1 do
+      if list[i] == self then table.remove(list, i) end
+    end
+  end
+end
+function FrameMethods.SetFlowLayoutMaximumLineSize(self, n) self._line = n end
+function FrameMethods.IsProtected(self) return self._protected == true end
+function FrameMethods.SetAuraGroupMaxFrameCount(self, key, n) self._groups[key].options.maxFrameCount = n end
 function FrameMethods.SetStatusBarColor(self, ...) self._barColour = { ... } end
 function FrameMethods.SetStatusBarDesaturated(self, on) self._barGrey = on end
 function FrameMethods.SetScale(self, n) self._scale = n end
+function FrameMethods.GetScale(self) return self._scale or 1 end
 function FrameMethods.SetWidth(self, w) self._w = w end
 function FrameMethods.GetWidth(self) return self._w end
 function FrameMethods.ClearAllPoints(self) self._points = {} end
@@ -67,6 +114,8 @@ function FrameMethods.SetAlpha(self, a) self._alpha = a end
 function FrameMethods.SetTexCoord(self, ...) self._coords = { ... } end
 function FrameMethods.GetAtlas(self) return self._atlas end
 function FrameMethods.GetVertexColor(self) return unpack(self._vertex or { 1, 1, 1, 1 }) end
+function FrameMethods.SetWordWrap(self, on) self._wrap = on end
+function FrameMethods.SetMaxLines(self, n) self._lines = n end
 function FrameMethods.SetTextScale(self, n) self._textScale = n end
 function FrameMethods.IsTruncated(self) return #(self._text or "") * 6 * (self._textScale or 1) > (self._w or 1e9) end
 function FrameMethods.SetVertexColor(self, ...) self._vertex = { ... } end
@@ -116,9 +165,11 @@ function FrameMethods.AddAuraGroup(self, key, filter, options)
   self._groups[key] = { filter = filter, options = options, button = button,
     filters = options.candidateFilters }
 end
+function FrameMethods.SetAuraGroupEnabled(self, key, on) self._groups[key].off = not on end
+function FrameMethods.SetAuraGroupLayout(self, key, layout) self._groups[key].options.layout = layout end
 function FrameMethods.SetAuraGroupCandidateFilters(self, key, filters) self._groups[key].filters = filters end
 function FrameMethods.CreateAnimationGroup(self)
-  local group = { playing = false }
+  local group = { playing = false, target = self }
   function group.SetLooping(_, mode) group.looping = mode end
   function group.Play() group.playing = true end
   function group.Stop() group.playing = false end
@@ -133,6 +184,20 @@ function FrameMethods.AddAuraSlot(self, key, filter, options)
   assert(self._kind == "AuraContainer")
   local slot = newFrame("AuraButton", nil, self)
   function slot.SetDurationText(_, text) slot._time = text end
+  local function within(part)
+    while part and part ~= slot do part = part._parent end
+    assert(part == slot, "must be a descendant of the aura button")
+  end
+  function slot.AddDispelTypeTexture(_, texture, look)
+    assert(texture._kind == "Texture" and look.style == 3)
+    within(texture)
+    slot._typed = slot._typed or {}
+    slot._typed[texture] = look
+  end
+  function slot.AddAuraShownAnimation(_, group)
+    within(group.target)
+    slot._shownAnimation = group
+  end
   self._slots = self._slots or {}
   self._slots[key] = { filter = filter, frame = slot, filters = options.candidateFilters }
   options.initializeFrame(slot)
@@ -154,7 +219,7 @@ end
 newFrame = function(kind, name, parent, template)
   if M.combat and template and template:find("Secure") then error("secure frame created in combat") end
   local f = {
-    _kind = kind, _name = name, _parent = parent, _scripts = {}, _hooks = {}, _shown = true,
+    _kind = kind, _name = name, _parent = parent, _template = template, _scripts = {}, _hooks = {}, _shown = true,
     _points = {}, _textures = {}, _fontStrings = {}, _attributes = {},
   }
   setmetatable(f, {
@@ -292,26 +357,71 @@ function M.game(opts)
       topTexCoord = 0, bottomTexCoord = 0.25 }
   end }
   _G.InCombatLockdown = function() return M.combat end
+  M.life, M.dead, M.enemy, M.reach, M.roles, M.leader = {}, {}, {}, {}, {}, nil
+  _G.DEAD = "Dead"
+  _G.CurveConstants = { ScaleTo100 = "to100" }
+  _G.UnitHealth = function(unit) return M.life[unit] or 1000 end
+  _G.UnitHealthMax = function() return 1000 end
+  _G.UnitHealthPercent = function(unit, _, curve)
+    if type(curve) == "table" then return curve:Evaluate((M.life[unit] or 1000) / 1000) end
+    return (M.life[unit] or 1000) / (curve == "to100" and 10 or 1000)
+  end
+  _G.UnitPower, _G.UnitPowerMax = function() return 50 end, function() return 100 end
+  _G.UnitPowerPercent = function(_, _, _, curve) return curve == "to100" and 50 or 0.5 end
+  _G.UnitPowerType = function(unit)
+    local class = M.units[unit] and M.units[unit][2]
+    if class == "WARRIOR" then return 1, "RAGE" end
+    return 0, "MANA"
+  end
+  _G.GetUnitName = function(unit) return M.units[unit] and M.units[unit][1] .. " Surname" or unit end
+  M.same = {} -- a unit that is also the player
+  _G.UnitIsUnit = function(a, b) return a == b or b == "player" and M.same[a] == true end
+  _G.UnitIsDeadOrGhost = function(unit) return M.dead[unit] == true end
+  _G.UnitCanAttack = function(_, unit) return M.enemy[unit] == true end
+  _G.UnitInRange = function(unit) return M.reach[unit] ~= false, true end
+  _G.UnitGroupRolesAssignedEnum = function(unit) return M.roles[unit] end
+  _G.UnitIsGroupLeader = function(unit) return M.leader == unit end
+  _G.UnitPhaseReason = function() return nil end
+  _G.GetReadyCheckStatus = function() return M.readyCheck end
+  M.later = {}
+  _G.C_Timer = { After = function(_, fn) M.later[#M.later + 1] = fn end }
+  _G.SetPortraitTexture = function(texture, unit) texture._portrait = unit end
+  _G.GameTooltip_SetDefaultAnchor = M.noop
+  _G.Enum.CustomAuraButtonDispelTypeTextureStyle = { PreserveAsset = 3 }
+  _G.Enum.LFGRole = { Tank = 0, Healer = 1, Damage = 2 }
   _G.PlayerFrame = unitFrame("player")
   _G.PlayerFrame.PlayerFrameContent = { PlayerFrameContentMain = newFrame("Frame") }
   _G.PlayerFrame_GetHealthBarContainer = function() return _G.PlayerFrame.HealthBarContainer end
   _G.PlayerFrame_GetManaBar = function() return _G.PlayerFrame.ManaBar end
   M.cvars = opts.cvars or {}
   _G.C_CVar = { GetCVar = function(name) return M.cvars[name] end }
-  _G.PartyMemberBuffTooltip = newFrame("Frame")
-  _G.PartyMemberBuffTooltip.UpdateTooltip = function(box) box:Show() end
   _G.STANDARD_TEXT_FONT = "font"
   _G.RegisterStateDriver = function(frame, state, values)
     assert(not M.combat, "state driver in combat")
     frame._drivers = { [state] = values }
   end
+  -- the game places the target's auras and cast bar again at each change
+  local target, auras, castBar = newFrame("Button"), newFrame("AuraContainer"), newFrame("StatusBar")
+  target.spellbar = castBar
+  function target.GetAuraContainer() return auras end
+  function target.ConfigureAuraContainer() auras:SetFlowLayoutMaximumLineSize(122) end
+  function target.AnchorAuraContainer()
+    auras:ClearAllPoints()
+    auras:SetPoint("TOPLEFT", target, "BOTTOMLEFT", 5, 9)
+  end
+  function castBar.AdjustPosition() castBar:SetPoint("TOPLEFT", auras, "BOTTOMLEFT", 18, -10) end
+  _G.TargetFrame = opts.noTarget and newFrame("Button") or target
   _G.FocusFrame = newFrame("Button")
   _G.FocusFrame._attributes.unit = "focus"
   _G.FocusFrame.TargetFrameContent = { TargetFrameContentMain = {
     HealthBarsContainer = newFrame("Frame"), ManaBar = newFrame("StatusBar") } }
   M.party = {}
   for i = 1, opts.party or 4 do M.party[i] = partyFrame("party" .. i) end
+  _G.UIParent = newFrame("Frame")
   _G.PartyFrame = newFrame("Frame")
+  _G.PartyFrame:SetPoint("TOPLEFT", _G.UIParent, "TOPLEFT", 30, -150)
+  _G.EventRegistry = { calls = {} }
+  function _G.EventRegistry.RegisterCallback(self, event, fn) self.calls[event] = fn end
   -- the game stacks the frames, 63 apart
   function _G.PartyFrame.Layout()
     for i, f in ipairs(M.party) do
@@ -344,7 +454,7 @@ function M.auras()
   }
   _G.C_Secrets = { ShouldAurasBeSecret = function() return M.secret or M.combat end }
   _G.UnitExists = function(unit) return unit == "player" or M.units[unit] ~= nil end
-  _G.PlaySoundFile = function() M.played = M.played + 1 end
+  _G.PlaySoundFile = function(file) M.played, M.lastPlayed = M.played + 1, file end
   _G.C_UnitAuras = {
     GetUnitAuras = function(unit, filter)
       assert(not (M.secret or M.combat), "secret auras read")
@@ -359,6 +469,7 @@ function M.auras()
       assert(trigger == 0 and info.soundFileID)
       count = count + 1
       M.sounds[count] = info.unitToken .. ":" .. info.spellID
+      M.soundFile = info.soundFileID
       return count
     end,
     RemoveAuraSound = function(id) M.sounds[id] = nil end,
@@ -391,6 +502,11 @@ function M.load(opts)
   M.auras()
   M.printed = {}
   M.settings = { registered = nil, opened = nil }
+  -- most tests are about the compact bars; opts.fresh: a character that never had the addon
+  if not opts.fresh then
+    opts.db = opts.db or {}
+    opts.db.party = opts.db.party or { mode = "bars" }
+  end
   _G.GFS_UnitFramesCharDB = opts.db
   _G.GFS_UnitFramesDB = opts.account
   _G.SlashCmdList = {}
@@ -398,7 +514,24 @@ function M.load(opts)
     if kind == "AuraContainer" and opts.noContainer then error("unknown frame type") end
     return newFrame(kind, ...)
   end
-  _G.CreateColor = function(r, g, b, a) return { r, g, b, a } end
+  local Color = { __index = { GetRGB = function(self) return self[1], self[2], self[3] end } }
+  _G.CreateColor = function(r, g, b, a) return setmetatable({ r, g, b, a }, Color) end
+  _G.C_CurveUtil = { CreateColorCurve = function()
+    local curve = { points = {} }
+    function curve:AddPoint(x, color) self.points[#self.points + 1] = { x, color } end
+    function curve:Evaluate(x)
+      for i = 2, #self.points do
+        local a, b = self.points[i - 1], self.points[i]
+        if x <= b[1] then
+          local t, mixed = (x - a[1]) / (b[1] - a[1]), {}
+          for k = 1, 4 do mixed[k] = a[2][k] + (b[2][k] - a[2][k]) * t end
+          return _G.CreateColor(unpack(mixed))
+        end
+      end
+    end
+    return curve
+  end }
+  _G.IsShiftKeyDown = function() return M.shift == true end
   _G.GetLocale = function() return opts.locale or "enUS" end
   _G.C_AddOns = {
     GetAddOnMetadata = function(addon, key)
@@ -436,7 +569,11 @@ function M.load(opts)
 end
 
 function M.fire(event, ...)
-  for _, f in ipairs(M.events[event] or {}) do f._scripts.OnEvent(f, event, ...) end
+  local unit = ...
+  for _, f in ipairs({ unpack(M.events[event] or {}) }) do
+    local only = f._unitEvents and f._unitEvents[event]
+    if not only or only == unit then f._scripts.OnEvent(f, event, ...) end
+  end
 end
 
 -- The entries of a dropdown's menu, by text; submenus under their parent's text.

@@ -1,5 +1,6 @@
 -- The dispel button on the frame's corner: the icon of the spell it casts, grey, and in colour when
--- the unit has a debuff that spell removes and is in range. The clicks and their spells are in Classes.lua.
+-- the unit has a debuff that spell removes, blinking in the colour of the debuff's type; faint out of range.
+-- The clicks and their spells are in Classes.lua.
 local _, ns = ...
 local L = ns.L
 local Buttons, Spells = ns.Buttons, ns.Spells
@@ -46,23 +47,30 @@ local function writeTooltip(tooltip)
   if known.right then tooltip:AddLine(L.RIGHT_CLICK:format(Spells.Name(known.right) or "?"), 1, 1, 1) end
 end
 
+local FAINT = 0.35 -- opacity of the light out of range
 local INTERVAL = 0.2 -- seconds between two checks: the game has no event for the range
 
--- Whether one of the dispels reaches the unit, as far as the game tells.
-local function inReach(round)
+-- How strongly the light shows: faint when none of the dispels reaches the unit, as far as the game tells, and
+-- not at all offline.
+local function strength(round)
   local unit = ns.UnitOf(round.unitFrame)
-  if not unit or unit == "player" or not round.spells then return true end
-  if ns.Offline(unit) then return false end
+  if not unit or unit == "player" or not round.spells then return 1 end
+  if ns.Offline(unit) then return 0 end
   for _, id in pairs(round.spells) do
-    if not ns.Guard.TooFar(Spells.Name(id), unit) then return true end
+    if not ns.Guard.TooFar(Spells.Name(id), unit) then return 1 end
   end
-  return false
+  return FAINT
 end
 
--- Out of range the button stays grey: only the light goes, never the click (Guard.lua). The game may show
--- and hide the light itself, so it is made transparent. Allowed in combat.
+-- Out of range the light is faint: the alert's sound rings all the same, and this tells for whom. The click is
+-- stopped (Guard.lua). What the game lights is unknown in combat, so it is all of it that fades. Allowed in combat.
 local function checkReach(round)
-  if round.container then ns.Try(round.container.SetAlpha, round.container, inReach(round) and 1 or 0) end
+  local container = round.container
+  if not container then return end
+  local alpha = strength(round)
+  ns.Try(container.SetAlpha, container, alpha)
+  -- the unit's frame fades too when far away: not twice
+  ns.Try(container.SetIgnoreParentAlpha, container, alpha == FAINT)
 end
 
 function Dispel.Create(unitFrame, at)
@@ -74,6 +82,35 @@ function Dispel.Create(unitFrame, at)
   return round
 end
 
+-- Has the game colour a texture of the light by the debuff's type, in its own colours: blue for magic,
+-- purple for a curse, brown for a disease, green for a poison, red for the others. In combat too.
+function Dispel.ColourByType(light, texture)
+  light:AddDispelTypeTexture(texture, {
+    style = Enum.CustomAuraButtonDispelTypeTextureStyle.PreserveAsset, showWithoutDispelType = true,
+  })
+end
+
+-- A disc over the spell's icon, to colour, on a frame of its own that comes and goes. Returns that frame, the
+-- disc and the animation, to play.
+function Dispel.Cover(round, light)
+  local holder = CreateFrame("Frame", nil, light)
+  holder:SetAllPoints(light)
+  holder:SetFrameLevel(light:GetFrameLevel() + 1)
+  holder:SetAlpha(0.4) -- a mere tint, should it not blink
+  local disc = Buttons.RoundIcon(holder, round.size)
+  disc:SetColorTexture(1, 1, 1, 1)
+  return holder, disc, Buttons.Pulse(holder, 0.9, 0)
+end
+
+local function blink(round, light)
+  local holder, disc, pulse = Dispel.Cover(round, light)
+  local ok = pcall(function()
+    Dispel.ColourByType(light, disc)
+    light:AddAuraShownAnimation(pulse) -- the game plays it when the light shows
+  end)
+  if not ok then holder:Hide() end
+end
+
 -- What the clicks cast; no button for a character that cannot dispel. Out of combat only.
 function Dispel.Apply(round)
   local known = Dispel.Known()
@@ -83,12 +120,17 @@ function Dispel.Apply(round)
   checkReach(round)
   for _, click in ipairs(CLICKS) do
     local id = known[click.key]
-    Buttons.CastOrGame(round.button, click.n, id and Spells.Name(id))
+    -- a pet's spell is cast from the pet, not from the player: its range is the game's business
+    Buttons.CastOrGame(round.button, click.n, id and Spells.Name(id), { anyRange = Dispel.IsPet() })
     if id then
       local filter, candidates = filters(click.key)
       -- with debuffs for both clicks, the left one's spell is on top
       Buttons.Light(round, click.key, {
-        filter = filter, candidates = candidates, texture = Spells.Texture(id), level = click.key == "left" and 2 or 1,
+        filter = filter, candidates = candidates, texture = Spells.Texture(id), level = click.key == "left" and 3 or 1,
+        draw = function(light)
+          blink(round, light)
+          if round.draw then round.draw(light) end
+        end,
       })
     end
   end

@@ -128,9 +128,10 @@ function M.load(opts)
     _G.WorldMapFrame = nil
   end
 
+  _G.GFS_MapBar = nil
   local ns = {}
   for _, file in ipairs({ "Locales", "Util", "Layers", "Data/Transports", "Layers/Transports", "Layers/Flights", "Layers/Markers", "Pins",
-    "MapButton", "MarkerEditor", "Options", "Core" }) do
+    "Shared/MapBar", "MapButton", "MarkerEditor", "Options", "Core" }) do
     local chunk = assert(loadfile("GFS_Map/" .. file .. ".lua"))
     chunk("GFS_Map", ns)
   end

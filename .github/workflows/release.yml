@@ -17,6 +17,7 @@ on:
           - GFS_Map
           - GFS_Minimap
           - GFS_Nameplates
+          - GFS_Quests
           - GFS_Roll
           - GFS_UnitFrames
 

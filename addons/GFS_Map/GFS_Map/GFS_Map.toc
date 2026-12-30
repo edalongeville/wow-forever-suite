@@ -3,7 +3,7 @@
 ## Notes: Useful places on your maps and minimap: ships, zeppelins, portals, flight masters and your own markers. /gfsmap
 ## Notes-frFR: Les lieux utiles sur vos cartes et la minicarte : bateaux, zeppelins, portails, maîtres de vol et vos propres marqueurs. /gfsmap
 ## Category: Garzak's Forever Suite
-## Version: 1.3.1
+## Version: 1.3.3
 ## Author: Garzak
 ## X-License: MIT
 ## IconTexture: Interface\Minimap\Tracking\FlightMaster
@@ -26,6 +26,7 @@ Layers\Flights.lua
 Layers\Markers.lua
 
 Pins.lua
+Shared\MapBar.lua
 MapButton.lua
 MarkerEditor.lua
 Options.lua

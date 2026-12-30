@@ -214,7 +214,8 @@ end
 -- IsGroupMember plus UnitIsFriend, UnitCanAttack, UnitGUID and those of FriendLookup,
 -- GuildLookup, QuestLookup and ClassColor. Each of member, player, self (the unit is the player),
 -- friend (UnitIsFriend("player", unit)), attackable (UnitCanAttack("player", unit): hostile and
--- neutral units alike) and target (UnitIsUnit(unit, "target")) is true, false or nil (unknown:
+-- neutral units alike), enemy (UnitIsEnemy("player", unit):
+-- hostile units only) and target (UnitIsUnit(unit, "target")) is true, false or nil (unknown:
 -- missing function, error or secret value). quest is true only for an attackable unit that
 -- QuestLookup says is tied to an active quest, and questSource is its source ("skipped" when the
 -- unit is not known to be attackable: the quest API is then not asked); for such a unit, questKill,
@@ -254,6 +255,10 @@ function Core.UnitInfo(api, unit, settings)
   ok, v = known(api, "UnitCanAttack", "player", unit)
   if ok then
     info.attackable = v
+  end
+  ok, v = known(api, "UnitIsEnemy", "player", unit)
+  if ok then
+    info.enemy = v
   end
   if info.attackable == true then
     info.quest, info.questSource = Core.QuestLookup(api, unit)
