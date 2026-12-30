@@ -10,6 +10,7 @@ ns.Tracking = Tracking
 -- The game also returns those of the maps around it: they are left out.
 local function QuestsOnMap(map, zone)
   local set = {}
+  if not map then return set end -- a dungeon without a map has no marker
   local maps = map == zone and { map } or { map, zone }
   for _, m in ipairs(maps) do
     for _, poi in ipairs(Try(C_QuestLog.GetQuestsOnMap, m) or {}) do
@@ -24,24 +25,34 @@ end
 --  "map"     the game shows its marker here, or says on which other map it is
 --  "data"    the game has no marker for it: the addon's own data (QuestData.lua)
 --  "log"     neither: the quest log files it under this zone's name
-local function InZone(quest, zone, onMap, zoneName)
+-- In a dungeon without a map the game's marker is at the entrance, outside: the data and the log come first.
+local function InZone(quest, zone, onMap, names)
   if onMap[quest.id] then return true, "map" end
+  if zone < 0 then
+    local ready = QuestLog.Status(quest.id) == "ready"
+    local zones = QuestData.Zones(quest.id, ready)
+    if zones and zones[zone] then return true, "data" end
+    -- the log says which dungeon a quest is about, not that it is taken back there
+    if not ready and names[quest.header or ""] then return true, "log" end
+    return false, zones and "data" or "log"
+  end
   local where = Zones.Of(Read(GetQuestUiMapID, quest.id, true))
   if where then return where == zone, "map" end
   local ready = QuestLog.Status(quest.id) == "ready"
   local zones = QuestData.Zones(quest.id, ready)
   if zones then return zones[zone] == true, "data" end
-  return zoneName ~= nil and quest.header == zoneName, "log"
+  return names[quest.header or ""] == true, "log"
 end
 
 -- The quests of the log with whether they are to be done here, and the zone.
 function Tracking.Look()
-  local map, zone = Zones.Current()
+  local map, zone, names = Zones.Current()
   if not zone then return nil end
-  local onMap, name = QuestsOnMap(map, zone), Zones.Name(zone)
+  local onMap, named = QuestsOnMap(map, zone), {}
+  for _, name in ipairs(names) do named[name] = true end
   local quests = QuestLog.List()
-  for _, q in ipairs(quests) do q.here, q.source = InZone(q, zone, onMap, name) end
-  return quests, zone, name
+  for _, q in ipairs(quests) do q.here, q.source = InZone(q, zone, onMap, named) end
+  return quests, zone, names[1]
 end
 
 -- Returns whether there are quests to track here. Nothing changes when there is none:

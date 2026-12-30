@@ -13,8 +13,38 @@ emulator.loadAddon("QuestieDB.toc", "QuestieDB", nil, "forever")
 local lib = assert(GetLibQuestieDB(6, "GFS_Quests"))
 local Quest, Npc, Object, Item = lib.Quest, lib.Npc, lib.Object, lib.Item
 
-local source = lib.Support.Get("ZoneDB").private.areaIdToUiMapId
+local ZoneDB = lib.Support.Get("ZoneDB")
+local source = ZoneDB.private.areaIdToUiMapId
 local areaToMap = type(source) == "string" and assert(loadstring(source))() or source
+
+-- Dungeons and raids have no map on Forever: they go by their instance ID, negative among the maps.
+-- QuestieDB gives several areas to some (the wings of the Scarlet Monastery), under one name.
+local LAST_CLASSIC, FIRST_NEW = 533, 2784 -- between them: the instances of the other expansions
+local areaToInstances, instances = {}, {}
+do
+  local areaOf, named, ids = ZoneDB.instanceIdToAreaId, {}, {}
+  for area, dungeon in pairs(ZoneDB.private.dungeons) do
+    named[dungeon[1]] = named[dungeon[1]] or {}
+    table.insert(named[dungeon[1]], area)
+  end
+  for id in pairs(areaOf) do
+    if id <= LAST_CLASSIC or id >= FIRST_NEW then ids[#ids + 1] = id end
+  end
+  table.sort(ids)
+  local function add(area, id)
+    areaToInstances[area] = areaToInstances[area] or {}
+    areaToInstances[area][id] = true
+  end
+  for _, id in ipairs(ids) do
+    local area = areaOf[id]
+    instances[#instances + 1] = ("[%d]=%d"):format(id, area)
+    local dungeon = ZoneDB.private.dungeons[area]
+    for _, a in ipairs(dungeon and named[dungeon[1]] or { area }) do
+      add(a, id)
+      for _, other in ipairs(ZoneDB.private.dungeons[a] and ZoneDB.private.dungeons[a][2] or {}) do add(other, id) end
+    end
+  end
+end
 
 local function each(list, fn) for _, v in pairs(type(list) == "table" and list or {}) do fn(v) end end
 
@@ -29,7 +59,8 @@ local function mapsOf(fill)
   local maps = {}
   local function areas(spawns)
     for area in pairs(spawns or {}) do
-      if areaToMap[area] then maps[areaToMap[area]] = true end
+      if areaToMap[area] then maps[areaToMap[area]] = true end -- a dungeon's: the zone of its entrance
+      for id in pairs(areaToInstances[area] or {}) do maps[-id] = true end
     end
   end
   local function add(entity)
@@ -184,7 +215,7 @@ local Data = {}
 ns.Data = Data
 
 -- [quest ID] = "level;maps of its objectives;maps of who takes it back;races;classes;repeatable;exclusive with"
--- maps are uiMapIDs, races and classes are bit masks (0: all)
+-- maps are uiMapIDs, or a dungeon's instance ID made negative; races and classes are bit masks (0: all)
 Data.quests = {
 %s
 }
@@ -209,8 +240,14 @@ Data.offers = {
 %s
 }
 
+-- [instance ID] = its area ID, whose name the quest log uses as a heading
+Data.instances = {
+%s
+}
+
 -- [race ID] = its bit in the masks of races
 Data.races = { %s }
-]]):format(commit, lines(quests), lines(items), lines(starts), lines(offers), table.concat(races, ", ")))
+]]):format(commit, lines(quests), lines(items), lines(starts), lines(offers), lines(instances),
+  table.concat(races, ", ")))
 file:close()
 print(#quests .. " quests, " .. #items .. " items, " .. #starts .. " quest starters, " .. #offers .. " quests to take")

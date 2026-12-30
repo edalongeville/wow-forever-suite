@@ -69,7 +69,7 @@ end)
 
 local function data(fields)
   return { quests = fields.quests or {}, items = fields.items or {}, starts = fields.starts or {},
-    races = { [1] = 1, [2] = 2 } }
+    races = { [1] = 1, [2] = 2 }, instances = { [70] = 1337 } }
 end
 
 describe("a quest the game has no marker for", function()
@@ -103,6 +103,53 @@ describe("a quest the game has no marker for", function()
     H.log = { H.quest(1) }
     H.questMap[1] = 20
     assert.are.same({ false, "map" }, { ns.Tracking.Look()[1].here, ns.Tracking.Look()[1].source })
+  end)
+end)
+
+describe("a dungeon the game has no map of", function()
+  -- 1 is done there, 2 outside, 3 there but taken back outside; 4 and 5 are not in the data
+  local DATA = data({ quests = { [1] = "10;-70,10;20;0;0;0;", [2] = "10;10;20;0;0;0;", [3] = "10;-70;20;0;0;0;" } })
+  local ns
+
+  before_each(function()
+    ns = H.load({ data = DATA })
+    H.map, H.instance = nil, { "Uldaman", "party", 70 }
+    H.log = { H.quest(1), H.quest(2), H.quest(3, { ready = true }),
+      H.header("Area 1337"), H.quest(4), H.quest(5, { ready = true }) }
+    H.questMap = { [1] = 10, [4] = 10 } -- the game's marker is at the entrance
+  end)
+
+  it("tracks the quests to do there", function()
+    H.watched = { 2, 3, 5 }
+    H.slash("zone")
+    assert.are.same({ 1, 4 }, tracked())
+    assert.are.same({}, H.warned)
+    local quests = ns.Tracking.Look()
+    assert.are.same({ "data", "log" }, { quests[1].source, quests[4].source })
+  end)
+
+  it("names it when there is none", function()
+    H.log = { H.quest(2) }
+    H.slash("zone")
+    assert.truthy(H.warned[1]:find("Uldaman", 1, true))
+  end)
+
+  it("is a change of zone for the automatic mode, on the way in and out", function()
+    H.map, H.instance = 20, nil
+    H.questMap[2] = 20
+    H.fire("PLAYER_ENTERING_WORLD")
+    H.runTimers()
+    assert.are.same({ 2, 3 }, tracked())
+    H.map, H.instance = nil, { "Uldaman", "party", 70 }
+    H.fire("PLAYER_ENTERING_WORLD")
+    H.runTimers()
+    assert.are.same({ 1, 4 }, tracked())
+  end)
+
+  it("is unknown out of an instance", function()
+    H.instance = nil
+    H.slash("zone")
+    assert.truthy(H.warned[1]:find("does not say", 1, true))
   end)
 end)
 
