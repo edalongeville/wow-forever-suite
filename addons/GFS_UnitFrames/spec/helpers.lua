@@ -6,9 +6,10 @@ local M = {}
 local ADDON = "GFS_UnitFrames"
 
 M.noop = function() end
+M.missing = {} -- widget methods a client lacks, by name
 local NOOP = {}
 for _, name in ipairs({
-  "SetFrameStrata", "SetJustifyH", "SetBlendMode", "SetAllPoints", "RegisterForClicks",
+  "SetFrameStrata", "SetJustifyH", "SetBlendMode", "RegisterForClicks",
   "SetPropagateMouseMotion", "SetAtlas", "SetFont", "SetTextColor",
   "SetReverse", "SetHideCountdownNumbers", "SetMouseClickEnabled", "SetMouseMotionEnabled",
   "SetMovable", "SetClampedToScreen",
@@ -59,6 +60,8 @@ function FrameMethods.SetPoint(self, ...)
   end
   self._points[#self._points + 1] = { ... }
 end
+function FrameMethods.SetAllPoints(self, to) self._all = to end
+function FrameMethods.SetClipsChildren(self, on) self._clips = on end
 function FrameMethods.SetSize(self, w, h) self._w, self._h = w, h end
 function FrameMethods.SetTexture(self, t) self._texture = t end
 function FrameMethods.SetDesaturated(self, on) self._grey = on end
@@ -108,6 +111,7 @@ function FrameMethods.SetStatusBarDesaturated(self, on) self._barGrey = on end
 function FrameMethods.SetScale(self, n) self._scale = n end
 function FrameMethods.GetScale(self) return self._scale or 1 end
 function FrameMethods.SetWidth(self, w) self._w = w end
+function FrameMethods.SetHeight(self, h) self._h = h end
 function FrameMethods.GetWidth(self) return self._w end
 function FrameMethods.ClearAllPoints(self) self._points = {} end
 function FrameMethods.SetAlpha(self, a) self._alpha = a end
@@ -224,6 +228,7 @@ newFrame = function(kind, name, parent, template)
   }
   setmetatable(f, {
     __index = function(_, k)
+      if M.missing[k] then return nil end
       if FrameMethods[k] then return FrameMethods[k] end
       if NOOP[k] then return M.noop end
     end,
