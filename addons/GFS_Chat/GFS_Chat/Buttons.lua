@@ -13,7 +13,7 @@ ns.Buttons = Buttons
 
 local bar
 
-local function Button(name, icon, above, title, text, onClick)
+local function Button(name, icon, above, title, onClick)
   local b = CreateFrame("Button", name, bar)
   b:SetSize(22, 22)
   b:SetPoint("BOTTOM", above, "TOP", 0, 4)
@@ -25,7 +25,6 @@ local function Button(name, icon, above, title, text, onClick)
   b:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     GameTooltip:SetText(title)
-    GameTooltip:AddLine(text, 1, 1, 1, true)
     GameTooltip:Show()
   end)
   b:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -46,9 +45,7 @@ function Buttons.Build()
       button:SetFrameStrata("MEDIUM") -- as the game sets it
     end
   end
-  Buttons.emotes = Button("GFS_ChatEmotesButton", "INV_Mask_01", menu, L.EMOTES_TITLE, L.EMOTES_TIP, ns.Emotes.Toggle)
-  Buttons.copy = Button("GFS_ChatCopyButton", "INV_Misc_Note_01", Buttons.emotes, L.COPY_TITLE, L.COPY_TIP,
-    ns.Copy.Toggle)
-  Buttons.log = Button("GFS_ChatLogButton", "Ability_DualWield", Buttons.copy, L.LOG_TITLE, L.LOG_TIP,
-    ns.TabRow.ToggleLog)
+  Buttons.emotes = Button("GFS_ChatEmotesButton", "INV_Mask_01", menu, L.EMOTES_TITLE, ns.Emotes.Toggle)
+  Buttons.copy = Button("GFS_ChatCopyButton", "INV_Misc_Note_01", Buttons.emotes, L.COPY_TITLE, ns.Copy.Toggle)
+  Buttons.log = Button("GFS_ChatLogButton", "Ability_DualWield", Buttons.copy, L.LOG_TITLE, ns.TabRow.ToggleLog)
 end
