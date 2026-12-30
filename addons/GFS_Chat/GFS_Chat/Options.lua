@@ -98,13 +98,11 @@ local function build()
   local text = label(L.OPT_TABS_TEXT, 16)
   text:SetWidth(WIDTH)
   y = y - math.max(14, Try(text.GetStringHeight, text) or 14) - 6
-  checkbox(L.OPT_MOVE_OUT, "moveOut")
-  y = y - 4
   local create = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
   create:SetSize(320, 24)
   create:SetPoint("TOPLEFT", panel, "TOPLEFT", 16, y)
   create:SetText(L.OPT_CREATE)
-  create:SetScript("OnClick", function() ns.Tabs.Create(ns.db.moveOut) end)
+  create:SetScript("OnClick", function() ns.Tabs.Create() end)
   refreshers[#refreshers + 1] = function() create:SetEnabled(#ns.Tabs.Missing() > 0) end
   Options.create = create
   y = y - 30

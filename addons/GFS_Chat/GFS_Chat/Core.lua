@@ -3,7 +3,7 @@ local ADDON, ns = ...
 local L = ns.L
 
 local DEFAULTS = {
-  autoGroup = true, shortNames = true, history = true, alerts = true, words = "", moveOut = true,
+  autoGroup = true, shortNames = true, history = true, alerts = true, words = "",
   channel = true, emotesLocked = false,
 }
 

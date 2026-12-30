@@ -15,9 +15,10 @@ local GENERAL_ID, FIRST_FREE, LAST = 1, 4, 10 -- 2 is the combat log, 3 the voic
 -- groups[1] is also what a window must show to be taken for that tab
 Tabs.KINDS = {
   { key = "group", name = L.TAB_GROUP, groups = {
-    "PARTY", "PARTY_LEADER", "SAY", "EMOTE", "YELL", "WHISPER", "BN_WHISPER",
+    "PARTY", "PARTY_LEADER", "RAID", "RAID_LEADER", "RAID_WARNING", "INSTANCE_CHAT", "INSTANCE_CHAT_LEADER",
+    "SAY", "EMOTE", "YELL", "WHISPER", "BN_WHISPER",
   } },
-  { key = "guild", name = L.TAB_GUILD, groups = { "GUILD", "OFFICER", "GUILD_ACHIEVEMENT" }, move = true },
+  { key = "guild", name = L.TAB_GUILD, groups = { "GUILD", "OFFICER", "GUILD_ACHIEVEMENT" } },
 }
 
 function Tabs.Frame(id) return id and _G["ChatFrame" .. id] end
@@ -80,9 +81,8 @@ local function Write(id, kind, place)
   Try(SetChatWindowShown, id, true)
 end
 
--- Writes the missing tabs. moveOut: guild chat leaves the General tab, for a Guild tab created now.
--- Returns false when nothing was done.
-local function WriteMissing(moveOut)
+-- Writes the missing tabs. Returns false when nothing was done.
+local function WriteMissing()
   local missing = Tabs.Missing()
   local free, place = {}, 0
   for id = GENERAL_ID, LAST do
@@ -97,30 +97,53 @@ local function WriteMissing(moveOut)
   for i, kind in ipairs(missing) do
     Write(free[i], kind, place + i)
     ns.char.tabs[kind.key] = free[i]
-    if moveOut and kind.move then
-      for _, group in ipairs(kind.groups) do Try(RemoveChatWindowMessages, GENERAL_ID, group) end
-    end
   end
   return true
 end
 
 -- The button of the settings.
-function Tabs.Create(moveOut)
+function Tabs.Create()
   if #Tabs.Missing() == 0 then
     ns.Print(L.TABS_ALREADY)
     return false
   end
-  if not WriteMissing(moveOut) then return false end
+  if not WriteMissing() then return false end
   ReloadUI()
   return true
 end
 
+-- Adds to a window the kinds of messages it lacks; true when there were some.
+local function Complete(id, groups)
+  local added = false
+  for _, group in ipairs(groups) do
+    if not Shows(id, group) then
+      Try(AddChatWindowMessages, id, group)
+      added = true
+    end
+  end
+  return added
+end
+
+-- What versions before 0.1.8 made otherwise: a Group tab without raid nor instance chat, and General
+-- without the guild chat and whispers taken out of it.
+local function Repair()
+  local group, changed = Tabs.Find("group"), false
+  if group then changed = Complete(group, Tabs.KINDS[1].groups) end
+  if ns.char.tabs.guild then changed = Complete(GENERAL_ID, Tabs.KINDS[2].groups) or changed end
+  if ns.char.tabs.private then changed = Complete(GENERAL_ID, { "WHISPER", "BN_WHISPER" }) or changed end
+  return changed
+end
+
 -- Once per character: the tabs are there by default, and a tab closed later stays closed. The game only
 -- lets a click reload the interface: without it, the tabs come at the next login.
+local MADE = 2
 function Tabs.First()
-  if ns.char.made then return end
-  ns.char.made = true
-  if #Tabs.Missing() == 0 or not WriteMissing(ns.db.moveOut) then return end
+  local made = ns.char.made
+  if made == MADE then return end
+  ns.char.made = MADE
+  local changed = Repair()
+  if not made and #Tabs.Missing() > 0 then changed = WriteMissing() or changed end
+  if not changed then return end
   local f = ns.Window("GFS_ChatReload", ns.TITLE, nil, 340, 130)
   local text = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
   text:SetPoint("TOP", 0, -40)
@@ -151,23 +174,16 @@ local function Select(id)
 end
 Tabs.Select = Select
 
--- The channel people talk in here: a Group tab without it is not the one to show.
-local PLACE = { raid = "RAID", pvp = "INSTANCE_CHAT", arena = "INSTANCE_CHAT" }
-local function Talk(place)
-  if Try(IsInGroup, 2) then return "INSTANCE_CHAT" end -- LE_PARTY_CATEGORY_INSTANCE
-  return PLACE[place] or "PARTY"
-end
-
 -- Once on the way in, once on the way out: the player's own clicks in between stand. A reload shows
 -- General again, so it counts as a way in.
 function Tabs.Follow(reloaded)
-  local char, inside, place = ns.char, Read(IsInInstance)
+  local char, inside = ns.char, select(1, Read(IsInInstance)) and true or false
   if not ns.db.autoGroup then
     char.before = nil
     return
   end
   local group = Tabs.Find("group")
-  if inside and group and Shows(group, Talk(place)) and (not char.before or reloaded) then
+  if inside and group and (not char.before or reloaded) then
     char.before = char.before or Selected() or GENERAL_ID
     Select(group)
   elseif not inside and char.before then

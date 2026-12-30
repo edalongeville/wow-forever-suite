@@ -10,11 +10,11 @@ Three tabs by default: General, Group and Guild. Group and Guild are windows of 
 
 | Tab | Shows |
 |---|---|
-| Group | party, party leader, say, yell, emotes, whispers, Battle.net whispers |
+| Group | party, raid, raid warnings, instance, say, yell, emotes, whispers, Battle.net whispers |
 | Guild | guild, officers, guild achievements |
 
-- **A tab the player already has is kept as it is**: a window with that name (in the client's language) that shows party or guild.
-- **"Take guild chat out of the General tab"** (on by default): done only when the Guild tab is created. The game's own chat settings can put it back.
+- **A tab the player already has is kept as it is**: a window with that name (in the client's language) that shows party or guild. Once per character, a Group tab without raid or instance chat gets them, and General gets back what versions before 0.1.8 took out of it.
+- **General is left as it is**: guild chat is in both tabs.
 - The game's *New Whispers* setting is the player's and is never changed. When it opens a tab per conversation, whispers go there; the Group tab only shows them with "In-line" or both.
 - The game has ten windows at most, two of them its own. Without room for the missing tabs, nothing is changed and a message says so.
 
@@ -26,7 +26,7 @@ Three tabs by default: General, Group and Guild. Group and Guild are windows of 
 
 **One background for all the tabs**: the colour and opacity picked with *Background*, in the menu of any tab, go to every chat window at once, and cancelling gives each one its own back. A tab created later takes General's. Nothing changes until the player picks a background.
 
-**Group tab in instances** (option, on by default): entering a dungeon, raid or battleground selects the Group tab, leaving gives back the tab that was open. Once each way: a tab the player picks in between stays. Nothing happens when the tab does not show what is said there: raid chat in a raid, instance chat in a battleground or a group made by the game. By default it shows neither; the game's chat settings can add them.
+**Group tab in instances** (option, on by default): entering a dungeon, raid or battleground selects the Group tab, leaving gives back the tab that was open. Once each way: a tab the player picks in between stays.
 
 ## Messages
 
