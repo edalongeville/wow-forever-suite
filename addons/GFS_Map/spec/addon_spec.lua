@@ -358,6 +358,22 @@ describe("personal notes", function()
     assert.matches("bubble$", markers(H.pins.world)[1].icon.icon.texture)
   end)
 
+  it("tells how to add one left of the game's quest log button, only where it works", function()
+    local ns, shown = setup()
+    local toggle = {}
+    _G.WorldMapFrame = { GetMapID = WorldMapFrame.GetMapID, SidePanelToggle = toggle }
+    ns.BuildMarkerEditor()
+    local hint, visible = ns.markerHint, nil
+    assert.are.same({ "RIGHT", toggle, "LEFT", -4, 0 }, hint.points[1])
+    hint.Show, hint.Hide = function() visible = true end, function() visible = false end
+    ns.settings.map.notes = false
+    ns.RefreshPins()
+    assert.is_true(visible)
+    shown.type = 2
+    ns.RefreshPins()
+    assert.is_false(visible)
+  end)
+
   it("only adds with Alt, on a regional map, when these maps are ticked", function()
     local ns, shown = setup()
     assert.is_false(ns.MapClick("RightButton", 0.5, 0.5))

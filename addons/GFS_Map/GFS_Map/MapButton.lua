@@ -40,7 +40,7 @@ local function Add(def)
 end
 
 function ns.BuildMapButtons()
-  if ns.mapButtons then return end
+  if ns.mapButtons or not WorldMapFrame then return end
   ns.mapButtons = {}
   for _, def in ipairs(BUTTONS) do ns.mapButtons[def.key] = Add(def) end
 end
