@@ -1,4 +1,4 @@
--- The buttons above the game's chat menu button: emotes, copy, combat log; and the bar of buttons on
+-- The buttons above the game's chat menu button: game menu, emotes, copy, combat log; and the bar of buttons on
 -- every tab. The game puts its buttons on the General window, and they go with it: here they are on
 -- a frame of the addon, at the same place, which stays.
 --
@@ -45,7 +45,18 @@ function Buttons.Build()
       button:SetFrameStrata("MEDIUM") -- as the game sets it
     end
   end
+  Buttons.menu = Button("GFS_ChatGameMenuButton", "INV_Misc_QuestionMark", menu, L.MENU_TITLE, ns.GameMenu.Toggle)
   Buttons.emotes = Button("GFS_ChatEmotesButton", "INV_Mask_01", menu, L.EMOTES_TITLE, ns.Emotes.Toggle)
   Buttons.copy = Button("GFS_ChatCopyButton", "INV_Misc_Note_01", Buttons.emotes, L.COPY_TITLE, ns.Copy.Toggle)
   Buttons.log = Button("GFS_ChatLogButton", "Ability_DualWield", Buttons.copy, L.LOG_TITLE, ns.TabRow.ToggleLog)
+  Buttons.Arrange()
+end
+
+-- Without the game menu's button, the others come down.
+function Buttons.Arrange()
+  if not Buttons.menu then return end
+  local on = ns.GameMenu.On()
+  Buttons.menu:SetShown(on and true or false)
+  Buttons.emotes:ClearAllPoints()
+  Buttons.emotes:SetPoint("BOTTOM", on and Buttons.menu or _G.ChatFrameMenuButton, "TOP", 0, 4)
 end

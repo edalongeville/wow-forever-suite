@@ -168,7 +168,7 @@ end)
 
 describe("the bar of buttons", function()
   local ALL = { "ChatFrameMenuButton", "ChatFrameChannelButton", "GFS_ChatEmotesButton", "GFS_ChatCopyButton",
-    "GFS_ChatLogButton" }
+    "GFS_ChatLogButton", "GFS_ChatGameMenuButton" }
 
   it("stays when the General tab is not on the screen", function()
     H.load()

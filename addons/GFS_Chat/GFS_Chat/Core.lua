@@ -5,6 +5,7 @@ local L = ns.L
 local DEFAULTS = {
   autoGroup = true, shortNames = true, history = true, alerts = true, words = "",
   channel = true, tabChannel = true, emotesLocked = false,
+  gameMenu = true,
 }
 
 local function initDB()
@@ -25,6 +26,7 @@ function events.ADDON_LOADED(name)
   if name ~= ADDON then return end
   initDB()
   ns.Options.Build()
+  ns.GameMenu.Start()
   ns.Buttons.Build()
   ns.Lines.Start()
   ns.Background.Start()
