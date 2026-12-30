@@ -7,7 +7,11 @@ describe("a message", function()
     H.load()
     assert.are.equal("|Hchannel:GUILD|h[G]|h |Hplayer:Thrall:33:GUILD:|h[Thrall]|h: hi [Guild]",
       H.say(1, "CHAT_MSG_GUILD", GUILD .. "hi [Guild]", "hi [Guild]").message)
-    assert.are.equal("|Hchannel:channel:2|h[2]|h [Thrall]: hi",
+    assert.are.equal("|Hchannel:channel:5|h[5]|h [Thrall]: hi - all]",
+      H.say(1, "CHAT_MSG_CHANNEL", "|Hchannel:channel:5|h[5]|h [Thrall]: hi - all]", "hi - all]").message)
+    assert.are.equal("|Hchannel:channel:4|h[4. World]|h [Thrall]: hi",
+      H.say(1, "CHAT_MSG_CHANNEL", "|Hchannel:channel:4|h[4. World]|h [Thrall]: hi", "hi").message)
+    assert.are.equal("|Hchannel:channel:2|h[2. Trade]|h [Thrall]: hi",
       H.say(1, "CHAT_MSG_CHANNEL", "|Hchannel:channel:2|h[2. Trade - City]|h [Thrall]: hi", "hi").message)
   end)
 
