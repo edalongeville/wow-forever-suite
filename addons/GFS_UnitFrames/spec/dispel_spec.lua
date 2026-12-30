@@ -68,7 +68,7 @@ describe("dispel button", function()
     assert.is_nil(round.container._slots.left.frame._shownAnimation)
   end)
 
-  it("does not light for a member out of range, in combat too, and casts nothing", function()
+  it("lights faintly for a member out of range, in combat too, and casts nothing", function()
     local ns = H.load()
     local b = dispel(ns, H.party[1])
     local function tick()
@@ -80,14 +80,20 @@ describe("dispel button", function()
     H.combat = true
     H.noRange = { ["Purify:party1"] = true }
     tick()
-    assert.are.equal(0, b.container._alpha)
+    assert.are.equal(0.35, b.container._alpha)
+    assert.is_true(b.container._ignoresAlpha) -- the frame fades too: not twice
     assert.is_true(b.button.guards[1]:IsShown())
     H.noRange = {}
     tick()
     assert.are.equal(1, b.container._alpha)
-    H.far = { party1 = true }
+    assert.is_false(b.container._ignoresAlpha)
+    H.offline.party1 = true
     tick()
     assert.are.equal(0, b.container._alpha)
+    H.offline.party1 = nil
+    H.far = { party1 = true }
+    tick()
+    assert.are.equal(0.35, b.container._alpha)
     _G.UnitIsVisible, _G.C_Spell.IsSpellInRange = nil, nil -- the game does not tell
     tick()
     assert.are.equal(1, b.container._alpha)

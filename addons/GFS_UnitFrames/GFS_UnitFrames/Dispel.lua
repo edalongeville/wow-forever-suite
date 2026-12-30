@@ -1,5 +1,5 @@
 -- The dispel button on the frame's corner: the icon of the spell it casts, grey, and in colour when
--- the unit has a debuff that spell removes and is in range, blinking in the colour of the debuff's type.
+-- the unit has a debuff that spell removes, blinking in the colour of the debuff's type; faint out of range.
 -- The clicks and their spells are in Classes.lua.
 local _, ns = ...
 local L = ns.L
@@ -47,23 +47,30 @@ local function writeTooltip(tooltip)
   if known.right then tooltip:AddLine(L.RIGHT_CLICK:format(Spells.Name(known.right) or "?"), 1, 1, 1) end
 end
 
+local FAINT = 0.35 -- opacity of the light out of range
 local INTERVAL = 0.2 -- seconds between two checks: the game has no event for the range
 
--- Whether one of the dispels reaches the unit, as far as the game tells.
-local function inReach(round)
+-- How strongly the light shows: faint when none of the dispels reaches the unit, as far as the game tells, and
+-- not at all offline.
+local function strength(round)
   local unit = ns.UnitOf(round.unitFrame)
-  if not unit or unit == "player" or not round.spells then return true end
-  if ns.Offline(unit) then return false end
+  if not unit or unit == "player" or not round.spells then return 1 end
+  if ns.Offline(unit) then return 0 end
   for _, id in pairs(round.spells) do
-    if not ns.Guard.TooFar(Spells.Name(id), unit) then return true end
+    if not ns.Guard.TooFar(Spells.Name(id), unit) then return 1 end
   end
-  return false
+  return FAINT
 end
 
--- Out of range the button stays grey, and its click is stopped (Guard.lua). The game may show and hide the
--- light itself, so it is made transparent. Allowed in combat.
+-- Out of range the light is faint: the alert's sound rings all the same, and this tells for whom. The click is
+-- stopped (Guard.lua). What the game lights is unknown in combat, so it is all of it that fades. Allowed in combat.
 local function checkReach(round)
-  if round.container then ns.Try(round.container.SetAlpha, round.container, inReach(round) and 1 or 0) end
+  local container = round.container
+  if not container then return end
+  local alpha = strength(round)
+  ns.Try(container.SetAlpha, container, alpha)
+  -- the unit's frame fades too when far away: not twice
+  ns.Try(container.SetIgnoreParentAlpha, container, alpha == FAINT)
 end
 
 function Dispel.Create(unitFrame, at)
