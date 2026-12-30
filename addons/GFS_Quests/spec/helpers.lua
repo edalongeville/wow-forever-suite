@@ -105,7 +105,10 @@ function M.load(opts)
   M.events = {}
   M.combat = false
   _G.InCombatLockdown = function() return M.combat end
-  M.printed = {}
+  M.printed, M.warned = {}, {} -- in the chat, in the middle of the screen
+  _G.UIErrorsFrame = {
+    AddExternalWarningMessage = function(_, text) M.warned[#M.warned + 1] = text end,
+  }
   M.settings = { registered = nil, opened = nil }
   _G[ADDON .. "DB"] = opts.db
   _G[ADDON .. "CharDB"] = opts.char

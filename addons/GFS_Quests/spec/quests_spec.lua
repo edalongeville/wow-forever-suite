@@ -34,7 +34,7 @@ describe("settings page", function()
     H.combat = true
     click()
     assert.is_nil(H.settings.opened)
-    assert.truthy(H.printed[#H.printed]:find(ns.L.OPT_COMBAT, 1, true))
+    assert.truthy(H.warned[1]:find(ns.L.OPT_COMBAT, 1, true))
     H.combat = false
     click()
     assert.are.equal(H.settings.registered, H.settings.opened)
@@ -69,7 +69,7 @@ describe("settings page", function()
   it("says so when the client has no Settings panel", function()
     H.load({ settings = false })
     H.slash()
-    assert.truthy(H.printed[1]:find("could not be opened", 1, true))
+    assert.truthy(H.warned[1]:find("could not be opened", 1, true))
   end)
 
   it("prints the help for anything else", function()

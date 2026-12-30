@@ -17,7 +17,7 @@ describe("the zone's quests", function()
     H.questMap[2] = 20
     H.slash("zone")
     assert.are.same({ 1, 3 }, tracked())
-    assert.truthy(H.printed[#H.printed]:find("Westfall: 2 quests tracked", 1, true))
+    assert.are.same({ {}, {} }, { H.printed, H.warned }) -- the list tells
   end)
 
   it("leaves everything as it is when there is none here", function()
@@ -27,7 +27,8 @@ describe("the zone's quests", function()
     H.questMap[2] = 20
     H.slash("zone")
     assert.are.same({ 2 }, tracked())
-    assert.truthy(H.printed[#H.printed]:find("no quest to do here", 1, true))
+    assert.truthy(H.warned[1]:find("no quest to do here", 1, true))
+    assert.are.equal(0, #H.printed)
   end)
 
   it("leaves out the markers of the maps around", function()
@@ -140,6 +141,15 @@ describe("automatic mode", function()
     H.runTimers()
     assert.are.same({ 1, 2 }, tracked())
     assert.are.equal(0, #H.printed)
+  end)
+
+  it("turns on and off without a word", function()
+    local ns = start(true)
+    H.slash("auto")
+    assert.is_false(ns.db.auto)
+    H.slash("auto")
+    assert.is_true(ns.db.auto)
+    assert.are.same({ {}, {} }, { H.printed, H.warned })
   end)
 
   it("waits for the end of a flight", function()

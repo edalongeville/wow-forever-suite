@@ -20,7 +20,7 @@ read_globals = {
   "C_Container", "C_Item", "C_Map", "C_QuestLog", "C_Timer", "Enum", "EventRegistry", "GameTooltip",
   "GetCursorPosition", "GetQuestDifficultyColor", "GetQuestLogSpecialItemInfo", "GetQuestUiMapID",
   "NUM_BAG_SLOTS", "NUM_TOTAL_EQUIPPED_BAG_SLOTS", "TooltipDataProcessor", "UnitClass", "UnitOnTaxi", "UnitRace",
-  "hooksecurefunc",
+  "hooksecurefunc", "UIErrorsFrame",
   -- the game's list of tracked quests
   "ObjectiveTrackerHeaderFont", "ObjectiveTrackerLineFont", "ObjectiveTrackerManager",
   "C_AddOns", "CreateColor", "C_Texture", "CreateFontFamily", "CreateFrame", "GetAddOnMetadata", "GetLocale", "issecretvalue", "Settings",
