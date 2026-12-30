@@ -12,6 +12,8 @@ ns.Tabs = Tabs
 
 local GENERAL_ID, FIRST_FREE, LAST = 1, 4, 10 -- 2 is the combat log, 3 the voice transcription
 
+Tabs.GENERAL = GENERAL_ID
+
 -- groups[1] is also what a window must show to be taken for that tab
 Tabs.KINDS = {
   { key = "group", name = L.TAB_GROUP, groups = {

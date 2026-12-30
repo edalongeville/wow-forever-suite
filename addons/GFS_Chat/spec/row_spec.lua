@@ -11,6 +11,7 @@ local function load(opts)
   local ns = H.load(opts)
   for id = 1, 5 do if id ~= 3 then _G["ChatFrame" .. id].isDocked = 1 end end
   _G.FCFDock_UpdateTabs(_G.GENERAL_CHAT_DOCK)
+  ns.Channel.Refresh() -- as on entering the world, once the game has docked its windows
   return ns
 end
 local function selected() return _G.GENERAL_CHAT_DOCK.selected:GetID() end
@@ -79,7 +80,7 @@ describe("the channel by the input box", function()
   end)
 
   it("shows a name the game hides without reading it", function()
-    local ns = load()
+    local ns = load({ db = { tabChannel = false } })
     H.write(box(), "WHISPER", H.SECRET)
     assert.is_true(ns.Channel.frame:IsShown())
     assert.is_true(rawequal(H.SECRET, ns.Channel.label._args[1]))
@@ -115,7 +116,7 @@ describe("the channel by the input box", function()
 end)
 
 describe("the channel of each tab", function()
-  local GENERAL, GROUP_TAB, GUILD_TAB = 1, 4, 5
+  local GENERAL, COMBAT_LOG, GROUP_TAB, GUILD_TAB = 1, 2, 4, 5
   local style
   local function start(opts)
     local ns = load(opts)
@@ -191,12 +192,43 @@ describe("the channel of each tab", function()
     assert.are.equal("PARTY", kind())
   end)
 
-  it("leaves General its own, a whisper included", function()
+  for _, s in ipairs({ "one box", "a box per tab" }) do
+    it("is the last one used in General, never a whisper, with " .. s, function()
+      start()
+      style = s
+      H.write(box(), "WHISPER", H.SECRET)
+      assert.are.equal("SAY", kind())
+      H.write(box(), "GUILD")
+      H.write(box(), "WHISPER", "Coconutz")
+      assert.are.equal("GUILD", kind())
+      open(GROUP_TAB)
+      open(GENERAL)
+      assert.are.equal("GUILD", kind())
+      H.write(box(), "SAY") -- alone, but on purpose
+      assert.are.equal("SAY", kind())
+      assert.are.equal("SAY", _G.GFS_ChatCharDB.channels.general)
+    end)
+  end
+
+  it("goes back to the group in General when there is one again", function()
     start()
+    H.group = true
+    H.write(box(), "PARTY")
+    H.group = false
+    H.write(box(), "SAY") -- the game's own fallback
+    assert.are.equal("SAY", kind())
+    H.group = true
+    H.fire("GROUP_ROSTER_UPDATE")
+    assert.are.equal("PARTY", kind())
+  end)
+
+  it("leaves the other tabs their own, a whisper included", function()
+    start()
+    open(COMBAT_LOG)
     H.write(box(), "WHISPER", H.SECRET)
     open(GUILD_TAB)
     assert.are.equal("GUILD", kind())
-    open(GENERAL)
+    open(COMBAT_LOG)
     assert.are.equal("WHISPER", kind())
     assert.is_true(rawequal(H.SECRET, box():GetAttribute("tellTarget")))
   end)

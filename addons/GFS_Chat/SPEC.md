@@ -56,7 +56,7 @@ The game's row of menu buttons (character, professions, talents, quests, group f
 
 ## Copy and typing
 
-- **Each tab writes in its own channel** (option, on by default): Group in party chat (raid or instance chat when the group is one), Guild in guild chat. Another channel the player writes in from that tab becomes its own, and is remembered at the next login; whispers never are. Alone, Group writes in /say, as the game does, and goes back to the group with the next one. General and the other tabs keep what the game remembers. Works with both chat styles of the game.
+- **Each tab writes in its own channel** (option, on by default): Group in party chat (raid or instance chat when the group is one), Guild in guild chat. Another channel the player writes in from that tab becomes its own, and is remembered at the next login; whispers never are. Alone, Group writes in /say, as the game does, and goes back to the group with the next one. General writes in /say until the player uses another channel there *(earlier builds: what the game remembers, so a whisper stayed)*. Any other tab, a conversation's included, keeps what the game remembers. Works with both chat styles of the game.
 - **The channel Enter writes in** (option, on by default) is always shown at the left of the input box, with the game's words and colour: white "Say:", blue "Party:", "[2. Trade]:"... While the player types, the game's own words are there instead.
 - A second button (or `/gfschat copy`) opens the text of the current tab, without colours, to select and copy; again, it closes it.
 - Up and down arrows recall what was typed, without holding Alt.
