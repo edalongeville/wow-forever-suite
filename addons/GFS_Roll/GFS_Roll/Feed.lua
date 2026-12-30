@@ -555,7 +555,6 @@ local function ShowTooltip(self)
   GameTooltip:SetOwner(self, hz == "right" and "ANCHOR_RIGHT" or "ANCHOR_LEFT")
   if self.inBar then
     GameTooltip:SetText(L.FEED_TITLE)
-    GameTooltip:AddLine(L.FEED_TT_BAR, 1, 1, 1, true)
     if #rolls > 0 then
       GameTooltip:AddLine(" ")
       GameTooltip:AddLine(L.FEED_TT_TITLE)
