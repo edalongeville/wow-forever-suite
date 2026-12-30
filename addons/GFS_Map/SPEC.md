@@ -33,7 +33,7 @@ Each point joins the first group whose first point it overlaps, in data order. A
 
 ### Buttons on the world map
 
-Two round buttons in the top left corner of the world map, one under the other, below the game's map pin button, in a column shared with the suite's other addons (`Shared/MapBar.lua`: places first, then flight masters, then the quests of GFS Quests; no hole when one is missing), in the style of the minimap's buttons. The first (a gold compass rose, `Media/compass.tga`, made by `tools/make_compass.py`) hides or shows the markers of every layer but the flight masters (ships, zeppelins, portals, personal markers) on the world map frame; the second (the game's flight master icon) does the same for the flight masters alone. The minimap keeps its own setting. A button's icon is greyed while its markers are hidden. The choices are saved for the account. The buttons are only there on maps that can have markers: not on the world map of Azeroth, nor on a kind of map unticked in the settings; the flight masters' one also goes when the layer is off. Tooltip: what a click does, large and yellow, then `GFS Map`, small and white.
+Three round buttons in the top left corner of the world map, one under the other, below the game's map pin button, in a column shared with the suite's other addons (`Shared/MapBar.lua`: travels, notes, flight masters, then the quests of GFS Quests; no hole when one is missing), in the style of the minimap's buttons. Each hides or shows one kind of marker on the world map frame: a gold anchor (`Media/anchor.tga`) the travels (ships, zeppelins, portals), the notes' gold bubble the personal notes, the game's flight master icon the flight masters. The minimap keeps its own setting. A button's icon is greyed while its markers are hidden. The choices are saved for the account; both the travels and the notes are hidden for a player who had hidden the markers with the single button of version 1.3. The buttons are only there on maps that can have markers: not on the world map of Azeroth, nor on a kind of map unticked in the settings. The travels' and the flight masters' also go when their layer is off; the notes' stays and turns the layer on again. Tooltip: what a click does, large and yellow, then `GFS Map`, small and white.
 
 ### Tooltip
 
@@ -101,16 +101,16 @@ Id `flights`. No data file: `C_TaxiMap.GetTaxiNodesForMap` on every zone of Azer
 
 Not verified in game on the Forever client: that the game lists the nodes of zone maps away from a flight master.
 
-## Layer: personal markers
+## Layer: personal notes
 
-Id `markers`. The character's own points, saved in `GFS_MapCharDB.markers` = `{ { map, x, y, side = "N", name }, ... }` (written by the game at logout or `/reload`).
+Called notes in game, `markers` in the code and the saved data. Id `markers`. The character's own points, saved in `GFS_MapCharDB.markers` = `{ { map, x, y, side = "N", name }, ... }` (written by the game at logout or `/reload`).
 
-- Add: Alt+left click on a regional map (not a continent or the world map: such a point would have no minimap position), then type a name in the game's popup (60 letters; `Marker` when empty). Also works while the map button hides the markers: adding one shows them again (cancelling does not). Not offered while regional maps are unticked.
-- Hint: `Alt+click: add a marker`, right of the map button, on the maps where adding works.
+- Add: Alt+left click on a regional map (not a continent or the world map: such a point would have no minimap position), then type a name in the game's popup (60 letters; `Note` when empty). Also works while the map button hides the notes: adding one shows them again (cancelling does not). Not offered while regional maps are unticked.
+- Hint: `Alt+click: add a note`, in the map's bottom right corner, left of the game's button that opens the quest log, on the maps where adding works.
 - Icon: a gold speech bubble with three dots and a dark outline (`Media/bubble.tga`, made by `tools/make_bubble.py`; the game's own bubble is 16 pixels wide and blurs when enlarged), without ring or disc, at 85% of the marker size. On continent maps, a small gold dot with a black outline instead (`Media/dot.tga`), at 40%. Never merged with another icon.
 - Tooltip: the name, then `Right-click to edit`.
 - Right-click (on the map or the minimap): a popup to rename it, with a Delete button that asks for confirmation.
-- Shown to any faction choice; hidden by `/gfsmap markers` (adding one shows them again). `/gfsmap reset` keeps the markers.
+- Shown to any faction choice; hidden by `/gfsmap markers` (adding one shows them again). `/gfsmap reset` keeps the notes.
 
 ## Adding a layer
 
@@ -130,12 +130,12 @@ Id `markers`. The character's own points, saved in `GFS_MapCharDB.markers` = `{ 
 | `Data/<Name>.lua` | a layer's points |
 | `Layers/<Name>.lua` | a layer's own filters, art, title, tooltip lines, settings and commands |
 | `Pins.lua` | the icon frames, measuring overlaps on the world map and minimap, HereBeDragons-Pins placement, tooltip display |
-| `MapButton.lua` | the two buttons on the world map |
+| `MapButton.lua` | the three buttons on the world map |
 | `Shared/MapBar.lua` | the column of buttons, the same file in every addon that uses it (source: `shared/` at the root) |
-| `MarkerEditor.lua` | adding, renaming and deleting personal markers, and the hint |
+| `MarkerEditor.lua` | adding, renaming and deleting personal notes, and the hint |
 | `Options.lua` | the settings page |
 | `Core.lua` | settings, the player's faction and race, events, `/gfsmap`, the add-on menu entry |
-| `Media/` | `compass.tga`, the map button's icon (`tools/make_compass.py`); `bubble.tga`, the personal markers' icon (`tools/make_bubble.py`); `disc.tga`, the white disc tinted in the faction's colour (`tools/make_disc.py`); `<kind>.tga`, the transport drawings (`tools/icons/make_icons.py`); 64×64 TGA |
+| `Media/` | `anchor.tga`, the travels button's icon (`tools/icons/make_icons.py`); `bubble.tga`, the personal notes' icon, on their button too (`tools/make_bubble.py`); `disc.tga`, the white disc tinted in the faction's colour (`tools/make_disc.py`); `<kind>.tga`, the transport drawings (`tools/icons/make_icons.py`); 64×64 TGA |
 | `Libs/` | LibStub, CallbackHandler-1.0, HereBeDragons-2.0 and -Pins-2.0, vendored (see `Libs/README.md`) |
 
 Standalone: no other addon needed.

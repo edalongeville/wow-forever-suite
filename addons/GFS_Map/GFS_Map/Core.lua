@@ -4,14 +4,14 @@ local L = ns.L
 
 -- Account-wide settings (GFS_MapDB.settings):
 --   map     = { size (px), alpha (%), continent, zone (shown on those map kinds; never the world map),
---               shown, flights (the two buttons on the world map) }
+--               travel, notes, flights (the buttons on the world map) }
 --   minimap = { enabled, size (px), alpha (%) }
 --   layers  = { [layer id] = { enabled, <layer's own> } }
 -- Per character (GFS_MapCharDB): factions = { A, H, N = shown }, by default the character's
 -- own faction and neutral.
 ns.LIMITS = { size = { 12, 48 }, alpha = { 10, 100 } }
 local DEFAULTS = {
-  map = { size = 28, alpha = 75, continent = true, zone = true, shown = true, flights = true },
+  map = { size = 28, alpha = 75, continent = true, zone = true, travel = true, notes = true, flights = true },
   minimap = { enabled = true, size = 30, alpha = 75 },
 }
 
@@ -37,6 +37,9 @@ function ns.InitDB(saved)
   local db = type(saved) == "table" and saved or {}
   local s = type(db.settings) == "table" and db.settings or {}
   s.scale = nil -- setting of the test builds, replaced by map/minimap sizes
+  local map = type(s.map) == "table" and s.map or {}
+  if map.shown == false then map.travel, map.notes = false, false end -- one button until 1.3
+  map.shown = nil
   Fill(s, DEFAULTS)
   s.map.world = nil -- markers on the world map were dropped
   for _, part in ipairs({ "map", "minimap" }) do
@@ -163,7 +166,7 @@ frame:SetScript("OnEvent", function(_, event, name)
     UpdatePlayer()
     GFS_MapCharDB = ns.InitCharDB(GFS_MapCharDB, player.side)
     ns.HookMaps()
-    ns.BuildMapButton()
+    ns.BuildMapButtons()
     ns.BuildMarkerEditor()
     ns.BuildOptions()
     for _, layer in ipairs(ns.layers) do

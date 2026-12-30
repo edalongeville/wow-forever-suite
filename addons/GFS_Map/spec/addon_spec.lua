@@ -23,7 +23,8 @@ describe("saved settings", function()
       layers = { transports = { minimap = false, kinds = { boat = false } }, gone = { enabled = false } } } })
     local s = db.settings
     assert.is_nil(s.scale) -- test-build setting dropped
-    assert.are.same({ size = 28, alpha = 75, continent = true, zone = false, shown = true, flights = true }, s.map) -- world map setting dropped
+    assert.are.same({ size = 28, alpha = 75, continent = true, zone = false, travel = true, notes = true, flights = true },
+      s.map) -- world map setting dropped
     assert.are.same({ enabled = true, size = 30, alpha = 75 }, s.minimap)
     assert.is_nil(s.layers.transports.minimap)
     assert.is_false(s.layers.transports.kinds.boat)
@@ -246,8 +247,8 @@ describe("world map button", function()
   local function login(opts)
     local ns = H.login(opts)
     openMap(3)
-    ns.BuildMapButton()
-    local b = ns.mapButton
+    ns.BuildMapButtons()
+    local b = ns.mapButtons.travel
     b.shown = true
     b.Show = function(self) self.shown = true end
     b.Hide = function(self) self.shown = false end
@@ -258,8 +259,9 @@ describe("world map button", function()
   it("hides and shows the markers of the world map only, and saves the choice", function()
     local ns, b = login()
     b._scripts.OnClick(b)
-    assert.is_false(ns.settings.map.shown)
-    assert.is_false(GFS_MapDB.settings.map.shown)
+    assert.is_false(ns.settings.map.travel)
+    assert.is_true(ns.settings.map.notes)
+    assert.is_false(GFS_MapDB.settings.map.travel)
     assert.are.equal(0, #H.pins.world)
     assert.is_true(#H.pins.minimap > 0)
     assert.is_true(b.shown)
@@ -268,8 +270,26 @@ describe("world map button", function()
   end)
 
   it("keeps the markers hidden at the next login", function()
-    H.login({ saved = { settings = { map = { shown = false } } } })
+    H.login({ saved = { settings = { map = { travel = false } } } })
     assert.are.equal(0, #H.pins.world)
+  end)
+
+  it("takes over the choice made with the single button of 1.3", function()
+    local map = H.login({ saved = { settings = { map = { shown = false } } } }).settings.map
+    assert.are.same({ false, false, true }, { map.travel, map.notes, map.flights })
+    assert.is_nil(map.shown)
+  end)
+
+  it("turns the notes on again after /gfsmap markers, while the travels' goes with its layer", function()
+    local ns = login()
+    local on = ns.settings.layers
+    on.markers.enabled, on.transports.enabled = false, false
+    local notes, travel = ns.mapButtons.notes.def, ns.mapButtons.travel.def
+    assert.is_false(travel.Visible())
+    assert.is_true(notes.Visible())
+    assert.is_false(notes.IsOn())
+    notes.Toggle()
+    assert.is_true(on.markers.enabled and notes.IsOn())
   end)
 
   it("is only there on maps that can have markers", function()
@@ -286,7 +306,7 @@ describe("world map button", function()
   end)
 end)
 
-describe("personal markers", function()
+describe("personal notes", function()
   local function markers(list)
     local found = {}
     for _, pin in ipairs(list) do
@@ -351,14 +371,14 @@ describe("personal markers", function()
     assert.is_false(ns.MapClick("LeftButton", 0.5, 0.5))
   end)
 
-  it("adds while the markers are hidden, and shows them again once saved", function()
+  it("adds while the notes are hidden, and shows them again once saved", function()
     local ns, shown = setup()
-    ns.settings.map.shown = false
+    ns.settings.map.notes = false
     ns.RefreshPins()
     assert.is_true(ns.MapClick("LeftButton", 0.5, 0.5))
-    assert.is_false(ns.settings.map.shown) -- not before the name is accepted
+    assert.is_false(ns.settings.map.notes) -- not before the name is accepted
     popup(shown, "Copper")
-    assert.is_true(ns.settings.map.shown)
+    assert.is_true(ns.settings.map.notes)
     assert.are.equal(1, #markers(H.pins.world))
   end)
 

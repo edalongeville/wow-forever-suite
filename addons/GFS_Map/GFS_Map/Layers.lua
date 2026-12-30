@@ -14,8 +14,7 @@
 --                      against the marker size, true for an atlas; kind: the world map shown, nil on the minimap,
 --   OnClick(point, mouseButton) = optional, a click on the icon,
 --   LoadChar(charDB) = optional, takes what the layer saves per character,
---   button           = optional, the key in settings.map of the world map button that hides it
---                      ("shown" by default),
+--   button           = the key in settings.map of the world map button that hides it,
 --   pinLevel         = optional, the world map's frame level for its icons (the game's points of
 --                      interest level by default),
 --   noMinimap        = optional: never on the minimap,

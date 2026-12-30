@@ -2,6 +2,8 @@
 # 64x64 TGA (what the game loads), into GFS_Map/Media/<kind>.tga. Our own drawings; the
 # candidates are in glyphs.py and portals.py, CHOSEN says which one each kind uses.
 #
+# Also anchor.tga, the travels button's icon: the boat's anchor, plain gold, its lines thicker.
+#
 # Usage (needs Pillow), from the repository root: python3 tools/icons/make_icons.py
 import os
 import sys
@@ -33,3 +35,8 @@ def render(mask, size=64):
 for kind, draw in CHOSEN.items():
     render(draw()).save(os.path.join(OUT, kind + ".tga"))
     print("wrote", kind)
+
+gold = Image.new("RGBA", (64, 64), (255, 204, 40, 0))
+gold.putalpha(glyphs.boat3().filter(ImageFilter.MaxFilter(23)).resize((64, 64), Image.LANCZOS))
+gold.save(os.path.join(OUT, "anchor.tga"))
+print("wrote anchor")

@@ -1,4 +1,4 @@
--- Layer: the character's own markers, a speech bubble with a name the player typed.
+-- Layer: the character's own notes ("markers" in the code and the saved data), a speech bubble with a name the player typed.
 -- Saved per character in GFS_MapCharDB.markers = { { map, x, y (percent), side = "N", name }, ... }.
 -- Adding and editing them on the map: MarkerEditor.lua.
 local _, ns = ...
@@ -8,8 +8,9 @@ ns.MARKER_NAME_LENGTH = 60
 
 local layer = {
   id = "markers",
-  label = "Personal markers",
+  label = "Personal notes",
   order = 20,
+  button = "notes",
   points = {}, -- the character's saved list, set by LoadChar
   anyFaction = true, -- not hidden by the faction choice
   noMerge = true, -- each marker keeps its own icon, so each can be right-clicked
@@ -21,7 +22,7 @@ end
 
 local function Name(text)
   local name = type(text) == "string" and text:match("^%s*(.-)%s*$") or ""
-  return name ~= "" and name or L["Marker"]
+  return name ~= "" and name or L["Note"]
 end
 
 -- Takes the character's saved markers, dropping broken entries.

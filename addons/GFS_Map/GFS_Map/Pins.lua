@@ -11,7 +11,7 @@ local RING_FALLBACK = "Interface\\Minimap\\Tracking\\FlightMaster"
 local DISC = "Interface\\AddOns\\GFS_Map\\Media\\disc"
 local DARK = 0.35 -- how bright the disc stays under art
 
--- Called each time the world map markers are placed: the button and the hint follow the map shown.
+-- Called each time the world map markers are placed: the buttons and the hint follow the map shown.
 ns.onWorldMapUpdate = {}
 
 -- The icon's size (pixels) and opacity (0-1) on the world map ("world") or the minimap.
@@ -231,7 +231,7 @@ local function Place(where, force)
       if where == "minimap" then
         hidden = layer.noMinimap
       else
-        hidden = not ns.settings.map[layer.button or "shown"]
+        hidden = not ns.settings.map[layer.button]
       end
       local points = not hidden and visibleByLayer[layer] or {}
       grouped[i] = ns.Group(points, layer.noMerge and Never or Close)
