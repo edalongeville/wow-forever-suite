@@ -8,6 +8,7 @@ ns.MapQuests = MapQuests
 
 local ATLAS = "QuestNormal" -- the game's yellow exclamation mark
 local SIZE = 20
+local SMALL, FAINT = 12, 0.5 -- on a continent
 -- just above the game's own quest markers, the followed one included, and under the player's arrow
 local LEVEL = "PIN_FRAME_LEVEL_VEHICLE_BELOW_GROUP_MEMBER"
 
@@ -15,14 +16,23 @@ local HBDPins = LibStub("HereBeDragons-Pins-2.0")
 local icons = {} -- reused from one map to the next
 local hovered
 
--- The region, city or dungeon shown on the open world map, or nil.
-local ZONE = 3 -- Enum.UIMapType
+-- The map shown on the open world map, and whether it is a continent; nil for Azeroth.
+local CONTINENT = 2 -- Enum.UIMapType; above it: regions, dungeons, cities
 local function ShownMap()
   local map = WorldMapFrame
   if not map or not map:IsVisible() then return nil end
   local id = Read(map.GetMapID, map)
   local info = id and Try(C_Map.GetMapInfo, id)
-  return info and (ns.Plain(info.mapType) or 0) >= ZONE and id or nil
+  local kind = info and ns.Plain(info.mapType) or 0
+  if kind < CONTINENT then return nil end
+  return id, kind == CONTINENT
+end
+
+local asked = {}
+local function AskTitle(id)
+  if asked[id] or Read(C_QuestLog.GetTitleForQuestID, id) then return end
+  asked[id] = true
+  Try(C_QuestLog.RequestLoadQuestByID, id)
 end
 
 local function ShowTooltip(icon)
@@ -30,6 +40,7 @@ local function ShowTooltip(icon)
   GameTooltip:SetOwner(icon, "ANCHOR_RIGHT")
   GameTooltip:AddLine(L.OFFERS_HERE, 1, 1, 1)
   for _, quest in ipairs(icon.place.quests) do
+    AskTitle(quest.id)
     local color = quest.level and Try(GetQuestDifficultyColor, quest.level) or { r = 1, g = 0.82, b = 0 }
     -- the game sends the name of a quest never met a moment after it is asked for
     local title = Read(C_QuestLog.GetTitleForQuestID, quest.id) or L.OFFERS_LOADING
@@ -40,7 +51,6 @@ end
 
 local function NewIcon()
   local f = CreateFrame("Frame", nil, UIParent)
-  f:SetSize(SIZE, SIZE)
   f:EnableMouse(true)
   f.texture = f:CreateTexture(nil, "ARTWORK")
   f.texture:SetAllPoints()
@@ -53,25 +63,27 @@ local function NewIcon()
   return f
 end
 
-local asked = {}
-local function AskTitle(id)
-  if asked[id] or Read(C_QuestLog.GetTitleForQuestID, id) then return end
-  asked[id] = true
-  Try(C_QuestLog.RequestLoadQuestByID, id)
-end
-
 function MapQuests.Refresh()
   HBDPins:RemoveAllWorldMapIcons(ADDON)
   GFS_MapBar:Update()
-  local map = ns.db.offers and ShownMap()
+  if not ns.db.offers then return end
+  local map, continent = ShownMap()
   if not map then return end
-  for i, place in ipairs(ns.Offers.Look(map, ns.db.offersGrey)) do
+  local size = continent and SMALL or SIZE
+  local Look = continent and ns.Offers.LookContinent or ns.Offers.Look
+  for i, place in ipairs(Look(map, ns.db.offersGrey)) do
     local icon = icons[i] or NewIcon()
     icons[i] = icon
     icon.place = place
+    icon:SetSize(size, size)
+    icon:SetAlpha(continent and FAINT or 1)
+    icon:SetMouseClickEnabled(not continent) -- there, a click opens the region under the icon
     icon.texture:SetDesaturated(place.grey)
-    for _, quest in ipairs(place.quests) do AskTitle(quest.id) end
-    HBDPins:AddWorldMapIconMap(ADDON, icon, map, place.x / 100, place.y / 100, nil, LEVEL)
+    if not continent then -- too many at once on a continent: asked for under the mouse
+      for _, quest in ipairs(place.quests) do AskTitle(quest.id) end
+    end
+    HBDPins:AddWorldMapIconMap(ADDON, icon, place.map, place.x / 100, place.y / 100,
+      continent and HBD_PINS_WORLDMAP_SHOW_CONTINENT or nil, LEVEL)
   end
 end
 
