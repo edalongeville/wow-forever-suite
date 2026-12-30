@@ -44,17 +44,17 @@ function Tracking.Look()
   return quests, zone, name
 end
 
--- Returns how many quests are tracked, or nil when nothing changed because there is none here:
+-- Returns whether there are quests to track here. Nothing changes when there is none:
 -- an empty list disappears from the screen, with the button in its title bar.
 local function Apply(quests)
-  local want, count = {}, 0
+  local want, any = {}, false
   for _, q in ipairs(quests) do
     if q.here then
       want[q.id] = true
-      count = count + 1
+      any = true
     end
   end
-  if count == 0 then return nil end
+  if not any then return false end
   local tracked = QuestLog.Tracked()
   for id in pairs(tracked) do
     if not want[id] then Try(C_QuestLog.RemoveQuestWatch, id) end
@@ -62,23 +62,15 @@ local function Apply(quests)
   for _, q in ipairs(quests) do -- in the log's order
     if q.here and not tracked[q.id] then Try(C_QuestLog.AddQuestWatch, q.id) end
   end
-  return count
+  return true
 end
 
--- The player's click: always says what it did.
+-- The player's click. The list shows what it did; only a click that changes nothing says why.
 function Tracking.TrackZone()
   local quests, zone, name = Tracking.Look()
-  if not quests then return ns.Print(L.NO_ZONE) end
+  if not quests then return ns.Warn(L.NO_ZONE) end
   ns.char.zone = zone
-  local count = Apply(quests)
-  name = name or "?"
-  if not count then
-    ns.Print(L.NO_QUEST:format(name))
-  elseif count == 1 then
-    ns.Print(L.TRACKED_ONE:format(name))
-  else
-    ns.Print(L.TRACKED:format(name, count))
-  end
+  if not Apply(quests) then ns.Warn(L.NO_QUEST:format(name or "?")) end
 end
 
 ---------------------------------------------------------------------------
@@ -89,7 +81,6 @@ function Tracking.Auto() return ns.db.auto end
 function Tracking.SetAuto(on)
   ns.db.auto = on and true or false
   if ns.Button then ns.Button.Refresh() end
-  ns.Print(on and L.AUTO_ON or L.AUTO_OFF)
   if on then Tracking.TrackZone() end
 end
 

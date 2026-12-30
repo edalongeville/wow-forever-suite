@@ -27,6 +27,12 @@ end
 
 ns.TITLE = "GFS Quests" -- the name players see: Settings page, chat prefix
 
+-- In the chat: only the answer to a command typed there (help, status).
 function ns.Print(...)
   print("|cffffd100" .. ns.TITLE .. "|r:", ...)
+end
+
+-- What the player asked for could not be done: in the middle of the screen, where the game puts its own.
+function ns.Warn(text)
+  ns.Try(function() UIErrorsFrame:AddExternalWarningMessage(text) end)
 end

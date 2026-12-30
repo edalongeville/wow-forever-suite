@@ -8,7 +8,7 @@ Helps with the quests already in the log: tracks those of the zone, makes the ga
 
 A **quest icon** (the game's) sits at the right of the title bar of the game's quest list, beside the button that folds it.
 
-- **Left click**: the quests to do in the zone the player is in are tracked, and no other. A line in the chat says how many.
+- **Left click**: the quests to do in the zone the player is in are tracked, and no other.
 - **Right click**: turns the **automatic mode** on or off (on by default). On, the icon is in colour instead of grey, and the same is done each time the player enters another zone, silently. It happens once per zone: what the player tracks or untracks afterwards stays until the next zone. During a flight it waits for the landing.
 - Its tooltip says what each click does and the state of the automatic mode.
 
@@ -20,7 +20,7 @@ A quest is **of the zone** when its current goal is there: an objective still to
 
 A cave or building belongs to its zone, a city is a zone, and a dungeon is a place of its own, all its floors together.
 
-**No quest there**: nothing changes, and a click says so. An empty list disappears from the screen, and the button with it. When the list is hidden because nothing is tracked, `/gfsquests zone` does the same as the button.
+**No quest there**: nothing changes, and a click says so in the middle of the screen. An empty list disappears from the screen, and the button with it. When the list is hidden because nothing is tracked, `/gfsquests zone` does the same as the button.
 
 Tracking changes what the list shows, nothing in the game: the automatic mode is not an action done for the player (CHARTER.md §1).
 
@@ -73,6 +73,8 @@ A page in the game's Settings panel (Options → AddOns → GFS Quests), also op
 - `/gfsquests map`: shows or hides the quests to take on the world map.
 - `/gfsquests status`: the zone, each quest of the log with whether it is of the zone and which source said so (`map`, `data`, `log`), and the state of the list.
 - Anything else: the help.
+
+**Nothing in the chat** but the answer to the last two, typed there (Eric's decision). What the player asked for and could not be done (no quest here, settings in combat) shows in the middle of the screen, like the game's own messages.
 
 ## Strings
 
