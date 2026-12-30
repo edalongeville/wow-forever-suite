@@ -23,7 +23,7 @@ In the game's addon list, they are grouped under **Garzak's Forever Suite**.
 | GFS Minimap | Region and place on two lines above the minimap, and less empty space around it. | In the suite |
 | GFS UnitFrames | Cast, dispel and buff by clicking the game's own unit frames, for every class. | In development |
 | GFS Quests | The quests of your zone tracked in one click, a scroll bar for the quest list, and what each quest item is for. | In development |
-| GFS Chat | Chat improvements. | Planned |
+| GFS Chat | Clear chat tabs, messages kept across a reload, alerts on your name, and an emotes window. | In development |
 
 "In the suite": imported here; no release published yet (run the *Release* workflow from the Actions tab).
 
