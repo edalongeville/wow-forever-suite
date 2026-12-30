@@ -10,12 +10,12 @@ Three tabs by default: General, Group and Guild. Group and Guild are windows of 
 
 | Tab | Shows |
 |---|---|
-| Group | party, raid, raid warnings, instance, say, yell, emotes, whispers, Battle.net whispers |
+| Group | party, raid, raid warnings, instance, say, yell, emotes |
 | Guild | guild, officers, guild achievements |
 
-- **A tab the player already has is kept as it is**: a window with that name (in the client's language) that shows party or guild. Once per character, a Group tab without raid or instance chat gets them, and General gets back what versions before 0.1.8 took out of it.
+- **A tab the player already has is kept as it is**: a window with that name (in the client's language) that shows party or guild. Once per character, a Group tab without raid or instance chat gets them, and General gets back what versions before 0.1.8 took out of it; whispers leave the Group tab, where versions before 0.2.4 put them, for General.
 - **General is left as it is**: guild chat is in both tabs.
-- The game's *New Whispers* setting is the player's and is never changed. When it opens a tab per conversation, whispers go there; the Group tab only shows them with "In-line" or both.
+- The game's *New Whispers* setting is the player's and is never changed. When it opens a tab per conversation, whispers go there; with "In-line" or both, they are in General. Never in Group.
 - The game has ten windows at most, two of them its own. Without room for the missing tabs, nothing is changed and a message says so.
 
 **Colours**: Group has the colour of party chat (blue), Guild that of guild chat (green), as set in the game's chat settings.
@@ -35,7 +35,7 @@ Each message is looked at right after the game has shown it.
 - **Short channel names** (option, on by default): `[G]` instead of `[Guild]`, `[P]` instead of `[Party]`. Numbered channels keep their whole name, zone included. The click on the name still works.
 - **Web links** are clickable: a click opens a window with the address selected, for Ctrl+C.
 - **Alerts** (option, on by default): when someone else says the character's name, or one of the player's words, the message turns orange and a sound plays, once even if several tabs show it. Whole words only, upper or lower case alike. Whispers are not concerned: the game has a sound for them.
-- **After a `/reload`** (option, on by default): the last 128 messages of each window come back above a "before the reload" line, with their time when the game's timestamps are off. Only what people said, not loot nor system messages. Names stay clickable, Battle.net friends included. Nothing is kept for the next login.
+- **After a `/reload`** (option, on by default): the last 128 messages of each window come back above a "before the reload" line, with their time when the game's timestamps are off. Only what people said, not loot nor system messages. Names stay clickable, Battle.net friends included. The game does not bring a conversation's tab back: its messages come back in the first other tab that shows whispers, else in General. Nothing is kept for the next login.
 - **Someone wrote just before the reload** (two minutes at most) and got no answer: a chat line says who, with a sound, and the first tab besides General that shows whispers glows until it is opened.
 
 ## Messages the game hides

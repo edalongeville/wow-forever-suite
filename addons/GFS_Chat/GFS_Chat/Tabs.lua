@@ -10,6 +10,7 @@ local L, Read, Try = ns.L, ns.Read, ns.Try
 local Tabs = {}
 ns.Tabs = Tabs
 
+local WHISPERS = { "WHISPER", "BN_WHISPER" }
 local GENERAL_ID, FIRST_FREE, LAST = 1, 4, 10 -- 2 is the combat log, 3 the voice transcription
 
 Tabs.GENERAL = GENERAL_ID
@@ -18,7 +19,7 @@ Tabs.GENERAL = GENERAL_ID
 Tabs.KINDS = {
   { key = "group", name = L.TAB_GROUP, groups = {
     "PARTY", "PARTY_LEADER", "RAID", "RAID_LEADER", "RAID_WARNING", "INSTANCE_CHAT", "INSTANCE_CHAT_LEADER",
-    "SAY", "EMOTE", "YELL", "WHISPER", "BN_WHISPER",
+    "SAY", "EMOTE", "YELL",
   } },
   { key = "guild", name = L.TAB_GUILD, groups = { "GUILD", "OFFICER", "GUILD_ACHIEVEMENT" } },
 }
@@ -132,18 +133,31 @@ local function Repair()
   local group, changed = Tabs.Find("group"), false
   if group then changed = Complete(group, Tabs.KINDS[1].groups) end
   if ns.char.tabs.guild then changed = Complete(GENERAL_ID, Tabs.KINDS[2].groups) or changed end
-  if ns.char.tabs.private then changed = Complete(GENERAL_ID, { "WHISPER", "BN_WHISPER" }) or changed end
+  if ns.char.tabs.private then changed = Complete(GENERAL_ID, WHISPERS) or changed end
   return changed
+end
+
+-- Versions before 0.2.4 put the whispers in Group: they have their own tabs, or General.
+local function MoveWhispers()
+  local group, changed = Tabs.Find("group"), false
+  for _, kind in ipairs(WHISPERS) do
+    if group and Shows(group, kind) then
+      Try(RemoveChatWindowMessages, group, kind)
+      changed = true
+    end
+  end
+  return changed and (Complete(GENERAL_ID, WHISPERS) or true) -- shown somewhere, whatever the game's setting
 end
 
 -- Once per character: the tabs are there by default, and a tab closed later stays closed. The game only
 -- lets a click reload the interface: without it, the tabs come at the next login.
-local MADE = 2
+local MADE = 3
 function Tabs.First()
   local made = ns.char.made
   if made == MADE then return end
   ns.char.made = MADE
-  local changed = Repair()
+  local changed = made ~= 2 and Repair()
+  if made then changed = MoveWhispers() or changed end
   if not made and #Tabs.Missing() > 0 then changed = WriteMissing() or changed end
   if not changed then return end
   local f = ns.Window("GFS_ChatReload", ns.TITLE, nil, 340, 130)
