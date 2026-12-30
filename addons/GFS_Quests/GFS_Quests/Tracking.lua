@@ -49,8 +49,8 @@ function Tracking.Look()
   return quests, zone, names[1]
 end
 
--- Returns whether there are quests to track here. Nothing changes when there is none:
--- an empty list disappears from the screen, with the button in its title bar.
+-- Tracks the quests to do here and no other, so none at all when there is none here (Eric's
+-- decision). Returns whether there are any.
 local function Apply(quests)
   local want, any = {}, false
   for _, q in ipairs(quests) do
@@ -59,7 +59,6 @@ local function Apply(quests)
       any = true
     end
   end
-  if not any then return false end
   local tracked = QuestLog.Tracked()
   for id in pairs(tracked) do
     if not want[id] then Try(C_QuestLog.RemoveQuestWatch, id) end
@@ -67,10 +66,10 @@ local function Apply(quests)
   for _, q in ipairs(quests) do -- in the log's order
     if q.here and not tracked[q.id] then Try(C_QuestLog.AddQuestWatch, q.id) end
   end
-  return true
+  return any
 end
 
--- The player's click. The list shows what it did; only a click that changes nothing says why.
+-- The player's click. The list shows what it did; an empty one disappears, so a message says why.
 function Tracking.TrackZone()
   local quests, zone, name = Tracking.Look()
   if not quests then return ns.Warn(L.NO_ZONE) end
@@ -100,6 +99,7 @@ function Tracking.ZoneChanged()
     if not ns.db.auto or Try(UnitOnTaxi, "player") then return end
     local quests, zone = Tracking.Look()
     if not quests or zone == ns.char.zone then return end
+    if #quests == 0 then return end -- just after a login, the log may not be there yet
     ns.char.zone = zone
     Apply(quests)
   end)

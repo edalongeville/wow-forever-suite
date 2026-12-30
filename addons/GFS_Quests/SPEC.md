@@ -22,7 +22,7 @@ A cave or building belongs to its zone, a city is a zone, and a dungeon is a pla
 
 **In a dungeon or raid**, the place is the instance itself (`GetInstanceInfo`): the game may have no map of it (seen on Forever 1.60). Its quests are then **all those the quest log files under its name** (the instance's or the area's), wherever their current goal is: a quest ready to turn in outside stays tracked (Eric's decision). Neither the game's markers nor the addon's data count there.
 
-**No quest there**: nothing changes, and a click says so in the middle of the screen. An empty list disappears from the screen, and the button with it. When the list is hidden because nothing is tracked, `/gfsquests zone` does the same as the button.
+**No quest there**: nothing is tracked any more, by a click as in automatic mode (Eric's decision); a click says why in the middle of the screen. The game hides an empty list, and the button with it: the automatic mode brings them back in the next zone that has quests, and `/gfsquests zone` does the same as the button. The automatic mode leaves everything as it is while the quest log is empty (it may not be loaded yet, just after a login).
 
 Tracking changes what the list shows, nothing in the game: the automatic mode is not an action done for the player (CHARTER.md §1).
 
