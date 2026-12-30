@@ -177,6 +177,7 @@ end
 -- Shows what the slot holds now: icon, count, quality, quest mark, cooldown, lock badge and
 -- outline, lock-mode dimming, search marks.
 function UI.UpdateButton(b)
+  if b.fbRefresh then return b.fbRefresh(b) end -- an equipped bag (Equipped.lua)
   local bag, slot = b.fbBag, b:GetID()
   local info = ns.ContainerItemInfo(bag, slot)
   b.hasItem = info and 1 or nil

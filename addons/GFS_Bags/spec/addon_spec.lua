@@ -534,7 +534,7 @@ describe("GFS Bags", function()
     local ns = setup({ keyring = true })
     ToggleAllBags(); H.runTimers()
     local tabs = ns.UI.frame.tabs
-    assert.equal(4, #tabs)
+    assert.equal(5, #tabs)
     assert.is_true(tabs[4]:IsShown())
     assert.equal(ns.TEX.KEYRING, tabs[4].icon._texture)
     assert.equal("Keyring (1)", tabs[4].tooltipTitle)
@@ -562,14 +562,14 @@ describe("GFS Bags", function()
     f:SetWidth(ns.K.MIN_W)
     f:GetScript("OnSizeChanged")(f)
     assert.is_true(ns.UI.tabsCompact)
-    for i = 1, 4 do
+    for i = 1, 5 do
       assert.equal("", tabs[i]:GetText() or "")
       assert.is_true(tabs[i].icon:IsShown())
       assert.equal(ns.K.TAB_ICON_W, tabs[i]:GetWidth())
     end
     assert.equal("Bags (2)", tabs[1].tooltipTitle)
-    -- the four icon tabs fit at the minimum width
-    assert.is_true(4 * ns.K.TAB_ICON_W + 6 + ns.K.PORTRAIT_W + 4 + ns.K.TAB_CLOSE <= ns.K.MIN_W)
+    -- the five icon tabs fit at the minimum width
+    assert.is_true(5 * ns.K.TAB_ICON_W + 8 + ns.K.PORTRAIT_W + 4 + ns.K.TAB_CLOSE <= ns.K.MIN_W)
     f:SetWidth(400)
     f:GetScript("OnSizeChanged")(f)
     assert.equal("Bags (2)", tabs[1]:GetText())
@@ -686,6 +686,13 @@ describe("GFS Bags", function()
     ToggleAllBags(); H.runTimers()
     assert.is_false(ns.UI.frame.tabs[4]:IsShown())
     assert.equal("bags", ns.UI:Tab())
+  end)
+
+  it("leaves no gap for the keyring tab when it is hidden", function()
+    local ns = setup()
+    ToggleAllBags(); H.runTimers()
+    local tabs = ns.UI.frame.tabs
+    assert.equal(tabs[3], (select(2, tabs[5]:GetPoint())))
   end)
 
   it("puts the tabs above the frame's title bar art", function()

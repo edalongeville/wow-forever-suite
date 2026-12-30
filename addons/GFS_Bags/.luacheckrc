@@ -16,6 +16,8 @@ globals = {
 -- WoW API and global strings used (read only).
 read_globals = {
   "GetCursorPosition", "IsMouseButtonDown",
+  "EQUIP_CONTAINER", "EQUIP_CONTAINER_REAGENT", "EventRegistry", "GetInventoryItemLink", "GetInventoryItemQuality",
+  "GetInventoryItemTexture", "IsInventoryItemLocked", "PickupBagFromSlot", "PutItemInBag",
   "GetCurrentGuildBankTab", "GetGuildBankItemInfo",
   "GetGuildBankItemLink", "GetGuildBankTabInfo", "GetGuildInfo",
   "GetNumGuildBankTabs", "IsInGuild", "ITEM_QUALITY_COLORS",

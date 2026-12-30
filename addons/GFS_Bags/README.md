@@ -10,6 +10,7 @@ Part of [Garzak's Forever Suite](../../README.md). Replaces the default bags wit
 - Items never move under the mouse: the grid re-sorts only once the mouse has left the window, no item is held, and no vendor, bank, trade, mail or auction window is open
 - Item locking: click the lock in the title bar, then click items to lock or unlock them. Locked items get their own category and a lock badge, and they can't be sold, traded, mailed or auctioned until unlocked
 - Three tabs: Bags, Quests (quest items), Materials (materials and the special bags' free slots); the search covers them all, and lists below what is in your bank, on your other characters and in your guild bank
+- The equipped bags have their own tab, to change them; the game's bar of bags is hidden (an option gives it back)
 - The default bags' look (portrait, title bar, outline, background, money bar) and their search field
 - A sort button: the game's own bag cleanup (merges stacks, fills special bags)
 - Money with coin icons, like the default bags, and free slots in the footer
@@ -25,7 +26,7 @@ See [SPEC.md](SPEC.md) for the exact rules.
 | `/gfsbags size <24-64>` | preferred slot size in pixels (default 37) |
 | `/gfsbags reset` | reset the window's position and size |
 | `/gfsbags sort` | sort the bags and merge partial stacks |
-| `/gfsbags options` | settings: tooltips, known characters |
+| `/gfsbags options` | settings: tooltips, the game's bar of bags, known characters |
 | `/gfsbags status` | diagnostics: the bag windows found and hooked |
 | `/gfsbags dump` | diagnostics: the default bag window's parts, to match its look |
 | `/gfsbags debug` | toggle debug messages |
