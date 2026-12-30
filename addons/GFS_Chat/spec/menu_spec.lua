@@ -28,6 +28,35 @@ describe("the game's menu", function()
     assert.is_false(shown())
   end)
 
+  local function place() return (select(2, _G.MicroMenu:GetPoint(1))) end
+
+  it("comes above the chat's tabs, and goes back to its place", function()
+    H.load()
+    _G.GENERAL_CHAT_DOCK = _G.CreateFrame("Frame")
+    _G.GENERAL_CHAT_DOCK._top = 300
+    click("?")
+    assert.are.equal(_G.GENERAL_CHAT_DOCK, place())
+    _G.MicroMenu:AnchorToMenuContainer() -- the game lays its row out again meanwhile
+    assert.are.equal(_G.GENERAL_CHAT_DOCK, place())
+    click("menu")
+    assert.are.equal(_G.MicroMenuContainer, place())
+    _G.GENERAL_CHAT_DOCK._top = 740 -- no room above
+    click("?")
+    assert.are.equal(_G.MicroMenuContainer, place())
+    assert.is_true(shown())
+  end)
+
+  it("is not moved when the game has taken it meanwhile", function()
+    H.load()
+    _G.GENERAL_CHAT_DOCK = _G.CreateFrame("Frame")
+    click("?")
+    _G.MicroMenu:SetParent(_G.ChatFrame1) -- a vehicle's bar
+    _G.MicroMenu:ClearAllPoints()
+    _G.MicroMenu:SetPoint("BOTTOMLEFT", _G.ChatFrame1, "BOTTOMLEFT", 0, 0)
+    click("elsewhere")
+    assert.are.equal(_G.ChatFrame1, place())
+  end)
+
   it("is there in the game's edit mode, and where the game moves it for a while", function()
     H.load()
     H.callbacks["EditMode.Enter"]()
@@ -40,16 +69,15 @@ describe("the game's menu", function()
     assert.is_false(shown())
   end)
 
-  it("is left alone when turned off, and the other buttons come down", function()
+  it("is left alone when turned off", function()
     local ns = H.load({ db = { gameMenu = false } })
     assert.is_nil(_G.MicroMenu._alpha)
     assert.is_false(_G.GFS_ChatGameMenuButton:IsShown())
-    assert.are.equal(_G.ChatFrameMenuButton, ns.Buttons.emotes._points[1][2])
     ns.db.gameMenu = true
     ns.Buttons.Arrange()
     ns.GameMenu.Refresh()
     assert.is_false(shown())
-    assert.are.equal(_G.GFS_ChatGameMenuButton, ns.Buttons.emotes._points[1][2])
+    assert.is_true(_G.GFS_ChatGameMenuButton:IsShown())
     ns.db.gameMenu = false
     ns.GameMenu.Refresh()
     assert.is_true(shown())

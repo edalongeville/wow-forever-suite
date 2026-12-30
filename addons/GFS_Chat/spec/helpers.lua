@@ -57,6 +57,12 @@ function FrameMethods.SetAlpha(self, alpha) self._alpha = alpha end
 function FrameMethods.EnableMouse(self, on) self._mouse = on end
 function FrameMethods.IsMouseOver(self) return self._over or false end
 function FrameMethods.GetOwner() end
+function FrameMethods.GetNumPoints(self) return #self._points end
+function FrameMethods.GetPoint(self, i) return unpack(self._points[i or 1]) end
+function FrameMethods.GetTop(self) return self._top or 0 end
+function FrameMethods.GetHeight(self) return self._h or 0 end
+function FrameMethods.GetEffectiveScale() return 1 end
+function FrameMethods.IsProtected() return false end
 function FrameMethods.UnregisterEvent(self, event)
   for i, f in ipairs(M.events[event] or {}) do if f == self then return table.remove(M.events[event], i) end end
 end
@@ -293,6 +299,12 @@ function M.load(opts)
   newFrame("Frame", "MicroMenu", _G.MicroMenuContainer)
   M.micro = { newFrame("Button", nil, _G.MicroMenu), newFrame("Button", nil, _G.MicroMenu) }
   for i, button in ipairs(M.micro) do rawset(button, "layoutIndex", i) end
+  _G.UIParent._top, _G.MicroMenu._h = 768, 40
+  _G.MicroMenu:SetPoint("BOTTOMRIGHT", _G.MicroMenuContainer, "BOTTOMRIGHT", 0, 0)
+  rawset(_G.MicroMenu, "AnchorToMenuContainer", function(self)
+    self:ClearAllPoints()
+    self:SetPoint("BOTTOMRIGHT", _G.MicroMenuContainer, "BOTTOMRIGHT", 0, 0)
+  end)
   rawset(_G.MicroMenu, "GetChildren", function() return unpack(M.micro) end)
   newFrame("Button", "ChatFrameChannelButton", _G.ChatFrame1.buttonFrame)
   _G.issecretvalue = function(v) return v == M.SECRET end

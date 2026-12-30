@@ -50,7 +50,7 @@ A button above the chat menu button opens a window with the emotes that have an 
 
 ## The game's menu
 
-The game's row of menu buttons (character, professions, talents, quests, group finder, options...) is put away, and a "?" button of the bar beside the chat, just above the chat menu button, brings it back at its usual place. It is for one click: a click in it opens what was asked and puts it away, a click elsewhere or on "?" too. The game's Edit Mode shows it, and moves it as usual. It also stays when the game uses it itself (a vehicle's bar, full screen windows). An option, on by default, gives the row back and removes the button. With a gamepad, where the game hides the row itself, there is no button.
+The game's row of menu buttons (character, professions, talents, quests, group finder, options...) is put away, and a "?" button of the bar beside the chat, at the top under the channel button, brings it above the chat's tabs (at its usual place when the chat is too high on the screen). It is for one click: a click in it opens what was asked and puts it away, a click elsewhere or on "?" too. The game's Edit Mode shows it, and moves it as usual. It also stays when the game uses it itself (a vehicle's bar, full screen windows). An option, on by default, gives the row back and removes the button. With a gamepad, where the game hides the row itself, there is no button.
 
 ## Copy and typing
 
@@ -100,6 +100,7 @@ English and French, in `GFS_Chat/Locales.lua`. The command of an emote comes fro
 - The combat log's tab is hidden, and tabs are coloured, by widget methods after the game has drawn the row; the game's lists and tables are not changed.
 - **No script hook (`HookScript`) on the input boxes, the chat windows nor their tabs**: it runs in the middle of the game's own code, which then writes with the addon's taint, and sending is refused in boss fights and battlegrounds. Use `EventRegistry` ("ChatFrame.OnEditBox...") and `hooksecurefunc`, one frame later.
 - The channel of a tab is written only as attributes of the input box (`stickyType`, `chatType`, `channelTarget`), while it is closed. Attributes are the game's way to take a value from an addon without its taint (warcraft.wiki.gg, "Secure Execution and Tainting"); another addon's authors report the contrary for `chatType`, so this is to be checked in game.
+- The "?" moves the game's own row, and puts it back after. A copy drawn by the addon would open the windows from the addon: the game refuses that in combat, and the windows would then work with its taint.
 - The game's row of menu buttons is made see-through and deaf to the mouse, never hidden: `Hide` and `Show` would run the game's layout code from the addon.
 - The glow is a texture of the addon, not the game's flashing.
 
@@ -117,6 +118,6 @@ Read in the interface source of Forever 1.60.1 (71619).
 - The combat log's tab: hidden after a login and when the mouse comes over the chat, shown and hidden by the button.
 - The channel by the input box: its place, in both chat styles, after /g, /y, a whisper, and after leaving a group.
 - A `/reload` with whispers and Battle.net messages: order, names, a click to answer, the reminder and the glow.
-- The "?" button: the row comes, each of its buttons opens its window, in combat too, and the row goes; nothing invisible answers the mouse there; Edit Mode, a vehicle, the talents window.
-- The four buttons above the chat menu button: their place with a short chat window.
+- The "?" button: its place with a short chat window; the row comes above the tabs, each of its buttons opens its window, in combat too, and the row goes; nothing invisible answers the mouse there; Edit Mode, a vehicle, the talents window.
+- The three buttons above the chat menu button: their place with a short chat window.
 - The 45 emotes, on oneself and on a target.
