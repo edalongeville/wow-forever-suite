@@ -214,6 +214,18 @@ describe("emotes", function()
     assert.is_false(window:IsShown())
   end)
 
+  it("open where the player left the window, after a reload too", function()
+    local ns = H.load()
+    ns.Emotes.Toggle()
+    local window = ns.Emotes.window
+    window:ClearAllPoints()
+    window:SetPoint("TOPLEFT", nil, "TOPLEFT", 40, -60) -- the drag
+    window._scripts.OnDragStop(window)
+    ns = H.load({ db = _G.GFS_ChatDB })
+    ns.Emotes.Toggle()
+    assert.are.same({ "TOPLEFT", _G.UIParent, "TOPLEFT", 40, -60 }, ns.Emotes.window._points[1])
+  end)
+
   it("are in alphabetical order, accents or not", function()
     local ns = H.load({ locale = "frFR" })
     ns.Emotes.Toggle()

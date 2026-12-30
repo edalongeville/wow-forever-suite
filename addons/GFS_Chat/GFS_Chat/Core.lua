@@ -13,6 +13,7 @@ local function initDB()
   for key, value in pairs(DEFAULTS) do
     if GFS_ChatDB[key] == nil then GFS_ChatDB[key] = value end
   end
+  GFS_ChatDB.places = GFS_ChatDB.places or {} -- of the windows, by name
   GFS_ChatCharDB = GFS_ChatCharDB or {}
   for _, key in ipairs({ "tabs", "history", "waiting", "channels" }) do
     GFS_ChatCharDB[key] = GFS_ChatCharDB[key] or {}

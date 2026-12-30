@@ -9,7 +9,8 @@ M.noop = function() end
 local NOOP = {}
 for _, name in ipairs({
   "SetFrameStrata", "SetJustifyH", "SetToplevel", "SetClampedToScreen", "SetMovable",
-  "RegisterForDrag", "StartMoving", "StopMovingOrSizing", "SetTitle", "SetPortraitToAsset", "SetFontObject",
+  "RegisterForDrag", "StartMoving",
+  "SetUserPlaced", "StopMovingOrSizing", "SetTitle", "SetPortraitToAsset", "SetFontObject",
   "SetFocus", "HighlightText", "SetAllPoints", "SetHighlightTexture", "SetAutoFocus", "ClearFocus",
   "SetBlendMode", "SetHeight", "SetDesaturated", "SetOwner", "AddLine",
   "SetFrameLevel",

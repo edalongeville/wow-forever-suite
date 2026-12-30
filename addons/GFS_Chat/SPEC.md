@@ -48,6 +48,8 @@ A message that arrives while the loading screen of a reload is up may never reac
 
 A button above the chat menu button opens a window with the emotes that have an animation or a voice: the two lists of the game's own menu, on one page, in two columns of text, in alphabetical order. No icons, no tabs, no titles. The tooltip gives the command to type and says if the character speaks. A click does the emote, on the target if there is one, and closes the window. The padlock in the title bar keeps it open; the choice is remembered. "For the Alliance" is "For the Horde" on that side. Text-only emotes are left out; they can still be typed.
 
+The emotes window and the copy window reopen where the player last dragged them, after a reload too.
+
 ## The game's menu
 
 The game's row of menu buttons (character, professions, talents, quests, group finder, options...) is put away, and a "?" button of the bar beside the chat, at the top under the channel button, brings it above the chat's tabs (at its usual place when the chat is too high on the screen). It is for one click: a click in it opens what was asked and puts it away, a click elsewhere or on "?" too. The game's Edit Mode shows it, and moves it as usual. It also stays when the game uses it itself (a vehicle's bar, full screen windows). An option, on by default, gives the row back and removes the button. With a gamepad, where the game hides the row itself, there is no button.
