@@ -43,9 +43,7 @@ A message that arrives while the loading screen of a reload is up may never reac
 
 ## Emotes
 
-A button above the chat menu button opens a window with the emotes that have an animation or a voice: the two lists of the game's own menu, in five tabs of nine (Greet, **Fun**, which shows first, React, Everyday, Combat). Icon and name; the tooltip gives the command to type and says if the character speaks. A click does the emote, on the target if there is one. "For the Alliance" is "For the Horde" on that side. Text-only emotes are left out; they can still be typed.
-
-The game has no icon for its emotes: these are chosen among its other icons.
+A button above the chat menu button opens a window with the emotes that have an animation or a voice: the two lists of the game's own menu, on one page, in two columns of text: Greet, Fun and React on the left, Everyday and Combat on the right. No icons and no tabs. The tooltip gives the command to type and says if the character speaks. A click does the emote, on the target if there is one. "For the Alliance" is "For the Horde" on that side. Text-only emotes are left out; they can still be typed.
 
 ## Copy and typing
 
@@ -101,4 +99,4 @@ Read in the interface source of Forever 1.60.1 (71619).
 - The tabs after the click: their place, what they show, and General without guild and whispers.
 - A `/reload` with whispers and Battle.net messages: order, names, a click to answer, the reminder and the glow.
 - The two buttons above the chat menu button: their place with a short chat window.
-- The 45 icons and emotes, on oneself and on a target.
+- The 45 emotes, on oneself and on a target.

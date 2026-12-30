@@ -1,4 +1,5 @@
 -- The addon's windows: the game's portrait frame, moved by its title bar, closed by Escape.
+-- Without an icon, the frame has no portrait.
 local _, ns = ...
 local Try = ns.Try
 
@@ -15,7 +16,11 @@ function ns.Window(name, title, icon, width, height)
   f:SetScript("OnDragStart", f.StartMoving)
   f:SetScript("OnDragStop", f.StopMovingOrSizing)
   Try(f.SetTitle, f, title)
-  Try(f.SetPortraitToAsset, f, icon)
+  if icon then
+    Try(f.SetPortraitToAsset, f, icon)
+  else
+    Try(ButtonFrameTemplate_HidePortrait, f)
+  end
   table.insert(UISpecialFrames, name)
   f:Hide()
   return f

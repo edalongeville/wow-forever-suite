@@ -189,33 +189,45 @@ describe("typing", function()
 end)
 
 describe("emotes", function()
-  local function cells(ns) return ns.Emotes.window.cells end
+  local function rows(ns) return ns.Emotes.window.rows end
 
-  it("opens on Fun, and a click does the emote", function()
+  it("are all on one page, and a click does the emote", function()
     local ns = H.load()
     _G.GFS_ChatEmotesButton._scripts.OnClick()
-    assert.are.equal("Dance", cells(ns)[1].label:GetText())
-    cells(ns)[1]._scripts.OnClick(cells(ns)[1])
+    assert.are.equal(45, #rows(ns))
+    assert.are.equal("Dance", rows(ns)[10].label:GetText())
+    rows(ns)[10]._scripts.OnClick(rows(ns)[10])
     assert.are.same({ "DANCE" }, H.emotes)
-    ns.Emotes.window.tabs[5]._scripts.OnClick()
-    assert.are.equal("For the Alliance", cells(ns)[9].label:GetText())
+    assert.are.equal("For the Alliance", rows(ns)[45].label:GetText())
   end)
 
-  it("has five tabs of nine, each emote once and named", function()
+  it("stay inside the window, in two columns", function()
+    local ns = H.load()
+    ns.Emotes.Toggle()
+    local window, columns = ns.Emotes.window, {}
+    for _, row in ipairs(rows(ns)) do
+      local _, _, _, x, y = unpack(row._points[1])
+      columns[x] = true
+      assert.is_true(x + row._w <= window._w and y - row._h >= -window._h)
+    end
+    local n = 0
+    for _ in pairs(columns) do n = n + 1 end
+    assert.are.equal(2, n)
+  end)
+
+  it("are each there once, and named", function()
     local ns = H.load({ faction = "Horde" })
     local seen = {}
-    assert.are.equal(5, #ns.Emotes.TABS)
-    for _, tab in ipairs(ns.Emotes.TABS) do
-      assert.are.equal(9, #tab[1])
-      for _, e in ipairs(tab[1]) do
+    for _, group in ipairs(ns.Emotes.GROUPS) do
+      assert.is_not_nil(ns.Locales.enUS["EMOTES_" .. group.key])
+      for _, e in ipairs(group[1]) do
         assert.is_nil(seen[e[1]])
         seen[e[1]] = true
         assert.is_not_nil(ns.Locales.enUS["EMOTE_" .. e[1]])
       end
     end
     ns.Emotes.Toggle()
-    ns.Emotes.Tab(5)
-    assert.are.equal("For the Horde", cells(ns)[9].label:GetText())
+    assert.are.equal("For the Horde", rows(ns)[45].label:GetText())
   end)
 end)
 

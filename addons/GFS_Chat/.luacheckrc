@@ -17,12 +17,12 @@ read_globals = {
   "FCF_GetChatWindowInfo", "FCF_OpenNewWindow", "FCF_SetWindowAlpha", "FCF_SetWindowColor", "GENERAL_CHAT_DOCK",
   "date", "FCFDock_GetSelectedWindow", "FCF_SelectDockFrame", "FCF_SetTemporaryWindowType", "GameTooltip",
   "GetChatWindowChannels", "GetChatWindowInfo", "GetChatWindowMessages", "GetCVar", "hooksecurefunc",
-  "InCombatLockdown", "InputUtil", "IsInInstance", "PanelTemplates_DeselectTab", "PanelTemplates_SelectTab",
-  "PanelTemplates_TabResize", "PlaySound", "ReloadUI", "RemoveChatWindowChannel", "RemoveChatWindowMessages",
+  "InCombatLockdown", "InputUtil", "IsInInstance",
+  "PlaySound", "ReloadUI", "RemoveChatWindowChannel", "RemoveChatWindowMessages",
   "SetChatWindowAlpha", "SetChatWindowColor", "SetChatWindowDocked", "SetChatWindowLocked", "SetChatWindowName",
   "SetChatWindowShown", "SetChatWindowSize", "SetCVar", "SOUNDKIT", "time", "UIParent", "UISpecialFrames",
   "UnitFactionGroup", "UnitGUID", "UnitName",
-  "C_AddOns", "CreateColor", "CreateFrame", "GetAddOnMetadata", "GetLocale", "issecretvalue", "Settings",
+  "C_AddOns", "ButtonFrameTemplate_HidePortrait", "CreateColor", "CreateFrame", "GetAddOnMetadata", "GetLocale", "issecretvalue", "Settings",
 }
 
 files["spec/"] = { std = "+busted", globals = { "_G" } }
