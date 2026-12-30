@@ -32,7 +32,7 @@ Three tabs by default: General, Group and Guild. Group and Guild are windows of 
 
 Each message is looked at right after the game has shown it.
 
-- **Short channel names** (option, on by default): `[2. Trade]` instead of `[2. Trade - City]`, `[G]` instead of `[Guild]`. The click on the name still works.
+- **Short channel names** (option, on by default): `[G]` instead of `[Guild]`, `[P]` instead of `[Party]`. Numbered channels keep their whole name, zone included. The click on the name still works.
 - **Web links** are clickable: a click opens a window with the address selected, for Ctrl+C.
 - **Alerts** (option, on by default): when someone else says the character's name, or one of the player's words, the message turns orange and a sound plays, once even if several tabs show it. Whole words only, upper or lower case alike. Whispers are not concerned: the game has a sound for them.
 - **After a `/reload`** (option, on by default): the last 128 messages of each window come back above a "before the reload" line, with their time when the game's timestamps are off. Only what people said, not loot nor system messages. Names stay clickable, Battle.net friends included. Nothing is kept for the next login.

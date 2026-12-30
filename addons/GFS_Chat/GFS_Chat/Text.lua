@@ -5,15 +5,15 @@ local L, Try = ns.L, ns.Try
 local Text = {}
 ns.Text = Text
 
--- "[2. Trade - City]" -> "[2. Trade]", "[Party Leader]" -> "[PL]". The link stays, so a click still opens
--- the channel.
+-- "[Party Leader]" -> "[PL]". The link stays, so a click still opens the channel. The numbered channels
+-- keep their whole name.
 function Text.Short(text, event)
   local kind = event:match("^CHAT_MSG_(.+)$")
   local label = L.SHORT[kind]
   if label then
     return (text:gsub("(|Hchannel:[^|]+|h)%[[^%]]*%]|h", function(link) return link .. "[" .. label .. "]|h" end, 1))
   end
-  return (text:gsub("(|Hchannel:channel:%d+|h%[%d+%. [^%]]-) %- [^%]]*%]|h", "%1]|h", 1))
+  return text
 end
 
 ---------------------------------------------------------------------------
