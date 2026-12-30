@@ -21,6 +21,8 @@ A button in the settings creates up to three tabs, as windows of the game's own 
 
 **The bar of buttons** beside the chat (the game's channel and chat menu buttons, and this addon's two) is there on every tab. The game only shows it on General.
 
+**One background for all the tabs**: the colour and opacity picked with *Background*, in the menu of any tab, go to every chat window at once, and cancelling gives each one its own back. A tab created later takes General's. Nothing changes until the player picks a background.
+
 **Group tab in instances** (option, on by default): entering a dungeon, raid or battleground selects the Group tab, leaving gives back the tab that was open. Once each way: a tab the player picks in between stays.
 
 ## Messages
@@ -76,6 +78,7 @@ English and French, in `GFS_Chat/Locales.lua`. The command of an emote comes fro
 | `Lines.lua` | the hook on each message |
 | `History.lua`, `Glow.lua` | messages across a reload, whispers without an answer |
 | `Window.lua`, `Copy.lua`, `Emotes.lua`, `Buttons.lua` | windows and buttons |
+| `Background.lua` | one background for all the tabs |
 | `Options.lua`, `Core.lua` | settings page; events, saved settings, commands |
 
 **The game's chat code must stay free of the addon ("taint")**, or it raises errors on the hidden messages, and typing in a boss fight may be blocked. So:

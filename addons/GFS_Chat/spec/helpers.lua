@@ -42,7 +42,10 @@ function FrameMethods.Show(self)
   self._shown = true
   if self._hooks.OnShow then self._hooks.OnShow(self) end
 end
-function FrameMethods.Hide(self) self._shown = false end
+function FrameMethods.Hide(self)
+  self._shown = false
+  if self._hooks.OnHide then self._hooks.OnHide(self) end
+end
 function FrameMethods.IsShown(self) return self._shown end
 function FrameMethods.SetPoint(self, ...) self._points[#self._points + 1] = { ... } end
 function FrameMethods.SetSize(self, w, h) self._w, self._h = w, h end
@@ -144,6 +147,30 @@ local function chat()
   for _, field in ipairs({ "Name", "Size", "Locked", "Docked", "Shown", "Color", "Alpha" }) do
     _G["SetChatWindow" .. field] = function(id, v) w[id][field:lower()] = v end
   end
+  -- the background of each window: { r, g, b, alpha }, and the game's colour window
+  M.looks, _G.CHAT_FRAMES = {}, {}
+  for id = 1, 11 do
+    if id == 11 then chatFrame(11) end -- a conversation's window
+    M.looks[id] = { 0, 0, 0, id / 100 }
+    _G.CHAT_FRAMES[id] = "ChatFrame" .. id
+  end
+  M.saved = {}
+  _G.FCF_GetChatWindowInfo = function(id) return "", 14, unpack(M.looks[id]) end
+  _G.FCF_SetWindowColor = function(f, r, g, b, unsaved)
+    local look = M.looks[f:GetID()]
+    look[1], look[2], look[3] = r, g, b
+    if not unsaved then M.saved[f:GetID()] = true end
+  end
+  _G.FCF_SetWindowAlpha = function(f, alpha) M.looks[f:GetID()][4] = alpha end
+  local function current() return _G["ChatFrame" .. _G.CURRENT_CHAT_FRAME_ID] end
+  _G.FCF_SetChatWindowBackGroundColor = function() _G.FCF_SetWindowColor(current(), unpack(M.picked)) end
+  _G.FCF_SetChatWindowOpacity = function() _G.FCF_SetWindowAlpha(current(), M.picked[4]) end
+  _G.FCF_CancelWindowColorSettings = function(old)
+    _G.FCF_SetWindowColor(current(), old[1], old[2], old[3])
+    _G.FCF_SetWindowAlpha(current(), old[4])
+  end
+  _G.FCF_OpenNewWindow = function() _G.GENERAL_CHAT_DOCK.selected = _G.ChatFrame7 end
+  newFrame("Frame", "ColorPickerFrame")
   _G.ReloadUI = function() M.reloaded = true end
   M.cvars = { whisperMode = "popout", showTimestamps = "none" }
   _G.GetCVar = function(k) return M.cvars[k] end
@@ -249,11 +276,15 @@ function M.fire(event, ...)
   for _, f in ipairs(M.events[event] or {}) do f._scripts.OnEvent(f, event, ...) end
 end
 
-function M.enter(login, reload)
-  M.fire("PLAYER_ENTERING_WORLD", login or false, reload or false)
+function M.runTimers()
   local timers = M.timers
   M.timers = {}
   for _, fn in ipairs(timers) do fn() end
+end
+
+function M.enter(login, reload)
+  M.fire("PLAYER_ENTERING_WORLD", login or false, reload or false)
+  M.runTimers()
 end
 
 function M.slash(msg) _G.SlashCmdList.GFSCHAT(msg or "") end

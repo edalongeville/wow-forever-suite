@@ -13,7 +13,8 @@ globals = {
 
 -- WoW API used (read only).
 read_globals = {
-  "AddChatWindowMessages", "BNGetNumFriends", "C_BattleNet", "C_ChatInfo", "C_Timer", "DEFAULT_CHAT_FRAME",
+  "AddChatWindowMessages", "BNGetNumFriends", "C_BattleNet", "C_ChatInfo", "C_Timer", "DEFAULT_CHAT_FRAME", "CHAT_FRAMES", "ColorPickerFrame", "CURRENT_CHAT_FRAME_ID",
+  "FCF_GetChatWindowInfo", "FCF_OpenNewWindow", "FCF_SetWindowAlpha", "FCF_SetWindowColor", "GENERAL_CHAT_DOCK",
   "date", "FCFDock_GetSelectedWindow", "FCF_SelectDockFrame", "FCF_SetTemporaryWindowType", "GameTooltip",
   "GetChatWindowChannels", "GetChatWindowInfo", "GetChatWindowMessages", "GetCVar", "hooksecurefunc",
   "InCombatLockdown", "InputUtil", "IsInInstance", "PanelTemplates_DeselectTab", "PanelTemplates_SelectTab",

@@ -24,6 +24,7 @@ function events.ADDON_LOADED(name)
   ns.Options.Build()
   ns.Buttons.Build()
   ns.Lines.Start()
+  ns.Background.Start()
 end
 
 function events.PLAYER_ENTERING_WORLD(login, reload)
