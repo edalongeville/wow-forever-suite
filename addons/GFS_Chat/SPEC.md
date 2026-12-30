@@ -6,24 +6,27 @@ Makes the game's chat window clearer, and keeps the player from missing the mess
 
 ## Tabs
 
-A button in the settings creates up to three tabs, as windows of the game's own chat, then reloads the interface. Nothing is created without that click.
+Three tabs by default: General, Group and Guild. Group and Guild are windows of the game's own chat, written the first time a character plays with the addon. They appear when the interface is reloaded: a small window offers it, else they come at the next login (the game only lets a click reload). A tab closed later stays closed; a button in the settings brings it back.
 
 | Tab | Shows |
 |---|---|
+| Group | party, party leader, say, yell, emotes, whispers, Battle.net whispers |
 | Guild | guild, officers, guild achievements |
-| Whispers | whispers, Battle.net whispers |
-| Group | party, raid, raid warnings, instance, say, yell, emotes |
 
-- **A tab the player already has is kept as it is**: a window with that name (in the client's language) that shows guild, whispers or party.
-- **"Take guild chat and whispers out of the General tab"** (on by default): done for the tabs created by this click only. The game's own chat settings can put them back.
-- With the Whispers tab, the game's *New Whispers* setting becomes "In-line": a window per conversation would keep the messages out of the tab.
+- **A tab the player already has is kept as it is**: a window with that name (in the client's language) that shows party or guild.
+- **"Take guild chat out of the General tab"** (on by default): done only when the Guild tab is created. The game's own chat settings can put it back.
+- When the Group tab is created, the game's *New Whispers* setting becomes "In-line": a window per conversation would keep the whispers out of the tab.
 - The game has ten windows at most, two of them its own. Without room for the missing tabs, nothing is changed and a message says so.
 
-**The bar of buttons** beside the chat (the game's channel and chat menu buttons, and this addon's two) is there on every tab. The game only shows it on General.
+**Colours**: Group has the colour of party chat (blue), Guild that of guild chat (green), as set in the game's chat settings.
+
+**The combat log** has no tab until its button, in the bar beside the chat, is clicked: the tab comes and opens; another click hides it and gives back the tab that was open. It keeps recording meanwhile, and the choice is remembered. A combat log the player has taken out of the row of tabs is left where it is until the button is used.
+
+**The bar of buttons** beside the chat (the game's channel and chat menu buttons, and this addon's three) is there on every tab. The game only shows it on General.
 
 **One background for all the tabs**: the colour and opacity picked with *Background*, in the menu of any tab, go to every chat window at once, and cancelling gives each one its own back. A tab created later takes General's. Nothing changes until the player picks a background.
 
-**Group tab in instances** (option, on by default): entering a dungeon, raid or battleground selects the Group tab, leaving gives back the tab that was open. Once each way: a tab the player picks in between stays.
+**Group tab in instances** (option, on by default): entering a dungeon, raid or battleground selects the Group tab, leaving gives back the tab that was open. Once each way: a tab the player picks in between stays. Nothing happens when the tab does not show what is said there: raid chat in a raid, instance chat in a battleground or a group made by the game. By default it shows neither; the game's chat settings can add them.
 
 ## Messages
 
@@ -33,7 +36,7 @@ Each message is looked at right after the game has shown it.
 - **Web links** are clickable: a click opens a window with the address selected, for Ctrl+C.
 - **Alerts** (option, on by default): when someone else says the character's name, or one of the player's words, the message turns orange and a sound plays, once even if several tabs show it. Whole words only, upper or lower case alike. Whispers are not concerned: the game has a sound for them.
 - **After a `/reload`** (option, on by default): the last 128 messages of each window come back above a "before the reload" line, with their time when the game's timestamps are off. Only what people said, not loot nor system messages. Names stay clickable, Battle.net friends included. Nothing is kept for the next login.
-- **Someone wrote just before the reload** (two minutes at most) and got no answer: a chat line says who, with a sound, and the Whispers tab glows until it is opened.
+- **Someone wrote just before the reload** (two minutes at most) and got no answer: a chat line says who, with a sound, and the first tab besides General that shows whispers glows until it is opened.
 
 ## Messages the game hides
 
@@ -43,10 +46,11 @@ A message that arrives while the loading screen of a reload is up may never reac
 
 ## Emotes
 
-A button above the chat menu button opens a window with the emotes that have an animation or a voice: the two lists of the game's own menu, on one page, in two columns of text, in alphabetical order. No icons, no tabs, no titles. The tooltip gives the command to type and says if the character speaks. A click does the emote, on the target if there is one. "For the Alliance" is "For the Horde" on that side. Text-only emotes are left out; they can still be typed.
+A button above the chat menu button opens a window with the emotes that have an animation or a voice: the two lists of the game's own menu, on one page, in two columns of text, in alphabetical order. No icons, no tabs, no titles. The tooltip gives the command to type and says if the character speaks. A click does the emote, on the target if there is one, and closes the window. The padlock in the title bar keeps it open; the choice is remembered. "For the Alliance" is "For the Horde" on that side. Text-only emotes are left out; they can still be typed.
 
 ## Copy and typing
 
+- **The channel Enter writes in** (option, on by default) is always shown at the left of the input box, with the game's words and colour: white "Say:", blue "Party:", "[2. Trade]:"... While the player types, the game's own words are there instead.
 - A second button (or `/gfschat copy`) opens the text of the current tab, without colours, to select and copy; again, it closes it.
 - Up and down arrows recall what was typed, without holding Alt.
 
@@ -77,6 +81,8 @@ English and French, in `GFS_Chat/Locales.lua`. The command of an emote comes fro
 | `History.lua`, `Glow.lua` | messages across a reload, whispers without an answer |
 | `Window.lua`, `Copy.lua`, `Emotes.lua`, `Buttons.lua` | windows and buttons |
 | `Background.lua` | one background for all the tabs |
+| `TabRow.lua` | colours of the tabs, the combat log's tab |
+| `Channel.lua` | the channel by the input box |
 | `Options.lua`, `Core.lua` | settings page; events, saved settings, commands |
 
 **The game's chat code must stay free of the addon ("taint")**, or it raises errors on the hidden messages, and typing in a boss fight may be blocked. So:
@@ -85,6 +91,8 @@ English and French, in `GFS_Chat/Locales.lua`. The command of an emote comes fro
 - Messages are changed after the game's `AddMessage`, by `hooksecurefunc`, in the line already stored. No message filter, no replaced `AddMessage`, no changed format string (`CHAT_GUILD_GET`...).
 - `FCF_SelectDockFrame` selects the Group tab. It writes `SELECTED_DOCK_FRAME` and the dock's selection, read when scrolling and drawing the tabs. `SELECTED_CHAT_FRAME` and the edit box, on the way to sending a message, are not touched.
 - The game's menu and channel buttons change parent once, at load, while visible, so that their `OnShow` never runs from the addon (it rebuilds the chat menu and sets the language of the edit box).
+- The combat log's tab is hidden, and tabs are coloured, by widget methods after the game has drawn the row; the game's lists and tables are not changed.
+- The input box is only read (`GetAttribute`, `ChatFrameUtil.ChooseBoxForSend`), from hooks on its scripts.
 - The glow is a texture of the addon, not the game's flashing.
 
 Battle.net names are codes good for one session (`|Kq12|k`): the battle tag is saved instead, and the friend's link rebuilt.
@@ -96,7 +104,9 @@ Read in the interface source of Forever 1.60.1 (71619).
 - The bar of buttons on every tab, the combat log and the window of one conversation included; the game's menu and channel buttons still open what they should.
 - **Typing in chat during a boss fight**, after the Group tab came by itself. If it is ever blocked, turn that option off: it is the cause.
 - `/gfschat status` in a dungeon, between fights and during a boss: when messages are hidden.
-- The tabs after the click: their place, what they show, and General without guild and whispers.
+- The tabs by default on a new character: the window that offers to reload, their place, what they show.
+- The combat log's tab: hidden after a login and when the mouse comes over the chat, shown and hidden by the button.
+- The channel by the input box: its place, in both chat styles, after /g, /y, a whisper, and after leaving a group.
 - A `/reload` with whispers and Battle.net messages: order, names, a click to answer, the reminder and the glow.
-- The two buttons above the chat menu button: their place with a short chat window.
+- The three buttons above the chat menu button: their place with a short chat window.
 - The 45 emotes, on oneself and on a target.

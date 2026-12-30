@@ -4,6 +4,7 @@ local L = ns.L
 
 local DEFAULTS = {
   autoGroup = true, shortNames = true, history = true, alerts = true, words = "", moveOut = true,
+  channel = true, emotesLocked = false,
 }
 
 local function initDB()
@@ -25,6 +26,8 @@ function events.ADDON_LOADED(name)
   ns.Buttons.Build()
   ns.Lines.Start()
   ns.Background.Start()
+  ns.TabRow.Start()
+  ns.Channel.Start()
 end
 
 function events.PLAYER_ENTERING_WORLD(login, reload)
@@ -32,9 +35,20 @@ function events.PLAYER_ENTERING_WORLD(login, reload)
   -- the game sets its chat windows up, and hears from Battle.net, just after this event
   C_Timer.After(1, function()
     if reload then ns.History.Reloaded() end
+    ns.Tabs.First()
+    ns.TabRow.Refresh()
+    ns.Channel.Refresh()
     ns.Tabs.Follow(reload)
   end)
 end
+
+function events.UPDATE_CHAT_COLOR()
+  ns.TabRow.PaintAll()
+  ns.Channel.Refresh()
+end
+
+function events.GROUP_ROSTER_UPDATE() ns.Channel.Refresh() end
+function events.CHANNEL_UI_UPDATE() ns.Channel.Refresh() end
 
 local function whisper(event)
   events[event] = function(...) ns.History.Whisper(event, ...) end

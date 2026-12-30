@@ -167,7 +167,8 @@ describe("the copy button", function()
 end)
 
 describe("the bar of buttons", function()
-  local ALL = { "ChatFrameMenuButton", "ChatFrameChannelButton", "GFS_ChatEmotesButton", "GFS_ChatCopyButton" }
+  local ALL = { "ChatFrameMenuButton", "ChatFrameChannelButton", "GFS_ChatEmotesButton", "GFS_ChatCopyButton",
+    "GFS_ChatLogButton" }
 
   it("stays when the General tab is not on the screen", function()
     H.load()
@@ -198,6 +199,19 @@ describe("emotes", function()
     assert.are.equal("Applaud", rows(ns)[1].label:GetText())
     rows(ns)[1]._scripts.OnClick(rows(ns)[1])
     assert.are.same({ "APPLAUD" }, H.emotes)
+  end)
+
+  it("close the window, unless the padlock is on", function()
+    local ns = H.load()
+    ns.Emotes.Toggle()
+    local window = ns.Emotes.window
+    window.lock._scripts.OnClick()
+    rows(ns)[1]._scripts.OnClick(rows(ns)[1])
+    assert.is_true(window:IsShown())
+    assert.is_true(_G.GFS_ChatDB.emotesLocked)
+    window.lock._scripts.OnClick()
+    rows(ns)[1]._scripts.OnClick(rows(ns)[1])
+    assert.is_false(window:IsShown())
   end)
 
   it("are in alphabetical order, accents or not", function()

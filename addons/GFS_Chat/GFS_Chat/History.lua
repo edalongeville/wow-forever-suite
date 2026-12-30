@@ -15,7 +15,7 @@ local function Home(frame)
   if frame.chatType ~= "WHISPER" and frame.chatType ~= "BN_WHISPER" then return nil end
   -- in the other modes the message is in a normal window too
   if ns.Read(GetCVar, "whisperMode") ~= "popout" then return nil end
-  return ns.Tabs.Find("private") or 1
+  return ns.Tabs.Whispers() or 1
 end
 
 function History.Keep(frame, text, r, g, b)
@@ -72,7 +72,7 @@ local function Remind()
   end
   if not any then return end
   Try(PlaySound, SOUNDKIT and SOUNDKIT.TELL_MESSAGE or 3081)
-  local id = ns.Tabs.Find("private")
+  local id = ns.Tabs.Whispers()
   if id then ns.Glow.Start(id) end
 end
 

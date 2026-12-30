@@ -5,17 +5,18 @@ local function groupTab(w)
 end
 
 describe("creating the tabs", function()
-  it("writes the three windows, then reloads", function()
+  it("writes the two windows, then reloads", function()
     local ns = H.load()
     H.windows[4].channels, H.windows[4].groups = { "General", 1 }, { "LOOT" } -- left by a closed window
     assert.is_true(ns.Tabs.Create(true))
     assert.is_true(H.reloaded)
     local w = H.windows
-    assert.are.same({ "Guild", "Whispers", "Group" }, { w[4].name, w[5].name, w[6].name })
-    assert.are.same({ 3, 4, 5 }, { w[4].docked, w[5].docked, w[6].docked })
-    assert.are.same({ "GUILD", "OFFICER", "GUILD_ACHIEVEMENT" }, w[4].groups)
+    assert.are.same({ "Group", "Guild" }, { w[4].name, w[5].name })
+    assert.are.same({ 3, 4 }, { w[4].docked, w[5].docked })
+    assert.are.same({ "PARTY", "PARTY_LEADER", "SAY", "EMOTE", "YELL", "WHISPER", "BN_WHISPER" }, w[4].groups)
+    assert.are.same({ "GUILD", "OFFICER", "GUILD_ACHIEVEMENT" }, w[5].groups)
     assert.are.same({}, w[4].channels)
-    assert.are.same({ "SAY", "PARTY" }, w[1].groups) -- General lost the guild and the whispers only
+    assert.are.same({ "SAY", "WHISPER", "BN_WHISPER", "PARTY" }, w[1].groups) -- General lost the guild only
     assert.are.same({ "Trade", 2 }, w[1].channels)
     assert.are.equal("inline", H.cvars.whisperMode)
     assert.are.equal(0, #ns.Tabs.Missing())
@@ -31,14 +32,32 @@ describe("creating the tabs", function()
     assert.are.equal(5, ns.Tabs.Find("group"))
     ns.Tabs.Create(true)
     assert.are.same({ "PARTY" }, H.windows[5].groups)
-    assert.are.same({ "Guilde", "Privé", "" }, { H.windows[4].name, H.windows[6].name, H.windows[7].name })
+    assert.are.same({ "Guilde", "" }, { H.windows[4].name, H.windows[6].name })
   end)
 
   it("does nothing without room", function()
-    local ns = H.load({ windows = function(w) for id = 4, 8 do w[id].docked = id end end })
+    local ns = H.load({ windows = function(w) for id = 4, 9 do w[id].docked = id end end })
     assert.is_false(ns.Tabs.Create(true))
     assert.is_false(H.reloaded)
     assert.are.equal(6, #H.windows[1].groups)
+  end)
+end)
+
+describe("the tabs by default", function()
+  it("are written the first time, and come with the reload the player clicks", function()
+    H.load()
+    H.enter(true)
+    assert.are.same({ "Group", "Guild" }, { H.windows[4].name, H.windows[5].name })
+    assert.is_false(H.reloaded)
+    assert.is_true(_G.GFS_ChatReload:IsShown())
+    _G.GFS_ChatReload.reload._scripts.OnClick()
+    assert.is_true(H.reloaded)
+  end)
+
+  it("stay closed once the player has closed them", function()
+    H.load({ char = { made = true } })
+    H.enter(true)
+    assert.are.equal("", H.windows[4].name)
   end)
 end)
 
@@ -83,6 +102,13 @@ describe("the group tab in instances", function()
     H.inside = false
     H.enter()
     assert.are.equal(4, selected())
+  end)
+
+  it("does not come where it would hide what the raid says", function()
+    load()
+    H.inside, H.place = true, "raid"
+    H.enter()
+    assert.are.equal(1, selected())
   end)
 
   it("can be turned off", function()

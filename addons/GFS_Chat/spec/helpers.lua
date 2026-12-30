@@ -11,7 +11,8 @@ for _, name in ipairs({
   "SetFrameStrata", "SetJustifyH", "SetToplevel", "SetClampedToScreen", "EnableMouse", "SetMovable",
   "RegisterForDrag", "StartMoving", "StopMovingOrSizing", "SetTitle", "SetPortraitToAsset", "SetFontObject",
   "SetFocus", "HighlightText", "SetAllPoints", "SetHighlightTexture", "SetAutoFocus", "ClearFocus",
-  "SetBlendMode", "SetVertexColor", "SetHeight",
+  "SetBlendMode", "SetHeight", "SetDesaturated", "SetOwner", "AddLine",
+   "SetAlpha", "SetFrameLevel", "ClearAllPoints",
 }) do NOOP[name] = true end
 
 local FrameMethods = {}
@@ -33,6 +34,21 @@ function FrameMethods.SetShown(self, on) if on then self:Show() else self:Hide()
 function FrameMethods.SetEnabled(self, on) self._enabled = on end
 function FrameMethods.SetChecked(self, on) self._checked = on end
 function FrameMethods.GetChecked(self) return self._checked end
+function FrameMethods.GetFrameLevel() return 1 end
+function FrameMethods.HasFocus(self) return self._focus or false end
+function FrameMethods.SetVertexColor(self, ...) self._vertex = { ... } end
+function FrameMethods.SetTextColor(self, ...) self._textColor = { ... } end
+function FrameMethods.SetFormattedText(self, f, ...)
+  self._args = { ... }
+  self._text = self._args[1] == M.SECRET and f or f:format(...)
+end
+function FrameMethods.SetAttribute(self, k, v)
+  self._attributes = self._attributes or {}
+  self._attributes[k] = v
+  if self._hooks.OnAttributeChanged then self._hooks.OnAttributeChanged(self) end
+end
+function FrameMethods.GetAttribute(self, k) return self._attributes and self._attributes[k] end
+function FrameMethods.GetFontString(self) return self.Text end
 function FrameMethods.SetTexture(self, t) self._texture = t end
 function FrameMethods.RegisterEvent(self, e)
   M.events[e] = M.events[e] or {}
@@ -95,7 +111,10 @@ M.SECRET = setmetatable({}, { __tostring = function() error("a secret value was 
 
 local function chatFrame(id)
   local f = newFrame("ScrollingMessageFrame", "ChatFrame" .. id)
-  newFrame("Button", "ChatFrame" .. id .. "Tab")
+  local tab = newFrame("Button", "ChatFrame" .. id .. "Tab")
+  rawset(tab, "GetID", function() return id end)
+  rawset(tab, "Text", newFrame("FontString"))
+  rawset(tab, "ActiveLeft", newFrame("Texture"))
   local lines = {} -- newest first
   rawset(f, "_lines", lines)
   rawset(f, "buttonFrame", newFrame("Frame", nil, f))
@@ -109,7 +128,12 @@ local function chatFrame(id)
   end)
   rawset(f, "GetNumMessages", function() return #lines end)
   rawset(f, "GetMessageInfo", function(_, i) return lines[#lines - i + 1].message end) -- 1 is the oldest
-  rawset(f, "editBox", { SetAltArrowKeyMode = function(_, on) f._alt = on end })
+  local box = newFrame("EditBox", nil, f)
+  rawset(box, "SetAltArrowKeyMode", function(_, on) f._alt = on end)
+  rawset(box, "header", newFrame("FontString", nil, box))
+  box:Hide()
+  box:SetAttribute("chatType", "SAY")
+  rawset(f, "editBox", box)
   return f
 end
 
@@ -125,7 +149,33 @@ local function chat()
   _G.DEFAULT_CHAT_FRAME = _G.ChatFrame1
   _G.GENERAL_CHAT_DOCK = { selected = _G.ChatFrame1 }
   _G.FCFDock_GetSelectedWindow = function(dock) return dock.selected end
-  _G.FCF_SelectDockFrame = function(f) _G.GENERAL_CHAT_DOCK.selected = f end
+  -- the game draws the row: every docked tab shown, at its size, in the game's colour
+  _G.FCFTab_UpdateColors = function(tab) tab.Text:SetTextColor(1, 0.82, 0) end
+  _G.FCFDock_UpdateTabs = function()
+    for id = 1, 10 do
+      if _G["ChatFrame" .. id].isDocked then
+        local tab = _G["ChatFrame" .. id .. "Tab"]
+        tab:Show()
+        tab:SetWidth(90)
+        _G.FCFTab_UpdateColors(tab)
+      end
+    end
+  end
+  _G.FCF_SelectDockFrame = function(f)
+    _G.GENERAL_CHAT_DOCK.selected = f
+    _G.FCFDock_UpdateTabs(_G.GENERAL_CHAT_DOCK)
+  end
+  _G.ChatTypeInfo = { SAY = { r = 1, g = 1, b = 1 }, YELL = { r = 1, g = 0, b = 0 },
+    PARTY = { r = 0.67, g = 0.67, b = 1 }, GUILD = { r = 0.25, g = 1, b = 0.25 },
+    WHISPER = { r = 1, g = 0.5, b = 1 }, CHANNEL2 = { r = 1, g = 0.75, b = 0.75 } }
+  _G.CHAT_SAY_SEND, _G.CHAT_PARTY_SEND, _G.CHAT_WHISPER_SEND = "Say: ", "Party: ", "Tell %s: "
+  _G.CHAT_CHANNEL_SEND = "[%d. %s]: "
+  _G.ChatFrameUtil = { ChooseBoxForSend = function() return _G.ChatFrame1.editBox end,
+    SetLastActiveWindow = M.noop }
+  _G.GetChannelName = function() return 2, "Trade", 0, false end
+  M.group = false
+  _G.IsInGroup = function(category) return M.group and category == 1 end
+  _G.IsInRaid = function() return false end
   _G.GetChatWindowInfo = function(id)
     return w[id].name, w[id].size or 14, 0, 0, 0, 0.25, w[id].shown, false, w[id].docked
   end
@@ -219,7 +269,7 @@ function M.load(opts)
   chat()
   if opts.windows then opts.windows(M.windows) end
   _G.UIParent, _G.UISpecialFrames = newFrame("Frame"), {}
-  _G.GameTooltip = nil
+  _G.GameTooltip = newFrame("GameTooltip")
   newFrame("Button", "ChatFrameMenuButton", _G.ChatFrame1.buttonFrame)
   newFrame("Button", "ChatFrameChannelButton", _G.ChatFrame1.buttonFrame)
   _G.issecretvalue = function(v) return v == M.SECRET end
@@ -232,8 +282,8 @@ function M.load(opts)
   _G.UnitGUID = function() return "me" end
   _G.UnitFactionGroup = function() return opts.faction or "Alliance" end
   _G.InputUtil = { IsGamepadUIEnabled = function() return opts.gamepad == true end }
-  M.inside = false
-  _G.IsInInstance = function() return M.inside, M.inside and "party" or "none" end
+  M.inside, M.place = false, nil
+  _G.IsInInstance = function() return M.inside, M.inside and (M.place or "party") or "none" end
   _G.SlashCmdList = {}
   _G.CreateFrame = newFrame
   _G.CreateColor = function(r, g, b, a) return { r, g, b, a } end

@@ -1,9 +1,9 @@
--- The tabs: created on the player's click, with the game's own chat windows, and the switch to the
--- group tab in instances.
+-- The tabs: Group and Guild, windows of the game's own chat, and the switch to the group tab in
+-- instances.
 --
--- Creating only writes the game's saved chat settings, then reloads: the windows are built by the game
--- itself. Built from here, their tables would carry the addon's taint into the game's handling of chat,
--- which then fails on the messages Forever hides from addons.
+-- Creating only writes the game's saved chat settings: the game builds the windows itself, at the
+-- next loading of the interface. Built from here, their tables would carry the addon's taint into the
+-- game's handling of chat, which then fails on the messages Forever hides from addons.
 local _, ns = ...
 local L, Read, Try = ns.L, ns.Read, ns.Try
 
@@ -14,12 +14,10 @@ local GENERAL_ID, FIRST_FREE, LAST = 1, 4, 10 -- 2 is the combat log, 3 the voic
 
 -- groups[1] is also what a window must show to be taken for that tab
 Tabs.KINDS = {
-  { key = "guild", name = L.TAB_GUILD, groups = { "GUILD", "OFFICER", "GUILD_ACHIEVEMENT" }, move = true },
-  { key = "private", name = L.TAB_PRIVATE, groups = { "WHISPER", "BN_WHISPER" }, move = true },
   { key = "group", name = L.TAB_GROUP, groups = {
-    "PARTY", "PARTY_LEADER", "RAID", "RAID_LEADER", "RAID_WARNING", "INSTANCE_CHAT", "INSTANCE_CHAT_LEADER",
-    "SAY", "YELL", "EMOTE",
+    "PARTY", "PARTY_LEADER", "SAY", "EMOTE", "YELL", "WHISPER", "BN_WHISPER",
   } },
+  { key = "guild", name = L.TAB_GUILD, groups = { "GUILD", "OFFICER", "GUILD_ACHIEVEMENT" }, move = true },
 }
 
 function Tabs.Frame(id) return id and _G["ChatFrame" .. id] end
@@ -52,6 +50,13 @@ function Tabs.Find(key)
   end
 end
 
+-- The first tab besides General that shows whispers.
+function Tabs.Whispers()
+  for id = FIRST_FREE, LAST do
+    if select(2, Info(id)) and Shows(id, "WHISPER") then return id end
+  end
+end
+
 function Tabs.Missing()
   local out = {}
   for _, kind in ipairs(Tabs.KINDS) do
@@ -75,14 +80,10 @@ local function Write(id, kind, place)
   Try(SetChatWindowShown, id, true)
 end
 
--- Creates the missing tabs and reloads the interface. moveOut: guild chat and private messages leave
--- the General tab, for the tabs created now. Returns false when nothing was done.
-function Tabs.Create(moveOut)
+-- Writes the missing tabs. moveOut: guild chat leaves the General tab, for a Guild tab created now.
+-- Returns false when nothing was done.
+local function WriteMissing(moveOut)
   local missing = Tabs.Missing()
-  if #missing == 0 then
-    ns.Print(L.TABS_ALREADY)
-    return false
-  end
   local free, place = {}, 0
   for id = GENERAL_ID, LAST do
     local _, used, docked = Info(id)
@@ -100,10 +101,40 @@ function Tabs.Create(moveOut)
       for _, group in ipairs(kind.groups) do Try(RemoveChatWindowMessages, GENERAL_ID, group) end
     end
     -- a window per conversation would keep the messages out of the tab
-    if kind.key == "private" then Try(SetCVar, "whisperMode", "inline") end
+    if kind.key == "group" then Try(SetCVar, "whisperMode", "inline") end
   end
+  return true
+end
+
+-- The button of the settings.
+function Tabs.Create(moveOut)
+  if #Tabs.Missing() == 0 then
+    ns.Print(L.TABS_ALREADY)
+    return false
+  end
+  if not WriteMissing(moveOut) then return false end
   ReloadUI()
   return true
+end
+
+-- Once per character: the tabs are there by default, and a tab closed later stays closed. The game only
+-- lets a click reload the interface: without it, the tabs come at the next login.
+function Tabs.First()
+  if ns.char.made then return end
+  ns.char.made = true
+  if #Tabs.Missing() == 0 or not WriteMissing(ns.db.moveOut) then return end
+  local f = ns.Window("GFS_ChatReload", ns.TITLE, nil, 340, 130)
+  local text = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  text:SetPoint("TOP", 0, -40)
+  text:SetWidth(300)
+  text:SetText(L.TABS_READY)
+  local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  b:SetSize(200, 24)
+  b:SetPoint("BOTTOM", 0, 16)
+  b:SetText(L.TABS_RELOAD)
+  b:SetScript("OnClick", function() ReloadUI() end)
+  f.reload = b
+  f:Show()
 end
 
 ---------------------------------------------------------------------------
@@ -113,23 +144,32 @@ local function Selected()
   local frame = Try(FCFDock_GetSelectedWindow, _G.GENERAL_CHAT_DOCK)
   return frame and frame:GetID()
 end
+Tabs.Selected = Selected
 
 local function Select(id)
   local frame = Tabs.Frame(id)
   if not frame or not frame.isDocked or Selected() == id then return end
   Try(FCF_SelectDockFrame, frame)
 end
+Tabs.Select = Select
+
+-- The channel people talk in here: a Group tab without it is not the one to show.
+local PLACE = { raid = "RAID", pvp = "INSTANCE_CHAT", arena = "INSTANCE_CHAT" }
+local function Talk(place)
+  if Try(IsInGroup, 2) then return "INSTANCE_CHAT" end -- LE_PARTY_CATEGORY_INSTANCE
+  return PLACE[place] or "PARTY"
+end
 
 -- Once on the way in, once on the way out: the player's own clicks in between stand. A reload shows
 -- General again, so it counts as a way in.
 function Tabs.Follow(reloaded)
-  local char, inside = ns.char, select(1, Read(IsInInstance)) and true or false
+  local char, inside, place = ns.char, Read(IsInInstance)
   if not ns.db.autoGroup then
     char.before = nil
     return
   end
   local group = Tabs.Find("group")
-  if inside and group and (not char.before or reloaded) then
+  if inside and group and Shows(group, Talk(place)) and (not char.before or reloaded) then
     char.before = char.before or Selected() or GENERAL_ID
     Select(group)
   elseif not inside and char.before then
