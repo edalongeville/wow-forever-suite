@@ -64,13 +64,40 @@ describe("the party's frames", function()
     for _, fs in ipairs({ view.name, view.percent, view.powerText }) do -- one font
       assert.are.equal("GameFontNormalSmall", fs._template)
     end
-    for _, statusBar in ipairs({ view.life, view.power }) do -- plain, shaded: no art whose pixels show
-      local fill = statusBar:GetStatusBarTexture()
-      assert.are.same({ 1, 1, 1, 1 }, fill._color)
-      assert.are.equal("VERTICAL", fill._gradient[1])
-      assert.is_true(fill._gradient[2][2] < fill._gradient[3][2]) -- darker at the bottom
+    for _, statusBar in ipairs({ view.life, view.power }) do -- plain: no art whose pixels show
+      assert.are.same({ 1, 1, 1, 1 }, statusBar:GetStatusBarTexture()._color)
     end
     assert.is_true(of(ns, 2).view.power._barColour[1] > 0.5) -- rage
+  end)
+
+  it("shade the bars from left to right, on the whole bar, cut where the filled part ends", function()
+    local ns = load()
+    local view = of(ns).view
+    for _, statusBar in ipairs({ view.life, view.power, of(ns, 2).view.power }) do -- health, mana, rage
+      local shade = statusBar.shade
+      assert.is_true(shade.cut:IsShown() and shade.cut._clips)
+      assert.are.equal(statusBar:GetStatusBarTexture(), shade.cut._all)
+      for _, part in ipairs({ shade.left, shade.right, shade.top, shade.bottom }) do
+        assert.are.equal(statusBar, part._points[1][2]) -- not the filled part, which moves
+        assert.are.equal(statusBar, part._points[2][2])
+      end
+      local left, right = shade.left._gradient, shade.right._gradient
+      assert.are.same({ "HORIZONTAL", "HORIZONTAL" }, { left[1], right[1] })
+      assert.are.same(left[3], right[2]) -- no step in the middle
+      assert.is_true(left[2][2] < left[3][2] and right[2][2] < right[3][2]) -- lighter to the right
+    end
+    H.offline = { party1 = true }
+    ns.Frames.UpdateUnits()
+    assert.are.same({ 0.5, 0.5, 0.5 }, { unpack(view.life.shade.left._gradient[3], 1, 3) })
+  end)
+
+  it("keep plain bars on a client that cannot cut the shade", function()
+    H.missing = { SetClipsChildren = true }
+    local ns = load()
+    H.missing = {}
+    local view = of(ns).view
+    assert.is_nil(view.life.shade)
+    assert.are.same({ 0.36, 0.83, 0.21 }, view.life._barColour)
   end)
 
   it("hand the values the game hides to its widgets only", function()

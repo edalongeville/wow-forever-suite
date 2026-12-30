@@ -6,18 +6,21 @@
 -- the unit or opens its menu.
 local _, ns = ...
 local Try, Read, Plain = ns.Try, ns.Read, ns.Plain
-local Layout, Art, Buttons = ns.Layout, ns.Art, ns.Buttons
+local Layout, Art, Buttons, Shade = ns.Layout, ns.Art, ns.Buttons, ns.Shade
 
 local View = {}
 ns.View = View
 
--- The bars are a plain colour, shaded from top to bottom by the game. Its own bar art is small: at the
--- size of these bars, its pixels show. That art is only kept where the game refuses a plain colour.
+-- The bars are a plain colour, shaded by Shade.lua. The game's own bar art is small: at the size of these
+-- bars, its pixels show. That art is only kept where the game refuses a plain colour.
 local BAR = "Interface\\TargetingFrame\\UI-StatusBar"
-local TOP, BOTTOM = 0.85, 0.45 -- how bright the colour is there
-local LIFE = { ally = { 0.36, 0.83, 0.21 }, enemy = { 0.85, 0.1, 0.06 }, offline = { 0.5, 0.5, 0.5 } }
+local TOP, BOTTOM = 0.85, 0.45 -- how bright the colour is there, on a simple view
+-- ends: left end, middle and right end, measured on a screenshot of the game's player frame.
+local ALLY = { 0.36, 0.83, 0.21, ends = { { 0.15, 0.48, 0.11 }, { 0.29, 0.62, 0.15 }, { 0.41, 0.74, 0.17 } } }
+local MANA = { 0.02, 0.34, 0.89, ends = { { 0.09, 0.18, 0.57 }, { 0, 0.29, 0.69 }, { 0.13, 0.39, 0.83 } } }
+local LIFE = { ally = ALLY, enemy = { 0.85, 0.1, 0.06 }, offline = { 0.5, 0.5, 0.5 } }
 local POWERS = {
-  MANA = { 0.02, 0.34, 0.89 }, RAGE = { 0.85, 0.1, 0.06 }, ENERGY = { 0.9, 0.85, 0.1 }, FOCUS = { 0.95, 0.5, 0.26 },
+  MANA = MANA, RAGE = { 0.85, 0.1, 0.06 }, ENERGY = { 0.9, 0.85, 0.1 }, FOCUS = { 0.95, 0.5, 0.26 },
 }
 local ROLES = { Tank = "roleicon-tiny-tank", Healer = "roleicon-tiny-healer", Damage = "roleicon-tiny-dps" }
 local WORD_SCALE, POWER_SCALE = 0.85, 0.8 -- the size of "Offline" in place of the %, and of the power's %
@@ -54,9 +57,11 @@ local function shade(colour, light)
   return CreateColor(colour[1] * light, colour[2] * light, colour[3] * light, 1)
 end
 
--- The flat colour first: it stays if the game refuses the shading.
+-- The flat colour first: it stays if the game refuses the shading. A simple view's bar has no shade of
+-- Shade.lua, its colour may be secret.
 function View.Paint(statusBar, colour)
-  statusBar:SetStatusBarColor(unpack(colour))
+  statusBar:SetStatusBarColor(colour[1], colour[2], colour[3])
+  if statusBar.shade then return Shade.Paint(statusBar.shade, colour) end
   Try(function()
     statusBar:GetStatusBarTexture():SetGradient("VERTICAL", shade(colour, BOTTOM), shade(colour, TOP))
   end)
@@ -299,6 +304,10 @@ function View.Create(parent, options)
   view.life = bar(view, 1)
   if view.simple then shadeOver(view.life) end
   view.power = not options.noPower and bar(view, 1) or nil
+  if not view.simple then
+    view.life.shade = Shade.Create(view.life)
+    if view.power then view.power.shade = Shade.Create(view.power) end
+  end
 
   view.over = CreateFrame("Frame", nil, frame) -- above the bars
   view.over:SetAllPoints(frame)
