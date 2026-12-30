@@ -41,7 +41,7 @@ Every addon has a settings page in the game's Settings panel (Options → AddOns
 
 - Each addon works alone: no dependency on another suite addon, no shared "core" addon, no `## Dependencies` on a suite addon.
 - Installing several of them adds up to the full suite experience: they share the `Garzak's Forever Suite` category in the addon list, the naming convention and the look, not code at run time.
-- A small piece two addons need to draw side by side without overlapping (today the column of buttons on the world map, `shared/MapBar.lua`) is shipped as an identical copy in each of them, under `Shared/`. Each addon still works alone; the copies agree in game on the newest one.
+- A small piece two addons need to draw side by side without overlapping (today the column of buttons on the world map, `shared/MapBar.lua`, and the bar of buttons beside the chat, `shared/ChatBar.lua`) is shipped as an identical copy in each of them, under `Shared/`. Each addon still works alone; the copies agree in game on the newest one.
 - Third-party libraries are embedded in the addon that uses them (`Libs/`, with their licence), never required as separate addons. GPL libraries are not embedded: the suite is MIT (one exception, §7).
 
 ## 6. English and French

@@ -62,6 +62,8 @@ function FrameMethods.GetNumPoints(self) return #self._points end
 function FrameMethods.GetPoint(self, i) return unpack(self._points[i or 1]) end
 function FrameMethods.GetTop(self) return self._top or 0 end
 function FrameMethods.GetHeight(self) return self._h or 0 end
+function FrameMethods.GetLeft(self) return self._left end
+function FrameMethods.GetRight(self) return self._right end
 function FrameMethods.GetEffectiveScale() return 1 end
 function FrameMethods.IsProtected() return false end
 function FrameMethods.UnregisterEvent(self, event)
@@ -184,7 +186,13 @@ local function chat()
   _G.FCF_SelectDockFrame = function(f) _G.FCFDock_SelectWindow(_G.GENERAL_CHAT_DOCK, f) end
   _G.FCF_FadeInChatFrame = function(f) _G["ChatFrame" .. f:GetID() .. "Tab"]:Show() end
   M.callbacks = {}
-  _G.EventRegistry = { RegisterCallback = function(_, event, fn) M.callbacks[event] = fn end }
+  _G.EventRegistry = { RegisterCallback = function(_, event, fn)
+    local others = M.callbacks[event] or M.noop
+    M.callbacks[event] = function(...)
+      others(...)
+      fn(...)
+    end
+  end }
   _G.ChatTypeInfo = { SAY = { r = 1, g = 1, b = 1 }, YELL = { r = 1, g = 0, b = 0 },
     PARTY = { r = 0.67, g = 0.67, b = 1 }, RAID = { r = 1, g = 0.5, b = 0 }, GUILD = { r = 0.25, g = 1, b = 0.25 },
     WHISPER = { r = 1, g = 0.5, b = 1 }, CHANNEL2 = { r = 1, g = 0.75, b = 0.75 } }
@@ -291,6 +299,7 @@ function M.load(opts)
   _G[ADDON .. "DB"] = opts.db
   _G[ADDON .. "CharDB"] = opts.char
   M.reloaded, M.sounds, M.emotes, M.now, M.timers = false, {}, {}, opts.now or 1000, {}
+  _G.GFS_ChatBar, _G.QuickJoinToastButton = opts.bar, nil
   chat()
   if opts.windows then opts.windows(M.windows) end
   _G.UIParent, _G.UISpecialFrames = newFrame("Frame"), {}
@@ -354,8 +363,8 @@ function M.load(opts)
 
   local ns = {}
   local toc = assert(io.open(ADDON .. "/" .. ADDON .. ".toc")):read("*a")
-  for file in toc:gmatch("\n([%w_/]+%.lua)") do
-    local chunk = assert(loadfile(ADDON .. "/" .. file))
+  for file in toc:gmatch("\n([%w_/\\]+%.lua)") do
+    local chunk = assert(loadfile(ADDON .. "/" .. file:gsub("\\", "/")))
     chunk(ADDON, ns)
   end
   M.fire("ADDON_LOADED", ADDON)

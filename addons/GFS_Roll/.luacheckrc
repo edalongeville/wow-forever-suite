@@ -6,6 +6,7 @@ self = false -- methods are declared with ":" even when they do not use self
 -- Globals the addon defines.
 globals = {
   "SlashCmdList",
+  "GFS_ChatBar", -- Shared/ChatBar.lua
   "GFS_RollDB", -- SavedVariables
   "SLASH_GFSROLL1",
   "UISpecialFrames", -- the history window is added so Escape closes it
@@ -15,6 +16,7 @@ globals = {
 
 -- WoW API and global strings used (read only).
 read_globals = {
+  "EventRegistry",
   "CreateColor",
   "GetProfessions", "GetProfessionInfo", "GetNumSkillLines", "GetSkillLineInfo", "GetItemStats",
   "GetInventoryItemLink", "UnitLevel", "GetRealmName",
@@ -52,6 +54,7 @@ read_globals = {
   "PASS",
   "RAID_CLASS_COLORS",
   "SetItemRef",
+  "UIErrorsFrame",
   "UIParent",
   "UnitClass",
   "UnitName",

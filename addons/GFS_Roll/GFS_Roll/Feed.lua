@@ -1,7 +1,7 @@
 -- List of recent rolls, like a notification area.
 --
--- A round button anywhere on screen (shift + left drag moves it). A click opens or closes a list
--- of the last rolls, newest on top (scroll down for older ones): one box per item with its winner and, one line
+-- A button. A click opens or closes a list of the last rolls, newest on top (scroll down for older
+-- ones): one box per item with its winner and, one line
 -- per choice (the game's Need / Greed / Pass icons), who chose it and their roll.
 -- The red badge on the button counts the results that came in since the list was last opened.
 -- When a roll is still going on and you have already chosen (or its window is gone), a watch
@@ -10,12 +10,13 @@
 -- has as many lines as the biggest group in the list (10 at most, then "+N"), so the list keeps its
 -- size while scrolling; a scroll bar on the right goes through the older rolls.
 -- The list opens up or down (where there is room) and left or right, depending on where the button
--- is (or as set in the options). By default the button sits right of the loot roll windows.
+-- is (or as set in the options). The button is in the bar beside the chat (Shared/ChatBar.lua); when the
+-- game hides that bar, it is round, right of the loot roll windows, and shift + left drag moves it.
 local _, ns = ...
 local L = ns.L
 
 local BTN = 36
-local BAR_BTN = 22 -- in the bar of buttons of GFS Chat, the size of the others
+local BAR_BTN = 22 -- in the bar beside the chat, the size of the others
 local LIST_W = 300
 local PAD = 8
 local SCROLL_W = 14
@@ -95,7 +96,6 @@ function ns.ChooseSpec(i)
     S().advice = true
     ns.RefreshAdvice()
   end
-  ns.Print(L.SPEC_SET:format(ns.SpecName(ns.MyClass(), i)))
   ns.FeedRefresh()
 end
 
@@ -172,7 +172,7 @@ end
 --   fit that way and there is more room the other way, the other way. Fewer boxes when even that
 --   is short, so the list never covers the button.
 --   left / right: to the right when the list fits there, else to the left.
--- What the list opens beside, upwards: the button or, when it is in the bar of GFS Chat, the row of
+-- What the list opens beside, upwards: the button or, when it is in the bar beside the chat, the row of
 -- tabs, so the list never covers the chat.
 local function Above()
   return button and button.inBar and _G.GENERAL_CHAT_DOCK or button
@@ -547,7 +547,7 @@ end
 ---------------------------------------------------------------------------
 -- The button
 ---------------------------------------------------------------------------
--- The rolls going on; in the bar of GFS Chat, first what the button is, like the others there.
+-- The rolls going on; in the bar beside the chat, first what the button is, like the others there.
 local function ShowTooltip(self)
   local rolls = WaitingRolls()
   if #rolls == 0 and not self.inBar then return end
@@ -588,18 +588,16 @@ local function StyleButton(inBar)
   button.badge:SetScale(inBar and 0.75 or 1)
 end
 
--- At the top of the bar beside the chat when GFS Chat is there, under the game's channel button and the
--- game menu button of GFS Chat (an option of it): it cannot be moved from there. Else its saved
--- place, else right of the loot roll windows (it follows them).
-local function PlaceButton()
+-- Where the button goes: the bar beside the chat (Shared/ChatBar.lua) calls this. It cannot be moved from
+-- there. When the game's bar is hidden: its saved place, else right of the loot roll windows (it
+-- follows them).
+local function Placed(inBar)
+  button.inBar = inBar
+  StyleButton(inBar)
+  if inBar then return end
   button:ClearAllPoints()
-  local pos, gameMenu = S().feedPos, _G.GFS_ChatGameMenuButton
-  local above = gameMenu and gameMenu:IsShown() and gameMenu or _G.ChatFrameChannelButton
-  button.inBar = _G.GFS_ChatLogButton and above and true or false
-  StyleButton(button.inBar)
-  if button.inBar then
-    button:SetPoint("TOP", above, "BOTTOM", 0, -4)
-  elseif pos then
+  local pos = S().feedPos
+  if pos then
     button:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4])
   elseif _G.GFS_RollRollAnchor then
     button:SetPoint("BOTTOMLEFT", _G.GFS_RollRollAnchor, "BOTTOMRIGHT", 12, 0)
@@ -607,6 +605,8 @@ local function PlaceButton()
     button:SetPoint("BOTTOM", UIParent, "BOTTOM", 175, 300)
   end
 end
+
+local function PlaceButton() GFS_ChatBar:Update() end
 ns.PlaceFeedButton = function() if button then PlaceButton() end end
 
 local function CreateButton()
@@ -684,12 +684,8 @@ local function CreateButton()
       GameTooltip:Hide()
     end
   end)
-  PlaceButton()
-  local gameMenu = _G.GFS_ChatGameMenuButton
-  if gameMenu then -- turned on or off in the options of GFS Chat
-    gameMenu:HookScript("OnShow", PlaceButton)
-    gameMenu:HookScript("OnHide", PlaceButton)
-  end
+  GFS_ChatBar:Add({ id = "GFS_Roll.feed", group = "top", order = 20, button = button, Placed = Placed,
+    Visible = function() return S().feed end })
 end
 
 local function UpdateButton()
@@ -717,7 +713,6 @@ end
 
 function ns.InitFeed()
   if not button then CreateButton() end
-  if S().feed then button:Show() else button:Hide() end
   if S().feed and S().feedOpen then
     if not list then CreateList() end
     list:Show()
@@ -772,12 +767,11 @@ end
 function ns.SetFeed(v)
   S().feed = v and true or false
   if not button then return end
+  PlaceButton() -- shown or hidden
   if v then
-    button:Show()
     if S().feedOpen then ns.SetFeedOpen(true) end
-  else
-    button:Hide()
-    if list then list:Hide() end
+  elseif list then
+    list:Hide()
   end
   ns.FeedRefresh()
 end
