@@ -47,10 +47,17 @@ function Buttons.Build()
   end
   Buttons.menu = Button("GFS_ChatGameMenuButton", "INV_Misc_QuestionMark", nil, L.MENU_TITLE, ns.GameMenu.Toggle)
   Buttons.menu:SetPoint("TOP", _G.ChatFrameChannelButton, "BOTTOM", 0, -4)
+  local dot = Buttons.menu:CreateTexture(nil, "OVERLAY")
+  dot:SetSize(16, 16)
+  dot:SetPoint("CENTER", Buttons.menu, "TOPRIGHT", -2, -2)
+  ns.Try(dot.SetAtlas, dot, "UI-HUD-MicroMenu-Communities-Icon-Notification")
+  dot:Hide()
+  Buttons.menu.dot = dot
   Buttons.emotes = Button("GFS_ChatEmotesButton", "INV_Mask_01", menu, L.EMOTES_TITLE, ns.Emotes.Toggle)
   Buttons.copy = Button("GFS_ChatCopyButton", "INV_Misc_Note_01", Buttons.emotes, L.COPY_TITLE, ns.Copy.Toggle)
   Buttons.log = Button("GFS_ChatLogButton", "Ability_DualWield", Buttons.copy, L.LOG_TITLE, ns.TabRow.ToggleLog)
   Buttons.Arrange()
+  ns.Try(ns.GameMenu.Notify)
 end
 
 function Buttons.Arrange()

@@ -52,7 +52,7 @@ The emotes window and the copy window reopen where the player last dragged them,
 
 ## The game's menu
 
-The game's row of menu buttons (character, professions, talents, quests, group finder, options...) is put away, and a "?" button of the bar beside the chat, at the top under the channel button, brings it above the chat's tabs (at its usual place when the chat is too high on the screen). It is for one click: a click in it opens what was asked and puts it away, a click elsewhere or on "?" too. The game's Edit Mode shows it, and moves it as usual. It also stays when the game uses it itself (a vehicle's bar, full screen windows). An option, on by default, gives the row back and removes the button. With a gamepad, where the game hides the row itself, there is no button.
+The game's row of menu buttons (character, professions, talents, quests, group finder, options...) is put away, and a "?" button of the bar beside the chat, at the top under the channel button, brings it above the chat's tabs (at its usual place when the chat is too high on the screen). It is for one click: a click in it opens what was asked and puts it away, a click elsewhere or on "?" too. The game's Edit Mode shows it, and moves it as usual. It also stays when the game uses it itself (a vehicle's bar, full screen windows). An option, on by default, gives the row back and removes the button. The "?" carries the game's notification point as long as at least one button of the row has it. With a gamepad, where the game hides the row itself, there is no button.
 
 ## Copy and typing
 

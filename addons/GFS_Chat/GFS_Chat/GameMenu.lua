@@ -69,6 +69,16 @@ function GameMenu.On()
   return ns.db.gameMenu and MicroMenu ~= nil and not Try(InputUtil and InputUtil.IsGamepadUIEnabled)
 end
 
+-- The game's notification point, on the "?" too when at least one button of the row has it.
+function GameMenu.Notify()
+  local dot, on = ns.Buttons.menu and ns.Buttons.menu.dot, false
+  if not dot or not MicroMenu then return end
+  for _, button in ipairs({ MicroMenu:GetChildren() }) do
+    if button.layoutIndex and button:IsShown() and Try(button.HasNotification, button) then on = true end
+  end
+  dot:SetShown(on)
+end
+
 function GameMenu.Refresh()
   if MicroMenu then Try(Apply) end
 end
@@ -96,6 +106,11 @@ function GameMenu.Start()
   end)
   if not MicroMenu then return end
   hooksecurefunc(MicroMenu, "SetParent", GameMenu.Refresh)
+  for _, button in ipairs({ MicroMenu:GetChildren() }) do
+    if button.SetHasNotification then
+      hooksecurefunc(button, "SetHasNotification", function() Try(GameMenu.Notify) end)
+    end
+  end
   -- the game has just put the row back at its usual place
   if MicroMenu.AnchorToMenuContainer then
     hooksecurefunc(MicroMenu, "AnchorToMenuContainer", function() Try(Place) end)

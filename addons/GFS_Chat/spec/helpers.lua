@@ -10,7 +10,7 @@ local NOOP = {}
 for _, name in ipairs({
   "SetFrameStrata", "SetJustifyH", "SetToplevel", "SetClampedToScreen", "SetMovable",
   "RegisterForDrag", "StartMoving",
-  "SetUserPlaced", "StopMovingOrSizing", "SetTitle", "SetPortraitToAsset", "SetFontObject",
+  "SetUserPlaced", "SetAtlas", "StopMovingOrSizing", "SetTitle", "SetPortraitToAsset", "SetFontObject",
   "SetFocus", "HighlightText", "SetAllPoints", "SetHighlightTexture", "SetAutoFocus", "ClearFocus",
   "SetBlendMode", "SetHeight", "SetDesaturated", "SetOwner", "AddLine",
   "SetFrameLevel",
@@ -299,7 +299,11 @@ function M.load(opts)
   newFrame("Frame", "MicroMenuContainer", _G.UIParent)
   newFrame("Frame", "MicroMenu", _G.MicroMenuContainer)
   M.micro = { newFrame("Button", nil, _G.MicroMenu), newFrame("Button", nil, _G.MicroMenu) }
-  for i, button in ipairs(M.micro) do rawset(button, "layoutIndex", i) end
+  for i, button in ipairs(M.micro) do
+    rawset(button, "layoutIndex", i)
+    rawset(button, "SetHasNotification", function(self, on) self._point = on end)
+    rawset(button, "HasNotification", function(self) return self._point or false end)
+  end
   _G.UIParent._top, _G.MicroMenu._h = 768, 40
   _G.MicroMenu:SetPoint("BOTTOMRIGHT", _G.MicroMenuContainer, "BOTTOMRIGHT", 0, 0)
   rawset(_G.MicroMenu, "AnchorToMenuContainer", function(self)

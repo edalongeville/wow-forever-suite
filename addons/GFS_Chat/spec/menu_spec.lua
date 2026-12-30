@@ -57,6 +57,18 @@ describe("the game's menu", function()
     assert.are.equal(_G.ChatFrame1, place())
   end)
 
+  it("gives its notification point to the button", function()
+    H.load()
+    local dot = _G.GFS_ChatGameMenuButton.dot
+    assert.is_false(dot:IsShown())
+    H.micro[1]:SetHasNotification(true)
+    H.micro[2]:SetHasNotification(true)
+    H.micro[1]:SetHasNotification(false)
+    assert.is_true(dot:IsShown())
+    H.micro[2]:SetHasNotification(false)
+    assert.is_false(dot:IsShown())
+  end)
+
   it("is there in the game's edit mode, and where the game moves it for a while", function()
     H.load()
     H.callbacks["EditMode.Enter"]()
