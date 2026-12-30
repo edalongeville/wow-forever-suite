@@ -1116,8 +1116,9 @@ describe("list of recent rolls", function()
     assert.is_nil(env.GFS_RollDB.settings.feedPos)
   end)
 
-  it("goes on top of the bar of GFS Chat when it is there, unless the player has moved it", function()
+  it("goes on top of the bar of GFS Chat when it is there, unless the player takes it out", function()
     local b = btn()
+    env.GFS_RollDB.settings.feedPos = { "BOTTOM", "BOTTOM", 416, 233 } -- moved before GFS Chat came
     env.GFS_ChatLogButton = env.CreateFrame("Button")
     ns.PlaceFeedButton()
     local point, above, relPoint = b:GetPoint(1)
@@ -1130,8 +1131,28 @@ describe("list of recent rolls", function()
     b:SetPoint("TOPLEFT", env.UIParent, "TOPLEFT", 40, -60)
     b._scripts.OnDragStop(b)
     assert.are.equal(env.UIParent, (select(2, b:GetPoint(1))))
+    ns.PlaceFeedButton() -- the next login
+    assert.are.equal(env.UIParent, (select(2, b:GetPoint(1))))
     ns.ResetFeedPosition()
     assert.are.equal(env.GFS_ChatLogButton, (select(2, b:GetPoint(1))))
+  end)
+
+  it("opens above the chat's tabs from the bar of GFS Chat", function()
+    env.GFS_ChatLogButton = env.CreateFrame("Button")
+    local dock = env.CreateFrame("Frame")
+    env.GENERAL_CHAT_DOCK = dock
+    local top = 400
+    dock.GetTop, dock.GetLeft = function() return top end, function() return 40 end
+    at(20, 150)
+    ns.PlaceFeedButton()
+    ns.SetFeedOpen(true)
+    local point, rel, relPoint = ns.feedList():GetPoint(1)
+    assert.are.same({ "BOTTOMLEFT", "TOPLEFT" }, { point, relPoint })
+    assert.are.equal(dock, rel)
+    top = 990 -- a chat at the top of the screen: under the button
+    at(20, 800)
+    ns.FeedRefresh()
+    assert.are.equal(btn(), (select(2, ns.feedList():GetPoint(1))))
   end)
 
   it("hovering does nothing, unless a roll goes on after your choice: then a watch and a tooltip", function()

@@ -172,20 +172,27 @@ end
 --   fit that way and there is more room the other way, the other way. Fewer boxes when even that
 --   is short, so the list never covers the button.
 --   left / right: to the right when the list fits there, else to the left.
+-- What the list opens beside, upwards: the button or, when it is in the bar of GFS Chat, the row of
+-- tabs, so the list never covers the chat.
+local function Above()
+  return button and button.inBar and _G.GENERAL_CHAT_DOCK or button
+end
+
 local function Layout(want)
   CountRows(FeedDrops())
   local v, hz = S().feedV, S().feedH
   local sw, sh = Num(UIParent.GetWidth, UIParent), Num(UIParent.GetHeight, UIParent)
   local top, bottom, left
   if button then
-    top, bottom = Num(button.GetTop, button), Num(button.GetBottom, button)
-    left = Num(button.GetLeft, button)
+    local above = Above()
+    top, bottom = Num(above.GetTop, above), Num(button.GetBottom, button)
+    left = Num(above.GetLeft, above)
   end
   local room = {}
   if sh and top and bottom then room.up, room.down = sh - top - 4, bottom - 4 end
   if v == "auto" then
     v = "down"
-    if sh and top and bottom and (top + bottom) / 2 < sh / 2 then v = "up" end
+    if sh and top and bottom and (button.inBar or (top + bottom) / 2 < sh / 2) then v = "up" end
     local other = v == "up" and "down" or "up"
     if room[v] and room[v] < ListHeight(want) and room[other] > room[v] then v = other end
   end
@@ -480,7 +487,7 @@ Render = function()
   if v == "down" then
     list:SetPoint("TOP" .. side, button, "BOTTOM" .. side, 0, -4)
   else
-    list:SetPoint("BOTTOM" .. side, button, "TOP" .. side, 0, 4)
+    list:SetPoint("BOTTOM" .. side, Above(), "TOP" .. side, 0, 4)
   end
 
   local drops = FeedDrops()
@@ -572,16 +579,17 @@ local function StyleButton(inBar)
   button.badge:SetScale(inBar and 0.75 or 1)
 end
 
--- Saved place, else on top of the bar of buttons beside the chat when GFS Chat is there, else right of
--- the loot roll windows (it follows them when they are moved).
+-- On top of the bar of buttons beside the chat when GFS Chat is there, unless the player has taken it
+-- out of it. Else its saved place, else right of the loot roll windows (it follows them).
 local function PlaceButton()
   button:ClearAllPoints()
-  local pos, above = S().feedPos, _G.GFS_ChatLogButton
-  StyleButton(not pos and above and true or false)
-  if pos then
+  local pos, below = S().feedPos, _G.GFS_ChatLogButton
+  button.inBar = below and not S().feedOutOfBar or false
+  StyleButton(button.inBar)
+  if button.inBar then
+    button:SetPoint("BOTTOM", below, "TOP", 0, 4)
+  elseif pos then
     button:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4])
-  elseif above then
-    button:SetPoint("BOTTOM", above, "TOP", 0, 4)
   elseif _G.GFS_RollRollAnchor then
     button:SetPoint("BOTTOMLEFT", _G.GFS_RollRollAnchor, "BOTTOMRIGHT", 12, 0)
   else
@@ -648,6 +656,7 @@ local function CreateButton()
     self:StopMovingOrSizing()
     local point, _, relPoint, x, y = self:GetPoint(1)
     S().feedPos = { point, relPoint, x, y }
+    if _G.GFS_ChatLogButton then S().feedOutOfBar = true end
     PlaceButton()
     Render()
   end)
@@ -780,7 +789,7 @@ function ns.CycleFeedDirection(key)
 end
 
 function ns.ResetFeedPosition()
-  S().feedPos = nil
+  S().feedPos, S().feedOutOfBar = nil, nil
   if button then PlaceButton() end
   ns.FeedRefresh()
 end
