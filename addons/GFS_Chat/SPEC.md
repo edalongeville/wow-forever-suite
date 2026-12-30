@@ -22,7 +22,7 @@ Three tabs by default: General, Group and Guild. Group and Guild are windows of 
 
 **The combat log** has no tab until its button, in the bar beside the chat, is clicked: the tab comes and opens; another click hides it and gives back the tab that was open. It keeps recording meanwhile, and the choice is remembered. A combat log the player has taken out of the row of tabs is left where it is until the button is used.
 
-**The bar of buttons** beside the chat (the game's channel and chat menu buttons, and this addon's four) is there on every tab. The game only shows it on General. GFS Roll, when installed, puts its dice on top of it (against `GFS_ChatLogButton`, the highest one). The tooltip of this addon's buttons is their name, nothing more.
+**The bar of buttons** beside the chat (the game's channel and chat menu buttons, and this addon's four) is there on every tab. The game only shows it on General. At the top, under the channel button, what belongs to the game: the "?" (below), then the dice of GFS Roll when it is installed (it looks for `GFS_ChatLogButton` and `GFS_ChatGameMenuButton`). At the bottom, what belongs to the chat. The tooltip of this addon's buttons is their name, nothing more.
 
 **One background for all the tabs**: the colour and opacity picked with *Background*, in the menu of any tab, go to every chat window at once, and cancelling gives each one its own back. A tab created later takes General's. Nothing changes until the player picks a background.
 
