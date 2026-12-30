@@ -176,11 +176,9 @@ function ns.ToggleMove()
   if box:IsShown() then
     box:Hide()
     if alertBox then alertBox:Hide() end
-    ns.Print(L.MOVE_LOCKED)
   else
     box:Show()
     if AlertRoot() then AlertAnchor():Show() end
-    ns.Print(L.MOVE_UNLOCKED)
   end
 end
 
@@ -189,5 +187,5 @@ function ns.ResetRollPosition()
   if rollBox then rollBox:Hide() end
   ReleaseAlert()
   if alertBox then alertBox:Hide() end
-  ns.Print(L.MOVE_RESET)
+  ns.Warn(L.MOVE_RESET)
 end

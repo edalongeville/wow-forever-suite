@@ -96,7 +96,6 @@ function ns.ChooseSpec(i)
     S().advice = true
     ns.RefreshAdvice()
   end
-  ns.Print(L.SPEC_SET:format(ns.SpecName(ns.MyClass(), i)))
   ns.FeedRefresh()
 end
 

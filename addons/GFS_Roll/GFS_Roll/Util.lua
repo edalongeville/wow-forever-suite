@@ -6,7 +6,12 @@ ns.TITLE = "GFS Roll" -- the name players see: Settings page, chat prefix
 local function Print(...)
   print("|cffffd100" .. ns.TITLE .. "|r:", ...)
 end
-ns.Print = Print
+ns.Print = Print -- only to answer a command typed in the chat, and for the debug messages
+
+-- What could not be done, in the middle of the screen: nothing goes to the chat on its own.
+function ns.Warn(text)
+  ns.Try(function() UIErrorsFrame:AddExternalWarningMessage(text) end)
+end
 
 local function Debug(...)
   if GFS_RollDB and GFS_RollDB.settings.debug then

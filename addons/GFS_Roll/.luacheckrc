@@ -54,6 +54,7 @@ read_globals = {
   "PASS",
   "RAID_CLASS_COLORS",
   "SetItemRef",
+  "UIErrorsFrame",
   "UIParent",
   "UnitClass",
   "UnitName",

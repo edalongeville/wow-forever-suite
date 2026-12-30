@@ -26,9 +26,11 @@ A World of Warcraft: Forever addon (Interface 16001), part of Garzak's Forever S
 
 - **Need / Greed recommendation**: a glow on the matching button of each loot roll, for your own character: Greed when your class can't use the item, it's lighter armour than yours, or it isn't gear; Need for an upgrade over what you wear (scored with rough per-spec stat values) or a recipe or material for one of your professions. Gear above your level is judged the same way (keeping gear for later is common practice), with the level it needs. A blue glow on Greed means the item is not for your spec but is an upgrade for another spec of your class. Hover over the bar under the roll to see why. The spec is chosen per character in the options (*Recommandation* page) or with `/gfsroll spec`, because Forever may not tell addons your talents.
 
+- **Nothing in the chat on its own**: no message when a spec is chosen or a setting changes. What could not be done, or needs a `/reload`, shows in the middle of the screen. Only a typed command is answered in the chat, and the debug messages go there when they are turned on
+
 ## Options
 
-The main page opens with the suite's header (CHARTER.md §3: name and version, separator, what the addon does, separator). Everything is in an options page: **Options -> AddOns -> GFS Roll**, `/gfsroll`, or the game's add-on menu (the numbered icon by the minimap: left click for the options, right click for the history). The options do not open in combat: the game blocks it, a chat message says so. The page has the bar toggle and how long the result stays, Move / Reset position / Test roll / Test roll x5 buttons, the history (open, number of items kept, clear), the roll data source and debug messages.
+The main page opens with the suite's header (CHARTER.md §3: name and version, separator, what the addon does, separator). Everything is in an options page: **Options -> AddOns -> GFS Roll**, `/gfsroll`, or the game's add-on menu (the numbered icon by the minimap: left click for the options, right click for the history). The options do not open in combat: the game blocks it, a message in the middle of the screen says so. The page has the bar toggle and how long the result stays, Move / Reset position / Test roll / Test roll x5 buttons, the history (open, number of items kept, clear), the roll data source and debug messages.
 
 ## Commands
 

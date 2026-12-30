@@ -98,6 +98,7 @@ function M.load(opts)
   M.registry = {}
   M.combat = false
   M.printed = {}
+  M.warned = {}
   M.timers = {}
   local env = {
     -- Lua / WoW std
@@ -108,6 +109,7 @@ function M.load(opts)
       for i = 1, select("#", ...) do t[i] = tostring(t[i]) end
       table.insert(M.printed, table.concat(t, " "))
     end,
+    UIErrorsFrame = { AddExternalWarningMessage = function(_, text) table.insert(M.warned, text) end },
     -- frames
     CreateFrame = function(kind, name, parent, template)
       local f = newFrame(name)

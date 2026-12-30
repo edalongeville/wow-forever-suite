@@ -29,16 +29,26 @@ function commands.feed()
 end
 commands.list = commands.feed
 function commands.test(arg) ns.RunTest(tonumber(arg)) end
-function commands.debug() ns.SetDebug(not S().debug) end
+function commands.debug()
+  ns.SetDebug(not S().debug)
+  Print(L.DEBUG:format(S().debug and L.ON or L.OFF))
+end
 function commands.move() ns.ToggleMove() end
 function commands.reset() ns.ResetRollPosition() end
-function commands.attach() ns.SetAttach(not S().attach) end
-function commands.clear() ns.ClearHistory() end
+function commands.attach()
+  ns.SetAttach(not S().attach)
+  Print(L.ATTACH:format(S().attach and L.ON or L.OFF))
+end
+function commands.clear()
+  ns.ClearHistory()
+  Print(L.CLEARED)
+end
 function commands.windows() ns.DescribeWindows(Print) end
 function commands.advice(_, rawArg) ns.PrintAdvice(rawArg) end
 
 function commands.source(arg)
-  if arg == "auto" or arg == "api" or arg == "chat" then ns.SetSource(arg) else PrintSource() end
+  if arg == "auto" or arg == "api" or arg == "chat" then ns.SetSource(arg) end
+  PrintSource()
 end
 
 function commands.positions()

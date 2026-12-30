@@ -1,6 +1,5 @@
 -- The rolls: saved settings, the data model, the loot history API, events, and the setters of the settings.
 local ADDON, ns = ...
-local L = ns.L
 
 local RC = CreateFrame("Frame")
 ns.RC = RC
@@ -262,7 +261,6 @@ RC:RegisterEvent("PLAYER_LOGIN")
 ---------------------------------------------------------------------------
 function ns.SetDebug(v)
   GFS_RollDB.settings.debug = v and true or false
-  ns.Print(L.DEBUG:format(v and L.ON or L.OFF))
 end
 
 function ns.SetListAlways(v)
@@ -272,14 +270,12 @@ end
 
 function ns.SetAttach(v)
   GFS_RollDB.settings.attach = v and true or false
-  ns.Print(L.ATTACH:format(v and L.ON or L.OFF))
   if not v then ns.HideAllBars() end
   ns.RefreshRollFrames()
 end
 
 function ns.SetSource(v)
   GFS_RollDB.settings.source = v
-  ns.Print(L.SOURCE:format(v, RC:Source()))
 end
 
 function ns.SetMaxHistory(n)
@@ -291,7 +287,6 @@ end
 function ns.ClearHistory()
   wipe(GFS_RollDB.history)
   wipe(RC.index)
-  ns.Print(L.CLEARED)
   ns.RenderHistory()
   ns.FeedRefresh()
 end
