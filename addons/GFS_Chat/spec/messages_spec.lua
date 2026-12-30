@@ -195,10 +195,18 @@ describe("emotes", function()
     local ns = H.load()
     _G.GFS_ChatEmotesButton._scripts.OnClick()
     assert.are.equal(45, #rows(ns))
-    assert.are.equal("Dance", rows(ns)[10].label:GetText())
-    rows(ns)[10]._scripts.OnClick(rows(ns)[10])
-    assert.are.same({ "DANCE" }, H.emotes)
-    assert.are.equal("For the Alliance", rows(ns)[45].label:GetText())
+    assert.are.equal("Applaud", rows(ns)[1].label:GetText())
+    rows(ns)[1]._scripts.OnClick(rows(ns)[1])
+    assert.are.same({ "APPLAUD" }, H.emotes)
+  end)
+
+  it("are in alphabetical order, accents or not", function()
+    local ns = H.load({ locale = "frFR" })
+    ns.Emotes.Toggle()
+    local names = {}
+    for i, row in ipairs(rows(ns)) do names[i] = row.label:GetText() end
+    assert.are.same({ "À l'aide", "Acclamer", "Applaudir", "Attaquez ma cible" }, { unpack(names, 1, 4) })
+    assert.are.equal("Timide", names[45])
   end)
 
   it("stay inside the window, in two columns", function()
@@ -218,16 +226,16 @@ describe("emotes", function()
   it("are each there once, and named", function()
     local ns = H.load({ faction = "Horde" })
     local seen = {}
-    for _, group in ipairs(ns.Emotes.GROUPS) do
-      assert.is_not_nil(ns.Locales.enUS["EMOTES_" .. group.key])
-      for _, e in ipairs(group[1]) do
-        assert.is_nil(seen[e[1]])
-        seen[e[1]] = true
-        assert.is_not_nil(ns.Locales.enUS["EMOTE_" .. e[1]])
-      end
+    for _, emote in ipairs(ns.Emotes.LIST) do
+      assert.is_nil(seen[emote[1]])
+      seen[emote[1]] = true
+      assert.is_not_nil(ns.Locales.enUS["EMOTE_" .. emote[1]])
     end
     ns.Emotes.Toggle()
-    assert.are.equal("For the Horde", rows(ns)[45].label:GetText())
+    local names = {}
+    for _, row in ipairs(rows(ns)) do names[row.label:GetText()] = true end
+    assert.is_true(names["For the Horde"])
+    assert.is_nil(names["For the Alliance"])
   end)
 end)
 

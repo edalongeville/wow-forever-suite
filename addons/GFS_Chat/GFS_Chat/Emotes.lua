@@ -1,5 +1,6 @@
 -- The emotes window: the emotes with an animation or a voice (the two lists of the game's own menu),
--- all on one page, by theme, in two columns of text. A click does the emote, on the target if there is one.
+-- all on one page, in two columns of text, in alphabetical order. A click does the emote,
+-- on the target if there is one.
 local _, ns = ...
 local L, Try = ns.L, ns.Try
 
@@ -7,32 +8,18 @@ local Emotes = {}
 ns.Emotes = Emotes
 
 -- { emote, true when the character speaks }
-Emotes.GROUPS = {
-  { key = "GREET", {
-    { "WAVE" }, { "HELLO", true }, { "BYE", true }, { "BOW" }, { "SALUTE" }, { "THANK", true },
-    { "WELCOME", true }, { "CONGRATULATE", true }, { "KNEEL" },
-  } },
-  { key = "FUN", {
-    { "DANCE" }, { "CHICKEN" }, { "TRAIN", true }, { "JOKE", true }, { "FLIRT", true }, { "KISS" },
-    { "FLEX" }, { "ROAR" }, { "LAUGH" },
-  } },
-  { key = "REACT", {
-    { "APPLAUD" }, { "CHEER", true }, { "CRY" }, { "BEG" }, { "SHY" }, { "RUDE" }, { "RASP", true },
-    { "NOD", true }, { "NO", true },
-  } },
-  { key = "EVERYDAY", {
-    { "SIT" }, { "SLEEP" }, { "STAND" }, { "LEAN" }, { "EAT" }, { "TALK" }, { "POINT" }, { "FOLLOW", true },
-    { "WAIT", true },
-  } },
-  { key = "COMBAT", {
-    { "HELPME", true }, { "INCOMING", true }, { "CHARGE", true }, { "FLEE", true },
-    { "ATTACKMYTARGET", true }, { "OOM", true }, { "HEALME", true }, { "OPENFIRE", true },
-    { "FORTHEALLIANCE", true, horde = { "FORTHEHORDE", true } },
-  } },
+Emotes.LIST = {
+  { "WAVE" }, { "HELLO", true }, { "BYE", true }, { "BOW" }, { "SALUTE" }, { "THANK", true },
+  { "WELCOME", true }, { "CONGRATULATE", true }, { "KNEEL" }, { "DANCE" }, { "CHICKEN" }, { "TRAIN", true },
+  { "JOKE", true }, { "FLIRT", true }, { "KISS" }, { "FLEX" }, { "ROAR" }, { "LAUGH" }, { "APPLAUD" },
+  { "CHEER", true }, { "CRY" }, { "BEG" }, { "SHY" }, { "RUDE" }, { "RASP", true }, { "NOD", true },
+  { "NO", true }, { "SIT" }, { "SLEEP" }, { "STAND" }, { "LEAN" }, { "EAT" }, { "TALK" }, { "POINT" },
+  { "FOLLOW", true }, { "WAIT", true }, { "HELPME", true }, { "INCOMING", true }, { "CHARGE", true },
+  { "FLEE", true }, { "ATTACKMYTARGET", true }, { "OOM", true }, { "HEALME", true }, { "OPENFIRE", true },
+  { "FORTHEALLIANCE", true, horde = { "FORTHEHORDE", true } },
 }
-local LEFT_GROUPS = 3 -- the others are in the right column
 
-local WIDTH, HEIGHT, MARGIN, TOP, ROW, GAP = 340, 540, 14, -34, 16, 8
+local WIDTH, MARGIN, TOP, ROW = 340, 14, -32, 18
 local COLUMN = (WIDTH - 2 * MARGIN) / 2
 local window
 
@@ -68,22 +55,23 @@ local function Row(emote, x, y)
   return b
 end
 
+-- Lua compares bytes: without this, "À l'aide" would come after everything else.
+local function SortKey(emote)
+  return (L["EMOTE_" .. emote[1]]:gsub("À", "A"):gsub("É", "E"):lower())
+end
+
 local function Build()
-  window = ns.Window("GFS_ChatEmotes", L.EMOTES_TITLE, nil, WIDTH, HEIGHT)
-  window.rows = {}
   local horde = Try(UnitFactionGroup, "player") == "Horde"
-  local x, y = MARGIN, TOP
-  for i, group in ipairs(Emotes.GROUPS) do
-    if i == LEFT_GROUPS + 1 then x, y = MARGIN + COLUMN, TOP end
-    local title = window:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    title:SetPoint("TOPLEFT", window, "TOPLEFT", x + 8, y)
-    title:SetText(L["EMOTES_" .. group.key])
-    y = y - ROW
-    for _, emote in ipairs(group[1]) do
-      table.insert(window.rows, Row(horde and emote.horde or emote, x, y))
-      y = y - ROW
-    end
-    y = y - GAP
+  local list = {}
+  for i, emote in ipairs(Emotes.LIST) do list[i] = horde and emote.horde or emote end
+  table.sort(list, function(a, b) return SortKey(a) < SortKey(b) end)
+
+  local perColumn = math.ceil(#list / 2)
+  window = ns.Window("GFS_ChatEmotes", L.EMOTES_TITLE, nil, WIDTH, perColumn * ROW - TOP + MARGIN)
+  window.rows = {}
+  for i, emote in ipairs(list) do
+    local column, line = math.floor((i - 1) / perColumn), (i - 1) % perColumn
+    window.rows[i] = Row(emote, MARGIN + column * COLUMN, TOP - line * ROW)
   end
   Emotes.window = window
 end

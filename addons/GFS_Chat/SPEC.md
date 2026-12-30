@@ -43,7 +43,7 @@ A message that arrives while the loading screen of a reload is up may never reac
 
 ## Emotes
 
-A button above the chat menu button opens a window with the emotes that have an animation or a voice: the two lists of the game's own menu, on one page, in two columns of text: Greet, Fun and React on the left, Everyday and Combat on the right. No icons and no tabs. The tooltip gives the command to type and says if the character speaks. A click does the emote, on the target if there is one. "For the Alliance" is "For the Horde" on that side. Text-only emotes are left out; they can still be typed.
+A button above the chat menu button opens a window with the emotes that have an animation or a voice: the two lists of the game's own menu, on one page, in two columns of text, in alphabetical order. No icons, no tabs, no titles. The tooltip gives the command to type and says if the character speaks. A click does the emote, on the target if there is one. "For the Alliance" is "For the Horde" on that side. Text-only emotes are left out; they can still be typed.
 
 ## Copy and typing
 
