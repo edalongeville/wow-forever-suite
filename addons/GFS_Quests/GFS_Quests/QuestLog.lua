@@ -30,6 +30,13 @@ function QuestLog.Status(questID)
   return Read(C_QuestLog.IsQuestFlaggedCompleted, questID) and "done" or "none"
 end
 
+-- Does the game mark the quest "Dungeon" or "Raid" (Enum.QuestTag), as it writes after its title?
+local INSTANCED = { [81] = true, [85] = true, [62] = true, [88] = true, [89] = true }
+function QuestLog.ForInstance(questID)
+  local tag = Try(C_QuestLog.GetQuestTagInfo, questID)
+  return INSTANCED[tag and Plain(tag.tagID) or 0] == true
+end
+
 -- The tracked quests, as a set and a count.
 function QuestLog.Tracked()
   local set, n = {}, 0

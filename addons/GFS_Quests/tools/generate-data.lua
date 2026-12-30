@@ -13,8 +13,20 @@ emulator.loadAddon("QuestieDB.toc", "QuestieDB", nil, "forever")
 local lib = assert(GetLibQuestieDB(6, "GFS_Quests"))
 local Quest, Npc, Object, Item = lib.Quest, lib.Npc, lib.Object, lib.Item
 
-local source = lib.Support.Get("ZoneDB").private.areaIdToUiMapId
+local ZoneDB = lib.Support.Get("ZoneDB")
+local source = ZoneDB.private.areaIdToUiMapId
 local areaToMap = type(source) == "string" and assert(loadstring(source))() or source
+
+-- The area of each dungeon and raid, without those of the expansions
+local instances = {}
+do
+  local LAST_CLASSIC, FIRST_NEW, ids = 533, 2784, {}
+  for id in pairs(ZoneDB.instanceIdToAreaId) do
+    if id <= LAST_CLASSIC or id >= FIRST_NEW then ids[#ids + 1] = id end
+  end
+  table.sort(ids)
+  for _, id in ipairs(ids) do instances[#instances + 1] = ("[%d]=%d"):format(id, ZoneDB.instanceIdToAreaId[id]) end
+end
 
 local function each(list, fn) for _, v in pairs(type(list) == "table" and list or {}) do fn(v) end end
 
@@ -209,8 +221,14 @@ Data.offers = {
 %s
 }
 
+-- [instance ID] = its area ID, whose name the quest log uses as a heading
+Data.instances = {
+%s
+}
+
 -- [race ID] = its bit in the masks of races
 Data.races = { %s }
-]]):format(commit, lines(quests), lines(items), lines(starts), lines(offers), table.concat(races, ", ")))
+]]):format(commit, lines(quests), lines(items), lines(starts), lines(offers), lines(instances),
+  table.concat(races, ", ")))
 file:close()
 print(#quests .. " quests, " .. #items .. " items, " .. #starts .. " quest starters, " .. #offers .. " quests to take")

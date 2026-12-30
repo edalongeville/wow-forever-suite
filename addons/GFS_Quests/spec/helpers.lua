@@ -186,6 +186,7 @@ function M.load(opts)
       -- the tests have their own quests, unless they ask for the addon's data
       if file == "Data.lua" and not opts.realData then
         ns.Data = opts.data or { quests = {}, items = {}, starts = {}, races = {} }
+        ns.Data.instances = ns.Data.instances or {}
         ns.Data.offers = ns.Data.offers or {}
       end
     end
@@ -223,12 +224,14 @@ end
 function M.world(opts)
   M.map, M.log, M.watched, M.markers, M.questMap = 10, {}, {}, {}, {}
   M.done, M.bag, M.special, M.sorted, M.taxi = {}, {}, {}, 0, false
+  M.instance, M.zoneText = nil, "" -- M.instance: { name, type, ID }
   local function quest(id)
     for _, q in ipairs(M.log) do if q.questID == id then return q end end
   end
   _G.C_Map = {
     GetBestMapForUnit = function() return M.map end,
     GetMapInfo = function(id) return M.MAPS[id] end,
+    GetAreaInfo = function(id) return "Area " .. id end,
     GetMapGroupID = function(id) return (id == 30 or id == 31) and 7 or nil end,
     GetMapGroupMembersInfo = function() return { { mapID = 30 }, { mapID = 31 } } end,
   }
@@ -244,6 +247,7 @@ function M.world(opts)
     AddQuestWatch = function(id) table.insert(M.watched, id) return true end,
     RemoveQuestWatch = function(id) table.remove(M.watched, index(M.watched, id)) return true end,
     SortQuestWatches = function() M.sorted = M.sorted + 1 end,
+    GetQuestTagInfo = function(id) return quest(id) and quest(id).tag and { tagID = quest(id).tag } or nil end,
     GetQuestsOnMap = function(map) return M.markers[map] end,
     GetQuestObjectives = function(id) return quest(id) and quest(id).objectives or {} end,
     GetTitleForQuestID = function(id) return quest(id) and quest(id).title end,
@@ -253,6 +257,11 @@ function M.world(opts)
   _G.GetQuestUiMapID = function(id) return M.questMap[id] or 0 end
   _G.GetQuestLogSpecialItemInfo = function(i) return M.special[i] end
   _G.GetQuestDifficultyColor = function(level) return { r = level / 100, g = 0.5, b = 0 } end
+  _G.GetInstanceInfo = function()
+    local i = M.instance or { "Continent", "none", 1 }
+    return i[1], i[2], 0, "", 5, 0, false, i[3]
+  end
+  _G.GetRealZoneText = function() return M.zoneText end
   _G.UnitOnTaxi = function() return M.taxi end
   _G.UnitRace = function() return "Human", "Human", 1 end
   _G.UnitClass = function() return "Paladin", "PALADIN", 2 end

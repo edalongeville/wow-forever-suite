@@ -20,13 +20,13 @@ describe("the zone's quests", function()
     assert.are.same({ {}, {} }, { H.printed, H.warned }) -- the list tells
   end)
 
-  it("leaves everything as it is when there is none here", function()
+  it("tracks nothing when there is none here, and says why", function()
     H.load()
     H.log = { H.quest(2) }
     H.watched = { 2 }
     H.questMap[2] = 20
     H.slash("zone")
-    assert.are.same({ 2 }, tracked())
+    assert.are.same({}, tracked())
     assert.truthy(H.warned[1]:find("no quest to do here", 1, true))
     assert.are.equal(0, #H.printed)
   end)
@@ -59,6 +59,17 @@ describe("the zone's quests", function()
       { quests[1].here, quests[1].source, quests[2].here, quests[2].source })
   end)
 
+  it("leave out dungeon and raid quests still to do, out of an instance", function()
+    local ns = H.load()
+    H.log = { H.quest(1, { tag = 81 }), H.quest(2, { tag = 62 }), H.quest(3, { tag = 81, ready = true }),
+      H.quest(4, { tag = 1 }), H.quest(5) }
+    for id = 1, 5 do H.questMap[id] = 10 end
+    H.markers[10] = { { questID = 1, mapID = 10 } } -- at the entrance
+    H.slash("zone")
+    assert.are.same({ 3, 4, 5 }, tracked())
+    assert.are.equal("dungeon", ns.Tracking.Look()[1].source)
+  end)
+
   it("ignores hidden quests and area tasks", function()
     local ns = H.load()
     H.log = { H.quest(1, { isHidden = true }), H.quest(2, { isTask = true }), H.quest(3) }
@@ -69,7 +80,7 @@ end)
 
 local function data(fields)
   return { quests = fields.quests or {}, items = fields.items or {}, starts = fields.starts or {},
-    races = { [1] = 1, [2] = 2 } }
+    races = { [1] = 1, [2] = 2 }, instances = { [70] = 1337 } }
 end
 
 describe("a quest the game has no marker for", function()
@@ -103,6 +114,57 @@ describe("a quest the game has no marker for", function()
     H.log = { H.quest(1) }
     H.questMap[1] = 20
     assert.are.same({ false, "map" }, { ns.Tracking.Look()[1].here, ns.Tracking.Look()[1].source })
+  end)
+end)
+
+describe("in a dungeon", function()
+  -- the log files 1 under the instance's name, 2 and 3 under its area's, 4 elsewhere
+  local ns
+
+  before_each(function()
+    ns = H.load({ data = data({ quests = { [2] = "10;10;20;0;0;0;" } }) })
+    H.map, H.instance = nil, { "Sunken Temple", "party", 70 }
+    H.log = { H.header("Sunken Temple"), H.quest(1, { tag = 81 }),
+      H.header("Area 1337"), H.quest(2), H.quest(3, { ready = true }),
+      H.header("Duskwood"), H.quest(4) }
+    H.questMap = { [1] = 10, [3] = 20, [4] = 20 } -- the game's markers are outside
+  end)
+
+  it("tracks all the quests the log files under it, those to turn in outside too", function()
+    H.watched = { 2, 4 }
+    H.slash("zone")
+    assert.are.same({ 1, 2, 3 }, tracked())
+    assert.are.same({}, H.warned)
+    assert.are.equal("log", ns.Tracking.Look()[1].source)
+  end)
+
+  it("does the same when the game has a map of it", function()
+    H.map = 30
+    H.slash("zone")
+    assert.are.same({ 1, 2, 3 }, tracked())
+  end)
+
+  it("names it when there is none", function()
+    H.log = { H.header("Duskwood"), H.quest(4) }
+    H.slash("zone")
+    assert.truthy(H.warned[1]:find("Sunken Temple", 1, true))
+  end)
+
+  it("is a change of zone for the automatic mode, on the way in and out", function()
+    H.map, H.instance = 20, nil
+    H.fire("PLAYER_ENTERING_WORLD")
+    H.runTimers()
+    assert.are.same({ 3, 4 }, tracked())
+    H.map, H.instance = nil, { "Sunken Temple", "party", 70 }
+    H.fire("PLAYER_ENTERING_WORLD")
+    H.runTimers()
+    assert.are.same({ 1, 2, 3 }, tracked())
+  end)
+
+  it("is unknown out of an instance", function()
+    H.instance = nil
+    H.slash("zone")
+    assert.truthy(H.warned[1]:find("does not say", 1, true))
   end)
 end)
 
@@ -141,6 +203,31 @@ describe("automatic mode", function()
     H.runTimers()
     assert.are.same({ 1, 2 }, tracked())
     assert.are.equal(0, #H.printed)
+  end)
+
+  it("tracks nothing in a zone without quests, silently, then those of the next one", function()
+    start(true)
+    H.map = 30
+    H.fire("ZONE_CHANGED_NEW_AREA")
+    H.runTimers()
+    assert.are.same({ {}, {} }, { tracked(), H.warned })
+    H.map = 20
+    H.fire("ZONE_CHANGED_NEW_AREA")
+    H.runTimers()
+    assert.are.same({ 2 }, tracked())
+  end)
+
+  it("waits for a quest log that is not there yet", function()
+    start(true)
+    local log = H.log
+    H.map, H.log = 20, {}
+    H.fire("ZONE_CHANGED_NEW_AREA")
+    H.runTimers()
+    assert.are.same({ 1 }, tracked())
+    H.log = log
+    H.fire("ZONE_CHANGED_NEW_AREA")
+    H.runTimers()
+    assert.are.same({ 2 }, tracked())
   end)
 
   it("turns on and off without a word", function()

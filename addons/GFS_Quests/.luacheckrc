@@ -19,7 +19,7 @@ read_globals = {
   "PlaySound", "SOUNDKIT", "UIParent", "UnitFactionGroup", "UnitLevel", "UnitQuestTrivialLevelRange", "WorldMapFrame",
   "InCombatLockdown",
   "C_Container", "C_Item", "C_Map", "C_QuestLog", "C_Timer", "Enum", "EventRegistry", "GameTooltip",
-  "GetCursorPosition", "GetQuestDifficultyColor", "GetQuestLogSpecialItemInfo", "GetQuestUiMapID",
+  "GetCursorPosition", "GetInstanceInfo", "GetQuestDifficultyColor", "GetQuestLogSpecialItemInfo", "GetQuestUiMapID", "GetRealZoneText",
   "NUM_BAG_SLOTS", "NUM_TOTAL_EQUIPPED_BAG_SLOTS", "TooltipDataProcessor", "UnitClass", "UnitOnTaxi", "UnitRace",
   "hooksecurefunc", "UIErrorsFrame",
   -- the game's list of tracked quests

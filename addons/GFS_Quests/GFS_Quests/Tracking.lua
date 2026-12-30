@@ -10,6 +10,7 @@ ns.Tracking = Tracking
 -- The game also returns those of the maps around it: they are left out.
 local function QuestsOnMap(map, zone)
   local set = {}
+  if not map then return set end -- in a dungeon
   local maps = map == zone and { map } or { map, zone }
   for _, m in ipairs(maps) do
     for _, poi in ipairs(Try(C_QuestLog.GetQuestsOnMap, m) or {}) do
@@ -24,28 +25,34 @@ end
 --  "map"     the game shows its marker here, or says on which other map it is
 --  "data"    the game has no marker for it: the addon's own data (QuestData.lua)
 --  "log"     neither: the quest log files it under this zone's name
-local function InZone(quest, zone, onMap, zoneName)
+--  "dungeon" never here: a dungeon or raid quest still to do, out of an instance (Eric's decision)
+-- In a dungeon only the log counts (Eric's decision): all the quests it files under the
+-- dungeon, wherever their current goal is, those ready to turn in outside included.
+local function InZone(quest, zone, onMap, names)
+  local ready = QuestLog.Status(quest.id) == "ready"
+  if zone < 0 then return names[quest.header or ""] == true, "log" end
+  if not ready and QuestLog.ForInstance(quest.id) then return false, "dungeon" end
   if onMap[quest.id] then return true, "map" end
   local where = Zones.Of(Read(GetQuestUiMapID, quest.id, true))
   if where then return where == zone, "map" end
-  local ready = QuestLog.Status(quest.id) == "ready"
   local zones = QuestData.Zones(quest.id, ready)
   if zones then return zones[zone] == true, "data" end
-  return zoneName ~= nil and quest.header == zoneName, "log"
+  return names[quest.header or ""] == true, "log"
 end
 
 -- The quests of the log with whether they are to be done here, and the zone.
 function Tracking.Look()
-  local map, zone = Zones.Current()
+  local map, zone, names = Zones.Current()
   if not zone then return nil end
-  local onMap, name = QuestsOnMap(map, zone), Zones.Name(zone)
+  local onMap, named = QuestsOnMap(map, zone), {}
+  for _, name in ipairs(names) do named[name] = true end
   local quests = QuestLog.List()
-  for _, q in ipairs(quests) do q.here, q.source = InZone(q, zone, onMap, name) end
-  return quests, zone, name
+  for _, q in ipairs(quests) do q.here, q.source = InZone(q, zone, onMap, named) end
+  return quests, zone, names[1]
 end
 
--- Returns whether there are quests to track here. Nothing changes when there is none:
--- an empty list disappears from the screen, with the button in its title bar.
+-- Tracks the quests to do here and no other, so none at all when there is none here (Eric's
+-- decision). Returns whether there are any.
 local function Apply(quests)
   local want, any = {}, false
   for _, q in ipairs(quests) do
@@ -54,7 +61,6 @@ local function Apply(quests)
       any = true
     end
   end
-  if not any then return false end
   local tracked = QuestLog.Tracked()
   for id in pairs(tracked) do
     if not want[id] then Try(C_QuestLog.RemoveQuestWatch, id) end
@@ -62,10 +68,10 @@ local function Apply(quests)
   for _, q in ipairs(quests) do -- in the log's order
     if q.here and not tracked[q.id] then Try(C_QuestLog.AddQuestWatch, q.id) end
   end
-  return true
+  return any
 end
 
--- The player's click. The list shows what it did; only a click that changes nothing says why.
+-- The player's click. The list shows what it did; an empty one disappears, so a message says why.
 function Tracking.TrackZone()
   local quests, zone, name = Tracking.Look()
   if not quests then return ns.Warn(L.NO_ZONE) end
@@ -95,6 +101,7 @@ function Tracking.ZoneChanged()
     if not ns.db.auto or Try(UnitOnTaxi, "player") then return end
     local quests, zone = Tracking.Look()
     if not quests or zone == ns.char.zone then return end
+    if #quests == 0 then return end -- just after a login, the log may not be there yet
     ns.char.zone = zone
     Apply(quests)
   end)
