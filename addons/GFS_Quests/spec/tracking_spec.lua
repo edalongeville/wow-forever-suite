@@ -59,6 +59,17 @@ describe("the zone's quests", function()
       { quests[1].here, quests[1].source, quests[2].here, quests[2].source })
   end)
 
+  it("leave out dungeon and raid quests still to do, out of an instance", function()
+    local ns = H.load()
+    H.log = { H.quest(1, { tag = 81 }), H.quest(2, { tag = 62 }), H.quest(3, { tag = 81, ready = true }),
+      H.quest(4, { tag = 1 }), H.quest(5) }
+    for id = 1, 5 do H.questMap[id] = 10 end
+    H.markers[10] = { { questID = 1, mapID = 10 } } -- at the entrance
+    H.slash("zone")
+    assert.are.same({ 3, 4, 5 }, tracked())
+    assert.are.equal("dungeon", ns.Tracking.Look()[1].source)
+  end)
+
   it("ignores hidden quests and area tasks", function()
     local ns = H.load()
     H.log = { H.quest(1, { isHidden = true }), H.quest(2, { isTask = true }), H.quest(3) }
@@ -113,7 +124,7 @@ describe("in a dungeon", function()
   before_each(function()
     ns = H.load({ data = data({ quests = { [2] = "10;10;20;0;0;0;" } }) })
     H.map, H.instance = nil, { "Sunken Temple", "party", 70 }
-    H.log = { H.header("Sunken Temple"), H.quest(1), H.header("Area 1337"), H.quest(2), H.quest(3, { ready = true }),
+    H.log = { H.header("Sunken Temple"), H.quest(1, { tag = 81 }), H.header("Area 1337"), H.quest(2), H.quest(3, { ready = true }),
       H.header("Duskwood"), H.quest(4) }
     H.questMap = { [1] = 10, [3] = 20, [4] = 20 } -- the game's markers are outside
   end)

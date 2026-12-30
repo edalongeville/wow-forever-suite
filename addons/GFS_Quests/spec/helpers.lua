@@ -247,6 +247,7 @@ function M.world(opts)
     AddQuestWatch = function(id) table.insert(M.watched, id) return true end,
     RemoveQuestWatch = function(id) table.remove(M.watched, index(M.watched, id)) return true end,
     SortQuestWatches = function() M.sorted = M.sorted + 1 end,
+    GetQuestTagInfo = function(id) return quest(id) and quest(id).tag and { tagID = quest(id).tag } or nil end,
     GetQuestsOnMap = function(map) return M.markers[map] end,
     GetQuestObjectives = function(id) return quest(id) and quest(id).objectives or {} end,
     GetTitleForQuestID = function(id) return quest(id) and quest(id).title end,

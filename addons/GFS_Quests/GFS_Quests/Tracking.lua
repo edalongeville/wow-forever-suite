@@ -25,14 +25,16 @@ end
 --  "map"     the game shows its marker here, or says on which other map it is
 --  "data"    the game has no marker for it: the addon's own data (QuestData.lua)
 --  "log"     neither: the quest log files it under this zone's name
+--  "dungeon" never here: a dungeon or raid quest still to do, out of an instance (Eric's decision)
 -- In a dungeon only the log counts (Eric's decision): all the quests it files under the
 -- dungeon, wherever their current goal is, those ready to turn in outside included.
 local function InZone(quest, zone, onMap, names)
-  if onMap[quest.id] then return true, "map" end
+  local ready = QuestLog.Status(quest.id) == "ready"
   if zone < 0 then return names[quest.header or ""] == true, "log" end
+  if not ready and QuestLog.ForInstance(quest.id) then return false, "dungeon" end
+  if onMap[quest.id] then return true, "map" end
   local where = Zones.Of(Read(GetQuestUiMapID, quest.id, true))
   if where then return where == zone, "map" end
-  local ready = QuestLog.Status(quest.id) == "ready"
   local zones = QuestData.Zones(quest.id, ready)
   if zones then return zones[zone] == true, "data" end
   return names[quest.header or ""] == true, "log"
