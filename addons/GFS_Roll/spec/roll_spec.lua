@@ -1116,26 +1116,34 @@ describe("list of recent rolls", function()
     assert.is_nil(env.GFS_RollDB.settings.feedPos)
   end)
 
-  it("goes on top of the bar of GFS Chat when it is there, and stays there", function()
+  it("goes at the top of the bar of GFS Chat when it is there, and stays there", function()
     local b = btn()
     env.GFS_RollDB.settings.feedPos = { "BOTTOM", "BOTTOM", 416, 233 } -- moved before GFS Chat came
     env.GFS_ChatLogButton = env.CreateFrame("Button")
+    env.ChatFrameChannelButton = env.CreateFrame("Button")
     ns.PlaceFeedButton()
     local point, above, relPoint = b:GetPoint(1)
-    assert.are.same({ "BOTTOM", "TOP" }, { point, relPoint })
-    assert.are.equal(env.GFS_ChatLogButton, above)
+    assert.are.same({ "TOP", "BOTTOM" }, { point, relPoint })
+    assert.are.equal(env.ChatFrameChannelButton, above)
+    env.GFS_ChatGameMenuButton = env.CreateFrame("Button") -- the "?" of GFS Chat, an option
+    ns.PlaceFeedButton()
+    assert.are.equal(env.GFS_ChatGameMenuButton, (select(2, b:GetPoint(1))))
+    env.GFS_ChatGameMenuButton:Hide()
+    ns.PlaceFeedButton()
+    assert.are.equal(env.ChatFrameChannelButton, (select(2, b:GetPoint(1))))
     env.IsShiftKeyDown = function() return true end
     b._scripts.OnMouseDown(b)
     b._scripts.OnDragStart(b)
     b._scripts.OnDragStop(b)
     b._scripts.OnClick(b) -- only a click
-    assert.are.equal(env.GFS_ChatLogButton, (select(2, b:GetPoint(1))))
+    assert.are.equal(env.ChatFrameChannelButton, (select(2, b:GetPoint(1))))
     assert.are.same({ "BOTTOM", "BOTTOM", 416, 233 }, env.GFS_RollDB.settings.feedPos) -- kept, without GFS Chat
     assert.is_true(ns.feedList():IsShown())
   end)
 
   it("opens above the chat's tabs from the bar of GFS Chat", function()
     env.GFS_ChatLogButton = env.CreateFrame("Button")
+    env.ChatFrameChannelButton = env.CreateFrame("Button")
     local dock = env.CreateFrame("Frame")
     env.GENERAL_CHAT_DOCK = dock
     local top = 400
@@ -1155,6 +1163,7 @@ describe("list of recent rolls", function()
   it("says what it is on hover in the bar of GFS Chat", function()
     local b = btn()
     env.GFS_ChatLogButton = env.CreateFrame("Button")
+    env.ChatFrameChannelButton = env.CreateFrame("Button")
     ns.PlaceFeedButton()
     local title
     env.GameTooltip.SetText = function(_, text) title = text end
