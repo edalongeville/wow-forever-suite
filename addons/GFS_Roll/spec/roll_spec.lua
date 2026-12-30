@@ -1116,7 +1116,7 @@ describe("list of recent rolls", function()
     assert.is_nil(env.GFS_RollDB.settings.feedPos)
   end)
 
-  it("goes on top of the bar of GFS Chat when it is there, unless the player takes it out", function()
+  it("goes on top of the bar of GFS Chat when it is there, and stays there", function()
     local b = btn()
     env.GFS_RollDB.settings.feedPos = { "BOTTOM", "BOTTOM", 416, 233 } -- moved before GFS Chat came
     env.GFS_ChatLogButton = env.CreateFrame("Button")
@@ -1127,14 +1127,11 @@ describe("list of recent rolls", function()
     env.IsShiftKeyDown = function() return true end
     b._scripts.OnMouseDown(b)
     b._scripts.OnDragStart(b)
-    b:ClearAllPoints()
-    b:SetPoint("TOPLEFT", env.UIParent, "TOPLEFT", 40, -60)
     b._scripts.OnDragStop(b)
-    assert.are.equal(env.UIParent, (select(2, b:GetPoint(1))))
-    ns.PlaceFeedButton() -- the next login
-    assert.are.equal(env.UIParent, (select(2, b:GetPoint(1))))
-    ns.ResetFeedPosition()
+    b._scripts.OnClick(b) -- only a click
     assert.are.equal(env.GFS_ChatLogButton, (select(2, b:GetPoint(1))))
+    assert.are.same({ "BOTTOM", "BOTTOM", 416, 233 }, env.GFS_RollDB.settings.feedPos) -- kept, without GFS Chat
+    assert.is_true(ns.feedList():IsShown())
   end)
 
   it("opens above the chat's tabs from the bar of GFS Chat", function()

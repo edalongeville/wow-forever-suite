@@ -579,12 +579,12 @@ local function StyleButton(inBar)
   button.badge:SetScale(inBar and 0.75 or 1)
 end
 
--- On top of the bar of buttons beside the chat when GFS Chat is there, unless the player has taken it
--- out of it. Else its saved place, else right of the loot roll windows (it follows them).
+-- On top of the bar of buttons beside the chat when GFS Chat is there: it cannot be moved from
+-- there. Else its saved place, else right of the loot roll windows (it follows them).
 local function PlaceButton()
   button:ClearAllPoints()
   local pos, below = S().feedPos, _G.GFS_ChatLogButton
-  button.inBar = below and not S().feedOutOfBar or false
+  button.inBar = below and true or false
   StyleButton(button.inBar)
   if button.inBar then
     button:SetPoint("BOTTOM", below, "TOP", 0, 4)
@@ -645,7 +645,7 @@ local function CreateButton()
 
   button:SetScript("OnMouseDown", function(self) self.dragged = false end)
   button:SetScript("OnDragStart", function(self)
-    if IsShiftKeyDown and IsShiftKeyDown() then
+    if not self.inBar and IsShiftKeyDown and IsShiftKeyDown() then
       self.dragged = true
       GameTooltip:Hide()
       self:StartMoving()
@@ -656,7 +656,6 @@ local function CreateButton()
     self:StopMovingOrSizing()
     local point, _, relPoint, x, y = self:GetPoint(1)
     S().feedPos = { point, relPoint, x, y }
-    if _G.GFS_ChatLogButton then S().feedOutOfBar = true end
     PlaceButton()
     Render()
   end)
@@ -789,7 +788,7 @@ function ns.CycleFeedDirection(key)
 end
 
 function ns.ResetFeedPosition()
-  S().feedPos, S().feedOutOfBar = nil, nil
+  S().feedPos = nil
   if button then PlaceButton() end
   ns.FeedRefresh()
 end
