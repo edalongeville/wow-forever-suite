@@ -128,6 +128,14 @@ local function build()
   words:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
   refreshers[#refreshers + 1] = function() words:SetText(ns.db.words) end
   Options.words = words
+  y = y - 36
+
+  label(L.OPT_BAR, 16, "GameFontNormal")
+  y = y - 20
+  checkbox(L.OPT_MENU, "gameMenu"):HookScript("OnClick", function()
+    ns.Buttons.Arrange()
+    ns.GameMenu.Refresh()
+  end)
 
   category = Settings.RegisterCanvasLayoutCategory(panel, ns.TITLE)
   Settings.RegisterAddOnCategory(category)

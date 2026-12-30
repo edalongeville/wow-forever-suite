@@ -8,11 +8,12 @@ local ADDON = "GFS_Chat"
 M.noop = function() end
 local NOOP = {}
 for _, name in ipairs({
-  "SetFrameStrata", "SetJustifyH", "SetToplevel", "SetClampedToScreen", "EnableMouse", "SetMovable",
-  "RegisterForDrag", "StartMoving", "StopMovingOrSizing", "SetTitle", "SetPortraitToAsset", "SetFontObject",
+  "SetFrameStrata", "SetJustifyH", "SetToplevel", "SetClampedToScreen", "SetMovable",
+  "RegisterForDrag", "StartMoving",
+  "SetUserPlaced", "SetAtlas", "StopMovingOrSizing", "SetTitle", "SetPortraitToAsset", "SetFontObject",
   "SetFocus", "HighlightText", "SetAllPoints", "SetHighlightTexture", "SetAutoFocus", "ClearFocus",
   "SetBlendMode", "SetHeight", "SetDesaturated", "SetOwner", "AddLine",
-   "SetAlpha", "SetFrameLevel", "ClearAllPoints",
+  "SetFrameLevel",
 }) do NOOP[name] = true end
 
 local FrameMethods = {}
@@ -53,6 +54,19 @@ function FrameMethods.RegisterEvent(self, e)
   M.events[e] = M.events[e] or {}
   table.insert(M.events[e], self)
 end
+function FrameMethods.SetAlpha(self, alpha) self._alpha = alpha end
+function FrameMethods.EnableMouse(self, on) self._mouse = on end
+function FrameMethods.IsMouseOver(self) return self._over or false end
+function FrameMethods.GetOwner() end
+function FrameMethods.GetNumPoints(self) return #self._points end
+function FrameMethods.GetPoint(self, i) return unpack(self._points[i or 1]) end
+function FrameMethods.GetTop(self) return self._top or 0 end
+function FrameMethods.GetHeight(self) return self._h or 0 end
+function FrameMethods.GetEffectiveScale() return 1 end
+function FrameMethods.IsProtected() return false end
+function FrameMethods.UnregisterEvent(self, event)
+  for i, f in ipairs(M.events[event] or {}) do if f == self then return table.remove(M.events[event], i) end end
+end
 function FrameMethods.Show(self)
   self._shown = true
   if self._hooks.OnShow then self._hooks.OnShow(self) end
@@ -62,6 +76,7 @@ function FrameMethods.Hide(self)
   if self._hooks.OnHide then self._hooks.OnHide(self) end
 end
 function FrameMethods.IsShown(self) return self._shown end
+function FrameMethods.ClearAllPoints(self) self._points = {} end
 function FrameMethods.SetPoint(self, ...) self._points[#self._points + 1] = { ... } end
 function FrameMethods.SetSize(self, w, h) self._w, self._h = w, h end
 function FrameMethods.SetWidth(self, w) self._w = w end
@@ -281,6 +296,21 @@ function M.load(opts)
   _G.UIParent, _G.UISpecialFrames = newFrame("Frame"), {}
   _G.GameTooltip = newFrame("GameTooltip")
   newFrame("Button", "ChatFrameMenuButton", _G.ChatFrame1.buttonFrame)
+  newFrame("Frame", "MicroMenuContainer", _G.UIParent)
+  newFrame("Frame", "MicroMenu", _G.MicroMenuContainer)
+  M.micro = { newFrame("Button", nil, _G.MicroMenu), newFrame("Button", nil, _G.MicroMenu) }
+  for i, button in ipairs(M.micro) do
+    rawset(button, "layoutIndex", i)
+    rawset(button, "SetHasNotification", function(self, on) self._point = on end)
+    rawset(button, "HasNotification", function(self) return self._point or false end)
+  end
+  _G.UIParent._top, _G.MicroMenu._h = 768, 40
+  _G.MicroMenu:SetPoint("BOTTOMRIGHT", _G.MicroMenuContainer, "BOTTOMRIGHT", 0, 0)
+  rawset(_G.MicroMenu, "AnchorToMenuContainer", function(self)
+    self:ClearAllPoints()
+    self:SetPoint("BOTTOMRIGHT", _G.MicroMenuContainer, "BOTTOMRIGHT", 0, 0)
+  end)
+  rawset(_G.MicroMenu, "GetChildren", function() return unpack(M.micro) end)
   newFrame("Button", "ChatFrameChannelButton", _G.ChatFrame1.buttonFrame)
   _G.issecretvalue = function(v) return v == M.SECRET end
   _G.time = function() return M.now end

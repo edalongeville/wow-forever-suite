@@ -10,6 +10,7 @@ The game's chat window, clearer:
 - **Messages that survive a `/reload`**, whispers and Battle.net included, with a reminder when someone wrote to you just before it.
 - **Alerts**: colour and sound when someone says your name, or words of your choice.
 - **Emotes**: a window with the 45 emotes that have an animation or a voice, on one page.
+- **The game's menu buttons** put away, one click on "?" when you need them.
 - **One background** for all the tabs, picked once.
 - **Copy** the chat and web links, **short channel names**, and the up arrow recalls what you typed, without Alt.
 

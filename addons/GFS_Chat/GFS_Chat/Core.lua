@@ -5,6 +5,7 @@ local L = ns.L
 local DEFAULTS = {
   autoGroup = true, shortNames = true, history = true, alerts = true, words = "",
   channel = true, tabChannel = true, emotesLocked = false,
+  gameMenu = true,
 }
 
 local function initDB()
@@ -12,6 +13,7 @@ local function initDB()
   for key, value in pairs(DEFAULTS) do
     if GFS_ChatDB[key] == nil then GFS_ChatDB[key] = value end
   end
+  GFS_ChatDB.places = GFS_ChatDB.places or {} -- of the windows, by name
   GFS_ChatCharDB = GFS_ChatCharDB or {}
   for _, key in ipairs({ "tabs", "history", "waiting", "channels" }) do
     GFS_ChatCharDB[key] = GFS_ChatCharDB[key] or {}
@@ -25,6 +27,7 @@ function events.ADDON_LOADED(name)
   if name ~= ADDON then return end
   initDB()
   ns.Options.Build()
+  ns.GameMenu.Start()
   ns.Buttons.Build()
   ns.Lines.Start()
   ns.Background.Start()
