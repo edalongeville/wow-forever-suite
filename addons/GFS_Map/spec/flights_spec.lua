@@ -54,7 +54,7 @@ describe("flight masters", function()
     ns.RefreshPins()
     assert.is_nil(next((flights())))
     assert.is_true(#helpers.pins.world > 0)
-    ns.settings.map.flights, ns.settings.map.shown = true, false
+    ns.settings.map.flights, ns.settings.map.travel = true, false
     ns.RefreshPins()
     assert.is_truthy(next((flights())))
     for _, pin in ipairs(helpers.pins.world) do assert.are.equal("flights", pin.layer.id) end

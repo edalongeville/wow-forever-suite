@@ -24,6 +24,7 @@ local layer = {
   label = "Transports",
   help = "TRANSPORTS_HELP",
   order = 10,
+  button = "travel",
   points = ns.DATA.transports,
   KINDS = KINDS,
   defaults = {

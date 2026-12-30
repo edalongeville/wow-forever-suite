@@ -1,4 +1,4 @@
--- Personal markers on the world map: Alt+click on a regional map adds one, right-clicking a marker
+-- Personal notes on the world map: Alt+click on a regional map adds one, right-clicking a note
 -- renames or deletes it, and a hint on the map says how to add one.
 local _, ns = ...
 local L = ns.L
@@ -9,9 +9,9 @@ local hint, hooked
 local function Markers() return ns.Layer("markers") end
 
 -- Markers are added on regional maps only: a point of a continent map has no minimap position.
+-- Also while the map button hides the notes: adding one shows them again.
 local function CanAdd()
-  local map = ns.settings.map
-  return map.shown and map.zone and ns.ShownMapKind() == "zone"
+  return ns.settings.map.zone and ns.ShownMapKind() == "zone"
 end
 
 local function EditBox(dialog)
@@ -24,6 +24,7 @@ local function Save(data, text)
   else
     Markers().Add(data.map, data.x, data.y, text)
     ns.settings.layers.markers.enabled = true -- a new marker is always seen
+    ns.settings.map.notes = true
   end
   ns.SettingsChanged()
 end
@@ -36,7 +37,7 @@ end
 local function DefineDialogs()
   if not StaticPopupDialogs or StaticPopupDialogs[DIALOG] then return end
   local base = {
-    text = L["Marker name"],
+    text = L["Note name"],
     button1 = SAVE or "Save",
     button2 = CANCEL or "Cancel",
     hasEditBox = true,
@@ -62,7 +63,7 @@ local function DefineDialogs()
   edit.OnAlt = function(_, data) StaticPopup_Show(CONFIRM, data.point.name, nil, data) end
   StaticPopupDialogs[DIALOG .. "_EDIT"] = edit
   StaticPopupDialogs[CONFIRM] = {
-    text = L["Delete the marker \"%s\"?"],
+    text = L["Delete the note \"%s\"?"],
     button1 = DELETE or "Delete",
     button2 = CANCEL or "Cancel",
     OnAccept = function(_, data) Delete(data.point) end,
@@ -92,7 +93,8 @@ local function UpdateHint()
 end
 ns.onWorldMapUpdate[#ns.onWorldMapUpdate + 1] = UpdateHint
 
--- The click handler of the map, and the hint right of the map button (after ns.BuildMapButton).
+-- The click handler of the map, and the hint in its bottom right corner, left of the game's button
+-- that opens the quest log.
 function ns.BuildMarkerEditor()
   local map = WorldMapFrame
   if hooked or not map then return end
@@ -112,12 +114,18 @@ function ns.BuildMarkerEditor()
   elseif container and container.HookScript then
     container:HookScript("OnMouseUp", function(_, mouseButton) ns.MapClick(mouseButton, Cursor()) end)
   end
-  if ns.mapButton then
-    hint = ns.mapButton:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    hint:SetPoint("LEFT", ns.mapButton, "RIGHT", 4, 0)
-    hint:SetShadowOffset(1, -1)
-    hint:SetText(L["Alt+click: add a marker"])
-    ns.markerHint = hint
-    UpdateHint()
+  local anchor = container or map
+  local over = CreateFrame("Frame", nil, anchor)
+  over:SetAllPoints()
+  over:SetFrameLevel((ns.Try(anchor.GetFrameLevel, anchor) or 0) + 3000) -- above the map's pins
+  hint = over:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  if map.SidePanelToggle then
+    hint:SetPoint("RIGHT", map.SidePanelToggle, "LEFT", -4, 0)
+  else
+    hint:SetPoint("BOTTOMRIGHT", over, "BOTTOMRIGHT", -8, 10)
   end
+  hint:SetShadowOffset(1, -1)
+  hint:SetText(L["Alt+click: add a note"])
+  ns.markerHint = hint
+  UpdateHint()
 end
