@@ -19,6 +19,8 @@ A button in the settings creates up to three tabs, as windows of the game's own 
 - With the Whispers tab, the game's *New Whispers* setting becomes "In-line": a window per conversation would keep the messages out of the tab.
 - The game has ten windows at most, two of them its own. Without room for the missing tabs, nothing is changed and a message says so.
 
+**The bar of buttons** beside the chat (the game's channel and chat menu buttons, and this addon's two) is there on every tab. The game only shows it on General.
+
 **Group tab in instances** (option, on by default): entering a dungeon, raid or battleground selects the Group tab, leaving gives back the tab that was open. Once each way: a tab the player picks in between stays.
 
 ## Messages
@@ -81,6 +83,7 @@ English and French, in `GFS_Chat/Locales.lua`. The command of an emote comes fro
 - Tabs are written in the game's saved chat settings only; the reload lets the game build the windows.
 - Messages are changed after the game's `AddMessage`, by `hooksecurefunc`, in the line already stored. No message filter, no replaced `AddMessage`, no changed format string (`CHAT_GUILD_GET`...).
 - `FCF_SelectDockFrame` selects the Group tab. It writes `SELECTED_DOCK_FRAME` and the dock's selection, read when scrolling and drawing the tabs. `SELECTED_CHAT_FRAME` and the edit box, on the way to sending a message, are not touched.
+- The game's menu and channel buttons change parent once, at load, while visible, so that their `OnShow` never runs from the addon (it rebuilds the chat menu and sets the language of the edit box).
 - The glow is a texture of the addon, not the game's flashing.
 
 Battle.net names are codes good for one session (`|Kq12|k`): the battle tag is saved instead, and the friend's link rebuilt.
@@ -89,6 +92,7 @@ Read in the interface source of Forever 1.60.1 (71619).
 
 ## To check in game
 
+- The bar of buttons on every tab, the combat log and the window of one conversation included; the game's menu and channel buttons still open what they should.
 - **Typing in chat during a boss fight**, after the Group tab came by itself. If it is ever blocked, turn that option off: it is the cause.
 - `/gfschat status` in a dungeon, between fights and during a boss: when messages are hidden.
 - The tabs after the click: their place, what they show, and General without guild and whispers.

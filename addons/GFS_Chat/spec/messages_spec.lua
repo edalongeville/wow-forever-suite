@@ -166,6 +166,21 @@ describe("the copy button", function()
   end)
 end)
 
+describe("the bar of buttons", function()
+  local ALL = { "ChatFrameMenuButton", "ChatFrameChannelButton", "GFS_ChatEmotesButton", "GFS_ChatCopyButton" }
+
+  it("stays when the General tab is not on the screen", function()
+    H.load()
+    _G.ChatFrame1:Hide()
+    for _, name in ipairs(ALL) do assert.is_true(_G[name]:IsVisible(), name) end
+  end)
+
+  it("leaves the game's buttons where they are with a gamepad", function()
+    H.load({ gamepad = true })
+    assert.are.equal(_G.ChatFrame1.buttonFrame, _G.ChatFrameMenuButton:GetParent())
+  end)
+end)
+
 describe("typing", function()
   it("recalls what was typed with the arrows, without Alt", function()
     H.load()

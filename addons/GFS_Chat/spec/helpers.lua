@@ -20,6 +20,14 @@ local newFrame
 function FrameMethods.SetScript(self, n, fn) self._scripts[n] = fn end
 function FrameMethods.GetScript(self, n) return self._scripts[n] end
 function FrameMethods.HookScript(self, n, fn) self._hooks[n] = fn end
+function FrameMethods.SetParent(self, parent) self._parent = parent end
+function FrameMethods.IsVisible(self)
+  while self do
+    if not self._shown then return false end
+    self = self._parent
+  end
+  return true
+end
 function FrameMethods.GetParent(self) return self._parent end
 function FrameMethods.SetShown(self, on) if on then self:Show() else self:Hide() end end
 function FrameMethods.SetEnabled(self, on) self._enabled = on end
@@ -87,6 +95,7 @@ local function chatFrame(id)
   newFrame("Button", "ChatFrame" .. id .. "Tab")
   local lines = {} -- newest first
   rawset(f, "_lines", lines)
+  rawset(f, "buttonFrame", newFrame("Frame", nil, f))
   rawset(f, "GetID", function() return id end)
   rawset(f, "historyBuffer", { GetEntryAtIndex = function(_, i) return lines[i] end })
   rawset(f, "AddMessage", function(_, text, r, g, b)
@@ -184,7 +193,8 @@ function M.load(opts)
   if opts.windows then opts.windows(M.windows) end
   _G.UIParent, _G.UISpecialFrames = newFrame("Frame"), {}
   _G.GameTooltip = nil
-  newFrame("Button", "ChatFrameMenuButton", newFrame("Frame"))
+  newFrame("Button", "ChatFrameMenuButton", _G.ChatFrame1.buttonFrame)
+  newFrame("Button", "ChatFrameChannelButton", _G.ChatFrame1.buttonFrame)
   _G.issecretvalue = function(v) return v == M.SECRET end
   _G.time = function() return M.now end
   _G.date = function() return "12:34" end
@@ -194,6 +204,7 @@ function M.load(opts)
   _G.UnitName = function() return "Garzak" end
   _G.UnitGUID = function() return "me" end
   _G.UnitFactionGroup = function() return opts.faction or "Alliance" end
+  _G.InputUtil = { IsGamepadUIEnabled = function() return opts.gamepad == true end }
   M.inside = false
   _G.IsInInstance = function() return M.inside, M.inside and "party" or "none" end
   _G.SlashCmdList = {}

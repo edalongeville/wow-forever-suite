@@ -16,7 +16,7 @@ read_globals = {
   "AddChatWindowMessages", "BNGetNumFriends", "C_BattleNet", "C_ChatInfo", "C_Timer", "DEFAULT_CHAT_FRAME",
   "date", "FCFDock_GetSelectedWindow", "FCF_SelectDockFrame", "FCF_SetTemporaryWindowType", "GameTooltip",
   "GetChatWindowChannels", "GetChatWindowInfo", "GetChatWindowMessages", "GetCVar", "hooksecurefunc",
-  "InCombatLockdown", "IsInInstance", "PanelTemplates_DeselectTab", "PanelTemplates_SelectTab",
+  "InCombatLockdown", "InputUtil", "IsInInstance", "PanelTemplates_DeselectTab", "PanelTemplates_SelectTab",
   "PanelTemplates_TabResize", "PlaySound", "ReloadUI", "RemoveChatWindowChannel", "RemoveChatWindowMessages",
   "SetChatWindowAlpha", "SetChatWindowColor", "SetChatWindowDocked", "SetChatWindowLocked", "SetChatWindowName",
   "SetChatWindowShown", "SetChatWindowSize", "SetCVar", "SOUNDKIT", "time", "UIParent", "UISpecialFrames",
