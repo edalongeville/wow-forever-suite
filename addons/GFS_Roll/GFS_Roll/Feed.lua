@@ -15,6 +15,7 @@ local _, ns = ...
 local L = ns.L
 
 local BTN = 36
+local BAR_BTN = 22 -- in the bar of buttons of GFS Chat, the size of the others
 local LIST_W = 300
 local PAD = 8
 local SCROLL_W = 14
@@ -556,12 +557,31 @@ local function ShowProgressTooltip(self)
   self.tooltipShown = true -- for the tests
 end
 
--- Saved place, else right of the loot roll windows (it follows them when they are moved).
+-- Round and framed on its own, a plain icon among those of a bar.
+local function StyleButton(inBar)
+  local inset = inBar and 0 or 5
+  button:SetSize(inBar and BAR_BTN or BTN, inBar and BAR_BTN or BTN)
+  if not inBar then
+    ns.ApplyBackdrop(button)
+  elseif button.SetBackdrop then
+    button:SetBackdrop(nil)
+  end
+  button.icon:ClearAllPoints()
+  button.icon:SetPoint("TOPLEFT", button, "TOPLEFT", inset, -inset)
+  button.icon:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -inset, inset)
+  button.badge:SetScale(inBar and 0.75 or 1)
+end
+
+-- Saved place, else on top of the bar of buttons beside the chat when GFS Chat is there, else right of
+-- the loot roll windows (it follows them when they are moved).
 local function PlaceButton()
   button:ClearAllPoints()
-  local pos = S().feedPos
+  local pos, above = S().feedPos, _G.GFS_ChatLogButton
+  StyleButton(not pos and above and true or false)
   if pos then
     button:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4])
+  elseif above then
+    button:SetPoint("BOTTOM", above, "TOP", 0, 4)
   elseif _G.GFS_RollRollAnchor then
     button:SetPoint("BOTTOMLEFT", _G.GFS_RollRollAnchor, "BOTTOMRIGHT", 12, 0)
   else
@@ -572,7 +592,6 @@ ns.PlaceFeedButton = function() if button then PlaceButton() end end
 
 local function CreateButton()
   button = CreateFrame("Button", "GFS_RollFeedButton", UIParent, ns.BACKDROP_TEMPLATE)
-  button:SetSize(BTN, BTN)
   button:SetFrameStrata("MEDIUM")
   button:SetFrameLevel(30)
   button:SetMovable(true)
@@ -580,12 +599,10 @@ local function CreateButton()
   button:EnableMouse(true)
   button:RegisterForClicks("LeftButtonUp")
   button:RegisterForDrag("LeftButton")
-  ns.ApplyBackdrop(button)
 
   local icon = button:CreateTexture(nil, "ARTWORK")
   icon:SetTexture("Interface\\Buttons\\UI-GroupLoot-Dice-Up")
-  icon:SetPoint("TOPLEFT", button, "TOPLEFT", 5, -5)
-  icon:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -5, 5)
+  button.icon = icon
   local glow = button:CreateTexture(nil, "HIGHLIGHT")
   glow:SetTexture("Interface\\Buttons\\UI-GroupLoot-Dice-Highlight")
   glow:SetAllPoints(icon)
@@ -631,6 +648,7 @@ local function CreateButton()
     self:StopMovingOrSizing()
     local point, _, relPoint, x, y = self:GetPoint(1)
     S().feedPos = { point, relPoint, x, y }
+    PlaceButton()
     Render()
   end)
   button:SetScript("OnClick", function(self)
