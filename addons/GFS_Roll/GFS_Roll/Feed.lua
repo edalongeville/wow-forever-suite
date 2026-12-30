@@ -547,12 +547,22 @@ end
 ---------------------------------------------------------------------------
 -- The button
 ---------------------------------------------------------------------------
-local function ShowProgressTooltip(self)
+-- The rolls going on; in the bar of GFS Chat, first what the button is, like the others there.
+local function ShowTooltip(self)
   local rolls = WaitingRolls()
-  if #rolls == 0 then return end
+  if #rolls == 0 and not self.inBar then return end
   local _, hz = Directions()
   GameTooltip:SetOwner(self, hz == "right" and "ANCHOR_RIGHT" or "ANCHOR_LEFT")
-  GameTooltip:SetText(L.FEED_TT_TITLE)
+  if self.inBar then
+    GameTooltip:SetText(L.FEED_TITLE)
+    GameTooltip:AddLine(L.FEED_TT_BAR, 1, 1, 1, true)
+    if #rolls > 0 then
+      GameTooltip:AddLine(" ")
+      GameTooltip:AddLine(L.FEED_TT_TITLE)
+    end
+  else
+    GameTooltip:SetText(L.FEED_TT_TITLE)
+  end
   for _, d in ipairs(rolls) do
     local result, lines = FeedLines(d)
     GameTooltip:AddLine(" ")
@@ -666,7 +676,7 @@ local function CreateButton()
     end
     ns.ToggleFeed()
   end)
-  button:SetScript("OnEnter", ShowProgressTooltip)
+  button:SetScript("OnEnter", ShowTooltip)
   button:SetScript("OnLeave", function(self)
     if self.tooltipShown then
       self.tooltipShown = false

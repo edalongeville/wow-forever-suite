@@ -1152,6 +1152,19 @@ describe("list of recent rolls", function()
     assert.are.equal(btn(), (select(2, ns.feedList():GetPoint(1))))
   end)
 
+  it("says what it is on hover in the bar of GFS Chat", function()
+    local b = btn()
+    env.GFS_ChatLogButton = env.CreateFrame("Button")
+    ns.PlaceFeedButton()
+    local title
+    env.GameTooltip.SetText = function(_, text) title = text end
+    b._scripts.OnEnter(b)
+    assert.is_true(b.tooltipShown)
+    assert.are.equal("Derniers jets", title)
+    b._scripts.OnLeave(b)
+    assert.is_false(b.tooltipShown)
+  end)
+
   it("hovering does nothing, unless a roll goes on after your choice: then a watch and a tooltip", function()
     local b = btn()
     env.SlashCmdList.GFSROLL("test")
