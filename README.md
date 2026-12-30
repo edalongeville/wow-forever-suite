@@ -16,6 +16,7 @@ In the game's addon list, they are grouped under **Garzak's Forever Suite**.
 | Addon | What it does | Status |
 |---|---|---|
 | GFS Bags | One bag window with sorted, collapsible item categories. | In the suite |
+| GFS Bank | The bank's slots sorted into collapsible categories, inside the game's own bank window. | In development |
 | GFS EscortWarning | Warns before you accept an escort quest, with your group's readiness. | In the suite |
 | GFS Nameplates | Chevrons and coloured names on nameplates for your group, friends, guild and quest enemies. | In the suite |
 | GFS Map | Boats, zeppelins and portals on the map and minimap, with where each one goes. | In the suite |

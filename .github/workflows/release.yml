@@ -12,6 +12,7 @@ on:
         required: true
         options:
           - GFS_Bags
+          - GFS_Bank
           - GFS_Chat
           - GFS_EscortWarning
           - GFS_Map
