@@ -108,9 +108,9 @@ describe("settings page", function()
       assert.are.same({ grey, grey, 1 }, { alpha[ns.L.OPT_BUFFS], alpha[ns.L.OPT_PORTRAIT], alpha[ns.L.OPT_PREVIEW] })
       local boxes = {}
       for _, f in ipairs(H.frames) do if f._kind == "CheckButton" then boxes[#boxes + 1] = f end end
-      -- portraits, mini frames, sample party, sound
-      boxes[3]:SetChecked(true)
-      boxes[3]:GetScript("OnClick")(boxes[3])
+      -- portraits, mini frames, theirs while alone, sample party, the game's frame, sound
+      boxes[4]:SetChecked(true)
+      boxes[4]:GetScript("OnClick")(boxes[4])
       assert.is_true(ns.Preview.Enabled())
       assert.is_false(ns.Mini.Enabled())
       local first, second, third = H.last(boxes[1])[5], H.last(boxes[2])[5], H.last(boxes[3])[5]
@@ -121,9 +121,25 @@ describe("settings page", function()
     end
   end)
 
+  it("greys out the mini frames while alone without the mini frames", function()
+    local ns = H.load()
+    local label
+    for _, fs in ipairs(ns.Options.panel._fontStrings) do if fs._text == ns.L.OPT_MINI_SOLO then label = fs end end
+    local boxes = {}
+    for _, f in ipairs(H.frames) do if f._kind == "CheckButton" then boxes[#boxes + 1] = f end end
+    assert.are.equal(0.5, label._alpha)
+    boxes[2]:SetChecked(true)
+    boxes[2]:GetScript("OnClick")(boxes[2])
+    assert.are.equal(1, label._alpha)
+    boxes[3]:SetChecked(false)
+    boxes[3]:GetScript("OnClick")(boxes[3])
+    assert.is_false(ns.Mini.Solo())
+    assert.are.same({}, H.printed)
+  end)
+
   it("has labels short enough for the page next to a checkbox", function()
     for _, t in pairs(H.load().Locales) do
-      for _, key in ipairs({ "OPT_SOUND", "OPT_PREVIEW", "OPT_PORTRAIT", "OPT_MINI" }) do
+      for _, key in ipairs({ "OPT_SOUND", "OPT_PREVIEW", "OPT_PORTRAIT", "OPT_MINI", "OPT_MINI_SOLO" }) do
         assert.is_true(#t[key] <= 75, t[key])
       end
     end

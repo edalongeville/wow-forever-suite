@@ -48,7 +48,19 @@ describe("the mini frames", function()
     end
     assert.is_true(last(list[5].frame)[4] + list[5].frame._w <= host._w + 0.01)
     assert.is_true(host._w * 1.43 < 510) -- about 500 pixels on Eric's screen
+    assert.are.equal("[group:raid] hide; show", host._drivers.visibility)
+  end)
+
+  it("show while alone too, unless turned off", function()
+    local ns = load()
+    local _, host = real(ns)
+    assert.is_true(ns.Mini.Solo())
+    ns.db.mini.solo = false
+    ns.Frames.Update()
     assert.are.equal("[group:raid] hide; [group] show; hide", host._drivers.visibility)
+    ns.db.mini.solo = true
+    ns.Frames.Update()
+    assert.are.equal("[group:raid] hide; show", host._drivers.visibility)
   end)
 
   it("show the first name, the role and the health in %, and nothing else", function()
@@ -139,7 +151,7 @@ describe("the mini frames", function()
   end)
 
   it("have the sample party's members too, to place them while alone", function()
-    local ns = load({ db = { preview = true, mini = { on = true } } })
+    local ns = load({ db = { preview = true, mini = { on = true, solo = false } } })
     local _, host = real(ns)
     assert.are.equal("[group:raid] hide; [group][nocombat] show; hide", host._drivers.visibility)
     local names, handle, samples = {}, nil, nil

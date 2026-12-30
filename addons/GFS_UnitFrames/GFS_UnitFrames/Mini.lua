@@ -11,6 +11,7 @@ local Mini = {}
 ns.Mini = Mini
 
 local IN_PARTY = "[group:raid] hide; [group] show; hide"
+local WITH_SOLO = "[group:raid] hide; show"
 local WITH_SAMPLE = "[group:raid] hide; [group][nocombat] show; hide"
 local SAMPLE = "[group][combat] hide; show"
 local HIDDEN = "hide"
@@ -22,6 +23,15 @@ local overlays = {} -- 0 for the player, 1 to 4 for the members
 local invented = {}
 
 function Mini.Enabled() return ns.db.mini.on == true end
+
+-- The player's own while alone too.
+function Mini.Solo() return ns.db.mini.solo ~= false end
+
+local function visibility(on, sample)
+  if not on then return HIDDEN end
+  if Mini.Solo() then return WITH_SOLO end
+  return sample and WITH_SAMPLE or IN_PARTY
+end
 
 local function place()
   local at = ns.db.mini.at or HOME
@@ -114,7 +124,7 @@ function Mini.Update()
   if not on and not host then return end
   if not host then create() end
   local sample = on and ns.Preview.Enabled()
-  RegisterStateDriver(host, "visibility", not on and HIDDEN or sample and WITH_SAMPLE or IN_PARTY)
+  RegisterStateDriver(host, "visibility", visibility(on, sample))
   if on and not host.moving then place() end
   for index, overlay in pairs(overlays) do
     ns.Frames.Set(overlay.frame, on and overlay or nil)
