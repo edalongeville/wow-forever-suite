@@ -588,15 +588,17 @@ local function StyleButton(inBar)
   button.badge:SetScale(inBar and 0.75 or 1)
 end
 
--- On top of the bar of buttons beside the chat when GFS Chat is there: it cannot be moved from
--- there. Else its saved place, else right of the loot roll windows (it follows them).
+-- At the top of the bar beside the chat when GFS Chat is there, under the game's channel button and the
+-- game menu button of GFS Chat (an option of it): it cannot be moved from there. Else its saved
+-- place, else right of the loot roll windows (it follows them).
 local function PlaceButton()
   button:ClearAllPoints()
-  local pos, below = S().feedPos, _G.GFS_ChatLogButton
-  button.inBar = below and true or false
+  local pos, gameMenu = S().feedPos, _G.GFS_ChatGameMenuButton
+  local above = gameMenu and gameMenu:IsShown() and gameMenu or _G.ChatFrameChannelButton
+  button.inBar = _G.GFS_ChatLogButton and above and true or false
   StyleButton(button.inBar)
   if button.inBar then
-    button:SetPoint("BOTTOM", below, "TOP", 0, 4)
+    button:SetPoint("TOP", above, "BOTTOM", 0, -4)
   elseif pos then
     button:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4])
   elseif _G.GFS_RollRollAnchor then
@@ -683,6 +685,11 @@ local function CreateButton()
     end
   end)
   PlaceButton()
+  local gameMenu = _G.GFS_ChatGameMenuButton
+  if gameMenu then -- turned on or off in the options of GFS Chat
+    gameMenu:HookScript("OnShow", PlaceButton)
+    gameMenu:HookScript("OnHide", PlaceButton)
+  end
 end
 
 local function UpdateButton()
