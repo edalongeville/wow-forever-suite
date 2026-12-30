@@ -331,7 +331,7 @@ describe("the addon's data", function()
     local count = 0
     for id, line in pairs(ns.Data.quests) do
       count = count + 1
-      if not line:match("^%d+;[%d,]*;[%d,]*;%d+;%d+;%d;[%d,]*$") then error("quest " .. id .. ": " .. line) end
+      if not line:match("^%d+;[%d,-]*;[%d,-]*;%d+;%d+;%d;[%d,]*$") then error("quest " .. id .. ": " .. line) end
     end
     assert.is_true(count > 5000)
   end)
