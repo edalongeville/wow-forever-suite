@@ -105,7 +105,7 @@ Not verified in game on the Forever client: that the game lists the nodes of zon
 
 Id `markers`. The character's own points, saved in `GFS_MapCharDB.markers` = `{ { map, x, y, side = "N", name }, ... }` (written by the game at logout or `/reload`).
 
-- Add: Alt+left click on a regional map (not a continent or the world map: such a point would have no minimap position), then type a name in the game's popup (60 letters; `Marker` when empty). Not offered while the world map's markers are hidden or regional maps are unticked.
+- Add: Alt+left click on a regional map (not a continent or the world map: such a point would have no minimap position), then type a name in the game's popup (60 letters; `Marker` when empty). Also works while the map button hides the markers: adding one shows them again (cancelling does not). Not offered while regional maps are unticked.
 - Hint: `Alt+click: add a marker`, right of the map button, on the maps where adding works.
 - Icon: a gold speech bubble with three dots and a dark outline (`Media/bubble.tga`, made by `tools/make_bubble.py`; the game's own bubble is 16 pixels wide and blurs when enlarged), without ring or disc, at 85% of the marker size. On continent maps, a small gold dot with a black outline instead (`Media/dot.tga`), at 40%. Never merged with another icon.
 - Tooltip: the name, then `Right-click to edit`.

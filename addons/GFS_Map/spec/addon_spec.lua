@@ -338,17 +338,28 @@ describe("personal markers", function()
     assert.matches("bubble$", markers(H.pins.world)[1].icon.icon.texture)
   end)
 
-  it("only adds with Alt, on a regional map, while markers are shown", function()
+  it("only adds with Alt, on a regional map, when these maps are ticked", function()
     local ns, shown = setup()
     assert.is_false(ns.MapClick("RightButton", 0.5, 0.5))
     shown.type = 2
     assert.is_false(ns.MapClick("LeftButton", 0.5, 0.5))
     shown.type = 3
-    ns.settings.map.shown = false
+    ns.settings.map.zone = false
     assert.is_false(ns.MapClick("LeftButton", 0.5, 0.5))
-    ns.settings.map.shown = true
+    ns.settings.map.zone = true
     _G.IsAltKeyDown = function() return false end
     assert.is_false(ns.MapClick("LeftButton", 0.5, 0.5))
+  end)
+
+  it("adds while the markers are hidden, and shows them again once saved", function()
+    local ns, shown = setup()
+    ns.settings.map.shown = false
+    ns.RefreshPins()
+    assert.is_true(ns.MapClick("LeftButton", 0.5, 0.5))
+    assert.is_false(ns.settings.map.shown) -- not before the name is accepted
+    popup(shown, "Copper")
+    assert.is_true(ns.settings.map.shown)
+    assert.are.equal(1, #markers(H.pins.world))
   end)
 
   it("keeps saved markers, whatever the factions ticked, through a reset", function()

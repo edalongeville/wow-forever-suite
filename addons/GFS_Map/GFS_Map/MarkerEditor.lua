@@ -9,9 +9,9 @@ local hint, hooked
 local function Markers() return ns.Layer("markers") end
 
 -- Markers are added on regional maps only: a point of a continent map has no minimap position.
+-- Also while the map button hides the markers: adding one shows them again.
 local function CanAdd()
-  local map = ns.settings.map
-  return map.shown and map.zone and ns.ShownMapKind() == "zone"
+  return ns.settings.map.zone and ns.ShownMapKind() == "zone"
 end
 
 local function EditBox(dialog)
@@ -24,6 +24,7 @@ local function Save(data, text)
   else
     Markers().Add(data.map, data.x, data.y, text)
     ns.settings.layers.markers.enabled = true -- a new marker is always seen
+    ns.settings.map.shown = true
   end
   ns.SettingsChanged()
 end
