@@ -18,7 +18,7 @@ describe("creating the tabs", function()
     assert.are.same({}, w[4].channels)
     assert.are.same({ "SAY", "WHISPER", "BN_WHISPER", "PARTY" }, w[1].groups) -- General lost the guild only
     assert.are.same({ "Trade", 2 }, w[1].channels)
-    assert.are.equal("inline", H.cvars.whisperMode)
+    assert.are.equal("popout", H.cvars.whisperMode) -- the player's own choice
     assert.are.equal(0, #ns.Tabs.Missing())
   end)
 

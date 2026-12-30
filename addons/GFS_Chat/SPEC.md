@@ -15,7 +15,7 @@ Three tabs by default: General, Group and Guild. Group and Guild are windows of 
 
 - **A tab the player already has is kept as it is**: a window with that name (in the client's language) that shows party or guild.
 - **"Take guild chat out of the General tab"** (on by default): done only when the Guild tab is created. The game's own chat settings can put it back.
-- When the Group tab is created, the game's *New Whispers* setting becomes "In-line": a window per conversation would keep the whispers out of the tab.
+- The game's *New Whispers* setting is the player's and is never changed. When it opens a tab per conversation, whispers go there; the Group tab only shows them with "In-line" or both.
 - The game has ten windows at most, two of them its own. Without room for the missing tabs, nothing is changed and a message says so.
 
 **Colours**: Group has the colour of party chat (blue), Guild that of guild chat (green), as set in the game's chat settings.

@@ -22,7 +22,7 @@ read_globals = {
   "InCombatLockdown", "InputUtil", "IsInInstance",
   "PlaySound", "ReloadUI", "RemoveChatWindowChannel", "RemoveChatWindowMessages",
   "SetChatWindowAlpha", "SetChatWindowColor", "SetChatWindowDocked", "SetChatWindowLocked", "SetChatWindowName",
-  "SetChatWindowShown", "SetChatWindowSize", "SetCVar", "SOUNDKIT", "time", "UIParent", "UISpecialFrames",
+  "SetChatWindowShown", "SetChatWindowSize", "SOUNDKIT", "time", "UIParent", "UISpecialFrames",
   "UnitFactionGroup", "UnitGUID", "UnitName",
   "C_AddOns", "ButtonFrameTemplate_HidePortrait", "CreateColor", "CreateFrame", "GetAddOnMetadata",
   "GetLocale", "issecretvalue", "Settings",

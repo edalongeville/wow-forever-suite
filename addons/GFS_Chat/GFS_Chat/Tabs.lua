@@ -100,8 +100,6 @@ local function WriteMissing(moveOut)
     if moveOut and kind.move then
       for _, group in ipairs(kind.groups) do Try(RemoveChatWindowMessages, GENERAL_ID, group) end
     end
-    -- a window per conversation would keep the messages out of the tab
-    if kind.key == "group" then Try(SetCVar, "whisperMode", "inline") end
   end
   return true
 end
