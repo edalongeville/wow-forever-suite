@@ -139,14 +139,23 @@ local function build()
   y = y - math.max(14, Try(intro.GetStringHeight, intro) or 14)
   y = separator(panel, y)
 
-  local cb = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
-  cb:SetPoint("TOPLEFT", panel, "TOPLEFT", 16, y)
-  cb:SetScript("OnClick", function(self) ns.db.settings.tooltips = self:GetChecked() and true or false end)
-  refreshers[#refreshers + 1] = function() cb:SetChecked(ns.db.settings.tooltips) end
-  panel.tooltips = cb
-  y = y - 8
-  label(L["OPT_TOOLTIPS"], 48)
-  y = y - 34
+  -- a check box for ns.db.settings[key]
+  local function checkbox(text, key, changed)
+    local cb = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
+    cb:SetPoint("TOPLEFT", panel, "TOPLEFT", 16, y)
+    cb:SetScript("OnClick", function(self)
+      ns.db.settings[key] = self:GetChecked() and true or false
+      if changed then changed() end
+    end)
+    refreshers[#refreshers + 1] = function() cb:SetChecked(ns.db.settings[key]) end
+    panel[key] = cb
+    y = y - 8
+    label(text, 48)
+    y = y - 22
+  end
+  checkbox(L["OPT_TOOLTIPS"], "tooltips")
+  checkbox(L["OPT_HIDE_BAR"], "hideBar", ns.Equipped.UpdateBar)
+  y = y - 12
 
   label(L["OPT_CHARACTERS"], 16, "GameFontNormal")
   y = y - 18

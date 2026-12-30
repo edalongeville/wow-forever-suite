@@ -47,9 +47,10 @@ C.VALUED = {
   other = true, trash = true,
 }
 
--- Tabs (fixed): quest items, materials (with the special bags' free slots), and everything else.
+-- Tabs (fixed): quest items, materials (with the special bags' free slots), and everything else; the
+-- equipped bags (Equipped.lua) hold no item, so no category goes there.
 -- Locked items go to the tab of their own category, in a Locked category shown first there.
-C.TABS = { "bags", "materials", "quests", "keyring" }
+C.TABS = { "bags", "materials", "quests", "keyring", "equipped" }
 local TAB_OF = {
   quest_usable = "quests", quest_start = "quests", quest = "quests", locked_quests = "quests",
   materials = "materials", locked_materials = "materials",

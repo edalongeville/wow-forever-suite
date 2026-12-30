@@ -174,7 +174,8 @@ end
 ------------------------------------------------------------------------------------------------
 -- Tabs. The tab left open is the one found when the bags reopen (per character).
 
-local TAB_TITLES = { bags = "Bags", quests = "Quests", materials = "Materials", keyring = "Keyring" }
+local TAB_TITLES = { bags = "Bags", quests = "Quests", materials = "Materials", keyring = "Keyring",
+  equipped = "Equipped bags" }
 
 function UI:Tab()
   local tab = ns.char and ns.char.tab
@@ -198,7 +199,7 @@ function UI:UpdateTabs()
   local textWidth, shown = 0, 0
   for i, tab in ipairs(Categories.TABS) do
     local b = f.tabs[i]
-    local n = self.cats and Categories.TabCount(self.cats, tab) or 0
+    local n = tab == "equipped" and ns.Equipped.Count() or self.cats and Categories.TabCount(self.cats, tab) or 0
     b.tooltipTitle = string.format("%s (%d)", L[TAB_TITLES[tab]], n)
     b.visible = tab ~= "keyring" or self.hasKeyring
     if b.visible then
@@ -207,23 +208,31 @@ function UI:UpdateTabs()
         textWidth = textWidth + K.TAB_ICON_W
       else
         b:SetText(b.tooltipTitle)
-        textWidth = textWidth + math.max(b:GetTextWidth() or 0, 50) + 16
+        textWidth = textWidth + math.max(b:GetTextWidth() or 0, 50) + K.TAB_PAD
       end
     end
   end
   textWidth = textWidth + 2 * math.max(shown - 1, 0)
   local room = (f:GetWidth() or 0) - K.PORTRAIT_W - 4 - K.TAB_CLOSE
   local compact = textWidth > room
+  local previous
   for i, tab in ipairs(Categories.TABS) do
     local b = f.tabs[i]
     local selected = tab == current
     b:SetShown(b.visible and true or false)
+    if b.visible then
+      if previous then -- a hidden tab leaves no gap
+        b:ClearAllPoints()
+        b:SetPoint("LEFT", previous, "RIGHT", 2, 0)
+      end
+      previous = b
+    end
     b.compact = (compact or b.iconOnly) and true or false
     if b.compact then
       b:SetText("")
       b:SetWidth(K.TAB_ICON_W)
     else
-      b:SetWidth(math.max(b:GetTextWidth() or 0, 50) + 16)
+      b:SetWidth(math.max(b:GetTextWidth() or 0, 50) + K.TAB_PAD)
     end
     b.icon:SetShown(b.compact)
     b.icon:SetAlpha(selected and 1 or 0.55)
@@ -259,6 +268,7 @@ end
 -- lists of the items that are elsewhere.
 function UI:ShownCategories()
   if self:SearchText() == "" then
+    if self:Tab() == "equipped" then return { ns.Equipped.Category() }, ns.collapsed end
     local cats = Categories.InTab(self.cats, self:Tab())
     if self.lockMode then cats = WithoutEmptySlots(cats) end
     return cats, ns.collapsed
@@ -382,7 +392,8 @@ function UI:Relayout(resizing)
       h.sep:Hide()
     end
     for _, p in ipairs(block.slots) do
-      local b = UI.Button(p.rec.bag, p.rec.slot)
+      local bag = p.rec.equipped
+      local b = bag and ns.Equipped.Button(bag) or UI.Button(p.rec.bag, p.rec.slot)
       used[b] = true
       b:SetScale(scale) -- a button's offsets are in its own (scaled) units
       b:ClearAllPoints()
@@ -397,8 +408,10 @@ function UI:Relayout(resizing)
     headers[i].sep:Hide()
   end
   self:LayoutRows(lay.blocks, lay.width, resizing)
-  for _, b in pairs(UI.Buttons()) do
-    if not used[b] then b:Hide() end
+  for _, list in ipairs({ UI.Buttons(), ns.Equipped.Buttons() }) do
+    for _, b in pairs(list) do
+      if not used[b] then b:Hide() end
+    end
   end
   self:UpdateTabs() -- the labels or icons depend on the width
   if resizing then return end
@@ -418,8 +431,10 @@ function UI:Zoom(delta)
 end
 
 function UI:UpdateButtons()
-  for _, b in pairs(UI.Buttons()) do
-    if b:IsShown() then UI.UpdateButton(b) end
+  for _, list in ipairs({ UI.Buttons(), ns.Equipped.Buttons() }) do
+    for _, b in pairs(list) do
+      if b:IsShown() then UI.UpdateButton(b) end
+    end
   end
   self:UpdateFooter()
 end

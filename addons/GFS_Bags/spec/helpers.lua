@@ -290,6 +290,22 @@ function M.load(opts)
     cf._shown = false
   end
 
+  -- the equipped bags: bag n is worn in slot 30 + n; and the game's bar of bags
+  local function worn(id) return bags[id - 30] end
+  _G.GetInventoryItemTexture = function(_, id) return worn(id) and "bag" .. id or nil end
+  _G.GetInventoryItemLink = function(_, id) return worn(id) and "|Hitem:900|h[bag]|h" or nil end
+  _G.GetInventoryItemQuality = function(_, id) return worn(id) and 1 or nil end
+  _G.IsInventoryItemLocked = function() return false end
+  _G.EQUIP_CONTAINER, _G.EQUIP_CONTAINER_REAGENT = "Equip Container", "Equip Reagent Bag"
+  M.dropped, M.picked = {}, {}
+  _G.PutItemInBag = function(id) M.dropped[#M.dropped + 1] = id; M.cursor = nil; return true end
+  _G.PickupBagFromSlot = function(id) M.picked[#M.picked + 1] = id end
+  newFrame("Frame", "BagsBar", _G.UIParent)
+  newFrame("Button", "MainMenuBarBackpackButton", _G.BagsBar)
+  newFrame("Button", "CharacterBag0Slot", _G.BagsBar)
+  M.callbacks = {}
+  _G.EventRegistry = { RegisterCallback = function(_, event, fn) M.callbacks[event] = fn end }
+
   _G.C_Container = {
     ContainerIDToInventoryID = function(bag) return 30 + bag end,
     GetContainerNumSlots = function(bag) return bags[bag] and bags[bag].size or 0 end,

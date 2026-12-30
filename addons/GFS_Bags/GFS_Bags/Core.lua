@@ -8,6 +8,7 @@ local DEFAULTS = {
   height = 480,
   point = false,   -- { point, relativePoint, x, y } once the window was moved
   tooltips = true, -- what the characters own, in item tooltips
+  hideBar = true,  -- the game's bar of bags, replaced by the equipped bags tab
   debug = false,
 }
 ns.DEFAULTS = DEFAULTS
@@ -67,6 +68,7 @@ end
 function handlers.PLAYER_LOGIN()
   ns.UI.PreloadButtons()
   ns.HookGameBags()
+  ns.Equipped.WatchBar()
   ns.HookPickup()
   ns.HookMerchant()
   ns.Scan.All()
@@ -93,7 +95,10 @@ end
 handlers.MAIL_SEND_SUCCESS = ns.Scan.Later
 handlers.PLAYER_LOGOUT = ns.Scan.Logout
 handlers.PLAYER_EQUIPMENT_CHANGED = ns.Scan.Equipment
-handlers.BAG_CONTAINER_UPDATE = ns.Scan.Equipment -- a bag was put on or taken off
+function handlers.BAG_CONTAINER_UPDATE() -- a bag was put on or taken off
+  ns.Scan.Equipment()
+  BagsChanged()
+end
 handlers.PLAYERBANKSLOTS_CHANGED = ns.Scan.Bank
 function handlers.BANKFRAME_OPENED() ns.Scan.BankOpened(true) end
 function handlers.BANKFRAME_CLOSED() ns.Scan.BankOpened(false) end

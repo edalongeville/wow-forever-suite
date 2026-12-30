@@ -16,14 +16,19 @@ Status marker: *(later)* is agreed but not built yet; everything else is impleme
 - **Zoom buttons**: in the money bar, left of the money: a − and a + button using the game's square minus / plus button textures, which stay clearly visible at this size *(earlier builds tried magnifier icons and the 3D model viewer's zoom atlases, which were less clear)*. "Smaller slots" / "Bigger slots": each click removes or adds one column, and the slots are stretched to fill the width exactly (`Layout.StepSize`), so every click changes the grid. The new size becomes the preferred slot size (saved account-wide), so resizing the window keeps about that size. Nothing happens past the 24-64 px limits.
 - A vertical scroll bar appears only when the content is taller than the window. Its width is then taken out of the width before the grid is computed.
 
+## The game's bar of bags
+
+Put away, since the equipped bags tab replaces it; a check box in the settings gives it back (`hideBar`, on by default). It is made transparent and its buttons ignore the mouse; it is never hidden with `Hide`, which would run the game's layout code from the addon. The game's Edit Mode shows it. With the option off the addon does not touch it. The bags still open with the B key, at vendors, etc.
+
 ## Categories
 
-**Tabs**: three fixed tabs (a fourth, the keyring, when the client has one) sit in the title bar, at the left, just right of the bag portrait *(they first hung under the window and looked out of place)*. They are text tabs: the open one in gold, on a faint gold background, underlined in gold; the others in grey. Each is labelled with its number of items. Order: Bags, Materials, Quests. The window has no centred title any more, since the tabs say what is shown:
+**Tabs**: three fixed tabs, then the keyring (when the client has one) and the equipped bags as icons, sit in the title bar, at the left, just right of the bag portrait *(they first hung under the window and looked out of place)*. They are text tabs: the open one in gold, on a faint gold background, underlined in gold; the others in grey. Each is labelled with its number of items. Order: Bags, Materials, Quests. The window has no centred title any more, since the tabs say what is shown:
 
 - **Bags** (*Sacs*): every category not listed below: Locked, gear, Consumables, Ammunition, Other, Trash, Empty slots.
 - **Materials** (*Matériaux*): Locked, the material subcategories (see [Materials subcategories](#materials-subcategories)), and the special bags' free slots (those bags only take materials).
-- **Narrow window**: the tabs show their labels ("Bags (26)") only when they fit between the portrait and the close button; otherwise every tab becomes an icon, with its name and count in a tooltip: the backpack (`ui-hud-actionbar-bag`), linen cloth (`INV_Fabric_Linen_01`), the yellow quest "!" (`AvailableQuestIcon`) and the keyring. The keyring tab is always an icon. Checked at each layout, so it follows the resizing live; 260 px is enough for four icon tabs.
-- **Keyring**: a fourth tab, last, shown only when the client has a keyring (`C_ActionBar.ShouldShowKeyring`, bag `Enum.BagIndex.Keyring`, `-1` on Forever, else `KEYRING_CONTAINER`, size from `GetContainerNumSlots` or `GetKeyRingSize`). The tab is the game's keyring icon (`ui-hud-actionbar-keyring`) without a label, dimmed when not open; its tooltip says "Keyring (n)". It holds one category, *Keyring* (*Trousseau*), with the keyring's items only: its free slots are not shown. The keyring is not one of the bags the addon sorts: it is left out of the Free count, of the sort button and of "drop anywhere"; its items are never classified or locked into other categories. Search still finds them. Without a keyring the tab is hidden, and a saved "keyring" tab opens on Bags.
+- **Narrow window**: the tabs show their labels ("Bags (26)") only when they fit between the portrait and the close button; otherwise every tab becomes an icon, with its name and count in a tooltip: the backpack (`ui-hud-actionbar-bag`), linen cloth (`INV_Fabric_Linen_01`), the yellow quest "!" (`AvailableQuestIcon`) and the keyring. The keyring and equipped bags tabs are always icons. Checked at each layout, so it follows the resizing live; 260 px is enough for five icon tabs.
+- **Keyring**: a fourth tab, shown only when the client has a keyring (`C_ActionBar.ShouldShowKeyring`, bag `Enum.BagIndex.Keyring`, `-1` on Forever, else `KEYRING_CONTAINER`, size from `GetContainerNumSlots` or `GetKeyRingSize`). The tab is the game's keyring icon (`ui-hud-actionbar-keyring`) without a label, dimmed when not open; its tooltip says "Keyring (n)". It holds one category, *Keyring* (*Trousseau*), with the keyring's items only: its free slots are not shown. The keyring is not one of the bags the addon sorts: it is left out of the Free count, of the sort button and of "drop anywhere"; its items are never classified or locked into other categories. Search still finds them. Without a keyring the tab is hidden, and a saved "keyring" tab opens on Bags.
+- **Equipped bags** (*Sacs équipés*): the last tab, an icon (a bag), its tooltip counting the bags worn. It holds one slot per bag the character can wear (bags 1-4, and the reagent bag where there is one; not the backpack, which cannot be changed), and nothing else: no list of what is in each bag. Each shows the bag's icon, its quality and its number of free slots, or the empty bag slot; the tooltip is the bag's own, with its free and total slots. A click or a drag takes the bag; a click or a drop with an item held does what the game's bar does (`PutItemInBag`). In combat both only show "Not possible in combat."
 - **Quests** (*Quêtes*): Locked, Usable quest items, Quest starters, Quest items.
 
 A locked item goes to the tab of the category it would have if it were not locked, in that tab's own **Locked** category, shown first there *(earlier builds: every locked item was in the Bags tab)*.
@@ -141,6 +146,7 @@ While the layout is frozen, every slot keeps its place and only its contents upd
 In the game's options, AddOns -> GFS Bags, also `/gfsbags options` and the addon's entry in the game's add-on menu by the minimap (not in combat: the game blocks it), with the suite's header (CHARTER.md §3):
 
 - "Show in item tooltips how many your characters have, and where", on by default.
+- "Hide the game's bar of bags: the equipped bags have a tab in the window", on by default (see [The game's bar of bags](#the-games-bar-of-bags)).
 - "Known characters": every saved character, all rulesets, each with a "Forget" button (for a deleted character) except the logged-in one. A forgotten character comes back when it logs in.
 
 ## Commands
@@ -161,6 +167,7 @@ When the game refuses a protected function called from our code, or from game co
   - `Locks.lua`: locked items and their protection, including the sell-all-junk cover.
   - `GameBags.lua`: hiding the game's bag windows and following them.
   - `Buttons.lua`: item buttons.
+  - `Equipped.lua`: the equipped bags tab, and the game's bar of bags put away.
   - `Window.lua`: the frame and its widgets.
   - `View.lua`: what the window shows and when: tabs, search, layout, lock mode, the stable-layout rules.
   - `Characters.lua`: who owns what, sums and order, without the game API.
@@ -173,6 +180,7 @@ When the game refuses a protected function called from our code, or from game co
 
 ## To check in game
 
+- Equipping, swapping and taking off a bag from the equipped bags tab; that nothing reacts where the game's bar of bags was, and that Edit Mode shows it.
 - Using and equipping items from our buttons, in and out of combat (taint, protected actions).
 - That the game's hidden bag windows never show or catch clicks, and that bank bags still open where they should.
 - Whether `isBound` is filled in by `C_Container.GetContainerItemInfo` on Forever (else `C_Item.IsBound` is used).
@@ -183,4 +191,4 @@ When the game refuses a protected function called from our code, or from game co
 
 ## Later
 
-Bank, a "sell all trash" button at vendors, highlighting new items, a bag-swap bar, and reordering, renaming or user-defined categories.
+Bank, a "sell all trash" button at vendors, highlighting new items, and reordering, renaming or user-defined categories.

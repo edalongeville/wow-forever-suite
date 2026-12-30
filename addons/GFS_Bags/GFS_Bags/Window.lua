@@ -126,12 +126,12 @@ local function CreateTabs(f)
       UI:SetTab(tab)
     end)
     -- every tab has an icon, shown instead of the label when the window is too narrow for the
-    -- labels; the keyring tab is always just its icon. The name and count are in the tooltip.
+    -- labels; the keyring and equipped bags tabs are always just their icon. The name and count are in the tooltip.
     b.icon = b:CreateTexture(nil, "ARTWORK")
     b.icon:SetSize(14, 14)
     b.icon:SetPoint("CENTER", 0, 1)
     b.icon:SetTexture(ns.TEX["TAB_" .. tab:upper()] or ns.TEX.KEYRING)
-    b.iconOnly = tab == "keyring" or nil
+    b.iconOnly = tab == "keyring" or tab == "equipped" or nil
     b:SetScript("OnEnter", function(self)
       if not self.compact then return end
       GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
