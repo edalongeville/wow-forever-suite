@@ -51,11 +51,12 @@ A quest new in Forever and missing from the data is only known once a character 
 
 ## The quests to take, on the world map
 
-A round button with a yellow exclamation mark, at the top left of the world map, shows or hides them. **Shown by default**; the choice is saved for the account. It is in the column the suite's addons share (`Shared/MapBar.lua`), with the same tooltip (what a click does, large and yellow, then the addon's name, small and white), always in this order: GFS Map's places (ships, zeppelins, portals), its flight masters, then the quests. No hole when GFS Map is not there. It shows on the maps of regions, cities and dungeons, not on continents.
+A round button with a yellow exclamation mark, at the top left of the world map, shows or hides them. **Shown by default**; the choice is saved for the account. It is in the column the suite's addons share (`Shared/MapBar.lua`), with the same tooltip (what a click does, large and yellow, then the addon's name, small and white), always in this order: GFS Map's travels, its notes, its flight masters, then the quests. No hole when GFS Map is not there. It shows on the maps of continents, regions, cities and dungeons, not on the map of Azeroth.
 
 - An exclamation mark where a quest **this character can take now** is given. The tooltip lists the quests of that place, with their level and its colour. The game sends the name of a quest never met a moment after it is asked for.
 - "Can take now": level, faction, race, class, profession and its rank, reputation, spells, the quests to do before, the other choice of an either-or, a quest that leads to one already taken.
 - Drawn over the game's own quest markers (the "?" of the quests in the log), under the player's arrow. Where they overlap, the mouse finds the exclamation mark first.
+- On a continent: those of all its regions, small (12 px instead of 20) and at 50% opacity. A click goes through to the region under it.
 - Grey quests are those too low for the character; an option, on by default, shows them, greyed.
 - What the game itself shows on the map as to be taken is not shown twice.
 - Left out: quests an item starts (its tooltip says so), repeatable ones, those of seasonal events and past world events, those for one specialisation of a profession, and those whose giver is in more than three places or has no known place.

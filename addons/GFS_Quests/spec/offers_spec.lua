@@ -102,11 +102,32 @@ describe("the world map", function()
     assert.are.equal(0, #H.pins)
   end)
 
-  it("has no quest nor button on a continent", function()
+  it("shows those of a continent's regions small and faint, and lets clicks through", function()
     local ns = load({ db = { offers = true } })
     open(1)
+    assert.is_true(ns.MapQuests.button:IsShown())
+    local pin = H.pins[1]
+    assert.are.same({ 1, 10, 2 }, { #H.pins, pin.map, pin.flag })
+    assert.are.same({ 12, 0.5, false }, { pin.icon._w, pin.icon._alpha, pin.icon._clicks })
+    assert.are.same({}, H.requested) -- the names only under the mouse
+    pin.icon._scripts.OnEnter(pin.icon)
+    assert.are.same({ 1 }, H.requested)
+    open(10) -- the same icon, as before on a region
+    pin = H.pins[1]
+    assert.is_nil(pin.flag)
+    assert.are.same({ 20, 1, true }, { pin.icon._w, pin.icon._alpha, pin.icon._clicks })
+  end)
+
+  it("has no quest nor button on the map of Azeroth, nor those of another continent", function()
+    local ns = load({ db = { offers = true } })
+    H.MAPS[947] = { name = "Azeroth", mapType = 1, parentMapID = 0 }
+    H.MAPS[2] = { name = "Other", mapType = 2, parentMapID = 947 }
+    open(947)
     assert.are.equal(0, #H.pins)
     assert.is_false(ns.MapQuests.button:IsShown())
+    open(2)
+    assert.are.equal(0, #H.pins)
+    H.MAPS[947], H.MAPS[2] = nil, nil
   end)
 
   it("follows the quest log while it is open", function()

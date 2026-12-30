@@ -100,7 +100,7 @@ local function Grey(id, me)
 end
 
 local byMap -- [map] = { quest ID, ... }: where each quest is taken does not change
-local function OnMap(map)
+local function ByMap()
   if not byMap then
     byMap = {}
     for id, line in pairs(ns.Data.offers) do
@@ -115,7 +115,7 @@ local function OnMap(map)
       end
     end
   end
-  return byMap[map] or {}
+  return byMap
 end
 
 -- The quests the game itself shows on that map as to be taken.
@@ -127,19 +127,17 @@ local function Shown(map)
   return set
 end
 
--- The places of a map where quests can be taken: { x, y (percent), quests = { { id, level, grey }, ... },
--- grey = all of them }. grey: with the grey quests.
-function Offers.Look(map, grey)
-  local me, shown = Me(), Shown(map)
-  local places, at = {}, {}
-  for _, id in ipairs(OnMap(map)) do
+-- Adds to `places` those of one map.
+local function Collect(places, map, grey, me)
+  local shown, at = Shown(map), {}
+  for _, id in ipairs(ByMap()[map] or {}) do
     local line = ns.Data.offers[id]
     local low = Grey(id, me)
     if (grey or not low) and not shown[id] and CanTake(id, line, me) then
       for x, y in line:match("^%S+"):gmatch("%f[%d]" .. map .. ":(%d+):(%d+)") do
         local key = x .. ":" .. y
         if not at[key] then
-          at[key] = { x = x / 100, y = y / 100, quests = {}, grey = true }
+          at[key] = { map = map, x = x / 100, y = y / 100, quests = {}, grey = true }
           places[#places + 1] = at[key]
         end
         table.insert(at[key].quests, { id = id, level = QuestData.Level(id), grey = low })
@@ -147,6 +145,9 @@ function Offers.Look(map, grey)
       end
     end
   end
+end
+
+local function Sorted(places)
   for _, place in ipairs(places) do
     table.sort(place.quests, function(a, b)
       if a.level ~= b.level then return (a.level or 0) < (b.level or 0) end
@@ -154,4 +155,31 @@ function Offers.Look(map, grey)
     end)
   end
   return places
+end
+
+-- The places of a map where quests can be taken: { map, x, y (percent), quests = { { id, level, grey },
+-- ... }, grey = all of them }. grey: with the grey quests.
+function Offers.Look(map, grey)
+  local places = {}
+  Collect(places, map, grey, Me())
+  return Sorted(places)
+end
+
+local function Within(map, continent)
+  for _ = 1, 10 do -- a map has a few parents at most
+    local info = Try(C_Map.GetMapInfo, map)
+    map = info and ns.Plain(info.parentMapID)
+    if not map or map == 0 then return false end
+    if map == continent then return true end
+  end
+  return false
+end
+
+-- The same, for every map of a continent.
+function Offers.LookContinent(continent, grey)
+  local places, me = {}, Me()
+  for map in pairs(ByMap()) do
+    if Within(map, continent) then Collect(places, map, grey, me) end
+  end
+  return Sorted(places)
 end

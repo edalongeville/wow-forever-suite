@@ -27,6 +27,7 @@ function FrameMethods.SetParent(self, p) self._parent = p end
 function FrameMethods.GetNumPoints(self) return #self._points end
 function FrameMethods.GetPoint(self, i) return unpack(self._points[i or 1] or {}) end
 function FrameMethods.SetShown(self, on) self._shown = on and true or false end
+function FrameMethods.SetMouseClickEnabled(self, on) self._clicks = on end
 function FrameMethods.SetAlpha(self, a) self._alpha = a end
 function FrameMethods.SetAtlas(self, a) self._atlas = a end
 function FrameMethods.SetDesaturated(self, on) self._grey = on end
@@ -149,6 +150,7 @@ function M.load(opts)
   M.shownMap, M.level, M.pins, M.offered = nil, 10, {}, {}
   _G.GFS_MapBar = opts.bar
   _G.UIParent = newFrame("Frame")
+  _G.HBD_PINS_WORLDMAP_SHOW_CONTINENT = 2
   _G.WorldMapFrame = newFrame("Frame")
   rawset(_G.WorldMapFrame, "IsVisible", function() return M.shownMap ~= nil end)
   rawset(_G.WorldMapFrame, "GetMapID", function() return M.shownMap end)
@@ -156,8 +158,8 @@ function M.load(opts)
   _G.LibStub = function()
     return {
       RemoveAllWorldMapIcons = function() M.pins = {} end,
-      AddWorldMapIconMap = function(_, _, icon, map, x, y, _, level)
-        table.insert(M.pins, { icon = icon, map = map, x = x, y = y, level = level })
+      AddWorldMapIconMap = function(_, _, icon, map, x, y, flag, level)
+        table.insert(M.pins, { icon = icon, map = map, x = x, y = y, flag = flag, level = level })
       end,
     }
   end

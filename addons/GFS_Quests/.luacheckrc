@@ -14,7 +14,8 @@ globals = {
 
 -- WoW API used (read only).
 read_globals = {
-  "C_QuestLine", "C_Reputation", "C_SpellBook", "GetProfessionInfo", "GetProfessions", "IsPlayerSpell", "LibStub",
+  "C_QuestLine", "C_Reputation", "C_SpellBook", "GetProfessionInfo", "GetProfessions", "HBD_PINS_WORLDMAP_SHOW_CONTINENT",
+  "IsPlayerSpell", "LibStub",
   "PlaySound", "SOUNDKIT", "UIParent", "UnitFactionGroup", "UnitLevel", "UnitQuestTrivialLevelRange", "WorldMapFrame",
   "InCombatLockdown",
   "C_Container", "C_Item", "C_Map", "C_QuestLog", "C_Timer", "Enum", "EventRegistry", "GameTooltip",
