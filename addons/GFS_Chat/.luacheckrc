@@ -15,7 +15,7 @@ globals = {
 read_globals = {
   "AddChatWindowMessages", "BNGetNumFriends", "C_BattleNet", "C_ChatInfo", "C_Timer", "DEFAULT_CHAT_FRAME",
   "CHAT_FRAMES", "ChatFrameUtil", "ChatTypeInfo", "ColorPickerFrame", "CURRENT_CHAT_FRAME_ID",
-  "FCFDock_UpdateTabs", "FCFTab_UpdateColors", "GetChannelName", "IsInGroup", "IsInRaid",
+  "EventRegistry", "FCFDock_SelectWindow", "FCFTab_UpdateColors", "IsInGuild", "GetChannelName", "IsInGroup", "IsInRaid",
   "FCF_GetChatWindowInfo", "FCF_OpenNewWindow", "FCF_SetWindowAlpha", "FCF_SetWindowColor", "GENERAL_CHAT_DOCK",
   "date", "FCFDock_GetSelectedWindow", "FCF_SelectDockFrame", "FCF_SetTemporaryWindowType", "GameTooltip",
   "GetChatWindowChannels", "GetChatWindowInfo", "GetChatWindowMessages", "GetCVar", "hooksecurefunc",

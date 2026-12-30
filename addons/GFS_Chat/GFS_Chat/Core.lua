@@ -4,7 +4,7 @@ local L = ns.L
 
 local DEFAULTS = {
   autoGroup = true, shortNames = true, history = true, alerts = true, words = "",
-  channel = true, emotesLocked = false,
+  channel = true, tabChannel = true, emotesLocked = false,
 }
 
 local function initDB()
@@ -13,7 +13,9 @@ local function initDB()
     if GFS_ChatDB[key] == nil then GFS_ChatDB[key] = value end
   end
   GFS_ChatCharDB = GFS_ChatCharDB or {}
-  for _, key in ipairs({ "tabs", "history", "waiting" }) do GFS_ChatCharDB[key] = GFS_ChatCharDB[key] or {} end
+  for _, key in ipairs({ "tabs", "history", "waiting", "channels" }) do
+    GFS_ChatCharDB[key] = GFS_ChatCharDB[key] or {}
+  end
   ns.db, ns.char = GFS_ChatDB, GFS_ChatCharDB
 end
 
@@ -28,6 +30,7 @@ function events.ADDON_LOADED(name)
   ns.Background.Start()
   ns.TabRow.Start()
   ns.Channel.Start()
+  ns.Glow.Watch()
 end
 
 function events.PLAYER_ENTERING_WORLD(login, reload)
@@ -37,8 +40,8 @@ function events.PLAYER_ENTERING_WORLD(login, reload)
     if reload then ns.History.Reloaded() end
     ns.Tabs.First()
     ns.TabRow.Refresh()
-    ns.Channel.Refresh()
     ns.Tabs.Follow(reload)
+    ns.Channel.Refresh()
   end)
 end
 
@@ -49,6 +52,7 @@ end
 
 function events.GROUP_ROSTER_UPDATE() ns.Channel.Refresh() end
 function events.CHANNEL_UI_UPDATE() ns.Channel.Refresh() end
+function events.PLAYER_GUILD_UPDATE() ns.Channel.Refresh() end
 
 local function whisper(event)
   events[event] = function(...) ns.History.Whisper(event, ...) end

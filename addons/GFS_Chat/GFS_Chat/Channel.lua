@@ -2,7 +2,9 @@
 -- the game shows there once the box is open ("Say:", "Party:", "[2. Trade]:"...). While the player
 -- types, the game's own words are there instead.
 --
--- Only reads the box: what it holds is on the way to sending a message.
+-- Follows the box through the game's own events for addons and hooksecurefunc, one frame later. Never by
+-- a script hook on it (HookScript): that one runs in the middle of the game's own handling of the box,
+-- which then writes with the addon's taint, and Forever refuses to send in a boss fight or a battleground.
 local _, ns = ...
 local Try = ns.Try
 
@@ -44,13 +46,24 @@ end
 
 function Channel.Refresh()
   if not frame then return end
-  local box = ns.db.channel and Try(ChatFrameUtil and ChatFrameUtil.ChooseBoxForSend)
-  local typing = box and box:IsVisible() and (box:HasFocus() or box.header and box.header:IsShown())
-  frame:SetShown(box and not typing and true or false)
+  local box = Try(ChatFrameUtil and ChatFrameUtil.ChooseBoxForSend)
+  local open = box and box:IsVisible() and (box:HasFocus() or box.header and box.header:IsShown())
+  if box and not open then Try(ns.TabChannel.Sync, box) end
+  frame:SetShown(ns.db.channel and box and not open and true or false)
   if not frame:IsShown() then return end
   frame:ClearAllPoints()
   frame:SetPoint("LEFT", box, "LEFT", 15, 0) -- the place of the game's words
   if not pcall(Write, box) then frame:Hide() end
+end
+
+local waiting = false
+function Channel.Later()
+  if waiting then return end
+  waiting = true
+  C_Timer.After(0, function()
+    waiting = false
+    Channel.Refresh()
+  end)
 end
 
 function Channel.Start()
@@ -61,17 +74,9 @@ function Channel.Start()
   label:SetPoint("LEFT")
   Channel.frame, Channel.label = frame, label
 
-  for _, name in pairs(CHAT_FRAMES or {}) do
-    local box = _G[name] and _G[name].editBox
-    if box and box.HookScript then
-      for _, script in ipairs({ "OnShow", "OnHide", "OnEditFocusGained", "OnEditFocusLost", "OnAttributeChanged" }) do
-        box:HookScript(script, Channel.Refresh)
-      end
-    end
+  for _, event in ipairs({ "Show", "Hide", "FocusGained", "FocusLost" }) do
+    Try(function() EventRegistry:RegisterCallback("ChatFrame.OnEditBox" .. event, Channel.Later, Channel) end)
   end
-  -- with the chat style that has one box per window, the box changes with the tab
-  if ChatFrameUtil and ChatFrameUtil.SetLastActiveWindow then
-    hooksecurefunc(ChatFrameUtil, "SetLastActiveWindow", Channel.Refresh)
-  end
+  if type(FCFDock_SelectWindow) == "function" then hooksecurefunc("FCFDock_SelectWindow", Channel.Later) end
   Channel.Refresh()
 end

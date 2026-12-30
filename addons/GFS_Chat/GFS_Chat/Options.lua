@@ -113,6 +113,7 @@ local function build()
   y = y - 20
   checkbox(L.OPT_HISTORY, "history")
   checkbox(L.OPT_SHORT, "shortNames")
+  checkbox(L.OPT_TAB_CHANNEL, "tabChannel"):HookScript("OnClick", ns.Channel.Refresh)
   checkbox(L.OPT_CHANNEL, "channel"):HookScript("OnClick", ns.Channel.Refresh)
   checkbox(L.OPT_ALERTS, "alerts")
   y = y - 4

@@ -92,9 +92,9 @@ function TabRow.Start()
   if type(FCFTab_UpdateColors) == "function" then
     hooksecurefunc("FCFTab_UpdateColors", function(tab) Try(Paint, tab) end)
   end
-  if type(FCFDock_UpdateTabs) == "function" then
-    hooksecurefunc("FCFDock_UpdateTabs", function() Try(Hide) end)
+  -- the last two: the game shows every tab again when the mouse comes over the chat, or leaves it. No
+  -- script hook on the tab: it would taint what the game does next (see Channel.lua).
+  for _, name in ipairs({ "FCFDock_UpdateTabs", "FCF_FadeInChatFrame", "FCF_FadeOutChatFrame" }) do
+    if type(_G[name]) == "function" then hooksecurefunc(name, function() Try(Hide) end) end
   end
-  -- the game shows every tab again when the mouse comes over the chat
-  if Tab(LOG) then Tab(LOG):HookScript("OnShow", function() Try(Hide) end) end
 end

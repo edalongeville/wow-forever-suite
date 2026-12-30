@@ -45,7 +45,6 @@ end
 function FrameMethods.SetAttribute(self, k, v)
   self._attributes = self._attributes or {}
   self._attributes[k] = v
-  if self._hooks.OnAttributeChanged then self._hooks.OnAttributeChanged(self) end
 end
 function FrameMethods.GetAttribute(self, k) return self._attributes and self._attributes[k] end
 function FrameMethods.GetFontString(self) return self.Text end
@@ -133,6 +132,8 @@ local function chatFrame(id)
   rawset(box, "header", newFrame("FontString", nil, box))
   box:Hide()
   box:SetAttribute("chatType", "SAY")
+  box:SetAttribute("stickyType", "SAY")
+  rawset(box, "chatFrame", f)
   rawset(f, "editBox", box)
   return f
 end
@@ -161,21 +162,30 @@ local function chat()
       end
     end
   end
-  _G.FCF_SelectDockFrame = function(f)
-    _G.GENERAL_CHAT_DOCK.selected = f
-    _G.FCFDock_UpdateTabs(_G.GENERAL_CHAT_DOCK)
+  _G.FCFDock_SelectWindow = function(dock, f)
+    dock.selected = f
+    _G.FCFDock_UpdateTabs(dock)
   end
+  _G.FCF_SelectDockFrame = function(f) _G.FCFDock_SelectWindow(_G.GENERAL_CHAT_DOCK, f) end
+  _G.FCF_FadeInChatFrame = function(f) _G["ChatFrame" .. f:GetID() .. "Tab"]:Show() end
+  M.callbacks = {}
+  _G.EventRegistry = { RegisterCallback = function(_, event, fn) M.callbacks[event] = fn end }
   _G.ChatTypeInfo = { SAY = { r = 1, g = 1, b = 1 }, YELL = { r = 1, g = 0, b = 0 },
-    PARTY = { r = 0.67, g = 0.67, b = 1 }, GUILD = { r = 0.25, g = 1, b = 0.25 },
+    PARTY = { r = 0.67, g = 0.67, b = 1 }, RAID = { r = 1, g = 0.5, b = 0 }, GUILD = { r = 0.25, g = 1, b = 0.25 },
     WHISPER = { r = 1, g = 0.5, b = 1 }, CHANNEL2 = { r = 1, g = 0.75, b = 0.75 } }
   _G.CHAT_SAY_SEND, _G.CHAT_PARTY_SEND, _G.CHAT_WHISPER_SEND = "Say: ", "Party: ", "Tell %s: "
+  _G.CHAT_GUILD_SEND, _G.CHAT_RAID_SEND = "Guild: ", "Raid: "
   _G.CHAT_CHANNEL_SEND = "[%d. %s]: "
   _G.ChatFrameUtil = { ChooseBoxForSend = function() return _G.ChatFrame1.editBox end,
     SetLastActiveWindow = M.noop }
-  _G.GetChannelName = function() return 2, "Trade", 0, false end
-  M.group = false
+  _G.GetChannelName = function(which)
+    if which == 2 or which == "Trade" then return 2, "Trade", 0, false end
+    return 0
+  end
+  _G.IsInGuild = function() return true end
+  M.group, M.raid = false, false
   _G.IsInGroup = function(category) return M.group and category == 1 end
-  _G.IsInRaid = function() return false end
+  _G.IsInRaid = function() return M.raid == true end
   _G.GetChatWindowInfo = function(id)
     return w[id].name, w[id].size or 14, 0, 0, 0, 0.25, w[id].shown, false, w[id].docked
   end
@@ -330,6 +340,21 @@ function M.runTimers()
   local timers = M.timers
   M.timers = {}
   for _, fn in ipairs(timers) do fn() end
+end
+
+-- The player writes in a box, as the game does it: the kind of the message stays in the box.
+function M.write(box, kind, target)
+  box:Show()
+  box._focus = true
+  M.callbacks["ChatFrame.OnEditBoxFocusGained"]()
+  M.runTimers()
+  box:SetAttribute(kind == "WHISPER" and "tellTarget" or "channelTarget", target)
+  box:SetAttribute("chatType", kind)
+  box:SetAttribute("stickyType", kind)
+  box._focus = false
+  box:Hide()
+  M.callbacks["ChatFrame.OnEditBoxHide"]()
+  M.runTimers()
 end
 
 function M.enter(login, reload)

@@ -106,7 +106,7 @@ describe("a reload", function()
     assert.truthy(_G.ChatFrame5._lines[2].message:find(link .. ": you there?", 1, true))
     assert.truthy(H.printed[#H.printed]:find(link .. " wrote to you", 1, true))
     assert.is_true(_G.ChatFrame5Tab._textures[1]:IsShown())
-    _G.ChatFrame5:Show()
+    _G.FCF_SelectDockFrame(_G.ChatFrame5)
     assert.is_false(_G.ChatFrame5Tab._textures[1]:IsShown())
   end)
 

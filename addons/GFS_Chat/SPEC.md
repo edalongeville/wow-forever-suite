@@ -50,6 +50,7 @@ A button above the chat menu button opens a window with the emotes that have an 
 
 ## Copy and typing
 
+- **Each tab writes in its own channel** (option, on by default): Group in party chat (raid or instance chat when the group is one), Guild in guild chat. Another channel the player writes in from that tab becomes its own, and is remembered at the next login; whispers never are. Alone, Group writes in /say, as the game does, and goes back to the group with the next one. General and the other tabs keep what the game remembers. Works with both chat styles of the game.
 - **The channel Enter writes in** (option, on by default) is always shown at the left of the input box, with the game's words and colour: white "Say:", blue "Party:", "[2. Trade]:"... While the player types, the game's own words are there instead.
 - A second button (or `/gfschat copy`) opens the text of the current tab, without colours, to select and copy; again, it closes it.
 - Up and down arrows recall what was typed, without holding Alt.
@@ -82,7 +83,7 @@ English and French, in `GFS_Chat/Locales.lua`. The command of an emote comes fro
 | `Window.lua`, `Copy.lua`, `Emotes.lua`, `Buttons.lua` | windows and buttons |
 | `Background.lua` | one background for all the tabs |
 | `TabRow.lua` | colours of the tabs, the combat log's tab |
-| `Channel.lua` | the channel by the input box |
+| `TabChannel.lua`, `Channel.lua` | the channel of each tab; the channel by the input box |
 | `Options.lua`, `Core.lua` | settings page; events, saved settings, commands |
 
 **The game's chat code must stay free of the addon ("taint")**, or it raises errors on the hidden messages, and typing in a boss fight may be blocked. So:
@@ -92,7 +93,8 @@ English and French, in `GFS_Chat/Locales.lua`. The command of an emote comes fro
 - `FCF_SelectDockFrame` selects the Group tab. It writes `SELECTED_DOCK_FRAME` and the dock's selection, read when scrolling and drawing the tabs. `SELECTED_CHAT_FRAME` and the edit box, on the way to sending a message, are not touched.
 - The game's menu and channel buttons change parent once, at load, while visible, so that their `OnShow` never runs from the addon (it rebuilds the chat menu and sets the language of the edit box).
 - The combat log's tab is hidden, and tabs are coloured, by widget methods after the game has drawn the row; the game's lists and tables are not changed.
-- The input box is only read (`GetAttribute`, `ChatFrameUtil.ChooseBoxForSend`), from hooks on its scripts.
+- **No script hook (`HookScript`) on the input boxes, the chat windows nor their tabs**: it runs in the middle of the game's own code, which then writes with the addon's taint, and sending is refused in boss fights and battlegrounds. Use `EventRegistry` ("ChatFrame.OnEditBox...") and `hooksecurefunc`, one frame later.
+- The channel of a tab is written only as attributes of the input box (`stickyType`, `chatType`, `channelTarget`), while it is closed. Attributes are the game's way to take a value from an addon without its taint (warcraft.wiki.gg, "Secure Execution and Tainting"); another addon's authors report the contrary for `chatType`, so this is to be checked in game.
 - The glow is a texture of the addon, not the game's flashing.
 
 Battle.net names are codes good for one session (`|Kq12|k`): the battle tag is saved instead, and the friend's link rebuilt.
@@ -101,6 +103,7 @@ Read in the interface source of Forever 1.60.1 (71619).
 
 ## To check in game
 
+- **Typing in the Group tab during a boss fight and in a battleground**, without `/p` nor `/i` first. If the game blocks it, turn off "Group writes to the group...": it is the cause.
 - The bar of buttons on every tab, the combat log and the window of one conversation included; the game's menu and channel buttons still open what they should.
 - **Typing in chat during a boss fight**, after the Group tab came by itself. If it is ever blocked, turn that option off: it is the cause.
 - `/gfschat status` in a dungeon, between fights and during a boss: when messages are hidden.

@@ -21,7 +21,7 @@ describe("loading", function()
   it("creates its saved variables", function()
     H.load()
     assert.is_true(_G.GFS_ChatDB.history)
-    assert.are.same({ tabs = {}, history = {}, waiting = {} }, _G.GFS_ChatCharDB)
+    assert.are.same({ tabs = {}, history = {}, waiting = {}, channels = {} }, _G.GFS_ChatCharDB)
   end)
 end)
 

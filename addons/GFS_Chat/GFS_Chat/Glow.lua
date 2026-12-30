@@ -34,7 +34,12 @@ function Glow.Start(id)
       alpha:SetDuration(0.7)
       blink:Play()
     end
-    frame:HookScript("OnShow", function() Glow.Stop(id) end)
   end
   light:Show()
+end
+
+-- Not a script hook on the window: it would taint what the game does next (see Channel.lua).
+function Glow.Watch()
+  if type(FCFDock_SelectWindow) ~= "function" then return end
+  hooksecurefunc("FCFDock_SelectWindow", function(_, frame) Try(function() Glow.Stop(frame:GetID()) end) end)
 end

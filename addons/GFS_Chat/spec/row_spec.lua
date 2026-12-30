@@ -28,7 +28,7 @@ describe("the row of tabs", function()
     load()
     local tab, click = _G.ChatFrame2Tab, _G.GFS_ChatLogButton._scripts.OnClick
     assert.is_false(tab:IsShown())
-    tab:Show() -- the game, when the mouse comes over the chat
+    _G.FCF_FadeInChatFrame(_G.ChatFrame2) -- the mouse comes over the chat
     assert.is_false(tab:IsShown())
     _G.FCF_SelectDockFrame(_G.ChatFrame5)
     click()
@@ -68,10 +68,10 @@ describe("the channel by the input box", function()
   it("says where Enter writes, in the channel's colour", function()
     local ns = load()
     is(ns, "Say: ", "SAY")
-    box():SetAttribute("chatType", "CHANNEL")
+    H.write(box(), "CHANNEL", 2)
     is(ns, "[2. Trade]: ", "CHANNEL2")
     H.group = true
-    box():SetAttribute("chatType", "PARTY")
+    H.write(box(), "PARTY")
     is(ns, "Party: ", "PARTY")
     H.group = false -- the game goes back to /say
     H.fire("GROUP_ROSTER_UPDATE")
@@ -80,8 +80,7 @@ describe("the channel by the input box", function()
 
   it("shows a name the game hides without reading it", function()
     local ns = load()
-    box():SetAttribute("tellTarget", H.SECRET)
-    box():SetAttribute("chatType", "WHISPER")
+    H.write(box(), "WHISPER", H.SECRET)
     assert.is_true(ns.Channel.frame:IsShown())
     assert.is_true(rawequal(H.SECRET, ns.Channel.label._args[1]))
   end)
@@ -90,13 +89,126 @@ describe("the channel by the input box", function()
     local ns = load()
     box()._focus = true
     box():Show()
+    H.callbacks["ChatFrame.OnEditBoxShow"]()
+    H.runTimers()
     assert.is_false(ns.Channel.frame:IsShown())
     box()._focus = false
     box():Hide()
+    H.callbacks["ChatFrame.OnEditBoxHide"]()
+    H.runTimers()
     assert.is_true(ns.Channel.frame:IsShown())
   end)
 
   it("can be turned off", function()
     assert.is_false(load({ db = { channel = false } }).Channel.frame:IsShown())
+  end)
+
+  -- a script hook runs inside the game's handling of the box and taints what it writes next
+  it("puts no script hook on the game's chat", function()
+    load()
+    for id = 1, 10 do
+      assert.are.same({}, _G["ChatFrame" .. id].editBox._hooks)
+      assert.are.same({}, _G["ChatFrame" .. id]._hooks)
+      assert.are.same({}, _G["ChatFrame" .. id .. "Tab"]._hooks)
+    end
+  end)
+end)
+
+describe("the channel of each tab", function()
+  local GENERAL, GROUP_TAB, GUILD_TAB = 1, 4, 5
+  local style
+  local function start(opts)
+    local ns = load(opts)
+    style = "one box"
+    _G.ChatFrameUtil.ChooseBoxForSend = function()
+      return style == "one box" and _G.ChatFrame1.editBox or _G.GENERAL_CHAT_DOCK.selected.editBox
+    end
+    return ns
+  end
+  local function box() return _G.ChatFrameUtil.ChooseBoxForSend() end
+  local function open(id)
+    _G.FCF_SelectDockFrame(_G["ChatFrame" .. id])
+    H.runTimers()
+  end
+  local function kind()
+    assert.are.equal(box():GetAttribute("stickyType"), box():GetAttribute("chatType"))
+    return box():GetAttribute("chatType")
+  end
+
+  for _, s in ipairs({ "one box", "a box per tab" }) do
+    it("is the group in Group and the guild in Guild, with " .. s, function()
+      start()
+      style, H.group = s, true
+      open(GROUP_TAB)
+      assert.are.equal("PARTY", kind())
+      open(GUILD_TAB)
+      assert.are.equal("GUILD", kind())
+      open(GENERAL)
+      assert.are.equal("SAY", kind())
+    end)
+
+    it("becomes the last one used there, but never a whisper, with " .. s, function()
+      start()
+      style, H.group = s, true
+      open(GUILD_TAB)
+      H.write(box(), "WHISPER", "Coconutz")
+      assert.are.equal("GUILD", kind())
+      open(GROUP_TAB)
+      H.write(box(), "YELL")
+      assert.are.equal("YELL", kind())
+      open(GUILD_TAB)
+      assert.are.equal("GUILD", kind())
+      open(GROUP_TAB)
+      assert.are.equal("YELL", kind())
+      assert.are.same({ group = "YELL" }, _G.GFS_ChatCharDB.channels)
+    end)
+  end
+
+  it("is remembered at the next login, a channel by its name", function()
+    start({ char = { made = 2, channels = { group = "CHANNEL:Trade", guild = "CHANNEL:Gone" } } })
+    open(GROUP_TAB)
+    assert.are.equal("CHANNEL", kind())
+    assert.are.equal(2, box():GetAttribute("channelTarget"))
+    open(GUILD_TAB)
+    assert.are.equal("GUILD", kind())
+  end)
+
+  it("follows the group into a raid, and forgets nothing alone", function()
+    start()
+    H.group = true
+    open(GROUP_TAB)
+    H.raid = true
+    H.fire("GROUP_ROSTER_UPDATE")
+    assert.are.equal("RAID", kind())
+    H.write(box(), "PARTY") -- the player's subgroup, on purpose
+    assert.are.equal("PARTY", kind())
+    H.write(box(), "RAID")
+    H.group, H.raid = false, false
+    H.fire("GROUP_ROSTER_UPDATE")
+    H.write(box(), "SAY") -- alone, the game writes in /say
+    H.group = true
+    H.fire("GROUP_ROSTER_UPDATE")
+    assert.are.equal("PARTY", kind())
+  end)
+
+  it("leaves General its own, a whisper included", function()
+    start()
+    H.write(box(), "WHISPER", H.SECRET)
+    open(GUILD_TAB)
+    assert.are.equal("GUILD", kind())
+    open(GENERAL)
+    assert.are.equal("WHISPER", kind())
+    assert.is_true(rawequal(H.SECRET, box():GetAttribute("tellTarget")))
+  end)
+
+  it("is not touched while the box is open, nor when turned off", function()
+    start()
+    box()._focus = true
+    box():Show()
+    open(GUILD_TAB)
+    assert.are.equal("SAY", kind())
+    start({ db = { tabChannel = false } })
+    open(GUILD_TAB)
+    assert.are.equal("SAY", kind())
   end)
 end)
