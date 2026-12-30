@@ -122,6 +122,7 @@ function M.load(opts)
     end,
     UIParent = newFrame("UIParent"),
     GroupLootContainer = (not opts.noContainer) and newFrame("GroupLootContainer") or nil,
+    ChatFrame1 = opts.chat and { buttonFrame = newFrame("ChatFrame1ButtonFrame") } or nil, -- the game's bar
     AlertFrame = (not opts.noAlertFrame) and M.alertFrame(opts) or nil,
     hooksecurefunc = function(frame, method, fn)
       if type(frame) == "string" then -- global function hook
@@ -192,7 +193,7 @@ function M.load(opts)
   for line in io.lines("GFS_Roll/GFS_Roll.toc") do -- the addon's files, in the order of its .toc
     local file = line:match("^([^#%s].-%.lua)%s*$")
     if file then
-      local chunk = assert(loadfile("GFS_Roll/" .. file))
+      local chunk = assert(loadfile("GFS_Roll/" .. file:gsub("\\", "/")))
       setfenv(chunk, env)
       chunk("GFS_Roll", ns)
     end

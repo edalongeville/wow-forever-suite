@@ -22,7 +22,7 @@ Three tabs by default: General, Group and Guild. Group and Guild are windows of 
 
 **The combat log** has no tab until its button, in the bar beside the chat, is clicked: the tab comes and opens; another click hides it and gives back the tab that was open. It keeps recording meanwhile, and the choice is remembered. A combat log the player has taken out of the row of tabs is left where it is until the button is used.
 
-**The bar of buttons** beside the chat (the game's channel and chat menu buttons, and this addon's four) is there on every tab. The game only shows it on General. At the top, under the channel button, what belongs to the game: the "?" (below), then the dice of GFS Roll when it is installed (it looks for `GFS_ChatLogButton` and `GFS_ChatGameMenuButton`). At the bottom, what belongs to the chat. The tooltip of this addon's buttons is their name, nothing more.
+**The bar of buttons** beside the chat (the game's channel and chat menu buttons, and this addon's four) is there on every tab. The game only shows it on General. At the top, under the channel button, what belongs to the game: the "?" (below), then the dice of GFS Roll when it is installed. At the bottom, what belongs to the chat. The bar is shared by the suite's addons (`Shared/ChatBar.lua`): each adds its own buttons, in a fixed order and without holes, and it is there with any one of them; only this addon moves the game's two buttons on it. In a chat too short for all of them, the last ones of the top group go in a second column away from the chat, or above the bar when there is no room on that side of the screen. The tooltip of this addon's buttons is their name, nothing more.
 
 **One background for all the tabs**: the colour and opacity picked with *Background*, in the menu of any tab, go to every chat window at once, and cancelling gives each one its own back. A tab created later takes General's. Nothing changes until the player picks a background.
 
@@ -87,6 +87,7 @@ English and French, in `GFS_Chat/Locales.lua`. The command of an emote comes fro
 | `Lines.lua` | the hook on each message |
 | `History.lua`, `Glow.lua` | messages across a reload, whispers without an answer |
 | `Window.lua`, `Copy.lua`, `Emotes.lua`, `Buttons.lua` | windows and buttons |
+| `Shared/ChatBar.lua` | the bar of buttons, the same file in every addon that uses it (source: `shared/` at the root) |
 | `GameMenu.lua` | the game's row of menu buttons, shown for one click |
 | `Background.lua` | one background for all the tabs |
 | `TabRow.lua` | colours of the tabs, the combat log's tab |
@@ -121,5 +122,5 @@ Read in the interface source of Forever 1.60.1 (71619).
 - The channel by the input box: its place, in both chat styles, after /g, /y, a whisper, and after leaving a group.
 - A `/reload` with whispers and Battle.net messages: order, names, a click to answer, the reminder and the glow.
 - The "?" button: its place with a short chat window; the row comes above the tabs, each of its buttons opens its window, in combat too, and the row goes; nothing invisible answers the mouse there; Edit Mode, a vehicle, the talents window.
-- The three buttons above the chat menu button: their place with a short chat window.
+- The bar of buttons in a short chat window: what does not fit goes beside or above it, over nothing.
 - The 45 emotes, on oneself and on a target.

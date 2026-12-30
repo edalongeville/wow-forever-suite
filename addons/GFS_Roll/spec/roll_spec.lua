@@ -1116,40 +1116,46 @@ describe("list of recent rolls", function()
     assert.is_nil(env.GFS_RollDB.settings.feedPos)
   end)
 
-  it("goes at the top of the bar of GFS Chat when it is there, and stays there", function()
+  it("goes in the bar beside the chat, without GFS Chat too, and stays there", function()
+    ns, env = H.load({ chat = true })
     local b = btn()
-    env.GFS_RollDB.settings.feedPos = { "BOTTOM", "BOTTOM", 416, 233 } -- moved before GFS Chat came
-    env.GFS_ChatLogButton = env.CreateFrame("Button")
-    env.ChatFrameChannelButton = env.CreateFrame("Button")
+    env.GFS_RollDB.settings.feedPos = { "BOTTOM", "BOTTOM", 416, 233 } -- moved before
     ns.PlaceFeedButton()
-    local point, above, relPoint = b:GetPoint(1)
-    assert.are.same({ "TOP", "BOTTOM" }, { point, relPoint })
-    assert.are.equal(env.ChatFrameChannelButton, above)
-    env.GFS_ChatGameMenuButton = env.CreateFrame("Button") -- the "?" of GFS Chat, an option
-    ns.PlaceFeedButton()
-    assert.are.equal(env.GFS_ChatGameMenuButton, (select(2, b:GetPoint(1))))
-    env.GFS_ChatGameMenuButton:Hide()
-    ns.PlaceFeedButton()
-    assert.are.equal(env.ChatFrameChannelButton, (select(2, b:GetPoint(1))))
+    local function inBar()
+      local point, frame, relPoint = b:GetPoint(1)
+      assert.are.same({ "TOP", "TOP" }, { point, relPoint })
+      assert.are.equal(env.GFS_ChatBar:Frame(), frame)
+      assert.are.equal(22, (b:GetSize()))
+    end
+    inBar()
     env.IsShiftKeyDown = function() return true end
     b._scripts.OnMouseDown(b)
     b._scripts.OnDragStart(b)
     b._scripts.OnDragStop(b)
     b._scripts.OnClick(b) -- only a click
-    assert.are.equal(env.ChatFrameChannelButton, (select(2, b:GetPoint(1))))
-    assert.are.same({ "BOTTOM", "BOTTOM", 416, 233 }, env.GFS_RollDB.settings.feedPos) -- kept, without GFS Chat
+    inBar()
     assert.is_true(ns.feedList():IsShown())
+    ns.SetFeed(false)
+    assert.is_false(b:IsShown())
+    ns.SetFeed(true)
+    assert.is_true(b:IsShown())
+    -- the game hides its bar (gamepad, another chat addon): its own place again
+    env.ChatFrame1.buttonFrame:Hide()
+    ns.PlaceFeedButton()
+    assert.are.same({ "BOTTOM", env.UIParent, "BOTTOM", 416, 233 }, { b:GetPoint(1) })
+    assert.are.equal(36, (b:GetSize()))
+    assert.is_true(b:IsShown())
   end)
 
-  it("opens above the chat's tabs from the bar of GFS Chat", function()
-    env.GFS_ChatLogButton = env.CreateFrame("Button")
-    env.ChatFrameChannelButton = env.CreateFrame("Button")
+  it("opens above the chat's tabs from the bar beside the chat", function()
+    ns, env = H.load({ chat = true })
+    env.UIParent._width, env.UIParent._height = 1600, 1000
+    ns.SetSpec(1)
     local dock = env.CreateFrame("Frame")
     env.GENERAL_CHAT_DOCK = dock
     local top = 400
     dock.GetTop, dock.GetLeft = function() return top end, function() return 40 end
     at(20, 150)
-    ns.PlaceFeedButton()
     ns.SetFeedOpen(true)
     local point, rel, relPoint = ns.feedList():GetPoint(1)
     assert.are.same({ "BOTTOMLEFT", "TOPLEFT" }, { point, relPoint })
@@ -1160,11 +1166,9 @@ describe("list of recent rolls", function()
     assert.are.equal(btn(), (select(2, ns.feedList():GetPoint(1))))
   end)
 
-  it("says what it is on hover in the bar of GFS Chat", function()
+  it("says what it is on hover in the bar beside the chat", function()
+    ns, env = H.load({ chat = true })
     local b = btn()
-    env.GFS_ChatLogButton = env.CreateFrame("Button")
-    env.ChatFrameChannelButton = env.CreateFrame("Button")
-    ns.PlaceFeedButton()
     local title
     env.GameTooltip.SetText = function(_, text) title = text end
     b._scripts.OnEnter(b)

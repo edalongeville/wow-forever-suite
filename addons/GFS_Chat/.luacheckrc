@@ -6,6 +6,7 @@ self = false
 -- Globals the addon defines.
 globals = {
   "GFS_ChatDB", "GFS_ChatCharDB", -- SavedVariables
+  "GFS_ChatBar", -- Shared/ChatBar.lua
   "GFS_Chat_OnAddonCompartmentClick", -- named by the .toc
   "SlashCmdList",
   "SLASH_GFSCHAT1",
