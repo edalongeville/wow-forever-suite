@@ -12,7 +12,7 @@ When a quest's text opens (`QUEST_DETAIL`), it is an escort if its title or obje
 | `accompagn` / `accompan` | Accompagnez, accompagner | accompany |
 | `protég` / `protect` | Protégez, protéger | protect, protecting |
 
-`protég` / `protect` also catch defence events that start on accept (an NPC to keep alive). The quest description is not read: it mentions escorts too often. Only English and French lists: another client language would need its own. Confirmed in game on *Sauvetage du Puant* (objective "Escorter Ignatz « Puant »…").
+`protég` / `protect` also catch defence events that start on accept (an NPC to keep alive). These two are looked for in the objectives only, even when typed in the options: in a title they often just set the scene (*Protection du troupeau*, seen in game, asks to kill Vagash). Any other word counts in both. The quest description is not read: it mentions escorts too often. Only English and French lists: another client language would need its own. Confirmed in game on *Sauvetage du Puant* (objective "Escorter Ignatz « Puant »…").
 
 Why words only:
 - The game has no escort flag: on Forever, `C_QuestLog.GetQuestTagInfo` returns nothing for an escort, even once it is in the quest log.

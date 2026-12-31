@@ -16,7 +16,18 @@ describe("detection", function()
   it("recognises protect / protéger, whatever the case", function()
     assert.is_true(D.IsEscort(nil, "Protect Kanati Greycloud from the centaur attack."))
     assert.is_true(D.IsEscort(nil, "Protégez Kinelory jusqu'à ce qu'elle retourne voir Quae."))
-    assert.is_true(D.IsEscort("PROTÉGER LE CONVOI", nil))
+    assert.is_true(D.IsEscort(nil, "PROTÉGER LE CONVOI"))
+  end)
+
+  it("ignores protect / protéger in the title alone", function()
+    -- as shown on Forever: a quest to kill Vagash
+    assert.is_false(D.IsEscort("Protection du troupeau",
+      "Sur demande de Rudra Amberstill, tuer Vagash et rapporter un de ses crocs à la ferme des Amberstill."))
+    assert.is_false(D.IsEscort("Protecting the Herd", "Kill Vagash and bring back his fang."))
+    assert.is_false(D.IsEscort("PROTÉGER LE TROUPEAU", nil))
+    -- the other words still count there
+    assert.is_true(D.IsEscort("Escorting Erland", nil))
+    assert.is_true(D.IsEscort("Protecting the Shipment", "Escort Miran to the excavation site."))
   end)
 
   it("uses the words saved in the options, and every language's", function()

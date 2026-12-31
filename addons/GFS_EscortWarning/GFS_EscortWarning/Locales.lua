@@ -26,7 +26,7 @@ local base = {
   OPT_DETECTION = "Escort quest detection",
   OPT_DETECTION_HINT = "A quest is an escort when its title or objectives contain one of these words "
     .. "(or the start of a word: \"accompagn\" covers Accompagnez and accompagner). Separate them "
-    .. "with commas. Every language's words are checked. An empty list brings its default words back.",
+    .. "with commas. \"protect\" and \"protég\" count in the objectives only. Every language's words are checked. An empty list brings its default words back.",
   OPT_DEFAULT = "Default",
   OPT_UNAVAILABLE = "The options page could not be opened.",
   OPT_COMBAT = "The options cannot be opened in combat.",
@@ -57,7 +57,7 @@ local frFR = {
   OPT_DETECTION = "Détection des quêtes d'escorte",
   OPT_DETECTION_HINT = "Une quête est une escorte quand son titre ou ses objectifs contiennent l'un de ces mots "
     .. "(ou un début de mot : « accompagn » couvre Accompagnez et accompagner). Séparez-les par des "
-    .. "virgules. Les mots de toutes les langues sont cherchés. Une liste vide remet ses mots par défaut.",
+    .. "virgules. « protég » et « protect » ne comptent que dans les objectifs. Les mots de toutes les langues sont cherchés. Une liste vide remet ses mots par défaut.",
   OPT_DEFAULT = "Par défaut",
   OPT_UNAVAILABLE = "La page d'options n'a pas pu s'ouvrir.",
   OPT_COMBAT = "Les options ne peuvent pas s'ouvrir en combat.",

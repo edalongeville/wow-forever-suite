@@ -13,12 +13,17 @@ ns.Detect = Detect
 --   escort    Escortez, escorter, escorte / escort, escorting
 --   accompagn Accompagnez, accompagner     accompan  accompany
 --   protég    Protégez, protéger           protect   protect, protecting
--- (protég / protect also catch defence events that start on accept: an NPC to keep alive)
+-- (protég / protect also catch defence events that start on accept: an NPC to keep alive;
+-- looked for in the objectives only, see OBJECTIVES_ONLY)
 Detect.LANGUAGES = { "frFR", "enUS" } -- in the options' order
 Detect.DEFAULTS = {
   frFR = { "escort", "accompagn", "protég" },
   enUS = { "escort", "accompan", "protect" },
 }
+
+-- Not looked for in the title, where they often only set the scene: "Protection du troupeau"
+-- (Protecting the Herd) asks to kill Vagash. The objectives say what the player really does.
+Detect.OBJECTIVES_ONLY = { ["protég"] = true, ["protect"] = true }
 
 -- string.lower leaves "É" alone (bytes, not letters): lower it by hand for the French words.
 function Detect.Lower(s)
@@ -49,10 +54,11 @@ function Detect.Words(saved, language)
 end
 
 function Detect.IsEscort(title, objectives, saved)
-  local text = Detect.Lower(title) .. "\n" .. Detect.Lower(objectives)
+  title, objectives = Detect.Lower(title), Detect.Lower(objectives)
   for _, language in ipairs(Detect.LANGUAGES) do
     for _, word in ipairs(Detect.Words(saved, language)) do
-      if text:find(word, 1, true) then return true end
+      if objectives:find(word, 1, true) then return true end
+      if not Detect.OBJECTIVES_ONLY[word] and title:find(word, 1, true) then return true end
     end
   end
   return false
