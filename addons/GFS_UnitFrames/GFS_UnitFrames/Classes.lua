@@ -15,6 +15,9 @@
 --     empty. manaOnly: not for the classes without mana.
 --   needed: every ally should have one of the slot's buffs, so choosing none still blinks.
 --   onSelf: cast on the player, it covers the group around.
+--   own: the slot is on the player's frames only.
+--   anyOf: any of the slot's buffs, cast by the player, counts as the buff being there; the slot shows
+--     the one that is. Until wanted is known, the first known one is wanted.
 --
 -- underBars: the game shows something under the player's bars (pet, totems, mana in a form): the slots
 --   of the player's own frame stay around the portrait.
@@ -121,6 +124,15 @@ ns.Classes = {
   HUNTER = {
     underBars = true,
     buffs = {
+      -- one at a time. First, and known long before the aura below: it never changes place.
+      { key = "aspect", title = "ASPECT", own = true, anyOf = true, wanted = "hawk", buffs = {
+        { key = "hawk", ids = { 13165, 14318, 14319, 14320, 14321, 14322, 25296 }, onSelf = true },
+        { key = "monkey", ids = { 13163 }, onSelf = true },
+        { key = "beast", ids = { 13161, 1299445, 1299446, 1299447 }, onSelf = true },
+        { key = "cheetah", ids = { 5118 }, onSelf = true },
+        { key = "pack", ids = { 13159 }, onSelf = true },
+        { key = "wild", ids = { 20043, 20190 }, onSelf = true },
+      } },
       { key = "trueshot", wanted = "trueshot", buffs = { -- Trueshot Aura
         { key = "trueshot", ids = { 1299346, 1299348, 19506, 20905, 20906 }, onSelf = true },
       } },

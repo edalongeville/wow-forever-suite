@@ -67,7 +67,7 @@ end
 -- Out of combat only.
 function Member.Create(view, place, createAuras)
   local frame = view.frame
-  local overlay = { frame = frame, view = view, place = place, buffs = {}, unscaled = {} }
+  local overlay = { frame = frame, view = view, place = place, buffs = {}, unscaled = {}, own = place.own }
   overlay.bars = Member.Bars(frame)
   overlay.dispel = ns.Dispel.Create(frame, place.dispel)
   if place.labelWidth or place.slot then -- else it never has one
@@ -75,7 +75,7 @@ function Member.Create(view, place, createAuras)
     view.label = overlay.label
   end
   lightEdge(overlay)
-  local slots = place.slot and #(ns.Spells.Class().buffs or {}) or 0 -- only the places the class can fill
+  local slots = place.slot and ns.Buffs.Places(place.own) or 0 -- only the places the class can fill
   for i = 1, slots do overlay.buffs[i] = ns.Buffs.Create(frame, place.slot(i)) end
   overlay.auras = createAuras and createAuras(frame, overlay.bars) or nil
   overlay.setUnit = function(unit)
