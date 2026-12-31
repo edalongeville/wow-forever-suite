@@ -107,13 +107,16 @@ local function build()
   Options.create = create
   y = y - 30
   checkbox(L.OPT_AUTO_GROUP, "autoGroup")
+  checkbox(L.OPT_TEXTURE, "texture"):HookScript("OnClick", function()
+    ns.Texture.Refresh()
+    ns.Background.FollowTexture()
+  end)
   y = y - 12
 
   label(L.OPT_MESSAGES, 16, "GameFontNormal")
   y = y - 20
   checkbox(L.OPT_HISTORY, "history")
   checkbox(L.OPT_SHORT, "shortNames")
-  checkbox(L.OPT_TAB_CHANNEL, "tabChannel"):HookScript("OnClick", ns.Channel.Refresh)
   checkbox(L.OPT_CHANNEL, "channel"):HookScript("OnClick", ns.Channel.Refresh)
   checkbox(L.OPT_ALERTS, "alerts")
   y = y - 4

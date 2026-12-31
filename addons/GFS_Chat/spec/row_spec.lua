@@ -25,6 +25,22 @@ describe("the row of tabs", function()
     assert.are.same({ 1, 0.82, 0 }, _G.ChatFrame1Tab.Text._textColor)
   end)
 
+  it("stays readable when the game fades it", function()
+    load()
+    local open, other = _G.ChatFrame1Tab, _G.ChatFrame5Tab
+    open:SetAlpha(0.4)
+    other:SetAlpha(0.2)
+    assert.are.equal(1, open._alpha)
+    assert.are.equal(0.75, other._alpha)
+    other:SetAlpha(1) -- someone wrote there
+    assert.are.equal(1, other._alpha)
+    _G.FCF_SelectDockFrame(_G.ChatFrame5)
+    open:SetAlpha(0.2)
+    other:SetAlpha(0.4)
+    assert.are.equal(0.75, open._alpha)
+    assert.are.equal(1, other._alpha)
+  end)
+
   it("hides the combat log until its button is clicked", function()
     load()
     local tab, click = _G.ChatFrame2Tab, _G.GFS_ChatLogButton._scripts.OnClick
@@ -80,7 +96,9 @@ describe("the channel by the input box", function()
   end)
 
   it("shows a name the game hides without reading it", function()
-    local ns = load({ db = { tabChannel = false } })
+    local ns = load()
+    _G.FCF_SelectDockFrame(_G.ChatFrame2) -- a tab without a channel of its own
+    ns.Channel.Refresh()
     H.write(box(), "WHISPER", H.SECRET)
     assert.is_true(ns.Channel.frame:IsShown())
     assert.is_true(rawequal(H.SECRET, ns.Channel.label._args[1]))
@@ -233,13 +251,10 @@ describe("the channel of each tab", function()
     assert.is_true(rawequal(H.SECRET, box():GetAttribute("tellTarget")))
   end)
 
-  it("is not touched while the box is open, nor when turned off", function()
+  it("is not touched while the box is open", function()
     start()
     box()._focus = true
     box():Show()
-    open(GUILD_TAB)
-    assert.are.equal("SAY", kind())
-    start({ db = { tabChannel = false } })
     open(GUILD_TAB)
     assert.are.equal("SAY", kind())
   end)

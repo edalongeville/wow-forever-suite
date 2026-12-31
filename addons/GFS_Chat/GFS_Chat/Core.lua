@@ -3,9 +3,9 @@ local ADDON, ns = ...
 local L = ns.L
 
 local DEFAULTS = {
-  autoGroup = true, shortNames = true, history = true, alerts = true, words = "",
-  channel = true, tabChannel = true, emotesLocked = false,
-  gameMenu = true,
+  autoGroup = true, shortNames = false, history = true, alerts = true, words = "",
+  channel = true, emotesLocked = false,
+  gameMenu = true, texture = true,
 }
 
 local function initDB()
@@ -32,6 +32,7 @@ function events.ADDON_LOADED(name)
   ns.MenuAlert.Start()
   ns.Lines.Start()
   ns.Background.Start()
+  ns.Texture.Start()
   ns.TabRow.Start()
   ns.Channel.Start()
   ns.Glow.Watch()
@@ -42,6 +43,8 @@ function events.PLAYER_ENTERING_WORLD(login, reload)
   -- the game sets its chat windows up, and hears from Battle.net, just after this event
   C_Timer.After(1, function()
     if reload then ns.History.Reloaded() end
+    ns.Background.First()
+    ns.Background.FollowTexture()
     ns.Tabs.First()
     ns.TabRow.Refresh()
     ns.Tabs.Follow(reload)

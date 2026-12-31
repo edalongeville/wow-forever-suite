@@ -1,5 +1,5 @@
 -- One background for every chat tab: the colour and opacity picked for one ("Background" in the menu
--- of its tab) go to all the others. The game keeps one per window.
+-- of its tab) go to all the others, and one by default. The game keeps one per window.
 local _, ns = ...
 local Try = ns.Try
 
@@ -7,6 +7,10 @@ local Background = {}
 ns.Background = Background
 
 local LAST_SAVED = 10 -- above: the window of one conversation, which the game does not save
+
+local GAME_ALPHA = 0.25 -- DEFAULT_CHATFRAME_ALPHA, on black
+local DEFAULT = { 0, 0, 0, 0.65 }
+local TEXTURED = 0.9 -- opacity when the texture is turned on
 
 local function Look(id)
   local _, _, r, g, b, alpha = Try(FCF_GetChatWindowInfo, id)
@@ -43,6 +47,35 @@ end
 
 local function Cancelled()
   for frame, look in pairs(before or {}) do Set(frame, look) end
+end
+
+-- Once per character: every window takes General's background, or the suite's when General still has the
+-- game's. Before the tabs are created: they copy General's.
+function Background.First()
+  if ns.char.background then return end
+  local look = Look(1)
+  if not look or not look[4] then return end
+  ns.char.background = true
+  if look[1] == 0 and look[2] == 0 and look[3] == 0 and math.abs(look[4] - GAME_ALPHA) < 0.01 then
+    look = DEFAULT
+  end
+  Others(nil, function(frame) Set(frame, look) end)
+end
+
+-- The texture needs a more opaque background: turning it on sets the opacity once, turning it off gives
+-- the former one back, unless the player has picked another meanwhile. The option is the account's, the
+-- game's opacity the character's: also called when a character enters the world.
+function Background.FollowTexture()
+  local char, look = ns.char, Look(1)
+  if not look or not look[4] or ns.db.texture == (char.opacity ~= nil) then return end
+  local alpha = TEXTURED
+  if ns.db.texture then
+    char.opacity = look[4]
+  else
+    if math.abs(look[4] - TEXTURED) < 0.01 then alpha = char.opacity else alpha = look[4] end
+    char.opacity = nil
+  end
+  Others(nil, function(frame) Set(frame, { look[1], look[2], look[3], alpha }) end)
 end
 
 function Background.Start()
