@@ -51,8 +51,13 @@ local function PutBack()
   home = nil
 end
 
+-- Put away: neither asked for, nor in use by the game.
+function GameMenu.Away()
+  return not (open or editing) and GameMenu.On() and AtHome()
+end
+
 local function Apply()
-  local show = open or editing or not GameMenu.On() or not AtHome()
+  local show = not GameMenu.Away()
   if show == seen or seen == nil and show then return end
   seen = show
   MicroMenu:SetAlpha(show and 1 or 0)
@@ -80,7 +85,9 @@ function GameMenu.Notify()
 end
 
 function GameMenu.Refresh()
-  if MicroMenu then Try(Apply) end
+  if not MicroMenu then return end
+  Try(Apply)
+  ns.MenuAlert.Refresh()
 end
 
 function GameMenu.Close()
