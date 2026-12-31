@@ -26,7 +26,7 @@ read_globals = {
   "SetChatWindowShown", "SetChatWindowSize", "SOUNDKIT", "time", "UIParent", "UISpecialFrames",
   "UnitFactionGroup", "UnitGUID", "UnitName",
   "C_AddOns", "ButtonFrameTemplate_HidePortrait", "CreateColor", "CreateFrame", "GetAddOnMetadata",
-  "GetLocale", "issecretvalue", "Settings",
+  "GetLocale", "HelpTip", "SetClampedTextureRotation", "issecretvalue", "Settings",
 }
 
 files["spec/"] = { std = "+busted", globals = { "_G" } }
