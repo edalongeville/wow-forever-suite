@@ -28,6 +28,8 @@ Three tabs by default: General, Group and Guild. Group and Guild are windows of 
 
 **Textured background** (option, on by default): the grain of the bank window's background, in black, over the chat's in every tab. Turning it on sets the opacity of every tab to 90 %; the player can still pick another. Turning it off gives the former opacity back, unless another was picked meanwhile. The colour stays the player's, and the grain follows the opacity.
 
+**Behind the input box**: the background of every window, with its texture, goes down to the bottom of the input box, and the bar of buttons as far, whether the box is open or not. The messages keep their place and size.
+
 **Tabs that stay readable**: with the mouse away from the chat, the open tab keeps its full opacity and the others 75 % (the game: 40 % and 20 %).
 
 **Group tab in instances** (option, on by default): entering a dungeon, raid or battleground selects the Group tab, leaving gives back the tab that was open. Once each way: a tab the player picks in between stays.
@@ -60,7 +62,7 @@ The game's row of menu buttons (character, professions, talents, quests, group f
 
 ## Copy and typing
 
-- **Each tab writes in its own channel** (always, no option): Group in party chat (raid or instance chat when the group is one), Guild in guild chat. Another channel the player writes in from that tab becomes its own, and is remembered at the next login; whispers never are. Alone, Group writes in /say, as the game does, and goes back to the group with the next one. General writes in /say until the player uses another channel there *(earlier builds: what the game remembers, so a whisper stayed)*. Any other tab, a conversation's included, keeps what the game remembers. Works with both chat styles of the game.
+- **Each tab writes in its own channel** (always, no option): Group in party chat (raid or instance chat when the group is one), Guild in guild chat. Another channel the player writes in from that tab becomes its own, and is remembered at the next login; whispers never are. Alone, Group writes in /say, as the game does, and goes back to the group with the next one. General always writes in /say: a message sent there in another channel does not change it *(earlier builds: the last channel used there)*. Any other tab, a conversation's included, keeps what the game remembers. Works with both chat styles of the game.
 - **The channel Enter writes in** (option, on by default) is always shown at the left of the input box, with the game's words and colour: white "Say:", blue "Party:", "[2. Trade]:"... While the player types, the game's own words are there instead.
 - A second button (or `/gfschat copy`) opens the text of the current tab, without colours, to select and copy; again, it closes it.
 - Up and down arrows recall what was typed, without holding Alt.
@@ -95,6 +97,7 @@ English and French, in `GFS_Chat/Locales.lua`. The command of an emote comes fro
 | `GameMenu.lua` | the game's row of menu buttons, shown for one click |
 | `MenuAlert.lua` | the game's yellow boxes about that row, at the "?" |
 | `Background.lua`, `Texture.lua` | one background for all the tabs, its texture |
+| `InputArea.lua` | the background and the bar down to the bottom of the input box |
 | `TabRow.lua` | colours and opacity of the tabs, the combat log's tab |
 | `TabChannel.lua`, `Channel.lua` | the channel of each tab; the channel by the input box |
 | `Options.lua`, `Core.lua` | settings page; events, saved settings, commands |
@@ -119,6 +122,7 @@ Read in the interface source of Forever 1.60.1 (71619).
 
 ## To check in game
 
+- The background behind the input box: no gap nor overlap at its edges, in the combat log and a conversation too; the handle to resize the chat, the scroll bar and the "back to the bottom" arrow where they were; the game's chat menu button beside the box.
 - The textured background: visible but dark, text easy to read, no seam between tiles, the same in every tab, following the opacity when the mouse comes and goes.
 - The tabs with the mouse away, after changing tab, and a conversation's.
 - **Typing in the Group tab during a boss fight and in a battleground**, without `/p` nor `/i` first. If the game blocks it, `TabChannel.lua` is the likely cause.

@@ -1,6 +1,6 @@
 -- The channel each tab writes in: party chat in Group, guild chat in Guild, or the last one the player
--- used there, whispers aside. General: /say until another one is used. The other tabs keep what the
--- game remembers.
+-- used there, whispers aside. General: always /say, whatever was just used there. The other tabs keep
+-- what the game remembers.
 --
 -- With one chat style each window has its own input box, with the other they share General's: what
 -- counts is the box that Enter opens, and the tab on the screen.
@@ -31,12 +31,12 @@ end
 
 local function Default(key)
   if key == "group" then return GroupKind() end
-  if key == "general" then return "SAY" end
   return Try(IsInGuild) and "GUILD" or nil
 end
 
 -- The kind of message, and the number of the channel if it is one.
 local function Wanted(key)
+  if key == "general" then return "SAY" end
   local last = ns.char.channels[key]
   if not last then return Default(key) end
   local channel = last:match("^CHANNEL:(.+)")
@@ -56,6 +56,7 @@ end
 -- After a message, the game keeps its kind in the box.
 local function Learn(box)
   local was = applied[box]
+  if was.key == "general" then return end
   local kind = Read(box.GetAttribute, box, "stickyType")
   local target = kind == "CHANNEL" and Read(box.GetAttribute, box, "channelTarget") or nil
   if not kind or kind == was.kind and target == was.target or kind:find("WHISPER", 1, true) then return end
