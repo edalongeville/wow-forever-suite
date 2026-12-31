@@ -105,7 +105,7 @@ local function build()
   y = y - 20
   local hint = label(L.OPT_DETECTION_HINT, 16, "GameFontDisableSmall")
   hint:SetWidth(WIDTH)
-  y = y - 48 -- the explanation takes three lines
+  y = y - 60 -- the explanation takes up to four lines
 
   for _, language in ipairs(Detect.LANGUAGES) do
     label(L["LANG_" .. language], 16)
