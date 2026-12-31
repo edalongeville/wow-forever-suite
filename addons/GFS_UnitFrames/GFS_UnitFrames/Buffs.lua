@@ -48,16 +48,6 @@ local function auraIDs(buff)
   return set
 end
 
--- The auras that fill a slot whose chosen buff is this one.
-local function watched(slot, buff)
-  if not slot.anyOf then return auraIDs(buff) end
-  local set = {}
-  for _, any in ipairs(slot.buffs) do
-    for id in pairs(auraIDs(any)) do set[id] = true end
-  end
-  return set
-end
-
 -- Who a unit is: name and class; nil when the game hides them.
 local function identity(unit)
   local name, realm = ns.Read(UnitName, unit)
@@ -90,7 +80,7 @@ function Buffs.For(slot, unit)
   for _, buff in ipairs(known) do
     if buff.key == key then return buff end
   end
-  if slot.anyOf and key ~= false then return known[1] end
+  if key and key == slot.wanted then return known[1] end
   return nil, key == false and not slot.needed
 end
 
@@ -163,8 +153,8 @@ function Buffs.Apply(round, slot)
     Blink.Set(round, texture)
     Buttons.Light(round, "buff", {
       -- PLAYER: another hunter's Aspect of the Pack is not the player's own aspect
-      filter = slot.anyOf and "HELPFUL|PLAYER" or "HELPFUL",
-      candidates = { includeSpellIDs = watched(slot, buff) }, level = 1, timed = true,
+      filter = slot.mine and "HELPFUL|PLAYER" or "HELPFUL",
+      candidates = { includeSpellIDs = auraIDs(buff) }, level = 1, timed = true,
     })
   end
 end
@@ -174,7 +164,7 @@ function Buffs.Shown(rounds)
   local set = {}
   for _, round in ipairs(rounds) do
     if round.buff then
-      for id in pairs(watched(round.slot, round.buff)) do set[id] = true end
+      for id in pairs(auraIDs(round.buff)) do set[id] = true end
     end
   end
   return set

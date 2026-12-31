@@ -117,7 +117,7 @@ Up to three round slots, for the buffs the class gives to allies: under the bars
 
 - A slot shows once the character knows one of its buffs. The known slots fill the places in that order.
 - The slot **blinks in red while the unit does not have the buff** it should have, over the grey icon, and shows the buff's icon and its time left when it does, whoever cast it, at any rank, group version included. It works in combat.
-- **The hunter's aspect**: any aspect of the player's own fills the slot, which shows the icon of the active one. It blinks only without any aspect; the choice is what the left click casts. Another hunter's aspect does not count.
+- **The hunter's aspect**: the slot blinks unless the chosen aspect is active, so also with another one. Another hunter's aspect does not count.
 - Left click casts the buff on the unit, at the highest rank known. Battle Shout, Trueshot Aura and the aspects are cast on the player: the first two cover the group around.
 - Nothing blinks for someone offline.
 - **The whole slot blinks in red, with a "?"**, where nothing was chosen. Choosing "None" stops it: the slot then stays empty and still. Except for the paladin's blessing: every ally should have one, so "None" brings the "?" back. So does a mana buff's slot on a warrior or a rogue.

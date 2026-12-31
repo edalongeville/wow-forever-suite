@@ -11,13 +11,13 @@
 --   key: names the slot in the saved variables. title: the key of its title in Locales.lua.
 --   buffs: key, ids (every rank), group (the versions that cover a group or a class: they count as
 --     the buff being there).
---   wanted: the buff everyone gets until the player chooses otherwise; without it the slot starts
+--   wanted: the buff everyone gets until the player chooses otherwise (the first known one, while the
+--     character does not know it); without it the slot starts
 --     empty. manaOnly: not for the classes without mana.
 --   needed: every ally should have one of the slot's buffs, so choosing none still blinks.
 --   onSelf: cast on the player, it covers the group around.
 --   own: the slot is on the player's frames only.
---   anyOf: any of the slot's buffs, cast by the player, counts as the buff being there; the slot shows
---     the one that is. Until wanted is known, the first known one is wanted.
+--   mine: only the player's own cast counts as the buff being there.
 --
 -- underBars: the game shows something under the player's bars (pet, totems, mana in a form): the slots
 --   of the player's own frame stay around the portrait.
@@ -125,7 +125,7 @@ ns.Classes = {
     underBars = true,
     buffs = {
       -- one at a time. First, and known long before the aura below: it never changes place.
-      { key = "aspect", title = "ASPECT", own = true, anyOf = true, wanted = "hawk", buffs = {
+      { key = "aspect", title = "ASPECT", own = true, mine = true, wanted = "hawk", buffs = {
         { key = "hawk", ids = { 13165, 14318, 14319, 14320, 14321, 14322, 25296 }, onSelf = true },
         { key = "monkey", ids = { 13163 }, onSelf = true },
         { key = "beast", ids = { 13161, 1299445, 1299446, 1299447 }, onSelf = true },

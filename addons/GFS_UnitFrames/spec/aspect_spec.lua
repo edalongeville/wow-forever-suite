@@ -24,14 +24,16 @@ describe("the hunter's aspect", function()
     assert.are.equal("icon13165", blinking(mine()[1]))
   end)
 
-  it("is there with any aspect of the player's own", function()
+  it("is there with the chosen aspect only, the player's own, at any rank", function()
     load({ MONKEY, HAWK })
-    local light = mine()[1].container._slots.buff
+    local round = mine()[1]
+    local light = round.container._slots.buff
     assert.are.equal("HELPFUL|PLAYER", light.filter)
-    for _, id in ipairs({ 13163, 25296, 1299447, 5118, 13159, 20190 }) do
-      assert.is_true(light.filters.includeSpellIDs[id])
-    end
-    assert.is_nil(light.filters.includeSpellIDs[1299346])
+    assert.is_true(light.filters.includeSpellIDs[25296])
+    assert.is_nil(light.filters.includeSpellIDs[13163])
+    pick(round, "Aspect of the Monkey") -- with the hawk active, the monkey blinks
+    assert.are.same({ [13163] = true }, light.filters.includeSpellIDs)
+    assert.are.equal("icon13163", blinking(round))
   end)
 
   it("can be chosen, or turned off", function()
