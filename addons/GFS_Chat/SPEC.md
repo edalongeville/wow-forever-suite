@@ -60,7 +60,7 @@ The game's row of menu buttons (character, professions, talents, quests, group f
 
 ## Copy and typing
 
-- **Each tab writes in its own channel** (option, on by default): Group in party chat (raid or instance chat when the group is one), Guild in guild chat. Another channel the player writes in from that tab becomes its own, and is remembered at the next login; whispers never are. Alone, Group writes in /say, as the game does, and goes back to the group with the next one. General writes in /say until the player uses another channel there *(earlier builds: what the game remembers, so a whisper stayed)*. Any other tab, a conversation's included, keeps what the game remembers. Works with both chat styles of the game.
+- **Each tab writes in its own channel** (always, no option): Group in party chat (raid or instance chat when the group is one), Guild in guild chat. Another channel the player writes in from that tab becomes its own, and is remembered at the next login; whispers never are. Alone, Group writes in /say, as the game does, and goes back to the group with the next one. General writes in /say until the player uses another channel there *(earlier builds: what the game remembers, so a whisper stayed)*. Any other tab, a conversation's included, keeps what the game remembers. Works with both chat styles of the game.
 - **The channel Enter writes in** (option, on by default) is always shown at the left of the input box, with the game's words and colour: white "Say:", blue "Party:", "[2. Trade]:"... While the player types, the game's own words are there instead.
 - A second button (or `/gfschat copy`) opens the text of the current tab, without colours, to select and copy; again, it closes it.
 - Up and down arrows recall what was typed, without holding Alt.
@@ -121,7 +121,7 @@ Read in the interface source of Forever 1.60.1 (71619).
 
 - The textured background: visible but dark, text easy to read, no seam between tiles, the same in every tab, following the opacity when the mouse comes and goes.
 - The tabs with the mouse away, after changing tab, and a conversation's.
-- **Typing in the Group tab during a boss fight and in a battleground**, without `/p` nor `/i` first. If the game blocks it, turn off "Group writes to the group...": it is the cause.
+- **Typing in the Group tab during a boss fight and in a battleground**, without `/p` nor `/i` first. If the game blocks it, `TabChannel.lua` is the likely cause.
 - The bar of buttons on every tab, the combat log and the window of one conversation included; the game's menu and channel buttons still open what they should.
 - **Typing in chat during a boss fight**, after the Group tab came by itself. If it is ever blocked, turn that option off: it is the cause.
 - `/gfschat status` in a dungeon, between fights and during a boss: when messages are hidden.

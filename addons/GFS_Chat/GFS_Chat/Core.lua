@@ -4,7 +4,7 @@ local L = ns.L
 
 local DEFAULTS = {
   autoGroup = true, shortNames = true, history = true, alerts = true, words = "",
-  channel = true, tabChannel = true, emotesLocked = false,
+  channel = true, emotesLocked = false,
   gameMenu = true, texture = false,
 }
 

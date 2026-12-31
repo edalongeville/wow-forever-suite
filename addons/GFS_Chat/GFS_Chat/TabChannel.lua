@@ -80,7 +80,7 @@ local function Write(box, kind, target)
 end
 
 local function SelectedKey()
-  local id = ns.db.tabChannel and ns.Tabs.Selected()
+  local id = ns.Tabs.Selected()
   if id == ns.Tabs.GENERAL then return "general" end
   for _, kind in ipairs(ns.Tabs.KINDS) do
     if id and ns.Tabs.Find(kind.key) == id then return kind.key end
