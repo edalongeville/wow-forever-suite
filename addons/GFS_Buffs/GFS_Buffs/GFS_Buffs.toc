@@ -1,0 +1,27 @@
+## Interface: 16001
+## Title: GFS Buffs
+## Notes: One button that suggests the next buff to cast, on you, your pet, your group or whoever just buffed you. /gfsbuffs
+## Notes-frFR: Un bouton qui propose le prochain buff à lancer, sur vous, votre familier, votre groupe ou celui qui vient de vous en donner un. /gfsbuffs
+## Category: Garzak's Forever Suite
+## Version: 1.0.0
+## Author: Garzak
+## X-License: MIT
+## IconTexture: Interface\Icons\Spell_Holy_MagicalSentry
+## AddonCompartmentFunc: GFS_Buffs_OnAddonCompartmentClick
+## SavedVariables: GFS_BuffsDB
+## SavedVariablesPerCharacter: GFS_BuffsCharDB
+
+Locales.lua
+Util.lua
+Classes.lua
+Book.lua
+Auras.lua
+Own.lua
+Others.lua
+Gifts.lua
+Pet.lua
+Quiet.lua
+Offers.lua
+Prompt.lua
+Options.lua
+Core.lua

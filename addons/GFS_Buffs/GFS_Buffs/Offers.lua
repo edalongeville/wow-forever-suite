@@ -1,0 +1,45 @@
+-- What the button suggests, in order. An offer:
+--   key: names it, for "not now"; unit: who; spell: the exact rank, as a spell ID;
+--   reason: the key of its words in Locales.lua, REASON_<reason>; rank: its place in the order;
+--   macro: what a click runs, when a plain cast is not enough; item: the food for the pet;
+--   pet: what is done for the pet; stranger: not in the group.
+local _, ns = ...
+
+local Offers = {}
+ns.Offers = Offers
+
+local NOT_NOW = 300 -- seconds during which an offer stays away after a right click
+
+-- Whoever gave a present may walk away; then what the player fights with; then the others.
+local ORDER = { gift = 1, pet = 2, own = 3, group = 4, feed = 5, renewOwn = 6, renewGroup = 7 }
+
+local putOff = {} -- [key] = until when
+
+function Offers.PutOff(offer) putOff[offer.key] = GetTime() + NOT_NOW end
+function Offers.Reset() putOff = {} end
+
+-- The offers, the first one to make first.
+function Offers.List()
+  local list = {}
+  if ns.Quiet.Now() then return list end
+  local now, account = GetTime(), ns.account
+  local function add(offer)
+    if (putOff[offer.key] or 0) > now then return end
+    offer.n = #list + 1
+    list[offer.n] = offer
+  end
+  if account.gifts then ns.Gifts.Collect(add) end
+  if not ns.Quiet.Resting() then
+    if account.pet then ns.Pet.Collect(add) end
+    if account.own then
+      ns.Own.Collect(add)
+      ns.Others.CollectOwn(add)
+    end
+    if account.group then ns.Others.CollectGroup(add) end
+  end
+  table.sort(list, function(a, b)
+    if ORDER[a.rank] ~= ORDER[b.rank] then return ORDER[a.rank] < ORDER[b.rank] end
+    return a.n < b.n
+  end)
+  return list
+end

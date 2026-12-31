@@ -1,0 +1,50 @@
+-- The buffs a unit has, by name. Out of combat only: in combat the game hides them from addons.
+local _, ns = ...
+local Try, Plain, Read = ns.Try, ns.Plain, ns.Read
+
+local Auras = {}
+ns.Auras = Auras
+
+local cache = {} -- [unit] = what Of() answered, until the game says that they changed
+
+-- A buff runs out soon in its last tenth, two minutes at most.
+local SOON, SOON_MOST = 0.1, 120
+
+local function read(unit)
+  local list = Try(C_UnitAuras.GetUnitAuras, unit, "HELPFUL")
+  if type(list) ~= "table" or Plain(list) == nil then return nil end
+  local found = {}
+  for _, aura in ipairs(list) do
+    local name = Plain(aura.name)
+    if not name then return nil end -- hidden: nothing is known about that unit
+    local source = Plain(aura.sourceUnit)
+    -- of two auras with that name, the player's own counts
+    if not found[name] or source == "player" then
+      found[name] = {
+        id = Plain(aura.spellId),
+        source = source,
+        mine = source == nil or Read(UnitIsUnit, source, "player") ~= false, -- in doubt, it is
+        expires = Plain(aura.expirationTime) or 0,
+        duration = Plain(aura.duration) or 0,
+      }
+    end
+  end
+  return found
+end
+
+-- { [name] = { id, source, mine, expires, duration } }, or nil when the game does not tell.
+function Auras.Of(unit)
+  -- a nameplate is given to someone else without an aura event
+  if unit:find("^nameplate") or unit == "target" or unit == "mouseover" then return read(unit) end
+  if cache[unit] == nil then cache[unit] = read(unit) or false end
+  return cache[unit] or nil
+end
+
+function Auras.Changed(unit)
+  if unit then cache[unit] = nil else cache = {} end
+end
+
+function Auras.EndsSoon(aura)
+  if aura.expires <= 0 or aura.duration <= 0 then return false end
+  return aura.expires - GetTime() <= math.min(aura.duration * SOON, SOON_MOST)
+end
