@@ -5,7 +5,7 @@ Part of [Garzak's Forever Suite](../../README.md), quality-of-life addons for Wo
 The game's chat window, clearer:
 
 - **General, Group and Guild tabs** from the start, Group in blue and Guild in green; the combat log shows or hides with a button. The Group tab comes by itself in instances, and the tab you had comes back when you leave.
-- **Each tab writes in its own channel**: the group in Group, the guild in Guild, or the last one you used there, General included. Never a whisper.
+- **Each tab writes in its own channel**: the group in Group, the guild in Guild, or the last one you used there, never a whisper. General always writes in /say.
 - **The channel you write in**, always shown by the input box, in its colour.
 - **Messages that survive a `/reload`**, whispers and Battle.net included, with a reminder when someone wrote to you just before it.
 - **Alerts**: colour and sound when someone says your name, or words of your choice.

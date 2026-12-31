@@ -85,6 +85,8 @@ describe("the channel by the input box", function()
   it("says where Enter writes, in the channel's colour", function()
     local ns = load()
     is(ns, "Say: ", "SAY")
+    _G.FCF_SelectDockFrame(_G.ChatFrame4) -- Group: General always writes in /say
+    H.runTimers()
     H.write(box(), "CHANNEL", 2)
     is(ns, "[2. Trade]: ", "CHANNEL2")
     H.group = true
@@ -211,34 +213,19 @@ describe("the channel of each tab", function()
   end)
 
   for _, s in ipairs({ "one box", "a box per tab" }) do
-    it("is the last one used in General, never a whisper, with " .. s, function()
-      start()
-      style = s
-      H.write(box(), "WHISPER", H.SECRET)
-      assert.are.equal("SAY", kind())
-      H.write(box(), "GUILD")
-      H.write(box(), "WHISPER", "Coconutz")
-      assert.are.equal("GUILD", kind())
-      open(GROUP_TAB)
+    it("is always /say in General, whatever was used there, with " .. s, function()
+      start({ char = { made = 2, channels = { general = "GUILD" } } }) -- kept by an earlier build
+      style, H.group = s, true
       open(GENERAL)
-      assert.are.equal("GUILD", kind())
-      H.write(box(), "SAY") -- alone, but on purpose
       assert.are.equal("SAY", kind())
-      assert.are.equal("SAY", _G.GFS_ChatCharDB.channels.general)
+      for _, used in ipairs({ "GUILD", "PARTY", "WHISPER" }) do
+        H.write(box(), used, "Coconutz")
+        assert.are.equal("SAY", kind())
+      end
+      open(GROUP_TAB)
+      assert.are.equal("PARTY", kind())
     end)
   end
-
-  it("goes back to the group in General when there is one again", function()
-    start()
-    H.group = true
-    H.write(box(), "PARTY")
-    H.group = false
-    H.write(box(), "SAY") -- the game's own fallback
-    assert.are.equal("SAY", kind())
-    H.group = true
-    H.fire("GROUP_ROSTER_UPDATE")
-    assert.are.equal("PARTY", kind())
-  end)
 
   it("leaves the other tabs their own, a whisper included", function()
     start()
