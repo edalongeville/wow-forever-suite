@@ -3,7 +3,7 @@
 ## Notes: Clear chat tabs, messages kept across a reload, alerts, and an emotes window. /gfschat
 ## Notes-frFR: Des onglets de discussion clairs, les messages gardés après un rechargement, des alertes et une fenêtre d'emotes. /gfschat
 ## Category: Garzak's Forever Suite
-## Version: 0.3.4
+## Version: 0.4.0
 ## Author: Garzak
 ## X-License: MIT
 ## IconTexture: Interface\Icons\INV_Letter_15
@@ -26,6 +26,7 @@ MenuAlert.lua
 Shared\ChatBar.lua
 Buttons.lua
 Background.lua
+InputArea.lua
 Texture.lua
 TabRow.lua
 TabChannel.lua

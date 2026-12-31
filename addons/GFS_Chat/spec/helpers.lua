@@ -86,7 +86,15 @@ function FrameMethods.Hide(self)
 end
 function FrameMethods.IsShown(self) return self._shown end
 function FrameMethods.ClearAllPoints(self) self._points = {} end
-function FrameMethods.SetPoint(self, ...) self._points[#self._points + 1] = { ... } end
+function FrameMethods.SetPoint(self, ...) -- like the game: a point already set is replaced
+  for i, point in ipairs(self._points) do
+    if point[1] == (...) then
+      self._points[i] = { ... }
+      return
+    end
+  end
+  self._points[#self._points + 1] = { ... }
+end
 function FrameMethods.SetSize(self, w, h) self._w, self._h = w, h end
 function FrameMethods.SetWidth(self, w) self._w = w end
 function FrameMethods.SetText(self, t) self._text = t end
@@ -133,10 +141,20 @@ M.newFrame = newFrame
 ---------------------------------------------------------------------------
 M.SECRET = setmetatable({}, { __tostring = function() error("a secret value was read") end })
 
+local function placeBackground(frame)
+  frame.Background:SetPoint("TOPLEFT", frame, "TOPLEFT", -2, 3)
+  frame.Background:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 15, 3)
+  frame.Background:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", -2, -6)
+  frame.Background:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 15, -6)
+end
+
 local function chatFrame(id)
   local f = newFrame("ScrollingMessageFrame", "ChatFrame" .. id)
   local tab = newFrame("Button", "ChatFrame" .. id .. "Tab")
-  newFrame("Texture", "ChatFrame" .. id .. "Background", f)
+  rawset(f, "Background", newFrame("Texture", "ChatFrame" .. id .. "Background", f))
+  rawset(f, "ResizeButton", newFrame("Button", nil, f))
+  f.ResizeButton:SetPoint("BOTTOMRIGHT", f.Background, "BOTTOMRIGHT", 0, 0)
+  _G.FloatingChatFrame_UpdateBackgroundAnchors(f)
   rawset(tab, "GetID", function() return id end)
   rawset(tab, "Text", newFrame("FontString"))
   rawset(tab, "ActiveLeft", newFrame("Texture"))
@@ -171,6 +189,7 @@ local function chat()
     { name = "Combat Log", docked = 2, groups = {}, channels = {} },
   }
   for id = 3, 10 do M.windows[id] = { name = "", groups = {}, channels = {} } end
+  _G.FloatingChatFrame_UpdateBackgroundAnchors = placeBackground
   for id = 1, 10 do chatFrame(id) end
   local w = M.windows
   _G.DEFAULT_CHAT_FRAME = _G.ChatFrame1
