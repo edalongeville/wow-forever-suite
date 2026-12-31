@@ -3,9 +3,9 @@ local ADDON, ns = ...
 local L = ns.L
 
 local DEFAULTS = {
-  autoGroup = true, shortNames = true, history = true, alerts = true, words = "",
+  autoGroup = true, shortNames = false, history = true, alerts = true, words = "",
   channel = true, emotesLocked = false,
-  gameMenu = true, texture = false,
+  gameMenu = true, texture = true,
 }
 
 local function initDB()

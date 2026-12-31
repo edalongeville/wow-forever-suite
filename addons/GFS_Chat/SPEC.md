@@ -24,9 +24,9 @@ Three tabs by default: General, Group and Guild. Group and Guild are windows of 
 
 **The bar of buttons** beside the chat (the game's channel and chat menu buttons, and this addon's four) is there on every tab. The game only shows it on General. At the top, under the channel button, what belongs to the game: the "?" (below), then the dice of GFS Roll when it is installed. At the bottom, what belongs to the chat. The bar is shared by the suite's addons (`Shared/ChatBar.lua`): each adds its own buttons, in a fixed order and without holes, and it is there with any one of them; only this addon moves the game's two buttons on it. In a chat too short for all of them, the last ones of the top group go in a second column away from the chat, or above the bar when there is no room on that side of the screen. The tooltip of this addon's buttons is their name, nothing more.
 
-**One background for all the tabs**: the colour and opacity picked with *Background*, in the menu of any tab, go to every chat window at once, and cancelling gives each one its own back. A tab created later takes General's. Once per character, every window takes General's background; when General still has the game's (black at 25 %), all of them get black at 65 %.
+**One background for all the tabs**: the colour and opacity picked with *Background*, in the menu of any tab, go to every chat window at once, and cancelling gives each one its own back. A tab created later takes General's. Once per character, every window takes General's background; when General still has the game's (black at 25 %), all of them get black at 65 % (90 % with the texture, below).
 
-**Textured background** (option, off by default): the grain of the bank window's background, in black, over the chat's in every tab. Turning it on sets the opacity of every tab to 90 %; the player can still pick another. Turning it off gives the former opacity back, unless another was picked meanwhile. The colour stays the player's, and the grain follows the opacity.
+**Textured background** (option, on by default): the grain of the bank window's background, in black, over the chat's in every tab. Turning it on sets the opacity of every tab to 90 %; the player can still pick another. Turning it off gives the former opacity back, unless another was picked meanwhile. The colour stays the player's, and the grain follows the opacity.
 
 **Tabs that stay readable**: with the mouse away from the chat, the open tab keeps its full opacity and the others 75 % (the game: 40 % and 20 %).
 
@@ -36,7 +36,7 @@ Three tabs by default: General, Group and Guild. Group and Guild are windows of 
 
 Each message is looked at right after the game has shown it.
 
-- **Short channel names** (option, on by default): `[G]` instead of `[Guild]`, `[P]` instead of `[Party]`. Numbered channels keep their whole name, zone included. The click on the name still works.
+- **Short channel names** (option, off by default): `[G]` instead of `[Guild]`, `[P]` instead of `[Party]`. Numbered channels keep their whole name, zone included. The click on the name still works.
 - **Web links** are clickable: a click opens a window with the address selected, for Ctrl+C.
 - **Alerts** (option, on by default): when someone else says the character's name, or one of the player's words, the message turns orange and a sound plays, once even if several tabs show it. Whole words only, upper or lower case alike. Whispers are not concerned: the game has a sound for them.
 - **After a `/reload`** (option, on by default): the last 128 messages of each window come back above a "before the reload" line, with their time when the game's timestamps are off. Only what people said, not loot nor system messages. Names stay clickable, Battle.net friends included. The game does not bring a conversation's tab back: its messages come back in the first other tab that shows whispers, else in General. Nothing is kept for the next login.

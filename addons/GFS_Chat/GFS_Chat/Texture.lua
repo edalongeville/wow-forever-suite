@@ -1,4 +1,4 @@
--- The bank's background over the chat's, in black (option, off by default).
+-- The bank's background over the chat's, in black (option, on by default).
 --
 -- A texture of the addon's own, added to what is under it: with ADD, the picked colour and opacity stay
 -- exactly the player's, only the grain comes on top. The game's texture is not changed; its opacity,

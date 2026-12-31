@@ -3,8 +3,10 @@ local H = dofile("spec/helpers.lua")
 local GUILD = "|Hchannel:GUILD|h[Guild]|h |Hplayer:Thrall:33:GUILD:|h[Thrall]|h: "
 
 describe("a message", function()
-  it("gets a short channel name, its link kept", function()
+  it("gets a short channel name, its link kept, once asked for", function()
     H.load()
+    assert.are.equal(GUILD .. "hi", H.say(1, "CHAT_MSG_GUILD", GUILD .. "hi", "hi").message)
+    H.load({ db = { shortNames = true } })
     assert.are.equal("|Hchannel:GUILD|h[G]|h |Hplayer:Thrall:33:GUILD:|h[Thrall]|h: hi [Guild]",
       H.say(1, "CHAT_MSG_GUILD", GUILD .. "hi [Guild]", "hi [Guild]").message)
     local trade = "|Hchannel:channel:2|h[2. Trade - City]|h [Thrall]: hi" -- its whole name
@@ -87,7 +89,7 @@ describe("a reload", function()
     reload(5)
     local lines = _G.ChatFrame1._lines
     assert.are.equal("------ before the reload ------", lines[1].message)
-    assert.are.equal("|cff80808012:34|r |Hchannel:GUILD|h[G]|h |Hplayer:Thrall:0:GUILD:|h[Thrall]|h: two",
+    assert.are.equal("|cff80808012:34|r |Hchannel:GUILD|h[Guild]|h |Hplayer:Thrall:0:GUILD:|h[Thrall]|h: two",
       lines[2].message)
     assert.truthy(lines[3].message:find("one$"))
   end)
@@ -147,7 +149,7 @@ describe("copying", function()
     H.say(1, "CHAT_MSG_GUILD", GUILD .. "|cffff0000red|r |TInterface\\x:0|t", "red")
     H.say(1, "CHAT_MSG_SAY", "T: www.a.com", "www.a.com")
     H.slash("copy")
-    assert.are.equal("[G] [Thrall]: red \nT: [www.a.com]", _G.GFS_ChatCopy.box:GetText())
+    assert.are.equal("[Guild] [Thrall]: red \nT: [www.a.com]", _G.GFS_ChatCopy.box:GetText())
   end)
 end)
 

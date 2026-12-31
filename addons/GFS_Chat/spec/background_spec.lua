@@ -42,7 +42,7 @@ describe("the background", function()
   end)
 
   it("is black at 65 % in every tab when General still has the game's, once", function()
-    H.load()
+    H.load({ db = { texture = false } })
     H.looks[1] = { 0, 0, 0, 0.2509 }
     H.enter(true)
     for id = 1, 11 do assert.are.same({ 0, 0, 0, 0.65 }, H.looks[id]) end
@@ -52,7 +52,7 @@ describe("the background", function()
   end)
 
   it("is General's in every tab when the player had picked one", function()
-    H.load()
+    H.load({ db = { texture = false } })
     H.looks[1] = { 0.5, 0, 0, 0.25 }
     H.enter(true)
     for id = 1, 11 do assert.are.same({ 0.5, 0, 0, 0.25 }, H.looks[id]) end
@@ -63,7 +63,7 @@ describe("the textured background", function()
   local function grain(id) return _G["ChatFrame" .. id]._textures[1] end
 
   it("is not made until the option is on", function()
-    local ns = H.load()
+    local ns = H.load({ db = { texture = false } })
     assert.is_nil(grain(1))
     ns.db.texture = true
     ns.Texture.Refresh()
@@ -75,9 +75,8 @@ describe("the textured background", function()
   end)
 
   it("sets the opacity to 90 %, and gives the former one back", function()
-    local ns = H.load()
+    local ns = H.load() -- on by default
     H.looks[1] = { 0.2, 0, 0, 0.5 }
-    ns.db.texture = true
     H.enter(true)
     for id = 1, 11 do assert.are.same({ 0.2, 0, 0, 0.9 }, H.looks[id]) end
     ns.db.texture = false
