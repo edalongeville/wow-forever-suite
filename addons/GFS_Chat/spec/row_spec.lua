@@ -25,6 +25,22 @@ describe("the row of tabs", function()
     assert.are.same({ 1, 0.82, 0 }, _G.ChatFrame1Tab.Text._textColor)
   end)
 
+  it("stays readable when the game fades it", function()
+    load()
+    local open, other = _G.ChatFrame1Tab, _G.ChatFrame5Tab
+    open:SetAlpha(0.4)
+    other:SetAlpha(0.2)
+    assert.are.equal(1, open._alpha)
+    assert.are.equal(0.75, other._alpha)
+    other:SetAlpha(1) -- someone wrote there
+    assert.are.equal(1, other._alpha)
+    _G.FCF_SelectDockFrame(_G.ChatFrame5)
+    open:SetAlpha(0.2)
+    other:SetAlpha(0.4)
+    assert.are.equal(0.75, open._alpha)
+    assert.are.equal(1, other._alpha)
+  end)
+
   it("hides the combat log until its button is clicked", function()
     load()
     local tab, click = _G.ChatFrame2Tab, _G.GFS_ChatLogButton._scripts.OnClick

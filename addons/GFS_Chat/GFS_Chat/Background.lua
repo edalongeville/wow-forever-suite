@@ -1,5 +1,5 @@
 -- One background for every chat tab: the colour and opacity picked for one ("Background" in the menu
--- of its tab) go to all the others. The game keeps one per window.
+-- of its tab) go to all the others, and one by default. The game keeps one per window.
 local _, ns = ...
 local Try = ns.Try
 
@@ -7,6 +7,9 @@ local Background = {}
 ns.Background = Background
 
 local LAST_SAVED = 10 -- above: the window of one conversation, which the game does not save
+
+local GAME_ALPHA = 0.25 -- DEFAULT_CHATFRAME_ALPHA, on black
+local DEFAULT = { 0, 0, 0, 0.65 }
 
 local function Look(id)
   local _, _, r, g, b, alpha = Try(FCF_GetChatWindowInfo, id)
@@ -43,6 +46,19 @@ end
 
 local function Cancelled()
   for frame, look in pairs(before or {}) do Set(frame, look) end
+end
+
+-- Once per character: every window takes General's background, or the suite's when General still has the
+-- game's. Before the tabs are created: they copy General's.
+function Background.First()
+  if ns.char.background then return end
+  local look = Look(1)
+  if not look or not look[4] then return end
+  ns.char.background = true
+  if look[1] == 0 and look[2] == 0 and look[3] == 0 and math.abs(look[4] - GAME_ALPHA) < 0.01 then
+    look = DEFAULT
+  end
+  Others(nil, function(frame) Set(frame, look) end)
 end
 
 function Background.Start()

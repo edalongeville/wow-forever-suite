@@ -1,5 +1,5 @@
--- The look of the row of tabs: Group and Guild in the colours of their channels, and the combat log's
--- tab hidden until the button of the bar shows it.
+-- The look of the row of tabs: Group and Guild in the colours of their channels, tabs that stay readable
+-- with the mouse away, and the combat log's tab hidden until the button of the bar shows it.
 --
 -- Only widget methods, right after the game has drawn the row: the combat log stays in the game's own
 -- list of windows, and keeps recording.
@@ -36,6 +36,37 @@ function TabRow.PaintAll()
   for key in pairs(CHANNEL) do
     local id = ns.Tabs.Find(key)
     if id and Tab(id) then Try(Paint, Tab(id)) end
+  end
+end
+
+---------------------------------------------------------------------------
+-- Opacity. With the mouse away the game fades the open tab to 40 % and the others to 20 %: here they
+-- stop higher. The game's fading writes the opacity at every step, and is left as it is.
+---------------------------------------------------------------------------
+local OPEN, OTHER = 1, 0.75
+
+local kept = {} -- tabs already followed
+
+local function KeepVisible(id)
+  local frame, tab = ns.Tabs.Frame(id), Tab(id)
+  if not frame or not tab or kept[tab] then return end
+  kept[tab] = true
+  local ours = false
+  local function Raise(_, alpha)
+    if ours then return end
+    local least = (not frame.isDocked or ns.Tabs.Selected() == id) and OPEN or OTHER
+    if alpha >= least then return end
+    ours = true
+    Try(tab.SetAlpha, tab, least)
+    ours = false
+  end
+  hooksecurefunc(tab, "SetAlpha", function(...) Try(Raise, ...) end)
+  Raise(tab, tab:GetAlpha())
+end
+
+local function KeepAllVisible()
+  for _, name in pairs(CHAT_FRAMES or {}) do
+    if _G[name] then Try(KeepVisible, _G[name]:GetID()) end
   end
 end
 
@@ -89,6 +120,10 @@ function TabRow.Refresh()
 end
 
 function TabRow.Start()
+  KeepAllVisible()
+  if type(FCF_SetTemporaryWindowType) == "function" then -- the window of one conversation
+    hooksecurefunc("FCF_SetTemporaryWindowType", KeepAllVisible)
+  end
   if type(FCFTab_UpdateColors) == "function" then
     hooksecurefunc("FCFTab_UpdateColors", function(tab) Try(Paint, tab) end)
   end

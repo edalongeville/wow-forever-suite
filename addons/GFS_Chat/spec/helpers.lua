@@ -55,6 +55,13 @@ function FrameMethods.RegisterEvent(self, e)
   table.insert(M.events[e], self)
 end
 function FrameMethods.SetAlpha(self, alpha) self._alpha = alpha end
+function FrameMethods.GetAlpha(self) return self._alpha or 1 end
+function FrameMethods.GetName(self) return self._name end
+function FrameMethods.SetAtlas(self, atlas) self._atlas = atlas end
+function FrameMethods.SetHorizTile(self, on) self._horizTile = on end
+function FrameMethods.SetVertTile(self, on) self._vertTile = on end
+function FrameMethods.SetDesaturated(self, on) self._grey = on end
+function FrameMethods.SetBlendMode(self, mode) self._blend = mode end
 function FrameMethods.EnableMouse(self, on) self._mouse = on end
 function FrameMethods.IsMouseOver(self) return self._over or false end
 function FrameMethods.GetOwner() end
@@ -128,6 +135,7 @@ M.SECRET = setmetatable({}, { __tostring = function() error("a secret value was 
 local function chatFrame(id)
   local f = newFrame("ScrollingMessageFrame", "ChatFrame" .. id)
   local tab = newFrame("Button", "ChatFrame" .. id .. "Tab")
+  newFrame("Texture", "ChatFrame" .. id .. "Background", f)
   rawset(tab, "GetID", function() return id end)
   rawset(tab, "Text", newFrame("FontString"))
   rawset(tab, "ActiveLeft", newFrame("Texture"))

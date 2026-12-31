@@ -24,7 +24,11 @@ Three tabs by default: General, Group and Guild. Group and Guild are windows of 
 
 **The bar of buttons** beside the chat (the game's channel and chat menu buttons, and this addon's four) is there on every tab. The game only shows it on General. At the top, under the channel button, what belongs to the game: the "?" (below), then the dice of GFS Roll when it is installed. At the bottom, what belongs to the chat. The bar is shared by the suite's addons (`Shared/ChatBar.lua`): each adds its own buttons, in a fixed order and without holes, and it is there with any one of them; only this addon moves the game's two buttons on it. In a chat too short for all of them, the last ones of the top group go in a second column away from the chat, or above the bar when there is no room on that side of the screen. The tooltip of this addon's buttons is their name, nothing more.
 
-**One background for all the tabs**: the colour and opacity picked with *Background*, in the menu of any tab, go to every chat window at once, and cancelling gives each one its own back. A tab created later takes General's. Nothing changes until the player picks a background.
+**One background for all the tabs**: the colour and opacity picked with *Background*, in the menu of any tab, go to every chat window at once, and cancelling gives each one its own back. A tab created later takes General's. Once per character, every window takes General's background; when General still has the game's (black at 25 %), all of them get black at 65 %.
+
+**Textured background** (option, off by default): the grain of the bank window's background, in black, over the chat's in every tab. The picked colour and opacity stay the player's, and the grain follows the opacity.
+
+**Tabs that stay readable**: with the mouse away from the chat, the open tab keeps its full opacity and the others 75 % (the game: 40 % and 20 %).
 
 **Group tab in instances** (option, on by default): entering a dungeon, raid or battleground selects the Group tab, leaving gives back the tab that was open. Once each way: a tab the player picks in between stays.
 
@@ -89,8 +93,8 @@ English and French, in `GFS_Chat/Locales.lua`. The command of an emote comes fro
 | `Window.lua`, `Copy.lua`, `Emotes.lua`, `Buttons.lua` | windows and buttons |
 | `Shared/ChatBar.lua` | the bar of buttons, the same file in every addon that uses it (source: `shared/` at the root) |
 | `GameMenu.lua` | the game's row of menu buttons, shown for one click |
-| `Background.lua` | one background for all the tabs |
-| `TabRow.lua` | colours of the tabs, the combat log's tab |
+| `Background.lua`, `Texture.lua` | one background for all the tabs, its texture |
+| `TabRow.lua` | colours and opacity of the tabs, the combat log's tab |
 | `TabChannel.lua`, `Channel.lua` | the channel of each tab; the channel by the input box |
 | `Options.lua`, `Core.lua` | settings page; events, saved settings, commands |
 
@@ -105,6 +109,7 @@ English and French, in `GFS_Chat/Locales.lua`. The command of an emote comes fro
 - The channel of a tab is written only as attributes of the input box (`stickyType`, `chatType`, `channelTarget`), while it is closed. Attributes are the game's way to take a value from an addon without its taint (warcraft.wiki.gg, "Secure Execution and Tainting"); another addon's authors report the contrary for `chatType`, so this is to be checked in game.
 - The "?" moves the game's own row, and puts it back after. A copy drawn by the addon would open the windows from the addon: the game refuses that in combat, and the windows would then work with its taint.
 - The game's row of menu buttons is made see-through and deaf to the mouse, never hidden: `Hide` and `Show` would run the game's layout code from the addon.
+- The opacity of the tabs is raised after the game's `SetAlpha` (`hooksecurefunc`). The game's `CHAT_FRAME_TAB_..._ALPHA` constants and its fading tables are not written.
 - The glow is a texture of the addon, not the game's flashing.
 
 Battle.net names are codes good for one session (`|Kq12|k`): the battle tag is saved instead, and the friend's link rebuilt.
@@ -113,6 +118,8 @@ Read in the interface source of Forever 1.60.1 (71619).
 
 ## To check in game
 
+- The textured background: visible but dark, text easy to read, no seam between tiles, the same in every tab, following the opacity when the mouse comes and goes.
+- The tabs with the mouse away, after changing tab, and a conversation's.
 - **Typing in the Group tab during a boss fight and in a battleground**, without `/p` nor `/i` first. If the game blocks it, turn off "Group writes to the group...": it is the cause.
 - The bar of buttons on every tab, the combat log and the window of one conversation included; the game's menu and channel buttons still open what they should.
 - **Typing in chat during a boss fight**, after the Group tab came by itself. If it is ever blocked, turn that option off: it is the cause.

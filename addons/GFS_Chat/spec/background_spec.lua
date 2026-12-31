@@ -40,4 +40,43 @@ describe("the background", function()
     assert.are.same({ 0, 0, 0, 0.01 }, H.looks[7])
     assert.are.same({ 0, 0, 0, 0.05 }, H.looks[5])
   end)
+
+  it("is black at 65 % in every tab when General still has the game's, once", function()
+    H.load()
+    H.looks[1] = { 0, 0, 0, 0.2509 }
+    H.enter(true)
+    for id = 1, 11 do assert.are.same({ 0, 0, 0, 0.65 }, H.looks[id]) end
+    H.looks[1] = { 0, 0, 0, 0.25 } -- the player's choice now
+    H.enter(true)
+    assert.are.equal(0.25, H.looks[1][4])
+  end)
+
+  it("is General's in every tab when the player had picked one", function()
+    H.load()
+    H.looks[1] = { 0.5, 0, 0, 0.25 }
+    H.enter(true)
+    for id = 1, 11 do assert.are.same({ 0.5, 0, 0, 0.25 }, H.looks[id]) end
+  end)
+end)
+
+describe("the textured background", function()
+  local function grain(id) return _G["ChatFrame" .. id]._textures[1] end
+
+  it("is not made until the option is on", function()
+    local ns = H.load()
+    assert.is_nil(grain(1))
+    ns.db.texture = true
+    ns.Texture.Refresh()
+    for id = 1, 11 do assert.are.equal("bank-frame-background", grain(id)._atlas) end
+    assert.are.equal("ADD", grain(1)._blend)
+    ns.db.texture = false
+    ns.Texture.Refresh()
+    assert.is_false(grain(1):IsShown())
+  end)
+
+  it("follows the opacity of the game's", function()
+    H.load({ db = { texture = true } })
+    _G.ChatFrame4Background:SetAlpha(0.3)
+    assert.are.equal(0.3, grain(4)._alpha)
+  end)
 end)
