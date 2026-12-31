@@ -108,7 +108,7 @@ function FrameMethods.CreateFontString(self, _, _, template)
   return fs
 end
 
-newFrame = function(kind, name, parent)
+newFrame = function(kind, name, parent, template)
   local f = {
     _kind = kind, _name = name, _parent = parent, _scripts = {}, _hooks = {}, _shown = true,
     _points = {}, _textures = {}, _fontStrings = {},
@@ -122,6 +122,7 @@ newFrame = function(kind, name, parent)
   if kind == "ScrollFrame" then -- InputScrollFrameTemplate
     f.EditBox, f.CharCount = newFrame("EditBox"), newFrame("FontString")
   end
+  if template == "GlowBoxArrowTemplate" then f.Arrow, f.Glow = newFrame("Texture"), newFrame("Texture") end
   if name then _G[name] = f end
   return f
 end
@@ -294,6 +295,35 @@ function M.say(id, event, shown, said, more)
   return _G["ChatFrame" .. id]._lines[1]
 end
 
+-- The game's yellow boxes (HelpTip.lua): one frame, used again and again.
+function M.helpTips()
+  local tip, active = newFrame("Frame"), false
+  tip.Arrow = newFrame("Frame", nil, tip)
+  M.tip = tip
+  function tip.AnchorAndRotate(self, alignment)
+    alignment = alignment or 2
+    if self.appliedAlignment == alignment then return end
+    self.appliedAlignment = alignment
+    self:ClearAllPoints()
+    self:SetPoint(({ "BOTTOMLEFT", "BOTTOM", "BOTTOMRIGHT" })[alignment], self.relativeRegion, "TOP",
+      ({ -35, 0, 35 })[alignment], 20)
+  end
+  function tip.Reset(self) self.info, self.relativeRegion, self.appliedAlignment = nil, nil, nil end
+  function M.closeTip()
+    active = false
+    tip:Reset()
+  end
+  _G.SetClampedTextureRotation = function(texture, degrees) texture._degrees = degrees end
+  _G.HelpTip = {
+    framePool = { EnumerateActive = function() return pairs(active and { [tip] = true } or {}) end },
+    Show = function(_, _, info, region)
+      active, tip.info, tip.relativeRegion = true, info, region
+      tip:AnchorAndRotate()
+      return true
+    end,
+  }
+end
+
 -- Loads the addon's files in .toc order with a fresh game state.
 -- opts.locale: the client language (default "enUS").
 -- opts.settings: false for a client without the game's Settings panel.
@@ -329,6 +359,7 @@ function M.load(opts)
   end)
   rawset(_G.MicroMenu, "GetChildren", function() return unpack(M.micro) end)
   newFrame("Button", "ChatFrameChannelButton", _G.ChatFrame1.buttonFrame)
+  M.helpTips()
   _G.issecretvalue = function(v) return v == M.SECRET end
   _G.time = function() return M.now end
   _G.date = function() return "12:34" end

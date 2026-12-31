@@ -22,6 +22,7 @@ Window.lua
 Copy.lua
 Emotes.lua
 GameMenu.lua
+MenuAlert.lua
 Shared\ChatBar.lua
 Buttons.lua
 Background.lua
