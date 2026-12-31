@@ -57,8 +57,10 @@ function Party.HasOwn() return Layout.Kind(Party.Choice()).own == true end
 
 -- index: 1 to 4 for a member, 0 for the player. kept: with a place for the buff kept on one ally.
 function Party.Where(index, kept)
-  local slots = #ns.Buffs.Slots() + (kept and 1 or 0)
+  local own = index == 0
+  local slots = #ns.Buffs.Slots(own) + (kept and 1 or 0)
   local place = Layout.Kind(Party.Choice()).place(index, Party.Choice(), slots)
+  place.own = own
   if kept then place.kept = place.slot(slots) end
   return place
 end

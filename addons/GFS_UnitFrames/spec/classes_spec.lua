@@ -24,7 +24,11 @@ describe("the classes' data", function()
         local overlay = ns.Frames.overlays[frame]
         assert.are.equal(data.dispels ~= nil, overlay.dispel.button:IsShown(), class)
         assert.is_nil(overlay.dispel.error)
-        assert.are.equal(#(data.buffs or {}), #overlay.buffs, class)
+        local places = 0
+        for _, slot in ipairs(data.buffs or {}) do
+          if frame == _G.PlayerFrame or not slot.own then places = places + 1 end
+        end
+        assert.are.equal(places, #overlay.buffs, class)
         for _, round in ipairs(overlay.buffs) do
           assert.is_true(round.button:IsShown(), class)
           assert.is_nil(round.error)

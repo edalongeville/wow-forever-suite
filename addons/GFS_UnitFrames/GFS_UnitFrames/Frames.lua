@@ -9,6 +9,7 @@ local Frames = {}
 ns.Frames = Frames
 
 -- unit frame -> { bars = secure button, buffs = { round buttons }, dispel, focus = round button or nil,
+-- own = true on the player's frames,
 -- setUnit = function(unit) or nil }, and what is said in Member.lua and Focus.lua. The key has the unit.
 local overlays = {}
 Frames.overlays = overlays
@@ -40,10 +41,10 @@ local function createPlayer()
   local slots = Spells.Class().underBars and PLAYER.slotsAround or PLAYER.slots
   local overlay = {
     bars = Member.Bars(PlayerFrame), dispel = ns.Dispel.Create(PlayerFrame, PLAYER.dispel),
-    gear = ns.Menus.CreateGear(PlayerFrame, PLAYER.gear), buffs = {},
+    gear = ns.Menus.CreateGear(PlayerFrame, PLAYER.gear), buffs = {}, own = true,
   }
   Member.PlaceBars(overlay.bars, health, mana, PLAYER.nameClick)
-  for i = 1, #(Spells.Class().buffs or {}) do overlay.buffs[i] = ns.Buffs.Create(PlayerFrame, slots[i]) end
+  for i = 1, ns.Buffs.Places(true) do overlay.buffs[i] = ns.Buffs.Create(PlayerFrame, slots[i]) end
   return overlay
 end
 
@@ -90,8 +91,9 @@ function Frames.ConnectionChanged()
   ns.Guard.Check()
 end
 
--- What the clicks of an overlay cast. slots: the character's buff slots.
-local function arm(overlay, slots)
+-- What the clicks of an overlay cast.
+local function arm(overlay)
+  local slots = ns.Buffs.Slots(overlay.own)
   for _, click in ipairs(Spells.CLICKS) do
     Buttons.CastOrGame(overlay.bars, click.n, Spells.Cast(ns.db.spells[click.key]))
   end
@@ -120,8 +122,7 @@ function Frames.Update()
     if not ok then ns.Print(err) end
   end
   Frames.UpdateUnits()
-  local slots = ns.Buffs.Slots()
-  for _, overlay in pairs(overlays) do arm(overlay, slots) end
+  for _, overlay in pairs(overlays) do arm(overlay) end
   return true
 end
 

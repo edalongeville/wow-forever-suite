@@ -16,10 +16,22 @@ function Buffs.Known(slot)
   return known
 end
 
--- The class's slots with at least one known buff: they fill the places in order.
-function Buffs.Slots()
+-- The class's slots for a frame. own: a frame of the player, which may have more than the others'.
+local function classSlots(own)
   local slots = {}
   for _, slot in ipairs(Spells.Class().buffs or {}) do
+    if own or not slot.own then slots[#slots + 1] = slot end
+  end
+  return slots
+end
+
+-- How many places a frame needs, once the character knows everything.
+function Buffs.Places(own) return #classSlots(own) end
+
+-- Those with at least one known buff: they fill the places in order.
+function Buffs.Slots(own)
+  local slots = {}
+  for _, slot in ipairs(classSlots(own)) do
     if #Buffs.Known(slot) > 0 then slots[#slots + 1] = slot end
   end
   return slots
@@ -64,9 +76,11 @@ function Buffs.For(slot, unit)
   if key == nil then
     if slot.manaOnly and ns.NO_MANA[class or ""] then key = false else key = slot.wanted end
   end
-  for _, buff in ipairs(Buffs.Known(slot)) do
+  local known = Buffs.Known(slot)
+  for _, buff in ipairs(known) do
     if buff.key == key then return buff end
   end
+  if key and key == slot.wanted then return known[1] end
   return nil, key == false and not slot.needed
 end
 
@@ -138,7 +152,9 @@ function Buffs.Apply(round, slot)
     round.idle:SetTexture(texture)
     Blink.Set(round, texture)
     Buttons.Light(round, "buff", {
-      filter = "HELPFUL", candidates = { includeSpellIDs = auraIDs(buff) }, level = 1, timed = true,
+      -- PLAYER: another hunter's Aspect of the Pack is not the player's own aspect
+      filter = slot.mine and "HELPFUL|PLAYER" or "HELPFUL",
+      candidates = { includeSpellIDs = auraIDs(buff) }, level = 1, timed = true,
     })
   end
 end
