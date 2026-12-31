@@ -107,7 +107,10 @@ local function build()
   Options.create = create
   y = y - 30
   checkbox(L.OPT_AUTO_GROUP, "autoGroup")
-  checkbox(L.OPT_TEXTURE, "texture"):HookScript("OnClick", ns.Texture.Refresh)
+  checkbox(L.OPT_TEXTURE, "texture"):HookScript("OnClick", function()
+    ns.Texture.Refresh()
+    ns.Background.FollowTexture()
+  end)
   y = y - 12
 
   label(L.OPT_MESSAGES, 16, "GameFontNormal")

@@ -26,7 +26,7 @@ Three tabs by default: General, Group and Guild. Group and Guild are windows of 
 
 **One background for all the tabs**: the colour and opacity picked with *Background*, in the menu of any tab, go to every chat window at once, and cancelling gives each one its own back. A tab created later takes General's. Once per character, every window takes General's background; when General still has the game's (black at 25 %), all of them get black at 65 %.
 
-**Textured background** (option, off by default): the grain of the bank window's background, in black, over the chat's in every tab. The picked colour and opacity stay the player's, and the grain follows the opacity.
+**Textured background** (option, off by default): the grain of the bank window's background, in black, over the chat's in every tab. Turning it on sets the opacity of every tab to 90 %; the player can still pick another. Turning it off gives the former opacity back, unless another was picked meanwhile. The colour stays the player's, and the grain follows the opacity.
 
 **Tabs that stay readable**: with the mouse away from the chat, the open tab keeps its full opacity and the others 75 % (the game: 40 % and 20 %).
 

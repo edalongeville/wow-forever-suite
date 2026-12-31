@@ -10,6 +10,7 @@ local LAST_SAVED = 10 -- above: the window of one conversation, which the game d
 
 local GAME_ALPHA = 0.25 -- DEFAULT_CHATFRAME_ALPHA, on black
 local DEFAULT = { 0, 0, 0, 0.65 }
+local TEXTURED = 0.9 -- opacity when the texture is turned on
 
 local function Look(id)
   local _, _, r, g, b, alpha = Try(FCF_GetChatWindowInfo, id)
@@ -59,6 +60,22 @@ function Background.First()
     look = DEFAULT
   end
   Others(nil, function(frame) Set(frame, look) end)
+end
+
+-- The texture needs a more opaque background: turning it on sets the opacity once, turning it off gives
+-- the former one back, unless the player has picked another meanwhile. The option is the account's, the
+-- game's opacity the character's: also called when a character enters the world.
+function Background.FollowTexture()
+  local char, look = ns.char, Look(1)
+  if not look or not look[4] or ns.db.texture == (char.opacity ~= nil) then return end
+  local alpha = TEXTURED
+  if ns.db.texture then
+    char.opacity = look[4]
+  else
+    if math.abs(look[4] - TEXTURED) < 0.01 then alpha = char.opacity else alpha = look[4] end
+    char.opacity = nil
+  end
+  Others(nil, function(frame) Set(frame, { look[1], look[2], look[3], alpha }) end)
 end
 
 function Background.Start()

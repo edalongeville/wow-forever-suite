@@ -74,6 +74,28 @@ describe("the textured background", function()
     assert.is_false(grain(1):IsShown())
   end)
 
+  it("sets the opacity to 90 %, and gives the former one back", function()
+    local ns = H.load()
+    H.looks[1] = { 0.2, 0, 0, 0.5 }
+    ns.db.texture = true
+    H.enter(true)
+    for id = 1, 11 do assert.are.same({ 0.2, 0, 0, 0.9 }, H.looks[id]) end
+    ns.db.texture = false
+    ns.Background.FollowTexture()
+    for id = 1, 11 do assert.are.same({ 0.2, 0, 0, 0.5 }, H.looks[id]) end
+  end)
+
+  it("leaves an opacity picked since then", function()
+    local ns = H.load({ db = { texture = true } })
+    H.enter(true)
+    H.looks[1][4] = 0.7
+    H.enter(true)
+    assert.are.equal(0.7, H.looks[1][4])
+    ns.db.texture = false
+    ns.Background.FollowTexture()
+    assert.are.equal(0.7, H.looks[1][4])
+  end)
+
   it("follows the opacity of the game's", function()
     H.load({ db = { texture = true } })
     _G.ChatFrame4Background:SetAlpha(0.3)

@@ -44,6 +44,7 @@ function events.PLAYER_ENTERING_WORLD(login, reload)
   C_Timer.After(1, function()
     if reload then ns.History.Reloaded() end
     ns.Background.First()
+    ns.Background.FollowTexture()
     ns.Tabs.First()
     ns.TabRow.Refresh()
     ns.Tabs.Follow(reload)
