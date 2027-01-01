@@ -21,7 +21,8 @@ describe("loading", function()
   it("creates its saved variables", function()
     H.load()
     assert.are.same({ own = true, group = true, gifts = true,
-      passers = true, pet = true, items = true, raise = true, together = true, empty = true, shown = true, cities = false },
+      passers = true, pet = true, items = true, raise = true, together = true,
+      empty = true, shown = true, cities = false },
       _G.GFS_BuffsDB)
     assert.are.same({ own = {}, others = {}, last = {}, blessed = {}, pet = {} }, _G.GFS_BuffsCharDB)
   end)
