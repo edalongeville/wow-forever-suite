@@ -3,7 +3,7 @@
 --   rank: its place in the order, which also says why, REASON_<rank> in Locales.lua;
 --   reason: other words than the rank's; soon: the buff is there, but ends soon;
 --   macro: what a click runs, when a plain cast is not enough; item: the food for the pet;
---   pet: what is done for the pet; stranger: not in the group.
+--   pet: what is done for the pet; stranger: not in the group, known by name and class, for unit may be gone.
 local _, ns = ...
 
 local Offers = {}

@@ -32,9 +32,8 @@ local function cast(what)
   if what.macro then return "macro", what.macro end
   if what.stranger and what.unit ~= "target" then
     -- a nameplate cannot be given to a secure button: target them by name, and give the target back
-    local name = ns.FullName(what.unit)
-    if not name or name:find("[%[%]\n\r;|]") then return nil end -- a macro would read something else
-    return "macro", "/target " .. name .. "\n/cast [help] " .. Book.MacroName(what.spell) .. "\n"
+    if what.name:find("[%[%]\n\r;|]") then return nil end -- a macro would read something else
+    return "macro", "/target " .. what.name .. "\n/cast [help] " .. Book.MacroName(what.spell) .. "\n"
       .. (Read(UnitExists, "target") == true and "/targetlasttarget" or "/cleartarget")
   end
   -- by its name, the game casts the highest rank; by its ID, that rank
@@ -55,11 +54,14 @@ local function arm(kind, value, unit)
   end
 end
 
--- The first name and surname of a unit, in its class's colour; the pet's name.
-local function who(unit)
-  if unit == "pet" then return Read(UnitName, "pet") or L.PET end
-  local name = ns.FullName(unit) or L.SOMEONE
-  local _, class = Read(UnitClass, unit)
+-- The first name and surname of whoever gets the spell, in their class's colour; the pet's name.
+local function who(what)
+  if what.unit == "pet" then return Read(UnitName, "pet") or L.PET end
+  local name, class = what.name, what.class
+  if not name then
+    name = ns.FullName(what.unit) or L.SOMEONE
+    class = select(2, Read(UnitClass, what.unit))
+  end
   local color = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
   return color and color.colorStr and "|c" .. color.colorStr .. name .. "|r" or name
 end
@@ -85,8 +87,8 @@ local function writeTooltip()
       GameTooltip:SetText(Book.Name(offer.spell) or "?")
     end
     GameTooltip:AddLine(" ")
-    GameTooltip:AddLine(L["REASON_" .. offer.reason]:format(who(offer.unit)))
-    GameTooltip:AddLine(L.TIP_CAST:format(who(offer.unit)), 1, 1, 1)
+    GameTooltip:AddLine(L["REASON_" .. offer.reason]:format(who(offer)))
+    GameTooltip:AddLine(L.TIP_CAST:format(who(offer)), 1, 1, 1)
     GameTooltip:AddLine(L.TIP_LATER, 1, 1, 1)
   else
     GameTooltip:SetText(ns.TITLE)
@@ -99,7 +101,7 @@ local function draw(more)
   icon:SetTexture(offer and (offer.item and Try(C_Item.GetItemIconByID, offer.item) or Book.Icon(offer.spell))
     or ns.ICON)
   Try(icon.SetDesaturated, icon, offer == nil)
-  write(title, offer and who(offer.unit) or ns.TITLE, titleWidth)
+  write(title, offer and who(offer) or ns.TITLE, titleWidth)
   write(line, offer and spellLine(offer) or L.EMPTY, lineWidth)
   back:SetBackdropBorderColor(unpack(offer and GOLD or GREY))
   count:SetText(more > 0 and "+" .. more or "")

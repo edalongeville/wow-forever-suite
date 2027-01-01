@@ -229,7 +229,7 @@ local function world(opts)
   _G.UnitChannelInfo = fieldOf("channel")
   _G.UnitCanAssist = function(_, token) return M.units[token] ~= nil and not M.units[token].hostile end
   M.distance, M.behind = {}, {} -- by unit: yards, and behind the camera
-  _G.CheckInteractDistance = function(token, index) return (M.distance[token] or 5) <= (index == 2 and 11 or 28) end
+  _G.CheckInteractDistance = function(token, index) return (M.distance[token] or 5) <= (index == 4 and 28 or 10) end
   _G.C_NamePlateManager = { IsNamePlateUnitBehindCamera = function(token) return M.behind[token] == true end }
   _G.UnitInParty = function(token) return token:find("^party") ~= nil end
   _G.UnitInRaid = function(token) return token:find("^raid") and 1 or nil end
