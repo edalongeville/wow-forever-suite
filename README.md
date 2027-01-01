@@ -24,6 +24,7 @@ In the game's addon list, they are grouped under **Garzak's Forever Suite**.
 | GFS Minimap | Region and place on two lines above the minimap, and less empty space around it. | In the suite |
 | GFS UnitFrames | Cast, dispel and buff by clicking the game's own unit frames, for every class. | In the suite |
 | GFS Quests | The quests of your zone tracked in one click, a scroll bar for the quest list, and what each quest item is for. | In the suite |
+| GFS Buffs | One button that suggests the next buff to cast, on you, your pet, your group and the players around. | In the suite |
 | GFS Chat | Clear chat tabs, messages kept across a reload, alerts on your name, and an emotes window. | In the suite |
 
 "In the suite": released, and installed by MyForeverJourney (see below).

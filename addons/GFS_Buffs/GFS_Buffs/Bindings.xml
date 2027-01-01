@@ -1,0 +1,4 @@
+<Bindings>
+	<!-- named by BINDING_NAME_CLICK GFS_BuffsButton:Key, in Prompt.lua -->
+	<Binding name="CLICK GFS_BuffsButton:Key" category="GFS Buffs"/>
+</Bindings>
