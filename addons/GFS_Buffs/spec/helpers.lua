@@ -10,7 +10,7 @@ local NOOP = {}
 for _, name in ipairs({
   "SetFrameStrata", "SetJustifyH", "SetMovable", "SetClampedToScreen", "RegisterForClicks", "SetBackdrop",
   "SetBackdropColor", "SetBackdropBorderColor", "SetFrameLevel", "SetAllPoints", "SetBlendMode", "SetWordWrap",
-  "SetTexture", "SetChecked", "SetColorTexture", "SetHighlightTexture", "SetVertexColor",
+  "SetChecked", "SetColorTexture", "SetHighlightTexture", "SetVertexColor",
   "SetTexCoord", "EnableMouse", "StopMovingOrSizing",
 }) do NOOP[name] = true end
 
@@ -64,9 +64,7 @@ function FrameMethods.SetColorTexture(self, ...) self._color = { ... } end
 function FrameMethods.SetGradient(self, ...) self._gradient = { ... } end
 function FrameMethods.SetRotation(self, r) self._rotation = r end
 function FrameMethods.SetAtlas(self, atlas) self._atlas = atlas end
-function FrameMethods.CreateMaskTexture(self) return newFrame("MaskTexture", nil, self) end
-function FrameMethods.AddMaskTexture(self, mask) self._mask = mask end
-function FrameMethods.RemoveMaskTexture(self) self._mask = nil end
+function FrameMethods.SetTexture(self, file) self._file = file end
 function FrameMethods.GetRegions(self) return unpack(self._textures) end
 function FrameMethods.GetObjectType(self) return self._kind end
 function FrameMethods.GetDrawLayer(self) return self._layer end

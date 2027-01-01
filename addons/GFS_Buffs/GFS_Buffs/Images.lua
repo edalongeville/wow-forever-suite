@@ -6,35 +6,20 @@ local L, Try = ns.L, ns.Try
 local Images = {}
 ns.Images = Images
 
--- { key, atlas = one of the game's cut-out images } or { key, round = a spell's icon, cut in a circle }
+-- { key, file = our own drawing, from tools/make_eyes.py } or { key, atlas = one of the game's images }
 Images.LIST = {
-  { "buffs", atlas = "gamepad-radial-icon-viewbuffs" },
-  { "greenarrow", atlas = "bags-greenarrow" },
-  { "levelarrow", atlas = "Garr_LevelUpgradeArrow" },
-  { "npearrow", atlas = "NPE_ArrowUp" },
-  { "plus", atlas = "common-icon-plus" },
-  { "greenplus", atlas = "ItemUpgrade_GreenPlusIcon" },
-  { "groupplus", atlas = "communities-icon-addgroupplus" },
-  { "healer", atlas = "UI-LFG-RoleIcon-Healer-Micro-GroupFinder" },
-  { "healer2", atlas = "Icon-Healer" },
-  { "heart", atlas = "GarrisonTroops-Health" },
-  { "star", atlas = "auctionhouse-icon-favorite" },
-  { "star2", atlas = "PetJournal-FavoritesIcon" },
-  { "star3", atlas = "campcollection-icon-star" },
-  { "burst", atlas = "Adventures-Buff-Heal-Burst" },
-  { "intellect", round = "Spell_Holy_MagicalSentry" },
-  { "kings", round = "Spell_Magic_MageArmor" },
-  { "wisdom", round = "Spell_Holy_SealOfWisdom" },
-  { "might", round = "Spell_Holy_FistOfJustice" },
-  { "fortitude", round = "Spell_Holy_WordFortitude" },
-  { "mark", round = "Spell_Nature_Regeneration" },
+  { "A", file = "EyeBlue" }, { "B", file = "EyePurple" }, { "C", file = "EyeCat" }, { "D", file = "EyeLight" },
+  { "E", file = "EyeRaysBlue" }, { "F", file = "EyeRaysPurple" }, { "G", file = "EyeRaysGreen" },
+  { "H", file = "EyeRaysLight" },
+  { "I", atlas = "friends-icon-eye" }, { "J", atlas = "socialqueuing-icon-eye" },
+  { "K", atlas = "ui-questtracker-lfg-eye" }, { "L", atlas = "groupfinder-eye-single" },
 }
+local DEFAULT = "E"
 
-local CIRCLE = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
-local COLUMNS, CELL, BIG, SMALL = 5, 84, 40, 22
+local COLUMNS, CELL, BIG, SMALL = 4, 84, 40, 22
 
 local function proportions(image)
-  if image.round then return 1, 1 end
+  if image.file then return 1, 1 end
   local info = Try(C_Texture and C_Texture.GetAtlasInfo, image.atlas)
   local width, height = info and info.width or 0, info and info.height or 0
   if width > 0 and height > 0 then return width, height end
@@ -50,11 +35,12 @@ function Images.Available()
 end
 
 function Images.Chosen()
-  local available = Images.Available()
-  for _, image in ipairs(available) do
+  local default
+  for _, image in ipairs(Images.Available()) do
     if image[1] == ns.account.image then return image end
+    if image[1] == DEFAULT then default = image end
   end
-  return available[1]
+  return default
 end
 
 -- Draws an image in the middle of a frame, size being its longest side.
@@ -65,18 +51,10 @@ function Images.Draw(texture, parent, image, size)
   texture:SetPoint("CENTER", parent, "CENTER")
   texture:SetSize(width * scale, height * scale)
   if image.atlas then
-    if texture.circle then texture:RemoveMaskTexture(texture.circle) end
-    texture.circle = nil
     texture:SetAtlas(image.atlas)
-    return
-  end
-  texture:SetTexture("Interface\\Icons\\" .. image.round)
-  texture:SetTexCoord(0, 1, 0, 1) -- an atlas leaves its own
-  if not texture.circle then
-    texture.circle = parent:CreateMaskTexture()
-    texture.circle:SetTexture(CIRCLE, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-    texture.circle:SetAllPoints(texture)
-    texture:AddMaskTexture(texture.circle)
+  else
+    texture:SetTexture("Interface\\AddOns\\GFS_Buffs\\Media\\" .. image.file)
+    texture:SetTexCoord(0, 1, 0, 1) -- an atlas leaves its own
   end
 end
 
@@ -118,11 +96,11 @@ local function build()
     end
     local number = cell:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     number:SetPoint("BOTTOM", cell, "BOTTOM", 0, 2)
-    number:SetText(i)
+    number:SetText(image[1])
     cell:SetScript("OnClick", function()
       ns.account.image = image[1]
       ns.BarButton.Draw()
-      ns.Print(L.IMAGES_CHOSEN:format(i, image[1]))
+      ns.Print(L.IMAGES_CHOSEN:format(image[1]))
     end)
   end
 end

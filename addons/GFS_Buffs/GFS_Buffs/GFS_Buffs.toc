@@ -3,7 +3,7 @@
 ## Notes: One button that suggests the next buff to cast, on you, your pet, your group and the players around. /gfsbuffs
 ## Notes-frFR: Un bouton qui propose le prochain buff à lancer, sur vous, votre familier, votre groupe et les joueurs autour. /gfsbuffs
 ## Category: Garzak's Forever Suite
-## Version: 1.2.4
+## Version: 1.2.5
 ## Author: Garzak
 ## X-License: MIT
 ## IconTexture: Interface\Icons\Spell_Holy_MagicalSentry
