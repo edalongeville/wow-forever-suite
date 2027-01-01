@@ -17,7 +17,7 @@ One button that suggests the next buff to cast. The idea comes from the addon Ma
 ## What it suggests, in this order
 
 1. **A buff in return**: a player out of the group who gave the player a class buff in the last two minutes, while they are in sight (target or nameplate).
-2. **The pet** (hunters): Call Pet when it is not there, unless the player dismissed it or none was ever seen on the character; Revive Pet when it is dead, its body gone included.
+2. **The pet** (hunters): Call Pet when it is not there, unless the player dismissed it, or the game answered that there is none; Revive Pet when it is dead, its body gone included.
 3. **The player's own missing buffs**: the class's own families, tracking, and the buffs the class gives to others.
 4. **The group's missing buffs**, party or raid.
 5. **Feed Pet**, while the pet is not happy and not already eating.
@@ -65,12 +65,12 @@ A page in the game's Settings panel (Options → AddOns → GFS Buffs), also ope
 - **This character's buffs**: a menu for each buff given to others (me and my group, me only, never; for blessings: automatic, one, never) and for each own family (automatic, never, one).
 - **The button**: show it even with nothing to suggest, to place it (until the next `/reload`).
 
-Saved in `GFS_BuffsDB` (account: `own`, `group`, `gifts`, `pet`, `cities`, `at`) and `GFS_BuffsCharDB` (character: `own`, `others`, the choices; `last`, the spell last used of each family; `blessed`, the last blessing given to each player; `pet`, `seen`, `away`, `dead`).
+Saved in `GFS_BuffsDB` (account: `own`, `group`, `gifts`, `pet`, `cities`, `at`) and `GFS_BuffsCharDB` (character: `own`, `others`, the choices; `last`, the spell last used of each family; `blessed`, the last blessing given to each player; `pet`, `away`, `none`, `dead`).
 
 ## Commands
 
 - `/gfsbuffs`: opens the options.
-- `/gfsbuffs status`: what it suggests now, and whether it is quiet.
+- `/gfsbuffs status`: what it suggests now, whether it is quiet, and what it believes of the pet.
 - `/gfsbuffs help` (or anything else): shows the help.
 
 ## Strings

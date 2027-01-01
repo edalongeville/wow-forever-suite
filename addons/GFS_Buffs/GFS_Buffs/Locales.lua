@@ -46,6 +46,7 @@ local enUS = {
   TIP_LATER = "Right click: not for the next 5 minutes",
   TIP_MOVE = "Shift + left click: move the button",
   STATUS = "%s, quiet: %s, resting: %s, my buffs readable: %s, suggestions: %d",
+  STATUS_PET = "Pet: %s",
   HELP = "/gfsbuffs: options\n/gfsbuffs status: what it suggests and why\n/gfsbuffs help: this help",
 }
 
@@ -90,6 +91,7 @@ local frFR = {
   TIP_LATER = "Clic droit : pas dans les 5 prochaines minutes",
   TIP_MOVE = "Maj + clic gauche : déplacer le bouton",
   STATUS = "%s, silencieux : %s, au repos : %s, mes buffs lisibles : %s, propositions : %d",
+  STATUS_PET = "Familier : %s",
   HELP = "/gfsbuffs : options\n/gfsbuffs status : ce qui est proposé et pourquoi\n/gfsbuffs help : cette aide",
 }
 

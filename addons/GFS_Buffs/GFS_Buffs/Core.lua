@@ -113,6 +113,7 @@ function ns.Status()
   local list = ns.Offers.List()
   ns.Print(L.STATUS:format(ns.Options.Version(), tostring(ns.Quiet.Now()), tostring(ns.Quiet.Resting()),
     tostring(ns.Auras.Of("player") ~= nil), #list))
+  if ns.Pet.IsHunter() then print(L.STATUS_PET:format(ns.Pet.Describe())) end
   for i, offer in ipairs(list) do
     print(("%d. %s (%s), %s, %s"):format(i, tostring(ns.Book.Name(offer.spell)), tostring(offer.spell),
       offer.unit, offer.reason))

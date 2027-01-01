@@ -10,10 +10,10 @@ end
 local function bear(fields) return H.unit("pet", fields or { level = 10, player = false }) end
 
 describe("the pet", function()
-  it("is not called before one was ever seen, nor after being sent away", function()
+  it("is called from the first login, but not after being sent away", function()
     hunter()
     H.login()
-    assert.is_nil(H.click())
+    assert.are.equal("/cast Call Pet", H.click())
     bear()
     H.wait(1)
     H.units.pet = nil

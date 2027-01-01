@@ -28,9 +28,9 @@ local function look()
   local exists = Read(UnitExists, "pet") == true
   local dead = exists and Read(UnitIsDead, "pet") == true
   if dead then
-    state.seen, state.dead = true, true
+    state.none, state.dead = false, true
   elseif exists then
-    state.seen, state.dead = true, false
+    state.none, state.dead = false, false
     if not out then state.away = false end -- it just came: no longer dismissed
   end
   out = exists and not dead
@@ -87,7 +87,7 @@ function Pet.Collect(add)
   local state = ns.char.pet
   if dead or (not exists and state.dead) then return offer(add, "revive") end
   if not exists then
-    if state.seen and not state.away then offer(add, "call") end
+    if not state.none and not state.away then offer(add, "call") end
     return
   end
   local happiness = Read(C_PetInfo.GetPetHappiness)
@@ -96,6 +96,15 @@ function Pet.Collect(add)
   if not auras or auras[Book.Name(ns.PET.fed) or ""] then return end
   local item = Pet.Food()
   if item then offer(add, "feed", item) end
+end
+
+-- For /gfsbuffs status.
+function Pet.Describe()
+  if not Pet.IsHunter() then return "-" end
+  local state = ns.char.pet
+  return ("out %s, dead %s, dismissed %s, none %s, Call Pet known %s"):format(
+    tostring(out), tostring(state.dead == true),
+    tostring(state.away == true), tostring(state.none == true), tostring(Book.Knows(ns.PET.call)))
 end
 
 -- The player cast a spell: a pet they sent away stays away until they call it.
@@ -122,7 +131,7 @@ function Pet.Error(message)
       local state = ns.char.pet
       if what == "dead" then state.dead = true
       elseif what == "alive" then state.dead = false
-      elseif what == "none" then state.seen, state.dead = false, false
+      elseif what == "none" then state.none, state.dead = true, false
       elseif pressedItem then
         refused[pressedItem] = Read(UnitLevel, "pet") or 0
         Pet.LookAgain()
