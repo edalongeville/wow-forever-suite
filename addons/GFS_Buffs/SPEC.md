@@ -17,7 +17,7 @@ One button that suggests the next buff to cast. The idea comes from the addon Ma
 
 ## The icon beside the chat
 
-In the bar that the suite's addons share (`Shared/ChatBar.lua`), in the top group, right under the dice of GFS Roll (order 30). Its image is an eye of our own, without a square around it (`Media/`, drawn by `tools/make_eyes.py`). For the time of a choice, `/gfsbuffs icons` shows several, in large and at their real size; a click puts one on the icon (`image` in `GFS_BuffsDB`). A click shows or hides the button, for the account. While the button is hidden its key casts nothing, and the game's notification point shows on the icon when there is something to suggest: anything the button would suggest, players around included. No point in combat.
+In the bar that the suite's addons share (`Shared/ChatBar.lua`), in the top group, right under the dice of GFS Roll (order 30). Its image is an eye, one of the game's own, without a square around it. A click shows or hides the button, for the account. While the button is hidden its key casts nothing, and the game's notification point shows on the icon when there is something to suggest: anything the button would suggest, players around included. No point in combat.
 
 ## What it suggests, in this order
 

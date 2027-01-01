@@ -14,10 +14,10 @@ globals = {
 -- WoW API used (read only).
 read_globals = {
   "GFS_ChatBar", -- Shared/ChatBar.lua
-  "C_Container", "C_Item", "C_Minimap", "C_PetInfo", "C_Secrets", "C_Spell", "C_Texture", "C_SpellBook", "C_UnitAuras", "Enum",
+  "C_Container", "C_Item", "C_Minimap", "C_PetInfo", "C_Secrets", "C_Spell", "C_SpellBook", "C_UnitAuras", "Enum",
   "GameTooltip", "GetBindingKey", "GetBindingText", "GetFlyoutInfo", "GetFlyoutSlotInfo", "GetInventoryItemID",
   "GetNumGroupMembers", "GetNumSubgroupMembers", "GetTime", "InCombatLockdown", "IsInRaid", "IsMounted",
-  "IsResting", "IsShiftKeyDown", "IsStealthed", "RAID_CLASS_COLORS", "UIParent", "UISpecialFrames", "UNKNOWNOBJECT",
+  "IsResting", "IsShiftKeyDown", "IsStealthed", "RAID_CLASS_COLORS", "UIParent", "UNKNOWNOBJECT",
   "UnitAffectingCombat", "UnitCanAssist", "UnitCastingInfo", "UnitChannelInfo", "UnitClass", "UnitExists",
   "UnitGUID", "UnitInParty", "UnitInRaid", "UnitInVehicle", "UnitIsConnected", "UnitIsDead", "UnitIsDeadOrGhost",
   "UnitIsFeignDeath", "UnitIsPlayer", "UnitIsPVP", "UnitIsUnit", "UnitIsVisible", "UnitLevel", "UnitName",

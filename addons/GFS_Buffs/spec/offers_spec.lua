@@ -539,35 +539,14 @@ describe("the icon beside the chat", function()
     assert.are.equal(26, dice._points[1][5] - icon()._points[1][5])
   end)
 
-  it("has an image in its proportions, chosen among those the game has", function()
-    local ns = mage()
+  it("has an eye as wide as the button, in its middle", function()
+    mage()
     H.login()
     local image = icon()._textures[1]
-    assert.truthy(image._file:find("EyeRaysBlue", 1, true))
-    assert.are.same({ 22, 22 }, { image._w, image._h })
-    H.slash("icons")
-    local cells = {}
-    for _, f in ipairs(H.frames) do
-      if f._kind == "Button" and f._parent == _G.GFS_BuffsImages and f._scripts.OnClick then cells[#cells + 1] = f end
-    end
-    assert.are.equal(#ns.Images.LIST, #cells)
-    cells[9]._scripts.OnClick()
-    assert.are.equal("I", _G.GFS_BuffsDB.image)
-    assert.are.equal("friends-icon-eye", image._atlas)
-    assert.are.same({ 22, 11 }, { image._w, image._h })
-    H.slash("icons")
-    assert.is_false(_G.GFS_BuffsImages._shown)
-  end)
-
-  it("has a file for each of our images, and forgets one that is gone", function()
-    local ns = mage({ account = { image = "greenarrow" } })
-    H.atlas = nil
-    H.login()
-    assert.are.equal("E", ns.Images.Chosen()[1])
-    for _, image in ipairs(ns.Images.Available()) do
-      assert(io.open("GFS_Buffs/Media/" .. image.file .. ".tga")):close()
-    end
-    assert.are.equal(8, #ns.Images.Available())
+    local scale = 22 / (63 - 17)
+    assert.are.equal("GM-icon-visible", image._atlas)
+    assert.are.same({ 80 * scale, 80 * scale }, { image._w, image._h })
+    assert.are.same({ 0, -1.5 * scale }, { image._points[1][4], image._points[1][5] })
   end)
 
   it("hides the button, then tells with a dot that a buff is missing", function()

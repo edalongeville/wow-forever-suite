@@ -146,9 +146,6 @@ local function world(opts)
   _G.GetTime = function() return M.now end
   _G.UIParent = newFrame("Frame")
   _G.GFS_ChatBar, _G.ChatFrame1Tab, _G.QuickJoinToastButton = nil, nil, nil
-  _G.C_Texture = { GetAtlasInfo = function() return M.atlas end }
-  _G.UISpecialFrames = {}
-  M.atlas = { width = 64, height = 32 }
   _G.C_Secrets = { ShouldAurasBeSecret = function() return M.flags.secret == true end }
   _G.C_Timer = { After = function(_, fn) fn() end }
   _G.ChatFrame1 = newFrame("Frame")
