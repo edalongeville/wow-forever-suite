@@ -1,6 +1,7 @@
 -- What the button suggests, in order. An offer:
 --   key: names it, for "not now"; unit: who; spell: the exact rank, as a spell ID;
---   reason: the key of its words in Locales.lua, REASON_<reason>; rank: its place in the order;
+--   rank: its place in the order, which also says why, REASON_<rank> in Locales.lua;
+--   reason: other words than the rank's; soon: the buff is there, but ends soon;
 --   macro: what a click runs, when a plain cast is not enough; item: the food for the pet;
 --   pet: what is done for the pet; stranger: not in the group.
 local _, ns = ...
@@ -12,12 +13,11 @@ local NOT_NOW = 300 -- seconds during which an offer stays away after a right cl
 
 -- Whoever gave a present may walk away; then what the player fights with; then the others.
 -- Passers-by come last.
-local ORDER = { gift = 1, pet = 2, own = 3, group = 4, feed = 5, renewOwn = 6, renewGroup = 7, passer = 8 }
+local ORDER = { gift = 1, pet = 2, own = 3, group = 4, feed = 5, renew = 6, passer = 7 }
 
 local putOff = {} -- [key] = until when
 
 function Offers.PutOff(offer, seconds) putOff[offer.key] = GetTime() + (seconds or NOT_NOW) end
-function Offers.Reset() putOff = {} end
 
 -- The offers, the first one to make first.
 function Offers.List()
@@ -26,6 +26,8 @@ function Offers.List()
   local now, account = GetTime(), ns.account
   local function add(offer)
     if (putOff[offer.key] or 0) > now then return end
+    if offer.soon then offer.rank = "renew" end
+    offer.reason = offer.reason or offer.rank:upper()
     offer.n = #list + 1
     list[offer.n] = offer
   end

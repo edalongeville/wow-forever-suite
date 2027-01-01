@@ -67,7 +67,7 @@ function ON.aura(family, only)
   local auras = Auras.Of("player")
   if not auras then return nil end
   for _, spell in ipairs(family.spells) do
-    local aura = auras[Book.Name(spell[2]) or ""]
+    local aura = Auras.Find(auras, spell[2])
     if aura and aura.mine then
       remember(family, spell)
       if not only or only == spell then return aura end
@@ -118,8 +118,7 @@ function Own.Collect(add)
       if spell and (on == false or soon) then
         local id = Book.Rank(spell[2])
         if id and not Book.Unusable(id) then
-          add({ key = "own:" .. family.key, unit = "player", spell = id, reason = soon and "SOON" or "OWN",
-            rank = soon and "renewOwn" or "own" })
+          add({ key = "own:" .. family.key, unit = "player", spell = id, rank = "own", soon = soon })
         end
       end
     end

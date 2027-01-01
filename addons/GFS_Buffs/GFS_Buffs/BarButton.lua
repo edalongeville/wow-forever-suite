@@ -11,7 +11,7 @@ local icon
 local SHAPE = "gamepad-radial-icon-viewbuffs" -- the game's own image for buffs, from its gamepad menu: no square
 local SIZE = 22 -- the bar's buttons
 
-function BarButton.Toggle()
+local function toggle()
   ns.account.shown = not ns.account.shown
   ns.Options.Refresh()
   ns.Prompt.Update() -- in combat, after the fight
@@ -35,7 +35,7 @@ end
 
 function BarButton.Build()
   icon = GFS_ChatBar:Add({ id = "GFS_Buffs.toggle", group = "top", order = ORDER, name = "GFS_BuffsBarButton",
-    icon = ns.ICON, title = ns.TITLE, OnClick = BarButton.Toggle })
+    icon = ns.ICON, title = ns.TITLE, OnClick = toggle })
   for _, region in ipairs({ icon:GetRegions() }) do
     if region:GetObjectType() == "Texture" and region:GetDrawLayer() == "ARTWORK" then
       draw(region)

@@ -36,8 +36,14 @@ function ns.Every(frame, seconds, fn)
   end)
 end
 
-ns.TITLE = "GFS Buffs"
--- the name players see: Settings page, chat prefix
+-- First name and surname, nil while the game does not tell them.
+function ns.FullName(unit)
+  local name, surname = ns.Read(UnitName, unit)
+  if not name or name == UNKNOWNOBJECT then return nil end
+  return surname and surname ~= "" and name .. " " .. surname or name
+end
+
+ns.TITLE = "GFS Buffs" -- the name players see: Settings page, chat prefix
 ns.ICON = "Interface\\Icons\\Spell_Holy_MagicalSentry" -- as in the .toc
 
 function ns.Print(...)

@@ -25,17 +25,15 @@ local content -- what moves when the button is pressed
 local titleWidth, lineWidth
 local offer, armed -- the offer on the button, and what its click was last set to
 
-function Prompt.Offer() return offer end
 function Prompt.Built() return button ~= nil end
 
 -- What a click does, as { type, spell or macro text, unit }.
 local function cast(what)
   if what.macro then return "macro", what.macro end
-  if what.pet then return "macro", "/cast " .. Book.Name(what.spell) end
   if what.stranger and what.unit ~= "target" then
     -- a nameplate cannot be given to a secure button: target them by name, and give the target back
-    local name = ns.Others.FullName(what.unit)
-    if not name then return nil end
+    local name = ns.FullName(what.unit)
+    if not name or name:find("[%[%]\n\r;|]") then return nil end -- a macro would read something else
     return "macro", "/target " .. name .. "\n/cast [help] " .. Book.MacroName(what.spell) .. "\n"
       .. (Read(UnitExists, "target") == true and "/targetlasttarget" or "/cleartarget")
   end
@@ -57,21 +55,13 @@ local function arm(kind, value, unit)
   end
 end
 
--- The first name and surname of a unit, in its class's colour.
-local function who(unit, byName)
-  if unit == "player" and not byName then return L.YOU end
-  local name, surname = Read(UnitName, unit)
-  name = name or L.SOMEONE
-  if surname and surname ~= "" then name = name .. " " .. surname end
+-- The first name and surname of a unit, in its class's colour; the pet's name.
+local function who(unit)
+  if unit == "pet" then return Read(UnitName, "pet") or L.PET end
+  local name = ns.FullName(unit) or L.SOMEONE
   local _, class = Read(UnitClass, unit)
-  local color = unit ~= "pet" and class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+  local color = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
   return color and color.colorStr and "|c" .. color.colorStr .. name .. "|r" or name
-end
-
--- The first line: whose buff it is, the player's own name included.
-local function whose(what)
-  if what.pet then return Read(UnitName, "pet") or L.PET end
-  return who(what.unit, true)
 end
 
 -- The second: the spell, or the pet's food.
@@ -109,7 +99,7 @@ local function draw(more)
   icon:SetTexture(offer and (offer.item and Try(C_Item.GetItemIconByID, offer.item) or Book.Icon(offer.spell))
     or ns.ICON)
   Try(icon.SetDesaturated, icon, offer == nil)
-  write(title, offer and whose(offer) or ns.TITLE, titleWidth)
+  write(title, offer and who(offer.unit) or ns.TITLE, titleWidth)
   write(line, offer and spellLine(offer) or L.EMPTY, lineWidth)
   back:SetBackdropBorderColor(unpack(offer and GOLD or GREY))
   count:SetText(more > 0 and "+" .. more or "")
@@ -124,14 +114,13 @@ local function aboveChat()
   local chat, tab = _G.ChatFrame1, _G.ChatFrame1Tab
   local left, top = chat and Read(chat.GetLeft, chat), chat and Read(chat.GetTop, chat)
   if not left or not top then return HOME end
-  local scale = (Read(chat.GetEffectiveScale, chat) or 1) / (Read(UIParent.GetEffectiveScale, UIParent) or 1)
-  local above = (top + TABS) * scale
-  local tabTop = tab and Read(tab.GetTop, tab)
-  if tabTop then
-    above = math.max(above, tabTop * (Read(tab.GetEffectiveScale, tab) or 1)
-      / (Read(UIParent.GetEffectiveScale, UIParent) or 1))
+  local function onScreen(frame, value)
+    return value * (Read(frame.GetEffectiveScale, frame) or 1) / (Read(UIParent.GetEffectiveScale, UIParent) or 1)
   end
-  return { "BOTTOMLEFT", "BOTTOMLEFT", math.floor(left * scale + 0.5), math.floor(above + GAP + 0.5) }
+  local above = onScreen(chat, top + TABS)
+  local tabTop = tab and Read(tab.GetTop, tab)
+  if tabTop then above = math.max(above, onScreen(tab, tabTop)) end
+  return { "BOTTOMLEFT", "BOTTOMLEFT", math.floor(onScreen(chat, left) + 0.5), math.floor(above + GAP + 0.5) }
 end
 
 -- Where the player put it, else above the chat, which it follows.

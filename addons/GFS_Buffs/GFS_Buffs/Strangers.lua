@@ -62,6 +62,17 @@ local function passes(unit)
   return true
 end
 
+-- What to cast on a stranger, as a spell ID; nil for nothing, then why not.
+local function verdict(unit, gift)
+  local ok, why = true, nil
+  if not gift then ok, why = passes(unit) end
+  if ok then ok, why = Others.Reachable(unit) end
+  if not ok then return nil, why end
+  local id, soon, missing = Others.For(unit, "stranger")
+  if soon then return nil, "HAS" end
+  return id, missing
+end
+
 -- gifts: whether presents are returned; passers: whether anyone else around is offered a buff.
 function Strangers.Collect(add, gifts, passers)
   local now = GetTime()
@@ -72,12 +83,9 @@ function Strangers.Collect(add, gifts, passers)
   for _, one in ipairs(inSight()) do
     local guid, unit = one[1], one[2]
     local gift = gifts and owed[guid] ~= nil
-    if (gift or passers and passes(unit)) and Others.Reachable(unit) then
-      local id, soon = Others.For(unit, "stranger")
-      if id and not soon then
-        add({ key = "stranger:" .. guid, unit = unit, spell = id, reason = gift and "GIFT" or "PASSER",
-          rank = gift and "gift" or "passer", stranger = true })
-      end
+    local id = (gift or passers) and verdict(unit, gift)
+    if id then
+      add({ key = "stranger:" .. guid, unit = unit, spell = id, rank = gift and "gift" or "passer", stranger = true })
     end
   end
 end
@@ -86,12 +94,8 @@ end
 function Strangers.LeftOut()
   local list = {}
   for _, one in ipairs(inSight()) do
-    local unit = one[2]
-    local reachable, why = Others.Reachable(unit)
-    if reachable and not owed[one[1]] then reachable, why = passes(unit) end
-    local id, _
-    if reachable then id, _, why = Others.For(unit, "stranger") end
-    if not id then list[#list + 1] = { Others.FullName(unit) or unit, why } end
+    local id, why = verdict(one[2], owed[one[1]] ~= nil)
+    if not id then list[#list + 1] = { ns.FullName(one[2]) or one[2], why } end
   end
   return list
 end

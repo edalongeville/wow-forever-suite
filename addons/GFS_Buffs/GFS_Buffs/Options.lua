@@ -22,7 +22,7 @@ function Options.Version()
     or Try(GetAddOnMetadata, ADDON, "Version") or "?"
 end
 
-local function refresh()
+function Options.Refresh()
   for _, fn in ipairs(refreshers) do fn() end
 end
 
@@ -74,7 +74,7 @@ local function dropdown(panel, y, choices, get, set)
     for _, choice in ipairs(choices()) do
       root:CreateRadio(choice[2], function(value) return get() == value end, function(value)
         set(value)
-        refresh()
+        Options.Refresh()
         ns.Prompt.Update()
       end, choice[1])
     end
@@ -113,7 +113,7 @@ end
 local function build()
   local panel = CreateFrame("Frame")
   panel.name = ns.TITLE
-  panel:SetScript("OnShow", refresh)
+  panel:SetScript("OnShow", Options.Refresh)
 
   local y = -16
   local function label(text, x, template)
@@ -180,14 +180,12 @@ local function build()
 
   category = Settings.RegisterCanvasLayoutCategory(panel, ns.TITLE)
   Settings.RegisterAddOnCategory(category)
-  refresh()
+  Options.Refresh()
   -- a page shown for the first time gets no OnShow: refresh when the Settings panel opens too
   local settingsPanel = _G.SettingsPanel
-  if settingsPanel and settingsPanel.HookScript then settingsPanel:HookScript("OnShow", refresh) end
+  if settingsPanel and settingsPanel.HookScript then settingsPanel:HookScript("OnShow", Options.Refresh) end
   Options.panel = panel
 end
-
-function Options.Refresh() refresh() end
 
 function Options.Build()
   if category or type(Settings) ~= "table" or type(Settings.RegisterCanvasLayoutCategory) ~= "function" then

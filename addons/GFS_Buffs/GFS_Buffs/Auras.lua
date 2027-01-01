@@ -1,6 +1,6 @@
 -- The buffs a unit has, by name. Out of combat only: in combat the game hides them from addons.
 local _, ns = ...
-local Try, Plain, Read = ns.Try, ns.Plain, ns.Read
+local Try, Plain, Read, Book = ns.Try, ns.Plain, ns.Read, ns.Book
 
 local Auras = {}
 ns.Auras = Auras
@@ -33,7 +33,6 @@ local function read(unit)
     -- of two auras with that name, the player's own counts
     if name and (not found[name] or source == "player") then
       found[name] = {
-        id = Plain(aura.spellId),
         source = source,
         mine = isMine(aura),
         expires = Plain(aura.expirationTime) or 0,
@@ -44,13 +43,16 @@ local function read(unit)
   return found
 end
 
--- { [name] = { id, source, mine, expires, duration } }, or nil when the game does not tell.
+-- { [name] = { source, mine, expires, duration } }, or nil when the game does not tell.
 function Auras.Of(unit)
   -- a nameplate is given to someone else without an aura event
-  if unit:find("^nameplate") or unit == "target" or unit == "mouseover" then return read(unit) end
+  if unit:find("^nameplate") or unit == "target" then return read(unit) end
   if cache[unit] == nil then cache[unit] = read(unit) or false end
   return cache[unit] or nil
 end
+
+-- The aura of a spell, at any rank, among what Of() answered.
+function Auras.Find(auras, id) return auras[Book.Name(id) or ""] end
 
 function Auras.Changed(unit)
   if unit then cache[unit] = nil else cache = {} end

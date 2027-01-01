@@ -1,6 +1,6 @@
 -- When the button stays away.
 local _, ns = ...
-local Read, Book = ns.Read, ns.Book
+local Read, Auras = ns.Read, ns.Auras
 
 local Quiet = {}
 ns.Quiet = Quiet
@@ -11,9 +11,8 @@ local settled = 0 -- when the world is as it seems again
 function Quiet.Settle(seconds) settled = math.max(settled, GetTime() + seconds) end
 
 local function eating()
-  local auras = ns.Auras.Of("player")
-  if not auras then return false end
-  return auras[Book.Name(ns.FOOD) or ""] ~= nil or auras[Book.Name(ns.DRINK) or ""] ~= nil
+  local auras = Auras.Of("player")
+  return auras ~= nil and (Auras.Find(auras, ns.FOOD) or Auras.Find(auras, ns.DRINK)) ~= nil
 end
 
 -- Whether nothing may be offered at all: a click would do nothing, or cut short what the player does.

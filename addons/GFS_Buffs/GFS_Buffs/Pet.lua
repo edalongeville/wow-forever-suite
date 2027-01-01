@@ -75,10 +75,10 @@ function Pet.LookAgain() food = nil end
 local function offer(add, what, item)
   local id = Book.Rank(ns.PET[what])
   if not id then return end
-  local macro
-  if item then macro = "/cast " .. Book.Name(id) .. "\n/use item:" .. item end
+  local macro = "/cast " .. Book.Name(id)
+  if item then macro = macro .. "\n/use item:" .. item end
   add({ key = "pet:" .. what, unit = "pet", pet = what, spell = id, item = item, macro = macro,
-    reason = "PET_" .. what:upper(), rank = what == "feed" and "feed" or "pet" })
+    reason = what:upper(), rank = what == "feed" and "feed" or "pet" })
 end
 
 function Pet.Collect(add)
@@ -93,7 +93,7 @@ function Pet.Collect(add)
   local happiness = Read(C_PetInfo.GetPetHappiness)
   if not happiness or happiness < 1 or happiness >= HAPPY then return end
   local auras = ns.Auras.Of("pet")
-  if not auras or auras[Book.Name(ns.PET.fed) or ""] then return end
+  if not auras or ns.Auras.Find(auras, ns.PET.fed) then return end
   local item = Pet.Food()
   if item then offer(add, "feed", item) end
 end

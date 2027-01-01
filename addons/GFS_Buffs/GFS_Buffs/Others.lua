@@ -13,18 +13,9 @@ function Others.Choice(slot)
   return ns.char.others[slot.key] or (slot.off and "none") or (slot.blessing and "auto") or "group"
 end
 
--- First name and surname; nil when the game hides it, or for what a macro would read as something else.
-function Others.FullName(unit)
-  local name, surname = Read(UnitName, unit)
-  if not name or name == UNKNOWNOBJECT then return nil end
-  if surname and surname ~= "" then name = name .. " " .. surname end
-  if name:find("[%[%]\n\r;|]") then return nil end
-  return name
-end
-
 -- The aura of a buff, the version for several people included.
 local function auraOf(auras, buff)
-  return auras[Book.Name(buff[2]) or ""] or auras[Book.Name(buff[3]) or ""]
+  return Auras.Find(auras, buff[2]) or Auras.Find(auras, buff[3])
 end
 
 -- The blessings to try on a unit, the best first: the one chosen for everyone, else the last one the
@@ -45,7 +36,7 @@ end
 
 -- The blessing a unit misses: nil when it has one from the player.
 local function missingBlessing(slot, unit, auras, class)
-  local name = Others.FullName(unit)
+  local name = ns.FullName(unit)
   for _, buff in ipairs(slot.buffs) do
     local aura = auraOf(auras, buff)
     if aura and aura.mine then
@@ -142,8 +133,7 @@ end
 function Others.CollectOwn(add)
   local id, soon = Others.For("player", "self")
   if id then
-    add({ key = "self:" .. Book.Name(id), unit = "player", spell = id, reason = soon and "SOON" or "OWN",
-      rank = soon and "renewOwn" or "own" })
+    add({ key = "self:" .. Book.Name(id), unit = "player", spell = id, rank = "own", soon = soon })
   end
 end
 
@@ -153,8 +143,7 @@ function Others.CollectGroup(add)
     if Others.Reachable(unit) then
       local id, soon = Others.For(unit, "group")
       if id then
-        add({ key = "group:" .. (Others.FullName(unit) or unit), unit = unit, spell = id,
-          reason = soon and "SOON" or "GROUP", rank = soon and "renewGroup" or "group" })
+        add({ key = "group:" .. (ns.FullName(unit) or unit), unit = unit, spell = id, rank = "group", soon = soon })
       end
     end
   end
