@@ -51,6 +51,9 @@ local enUS = {
   TIP_LATER = "Right click: not for the next 5 minutes",
   TIP_MOVE = "Shift + left click: move the button",
   STATUS = "%s, quiet: %s, resting: %s, my buffs readable: %s, suggestions: %d",
+  IMAGES_TITLE = "The icon beside the chat",
+  IMAGES_HINT = "Large, then at its real size. Click to try one.",
+  IMAGES_CHOSEN = "icon %d (%s)",
   STATUS_PET = "Pet: %s",
   WHY_AWAY = "offline or out of sight",
   WHY_DEAD = "dead",
@@ -61,7 +64,7 @@ local enUS = {
   WHY_LEVEL = "no rank of yours suits their level",
   WHY_UNUSABLE = "the spell cannot be cast now (mana, form)",
   WHY_RANGE = "out of range",
-  HELP = "/gfsbuffs: options\n/gfsbuffs reset: puts the button back above the chat\n/gfsbuffs status: what it suggests and why\n/gfsbuffs help: this help",
+  HELP = "/gfsbuffs: options\n/gfsbuffs icons: choose the icon beside the chat\n/gfsbuffs reset: puts the button back above the chat\n/gfsbuffs status: what it suggests and why\n/gfsbuffs help: this help",
 }
 
 local frFR = {
@@ -110,6 +113,9 @@ local frFR = {
   TIP_LATER = "Clic droit : pas dans les 5 prochaines minutes",
   TIP_MOVE = "Maj + clic gauche : déplacer le bouton",
   STATUS = "%s, silencieux : %s, au repos : %s, mes buffs lisibles : %s, propositions : %d",
+  IMAGES_TITLE = "L'icône à côté du chat",
+  IMAGES_HINT = "En grand, puis à sa vraie taille. Cliquez pour en essayer une.",
+  IMAGES_CHOSEN = "icône %d (%s)",
   STATUS_PET = "Familier : %s",
   WHY_AWAY = "hors ligne ou hors de vue",
   WHY_DEAD = "mort",
@@ -120,7 +126,7 @@ local frFR = {
   WHY_LEVEL = "aucun de vos rangs ne convient à son niveau",
   WHY_UNUSABLE = "le sort ne peut pas être lancé maintenant (mana, forme)",
   WHY_RANGE = "hors de portée",
-  HELP = "/gfsbuffs : options\n/gfsbuffs reset : remet le bouton au-dessus du chat\n/gfsbuffs status : ce qui est proposé et pourquoi\n/gfsbuffs help : cette aide",
+  HELP = "/gfsbuffs : options\n/gfsbuffs icons : choisir l'icône à côté du chat\n/gfsbuffs reset : remet le bouton au-dessus du chat\n/gfsbuffs status : ce qui est proposé et pourquoi\n/gfsbuffs help : cette aide",
 }
 
 ns.Locales = { enUS = enUS, frFR = frFR }
