@@ -254,11 +254,13 @@ function Prompt.Update()
   if not button or InCombatLockdown() then return end
   place()
   local list = ns.Offers.List()
-  offer = list[1]
+  local shown = ns.account.shown
+  ns.BarButton.Notify(not shown and #list > 0)
+  offer = shown and list[1] or nil
   if not offer then
     arm(nil)
-    if ns.account.empty then draw(0) end
-    button:SetShown(ns.account.empty)
+    if shown and ns.account.empty then draw(0) end
+    button:SetShown(shown and ns.account.empty)
     return
   end
   arm(cast(offer))
@@ -272,6 +274,7 @@ function Prompt.Clear()
   drop()
   offer = nil
   arm(nil)
+  ns.BarButton.Notify(false) -- nothing is known during a fight
   button:Hide()
 end
 

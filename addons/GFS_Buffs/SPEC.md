@@ -17,7 +17,7 @@ One button that suggests the next buff to cast. The idea comes from the addon Ma
 
 ## The icon beside the chat
 
-In the bar that the suite's addons share (`Shared/ChatBar.lua`), in the top group, right under the dice of GFS Roll (order 30). Its image is the game's own for buffs, from the gamepad menu, without a square around it. A click opens the options. The button itself cannot be turned off: without it the addon does nothing.
+In the bar that the suite's addons share (`Shared/ChatBar.lua`), in the top group, right under the dice of GFS Roll (order 30). Its image is the game's own for buffs, from the gamepad menu, without a square around it. A click shows or hides the button, for the account. While the button is hidden its key casts nothing, and the game's notification point shows on the icon when there is something to suggest: anything the button would suggest, players around included. No point in combat.
 
 ## What it suggests, in this order
 
@@ -92,9 +92,9 @@ A page in the game's Settings panel (Options → AddOns → GFS Buffs), also ope
 
 - **What to suggest**, for the account: own buffs, pet (hunters), group, its versions for everyone and returns (classes with a buff for others), the dead (classes that can raise them), players around, consumables, cities and inns. The page scrolls.
 - **This character's buffs**: a menu for each buff given to others (me and my group, me only, never; for blessings: automatic, one, never) and for each own family (automatic, never, one); the consumables learned, each of which can be unticked.
-- **Button**: show it even with nothing to suggest (on by default).
+- **Button**: show it even with nothing to suggest (on by default). Only the icon beside the chat hides it altogether.
 
-Saved in `GFS_BuffsDB` (account: `own`, `group`, `gifts`, `passers`, `pet`, `items`, `raise`, `together`, `cities`, `empty`, `at`) and `GFS_BuffsCharDB` (character: `own`, `others`, the choices; `last`, the spell last used of each family; `blessed`, the last blessing given to each player; `pet`, `away`, `none`, `dead`; `items`, by effect, `spells`, what gave it, the last one first, and `off`).
+Saved in `GFS_BuffsDB` (account: `own`, `group`, `gifts`, `passers`, `pet`, `items`, `raise`, `together`, `cities`, `empty`, `shown`, `at`) and `GFS_BuffsCharDB` (character: `own`, `others`, the choices; `last`, the spell last used of each family; `blessed`, the last blessing given to each player; `pet`, `away`, `none`, `dead`; `items`, by effect, `spells`, what gave it, the last one first, and `off`).
 
 ## Commands
 

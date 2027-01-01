@@ -22,7 +22,7 @@ describe("loading", function()
     H.load()
     assert.are.same({ own = true, group = true, gifts = true,
       passers = true, pet = true, items = true, raise = true, together = true,
-      empty = true, cities = false },
+      empty = true, shown = true, cities = false },
       _G.GFS_BuffsDB)
     assert.are.same({ own = {}, others = {}, last = {}, blessed = {}, pet = {}, items = {} }, _G.GFS_BuffsCharDB)
   end)
