@@ -12,7 +12,8 @@
 --   kind: "weapon" for an enchantment of the main hand, "tracking" for the minimap's; else an aura.
 --
 -- others: what the class puts on its allies, itself included.
---   buffs: { key, id, group }, group being the version for several people: it counts as the buff.
+--   buffs: { key, id, group }, group being the version for several people: it counts as the buff, and is
+--     suggested when enough of them miss it.
 --   manaOnly: not for the classes without mana. off: nobody until the player asks for it.
 --   blessing: one per paladin on each ally, chosen by class (ns.BLESSINGS).
 local _, ns = ...
@@ -94,7 +95,7 @@ ns.Classes = {
       } },
     },
   },
-  ROGUE = {}, -- poisons are items: later
+  ROGUE = {}, -- poisons are items: Items.lua
 }
 
 -- Every class and race may have some of these.
@@ -112,6 +113,9 @@ ns.BLESSINGS = {
   HUNTER = { "might", "kings", "wisdom" },
 }
 ns.BLESSINGS_ELSE = { "wisdom", "kings" }
+
+-- Bringing back the dead, out of combat and without a cooldown.
+ns.RAISE = { PRIEST = 2006, PALADIN = 7328, SHAMAN = 2008, DRUID = 437138 }
 
 ns.PET = { call = 883, revive = 982, dismiss = 2641, feed = 6991, fed = 1539 }
 ns.FOOD, ns.DRINK = 433, 430

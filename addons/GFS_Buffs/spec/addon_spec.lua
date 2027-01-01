@@ -21,7 +21,7 @@ describe("loading", function()
   it("creates its saved variables", function()
     H.load()
     assert.are.same({ own = true, group = true, gifts = true,
-      passers = true, pet = true, empty = true, shown = true, cities = false },
+      passers = true, pet = true, items = true, raise = true, together = true, empty = true, shown = true, cities = false },
       _G.GFS_BuffsDB)
     assert.are.same({ own = {}, others = {}, last = {}, blessed = {}, pet = {} }, _G.GFS_BuffsCharDB)
   end)
@@ -51,7 +51,7 @@ describe("settings page", function()
   -- CHARTER.md §3: name and version, separator, what the addon does, separator, the settings
   it("starts with the suite's header", function()
     local ns = H.load()
-    local panel = ns.Options.panel
+    local panel = ns.Options.page
     local title, intro = panel._fontStrings[1], panel._fontStrings[2]
     assert.are.equal("GFS Buffs 9.9.9", title._text)
     assert.are.equal("GameFontNormalLarge", title._template)

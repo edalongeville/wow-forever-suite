@@ -8,7 +8,7 @@ local Try, Read, Book, Auras = ns.Try, ns.Read, ns.Book, ns.Auras
 local Own = {}
 ns.Own = Own
 
-local MAIN_HAND = 16
+local MAIN_HAND, PERMANENT = 16, 1
 
 function Own.Families()
   local list = {}
@@ -76,17 +76,26 @@ function ON.aura(family, only)
   return false
 end
 
--- Which enchantment it is does not show: any will do.
-function ON.weapon()
-  if not Read(GetInventoryItemID, "player", MAIN_HAND) then return true end -- nothing to enchant
-  local list = Try(C_Item.GetWeaponEnchantInfo, Enum.WeaponSlot.MainHand)
+-- The passing enchantment of the weapon in a hand, as the game numbers it: false for none, nil when
+-- the game does not tell. The enchanters' own do not count.
+function Own.Enchant(slot)
+  local hands = Enum.WeaponSlot
+  local list = Try(C_Item.GetWeaponEnchantInfo, slot == MAIN_HAND and hands.MainHand or hands.OffHand)
   if type(list) ~= "table" then return nil end
   for _, enchant in pairs(list) do
     local has = ns.Plain(enchant.hasEnchant)
     if has == nil then return nil end
-    if has then return true end
+    if has and ns.Plain(enchant.enchantType) ~= PERMANENT then return ns.Plain(enchant.enchantID) or 0 end
   end
   return false
+end
+
+-- Which enchantment it is does not matter: any will do.
+function ON.weapon()
+  if not Read(GetInventoryItemID, "player", MAIN_HAND) then return true end -- nothing to enchant
+  local enchant = Own.Enchant(MAIN_HAND)
+  if enchant == nil then return nil end
+  return enchant ~= false
 end
 
 function ON.tracking(family, only)

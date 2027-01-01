@@ -46,6 +46,9 @@ function Book.Knows(id)
   return name ~= nil and known[name] ~= nil
 end
 
+-- Whether a spell of that name is known.
+function Book.Has(name) return known[name] ~= nil end
+
 -- The highest rank known that someone of that level can receive, as a spell ID; nil when there is
 -- none. Without a level (nil, or -1 for the game's "??"), the highest.
 function Book.Rank(id, level)
@@ -70,3 +73,5 @@ end
 
 -- Whether the game says the spell cannot be cast now (mana, rage, form). Unknown is no.
 function Book.Unusable(id) return Read(C_Spell.IsSpellUsable, id) == false end
+-- Whether it says that it can, its reagent in the bags included. Unknown is no.
+function Book.Usable(id) return Read(C_Spell.IsSpellUsable, id) == true end

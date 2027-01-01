@@ -80,13 +80,15 @@ local function verdict(unit, gift)
   return id, missing
 end
 
--- gifts: whether presents are returned; passers: whether anyone else around is offered a buff.
+-- gifts: whether presents are returned; passers: whether anyone else around is offered a buff, or
+-- raised.
 function Strangers.Collect(add, gifts, passers)
   local now = GetTime()
   for guid, untilWhen in pairs(owed) do
     if now >= untilWhen then owed[guid] = nil end
   end
-  if #Others.Slots() == 0 or not (passers or gifts and next(owed)) then return end
+  local raise = passers and ns.account.raise and ns.Raise.Spell()
+  if not raise and (#Others.Slots() == 0 or not (passers or gifts and next(owed))) then return end
   local function propose(offer)
     add({ key = offer.key, unit = offer.unit, spell = offer.spell, rank = offer.rank, stranger = true,
       name = offer.name, class = offer.class })
@@ -94,12 +96,13 @@ function Strangers.Collect(add, gifts, passers)
   for _, one in ipairs(inSight()) do
     local guid, unit = one[1], one[2]
     local gift = gifts and owed[guid] ~= nil
-    local id = (gift or passers) and verdict(unit, gift)
+    local raised = raise and ns.Raise.For(unit)
+    local id = raised or (gift or passers) and verdict(unit, gift)
     local name = ns.FullName(unit)
     if id and name then
       local _, class = Read(UnitClass, unit)
       recent[guid] = { at = now, offer = { key = "stranger:" .. guid, unit = unit, spell = id,
-        rank = gift and "gift" or "passer", name = name, class = class } }
+        rank = raised and "raise" or gift and "gift" or "passer", name = name, class = class } }
       propose(recent[guid].offer)
     else
       recent[guid] = nil

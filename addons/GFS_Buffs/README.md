@@ -7,6 +7,9 @@ One button that suggests the next buff to cast. You click it, or press its key, 
 - **You**: armour, aura, aspect, shield, weapon, blessing, tracking... whatever your class keeps on. It suggests the one you used last, or the one you choose in the options.
 - **Your pet**, for hunters: call it, revive it, feed it with something from your bags that it eats.
 - **Your group**: who misses your buff, in reach, at the rank that suits their level. Blessings go by class, or stay the last one you gave.
+- **The dead**, first of all: group members and players around, for classes that can resurrect.
+- **One cast for everyone** when three people or more miss the same buff and you have the reagent.
+- **Your consumables**: food, flasks, elixirs, scrolls, oils, poisons. Use one once, and it is suggested again when its effect is gone, as long as you have more.
 - **In return**: a player who just gave you a buff is offered one of yours.
 - **Players around you**, last: whoever misses your buff, as long as their nameplate shows.
 - **Quiet** when a click would do harm: mounted, casting, eating, stealthed; and in cities and inns, unless you ask. Hidden in combat, where the game does not let an addon change what a button casts.

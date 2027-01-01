@@ -110,10 +110,46 @@ local function otherChoices(slot)
   return list
 end
 
+-- The effects learned (Items.lua), each ticked while it is suggested.
+local function effectsMenu(panel, y)
+  local menu = CreateFrame("DropdownButton", nil, panel, "WowStyle1DropdownTemplate")
+  menu:SetPoint("TOPLEFT", panel, "TOPLEFT", MENU_X, y + 6)
+  menu:SetWidth(240)
+  refreshers[#refreshers + 1] = function()
+    local kept, on = ns.Items.Kept(), 0
+    for _, one in ipairs(kept) do on = on + (one[2].off and 0 or 1) end
+    menu:OverrideText(#kept == 0 and L.ITEMS_NONE or L.ITEMS_SOME:format(on, #kept))
+  end
+  menu:SetupMenu(function(_, root)
+    local kept = ns.Items.Kept()
+    if #kept == 0 then root:CreateTitle(L.ITEMS_HOW) end
+    for _, one in ipairs(kept) do
+      local entry = one[2]
+      root:CreateCheckbox(ns.Items.Label(one[1], entry), function() return not entry.off end, function()
+        entry.off = not entry.off or nil
+        Options.Refresh()
+        ns.Prompt.Update()
+      end)
+    end
+  end)
+end
+
+-- The page scrolls: some classes have more than fits. The bar shows only when there is something to scroll.
+local function scrolled(outer)
+  local scroll = CreateFrame("ScrollFrame", nil, outer, "UIPanelScrollFrameTemplate")
+  scroll:SetPoint("TOPLEFT", outer, "TOPLEFT", 0, -4)
+  scroll:SetPoint("BOTTOMRIGHT", outer, "BOTTOMRIGHT", -28, 4)
+  scroll.scrollBarHideable = true
+  local page = CreateFrame("Frame", nil, scroll)
+  scroll:SetScrollChild(page)
+  return page
+end
+
 local function build()
-  local panel = CreateFrame("Frame")
-  panel.name = ns.TITLE
-  panel:SetScript("OnShow", Options.Refresh)
+  local outer = CreateFrame("Frame")
+  outer.name = ns.TITLE
+  outer:SetScript("OnShow", Options.Refresh)
+  local panel = scrolled(outer)
 
   local y = -16
   local function label(text, x, template)
@@ -148,9 +184,17 @@ local function build()
   if ns.Pet.IsHunter() then option(L.OPT_PET, account("pet")) end
   if #ns.Others.Slots() > 0 then
     option(L.OPT_GROUP, account("group"))
+    for _, slot in ipairs(ns.Others.Slots()) do
+      if slot.buffs[1][3] then
+        option(L.OPT_TOGETHER, account("together"))
+        break
+      end
+    end
     option(L.OPT_GIFTS, account("gifts"))
-    option(L.OPT_PASSERS, account("passers"))
   end
+  if ns.Raise.Class() then option(L.OPT_RAISE, account("raise")) end
+  if #ns.Others.Slots() > 0 or ns.Raise.Class() then option(L.OPT_PASSERS, account("passers")) end
+  option(L.OPT_ITEMS, account("items"))
   option(L.OPT_CITIES, account("cities"))
 
   y = y - 14
@@ -168,6 +212,9 @@ local function build()
       function() return ns.Own.Choice(family) end, function(value) ns.char.own[family.key] = value end)
     y = y - ROW
   end
+  label(L.ITEMS, 16)
+  effectsMenu(panel, y)
+  y = y - ROW
 
   y = y - 4
   label(L.OPT_BUTTON, 16, "GameFontNormal")
@@ -177,14 +224,15 @@ local function build()
   y = y - 8
   local hint = label(L.OPT_HINT, 16, "GameFontDisableSmall")
   hint:SetWidth(WIDTH)
+  panel:SetSize(WIDTH + 40, 60 - y)
 
-  category = Settings.RegisterCanvasLayoutCategory(panel, ns.TITLE)
+  category = Settings.RegisterCanvasLayoutCategory(outer, ns.TITLE)
   Settings.RegisterAddOnCategory(category)
   Options.Refresh()
   -- a page shown for the first time gets no OnShow: refresh when the Settings panel opens too
   local settingsPanel = _G.SettingsPanel
   if settingsPanel and settingsPanel.HookScript then settingsPanel:HookScript("OnShow", Options.Refresh) end
-  Options.panel = panel
+  Options.page = panel
 end
 
 function Options.Build()

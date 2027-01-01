@@ -13,7 +13,10 @@ local function menu(text)
       f._menu(f, { CreateRadio = function(_, words, _, choose, value)
         choices[#choices + 1] = { value, words }
         set = choose
-      end })
+      end, CreateCheckbox = function(_, words, ticked, toggle)
+        choices[#choices + 1] = { ticked(), words }
+        set = toggle
+      end, CreateTitle = function(_, words) choices[#choices + 1] = words end })
       return choices, set, f
     end
   end
@@ -56,11 +59,30 @@ describe("every class", function()
       "SHAMAN", "ROGUE" }) do
       local ns = H.load({ class = class })
       H.login()
-      assert.is_not_nil(ns.Options.panel, class)
+      assert.is_not_nil(ns.Options.page, class)
       for _, family in ipairs(ns.Own.Families()) do
         assert.is_not_nil(ns.Locales.enUS["OWN_" .. family.key:upper()], class .. " " .. family.key)
       end
       for i, slot in ipairs(ns.Others.Slots()) do assert.is_not_nil(slot.buffs[1][2], class .. i) end
     end
+  end)
+end)
+
+describe("the consumables", function()
+  it("are listed once learned, and can be refused", function()
+    local ns = H.load({ char = { items = { ["Well Fed"] = { spells = { 433 } } } } })
+    H.items, H.bags = { [10] = { name = "Steak", spell = 433 } }, { 10 }
+    H.login()
+    local choices, toggle = menu(ns.L.ITEMS)
+    assert.are.same({ { true, "Well Fed" } }, choices)
+    assert.are.equal("/use [@player] item:10", H.click())
+    toggle()
+    assert.is_nil(H.click())
+    assert.are.same({ { false, "Well Fed" } }, (menu(ns.L.ITEMS)))
+  end)
+
+  it("say how they are learned while there are none", function()
+    local ns = H.load()
+    assert.are.same({ ns.L.ITEMS_HOW }, (menu(ns.L.ITEMS)))
   end)
 end)

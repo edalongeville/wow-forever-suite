@@ -8,15 +8,17 @@ local AFTER_LOADING, AFTER_RIDE, AFTER_FIGHT = 5, 4, 2 -- seconds before auras a
 local function initDB()
   -- the account's: what to suggest, whether the button shows (shown), also empty (empty), and where it is (at)
   local account = GFS_BuffsDB or {}
-  for _, key in ipairs({ "own", "group", "gifts", "passers", "pet", "empty", "shown" }) do
+  for _, key in ipairs({ "own", "group", "gifts", "passers", "pet", "items", "raise", "together", "empty",
+    "shown" }) do
     if account[key] == nil then account[key] = true end
   end
   account.cities = account.cities == true
   GFS_BuffsDB, ns.account = account, account
   -- the character's: own and others, the choices of the options page; last, the spell last used of each
-  -- family; blessed, the last blessing given to each player; pet, what became of it
+  -- family; blessed, the last blessing given to each player; pet, what became of it;
+  -- items, by effect: { spells =, off = }, what gave it and whether the player wants it no more
   local char = GFS_BuffsCharDB or {}
-  for _, key in ipairs({ "own", "others", "last", "blessed", "pet" }) do char[key] = char[key] or {} end
+  for _, key in ipairs({ "own", "others", "last", "blessed", "pet", "items" }) do char[key] = char[key] or {} end
   GFS_BuffsCharDB, ns.char = char, char
 end
 
@@ -34,7 +36,10 @@ function events.PLAYER_LOGIN()
   ns.Book.Refresh()
   ns.BarButton.Build()
   if not InCombatLockdown() then ns.Prompt.Build() end
-  ns.Every(CreateFrame("Frame"), INTERVAL, ns.Prompt.Update)
+  ns.Every(CreateFrame("Frame"), INTERVAL, function()
+    ns.Items.Look()
+    ns.Prompt.Update()
+  end)
 end
 
 function events.PLAYER_ENTERING_WORLD()
@@ -59,7 +64,10 @@ end
 function events.UNIT_LEVEL(unit)
   if unit == "pet" then ns.Pet.LookAgain() end
 end
-function events.BAG_UPDATE_DELAYED() ns.Pet.LookAgain() end
+function events.BAG_UPDATE_DELAYED()
+  ns.Pet.LookAgain()
+  ns.Items.LookAgain()
+end
 function events.GROUP_ROSTER_UPDATE() ns.Auras.Changed() end
 function events.PLAYER_MOUNT_DISPLAY_CHANGED() ns.Quiet.Settle(AFTER_RIDE) end
 
@@ -75,6 +83,7 @@ function events.UNIT_SPELLCAST_SUCCEEDED(unit, _, spell)
   if unit ~= "player" or not spell or not ready then return end
   ns.Own.Cast(spell)
   ns.Pet.Cast(spell)
+  ns.Items.Cast(spell)
 end
 
 function events.UI_ERROR_MESSAGE(_, message)
@@ -117,6 +126,9 @@ function ns.Status()
   ns.Print(L.STATUS:format(ns.Options.Version(), tostring(ns.Quiet.Now()), tostring(ns.Quiet.Resting()),
     tostring(ns.Auras.Of("player") ~= nil), #list))
   if ns.Pet.IsHunter() then print(L.STATUS_PET:format(ns.Pet.Describe())) end
+  for _, one in ipairs(ns.Items.Kept()) do
+    print(L.STATUS_ITEM:format(ns.Items.Label(one[1], one[2]), ns.Items.Describe(one[1], one[2])))
+  end
   for i, offer in ipairs(list) do
     print(("%d. %s (%s), %s, %s"):format(i, tostring(ns.Book.Name(offer.spell)), tostring(offer.spell),
       offer.unit or offer.name, offer.reason))

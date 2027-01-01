@@ -13,7 +13,7 @@ local HOME = { "CENTER", "CENTER", 0, -130 } -- while there is no chat window to
 local GOLD, GREY = { 1, 0.78, 0.2 }, { 0.5, 0.5, 0.5 } -- the frame, when a click casts and when it does not
 local SMALLEST = 0.7 -- how far a text shrinks to fit, before the game cuts it
 local BINDING = "CLICK GFS_BuffsButton:Key"
-local NEXT = 10 -- seconds before a stranger is offered again: the cast may have failed (a wall, a step away)
+local NEXT = 10 -- seconds before a stranger or an item is offered again: the cast may have failed (a wall, a step away)
 -- The left button, and the key: a click of its own, so that Shift may be part of the player's key while
 -- Shift + click only moves the button.
 local CASTS = { "1", "-Key" }
@@ -66,9 +66,9 @@ local function who(what)
   return color and color.colorStr and "|c" .. color.colorStr .. name .. "|r" or name
 end
 
--- The second: the spell, or the pet's food.
+-- The second: the spell, or the item.
 local function spellLine(what)
-  if what.item then return L.FEED:format(Read(C_Item.GetItemNameByID, what.item) or "?") end
+  if what.item then return (what.pet and L.FEED or L.USE):format(Read(C_Item.GetItemNameByID, what.item) or "?") end
   return Book.Name(what.spell)
 end
 
@@ -83,12 +83,16 @@ end
 local function writeTooltip()
   GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
   if offer then
-    if not Try(function() GameTooltip:SetSpellByID(offer.spell) return true end) then
+    local used = offer.item and not offer.pet
+    if not Try(function()
+      if used then GameTooltip:SetItemByID(offer.item) else GameTooltip:SetSpellByID(offer.spell) end
+      return true
+    end) then
       GameTooltip:SetText(Book.Name(offer.spell) or "?")
     end
     GameTooltip:AddLine(" ")
     GameTooltip:AddLine(L["REASON_" .. offer.reason]:format(who(offer)))
-    GameTooltip:AddLine(L.TIP_CAST:format(who(offer)), 1, 1, 1)
+    GameTooltip:AddLine(used and L.TIP_USE or L.TIP_CAST:format(who(offer)), 1, 1, 1)
     GameTooltip:AddLine(L.TIP_LATER, 1, 1, 1)
   else
     GameTooltip:SetText(ns.TITLE)
@@ -161,7 +165,8 @@ local function clicked(_, mouse)
     Prompt.Update()
   elseif what.pet then
     ns.Pet.Pressed(what.pet, what.item)
-  elseif what.stranger and not (mouse == "LeftButton" and IsShiftKeyDown()) then
+  elseif (what.stranger or what.effect) and not (mouse == "LeftButton" and IsShiftKeyDown()) then
+    if what.effect then ns.Items.Pressed(what.effect) end
     ns.Offers.PutOff(what, NEXT)
     Prompt.Update()
   end
