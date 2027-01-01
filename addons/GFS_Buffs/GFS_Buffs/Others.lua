@@ -74,38 +74,42 @@ function Others.Reachable(unit)
     or Read(UnitIsVisible, unit) == false then
     return false, "AWAY"
   end
-  if Read(UnitIsDeadOrGhost, unit) == true then return false, "DEAD" end
   if Read(UnitCanAssist, "player", unit) == false then return false, "ENEMY" end
   if wouldFlag(unit) then return false, "PVP" end
+  if Read(UnitIsDeadOrGhost, unit) == true then return false, "DEAD" end -- last: Raise.lua relies on it
   return true
 end
 
 -- Whether a spell reaches a unit. The game often has no answer: then whether they could be followed
 -- (about 28 yards, the buffs reaching 30).
 local FOLLOW = 4
-local function inRange(id, unit)
+function Others.InRange(id, unit)
   local answer = Read(C_Spell.IsSpellInRange, id, unit)
   if answer == nil then answer = Read(CheckInteractDistance, unit, FOLLOW) end
   return answer ~= false
 end
 
+local function wanted(slot, scope)
+  local choice = Others.Choice(slot)
+  return choice ~= "none" and (scope == "self" or choice ~= "self")
+end
+
 -- What to cast on a unit: the spell ID and whether it is a renewal; nil for nothing, then why not.
--- scope: "self", "group" or "stranger".
-function Others.For(unit, scope)
+-- scope: "self", "group" or "stranger". covered: [slot] = true for what one cast for several will give.
+function Others.For(unit, scope, covered)
   local auras = Auras.Of(unit)
   if not auras then return nil, nil, "HIDDEN" end
   local renewal
   local why = "HAS"
   for _, slot in ipairs(Others.Slots()) do
-    local choice = Others.Choice(slot)
-    if choice ~= "none" and (scope == "self" or choice ~= "self") then
+    if wanted(slot, scope) and not (covered and covered[slot]) then
       local buff, soon = missing(slot, unit, auras)
       local id = buff and Book.Rank(buff[2], unit ~= "player" and Read(UnitLevel, unit) or nil)
       if buff and not id then
         why = "LEVEL"
       elseif id and Book.Unusable(id) then
         why = "UNUSABLE"
-      elseif id and unit ~= "player" and not inRange(id, unit) then
+      elseif id and unit ~= "player" and not Others.InRange(id, unit) then
         why = "RANGE"
       elseif id then
         if not soon then return id, false end
@@ -130,18 +134,71 @@ function Others.Units()
   return units
 end
 
-function Others.CollectOwn(add)
-  local id, soon = Others.For("player", "self")
-  if id then
-    add({ key = "self:" .. Book.Name(id), unit = "player", spell = id, rank = "own", soon = soon })
+-- One cast for several people, which costs a reagent: worth it from that many who miss the buff.
+local MANY = 3
+
+-- It reaches the whole group; a paladin's, everyone of one class. Returns { [unit] = { [slot] = true } }
+-- for what these casts will give.
+local function collectTogether(add, units)
+  local covered = {}
+  for _, slot in ipairs(Others.Slots()) do
+    local casts, order, blessed = {}, {}, {}
+    for _, unit in ipairs(units) do
+      local auras = (unit == "player" or Others.Reachable(unit)) and Auras.Of(unit)
+      if auras and wanted(slot, unit == "player" and "self" or "group") then
+        local _, class = Read(UnitClass, unit)
+        class = slot.blessing and class or ""
+        local buff, there = missing(slot, unit, auras)
+        -- a blessing for the whole class would take the place of the one the player gave them
+        if slot.blessing and there then blessed[class] = true end
+        local many = buff and not there and buff[3]
+        if many and Book.Knows(many) and Others.InRange(Book.Rank(many), unit) then
+          local key = buff[1] .. ":" .. class
+          if not casts[key] then
+            casts[key] = { spell = many, class = class, units = {}, level = math.huge }
+            order[#order + 1] = key
+          end
+          local one = casts[key]
+          one.units[#one.units + 1] = unit
+          local level = Read(UnitLevel, unit) or 0
+          if level > 0 then one.level = math.min(one.level, level) end
+        end
+      end
+    end
+    for _, key in ipairs(order) do
+      local one = casts[key]
+      local id = #one.units >= MANY and not blessed[one.class] and Book.Rank(one.spell, one.level)
+      if id and Book.Usable(id) then
+        add({ key = "together:" .. key, unit = one.units[1], spell = id, rank = "group", reason = "TOGETHER",
+          name = ns.L.TOGETHER:format(#one.units), class = one.class })
+        for _, unit in ipairs(one.units) do
+          covered[unit] = covered[unit] or {}
+          covered[unit][slot] = true
+        end
+      end
+    end
   end
+  return covered
 end
 
-function Others.CollectGroup(add)
+-- own, group: whom to look at; together: whether one cast may be for several.
+function Others.Collect(add, own, group, together)
   if #Others.Slots() == 0 then return end
-  for _, unit in ipairs(Others.Units()) do
+  local units, covered = group and Others.Units() or {}, {}
+  if together and #units > 0 then
+    local everyone = { unpack(units) }
+    if own then everyone[#everyone + 1] = "player" end
+    covered = collectTogether(add, everyone)
+  end
+  if own then
+    local id, soon = Others.For("player", "self", covered.player)
+    if id then
+      add({ key = "self:" .. Book.Name(id), unit = "player", spell = id, rank = "own", soon = soon })
+    end
+  end
+  for _, unit in ipairs(units) do
     if Others.Reachable(unit) then
-      local id, soon = Others.For(unit, "group")
+      local id, soon = Others.For(unit, "group", covered[unit])
       if id then
         add({ key = "group:" .. (ns.FullName(unit) or unit), unit = unit, spell = id, rank = "group", soon = soon })
       end

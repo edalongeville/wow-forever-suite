@@ -11,6 +11,7 @@ for _, name in ipairs({
   "SetFrameStrata", "SetJustifyH", "SetMovable", "SetClampedToScreen", "RegisterForClicks", "SetBackdrop",
   "SetBackdropColor", "SetBackdropBorderColor", "SetFrameLevel", "SetAllPoints", "SetBlendMode", "SetWordWrap",
   "SetTexture", "SetChecked", "SetColorTexture", "SetHighlightTexture", "SetVertexColor", "StopMovingOrSizing",
+  "SetScrollChild",
 }) do NOOP[name] = true end
 
 local FrameMethods = {}
@@ -111,6 +112,9 @@ M.SPELLS = {
   [883] = { "Call Pet", 10 }, [982] = { "Revive Pet", 10 }, [2641] = { "Dismiss Pet", 10 }, [6991] = { "Feed Pet", 10 },
   [1539] = { "Feed Pet Effect", 1 }, [1494] = { "Track Beasts", 1 }, [2580] = { "Find Minerals", 1 },
   [8017] = { "Rockbiter Weapon", 1 }, [433] = { "Food", 1 }, [430] = { "Drink", 1 }, [1243] = { "Power Word: Fortitude", 1 },
+  [2006] = { "Resurrection", 10, "Rank 1" }, [2008] = { "Ancestral Spirit", 12 }, [21562] = { "Prayer of Fortitude", 48 },
+  [19705] = { "Well Fed", 1 }, [17538] = { "Elixir of the Mongoose", 1 }, [17628] = { "Supreme Power", 1 },
+  [17626] = { "Flask of the Titans", 1 }, [25122] = { "Brilliant Wizard Oil", 1 }, [2379] = { "Speed", 1 },
   [467] = { "Thorns", 6 }, [1126] = { "Mark of the Wild", 1 },
 }
 
@@ -157,7 +161,7 @@ local function world(opts)
   rawset(_G.GameTooltip, "IsOwned", function() return false end)
   _G.UNKNOWNOBJECT = "Unknown"
   _G.Enum = { SpellBookSpellBank = { Player = 0 }, SpellBookItemType = { Spell = 1, Flyout = 4 },
-    WeaponSlot = { MainHand = 0 } }
+    WeaponSlot = { MainHand = 0, OffHand = 1 } }
   _G.issecretvalue = function(v) return rawequal(v, M.SECRET) end
   _G.C_Spell = {
     GetSpellName = function(id) return M.SPELLS[id] and M.SPELLS[id][1] end,
@@ -179,8 +183,20 @@ local function world(opts)
   }
   _G.C_UnitAuras = { GetUnitAuras = function(token) return M.units[token] and M.units[token].auras or {} end }
   _G.C_Item = {
-    GetWeaponEnchantInfo = function() return M.enchanted and { { hasEnchant = true } } or {} end,
-    GetItemInfoInstant = function(id) return id, nil, nil, nil, nil, M.items[id].class end,
+    GetWeaponEnchantInfo = function(hand)
+      if hand == 1 then return {} end
+      local list = { { hasEnchant = true, enchantType = 1, enchantID = 1900 } } -- an enchanter's
+      if M.enchanted then list[2] = { hasEnchant = true, enchantType = 2, enchantID = M.enchanted } end
+      return list
+    end,
+    GetItemSpell = function(id)
+      local spell = M.items[id] and M.items[id].spell
+      if spell then return M.SPELLS[spell][1], spell end
+    end,
+    GetItemInfoInstant = function(id)
+      local item = M.items[id] or {}
+      return id, nil, nil, nil, nil, item.class, item.subclass
+    end,
     GetItemInfo = function(id) return M.items[id].name, nil, 1, M.items[id].level end,
     GetItemNameByID = function(id) return M.items[id].name end,
     GetItemIconByID = function(id) return id end,
@@ -198,7 +214,7 @@ local function world(opts)
     GetNumTrackingTypes = function() return #M.tracking end,
     GetTrackingInfo = function(i) return M.tracking[i] end,
   }
-  _G.GetInventoryItemID = function() return M.weapon end
+  _G.GetInventoryItemID = function(_, slot) return slot == 16 and M.weapon or nil end
   _G.IsInRaid = function() return M.flags.raid == true end
   local function members(prefix)
     local n = 0
@@ -218,6 +234,9 @@ local function world(opts)
   _G.UnitIsPlayer = fieldOf("player", false)
   _G.UnitIsDead = fieldOf("dead", false)
   _G.UnitIsDeadOrGhost = fieldOf("dead", false)
+  _G.UnitIsGhost = fieldOf("ghost", false)
+  _G.UnitHasIncomingResurrection = fieldOf("rising", false)
+  _G.GetUnitSpeed = fieldOf("speed", 0)
   _G.UnitIsConnected = fieldOf("connected", true)
   _G.UnitIsVisible = fieldOf("visible", true)
   _G.UnitIsPVP = fieldOf("pvp", false)
