@@ -49,7 +49,9 @@ local function missingBlessing(slot, unit, auras, class)
   for _, buff in ipairs(slot.buffs) do
     local aura = auraOf(auras, buff)
     if aura and aura.mine then
-      if name and aura.source then ns.char.blessed[name] = buff[1] end
+      -- strangers are too many to remember
+      local ours = unit == "player" or unit:find("^party") or unit:find("^raid")
+      if name and aura.source and ours then ns.char.blessed[name] = buff[1] end
       return Auras.EndsSoon(aura) and buff or nil, true
     end
   end
@@ -86,7 +88,7 @@ function Others.Reachable(unit)
 end
 
 -- What to cast on a unit: the spell ID and whether it is a renewal; nil for nothing. scope: "self",
--- "group" or "gift", for someone who buffed the player.
+-- "group" or "stranger".
 function Others.For(unit, scope)
   local auras = Auras.Of(unit)
   if not auras then return nil end

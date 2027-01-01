@@ -149,6 +149,7 @@ local function build()
   if #ns.Others.Slots() > 0 then
     option(L.OPT_GROUP, account("group"))
     option(L.OPT_GIFTS, account("gifts"))
+    option(L.OPT_PASSERS, account("passers"))
   end
   option(L.OPT_CITIES, account("cities"))
 

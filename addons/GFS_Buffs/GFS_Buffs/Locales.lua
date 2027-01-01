@@ -6,8 +6,8 @@ local L = setmetatable({}, { __index = function(_, k) return k end })
 ns.L = L
 
 local enUS = {
-  OPT_INTRO = "One button that suggests the next buff to cast: on you, your pet, your group, or a player who just "
-    .. "gave you one. You click, or press its key, and it is cast.",
+  OPT_INTRO = "One button that suggests the next buff to cast: on you, your pet, your group, or the players "
+    .. "around. You click, or press its key, and it is cast.",
   OPT_UNAVAILABLE = "The options page could not be opened.",
   OPT_COMBAT = "The options cannot be opened in combat.",
   OPT_WHAT = "What to suggest",
@@ -15,6 +15,7 @@ local enUS = {
   OPT_PET = "My pet: call it, revive it, feed it",
   OPT_GROUP = "The buffs my group is missing",
   OPT_GIFTS = "A buff in return for a player who gives me one",
+  OPT_PASSERS = "The players around me, if their nameplate shows",
   OPT_CITIES = "In cities and inns too (a buff in return always is)",
   OPT_SPELLS = "This character's buffs",
   OPT_BUTTON = "The button",
@@ -39,6 +40,7 @@ local enUS = {
   REASON_GROUP = "Missing on %s",
   REASON_SOON = "Ends soon on %s",
   REASON_GIFT = "%s gave you a buff",
+  REASON_PASSER = "Near you: %s",
   REASON_PET_CALL = "Your pet is not with you",
   REASON_PET_REVIVE = "Your pet is dead",
   REASON_PET_FEED = "Give: %s",
@@ -51,8 +53,8 @@ local enUS = {
 }
 
 local frFR = {
-  OPT_INTRO = "Un bouton qui propose le prochain buff à lancer : sur vous, votre familier, votre groupe, ou un joueur "
-    .. "qui vient de vous en donner un. Vous cliquez, ou appuyez sur sa touche, et le sort part.",
+  OPT_INTRO = "Un bouton qui propose le prochain buff à lancer : sur vous, votre familier, votre groupe, ou les "
+    .. "joueurs autour. Vous cliquez, ou appuyez sur sa touche, et le sort part.",
   OPT_UNAVAILABLE = "La page d'options n'a pas pu s'ouvrir.",
   OPT_COMBAT = "Les options ne peuvent pas s'ouvrir en combat.",
   OPT_WHAT = "Ce qui est proposé",
@@ -60,6 +62,7 @@ local frFR = {
   OPT_PET = "Mon familier : l'appeler, le ressusciter, le nourrir",
   OPT_GROUP = "Les buffs qui manquent à mon groupe",
   OPT_GIFTS = "Un buff en retour au joueur qui m'en donne un",
+  OPT_PASSERS = "Les joueurs autour de moi, si leur barre de nom est affichée",
   OPT_CITIES = "Aussi dans les villes et les auberges (un buff en retour l'est toujours)",
   OPT_SPELLS = "Les buffs de ce personnage",
   OPT_BUTTON = "Le bouton",
@@ -84,6 +87,7 @@ local frFR = {
   REASON_GROUP = "Manque sur %s",
   REASON_SOON = "Bientôt fini sur %s",
   REASON_GIFT = "%s vous a donné un buff",
+  REASON_PASSER = "Près de vous : %s",
   REASON_PET_CALL = "Votre familier n'est pas là",
   REASON_PET_REVIVE = "Votre familier est mort",
   REASON_PET_FEED = "Donner : %s",

@@ -228,7 +228,7 @@ end)
 
 describe("a present", function()
   local function present(opts, source)
-    mage(opts)
+    mage(opts or { account = { passers = false } })
     H.units.player.auras = buffed()
     H.unit("nameplate3", { class = "PRIEST", name = "Kara", surname = "Vent" })
     H.login()
@@ -280,6 +280,62 @@ describe("a present", function()
     present()
     H.units.nameplate3.surname = "x]\n/logout"
     H.wait(1)
+    assert.is_nil(H.click())
+  end)
+end)
+
+describe("the players around", function()
+  local function crowd(opts)
+    mage(opts)
+    H.units.player.auras = buffed()
+    H.unit("nameplate1", { class = "WARRIOR", name = "Brok" })
+    H.unit("nameplate2", { class = "PRIEST", name = "Kara" })
+    H.unit("nameplate3", { class = "PRIEST", name = "Wolf", player = false })
+    H.unit("nameplate4", { class = "DRUID", name = "Lune" })
+    H.login()
+  end
+  local function press() H.button()._scripts.PostClick(H.button(), "LeftButton") end
+
+  it("are offered what they miss, one after the other", function()
+    crowd()
+    assert.truthy(H.click():find("/target Kara\n", 1, true))
+    press()
+    assert.truthy(H.click():find("/target Lune\n", 1, true))
+    H.units.nameplate2.auras = { H.aura(INT) }
+    press()
+    assert.is_nil(H.click())
+    H.wait(11) -- the cast on Lune failed: her turn again
+    assert.truthy(H.click():find("/target Lune\n", 1, true))
+  end)
+
+  it("come after the group, and after a present", function()
+    crowd()
+    H.unit("party1", { class = "MAGE" })
+    H.wait(1)
+    assert.are.same({ "Arcane Intellect", "party1" }, { H.click() })
+    H.auras("player", buffed(), { isFullUpdate = false, addedAuras = { H.aura(1243, "nameplate4") } })
+    H.wait(1)
+    assert.truthy(H.click():find("/target Lune\n", 1, true))
+  end)
+
+  it("are offered once when they are the target too", function()
+    crowd()
+    H.units.target = H.units.nameplate2
+    H.units.nameplate4 = nil
+    H.wait(1)
+    assert.are.same({ "Arcane Intellect", "target" }, { H.click() })
+    press()
+    assert.is_nil(H.click())
+  end)
+
+  it("are left alone in cities, when the option is off, and for a buff kept to oneself", function()
+    crowd()
+    H.flags.IsResting = true
+    H.wait(1)
+    assert.is_nil(H.click())
+    crowd({ account = { passers = false } })
+    assert.is_nil(H.click())
+    crowd({ char = { others = { intellect = "self" } } })
     assert.is_nil(H.click())
   end)
 end)

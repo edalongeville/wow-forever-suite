@@ -11,11 +11,12 @@ ns.Offers = Offers
 local NOT_NOW = 300 -- seconds during which an offer stays away after a right click
 
 -- Whoever gave a present may walk away; then what the player fights with; then the others.
-local ORDER = { gift = 1, pet = 2, own = 3, group = 4, feed = 5, renewOwn = 6, renewGroup = 7 }
+-- Passers-by come last.
+local ORDER = { gift = 1, pet = 2, own = 3, group = 4, feed = 5, renewOwn = 6, renewGroup = 7, passer = 8 }
 
 local putOff = {} -- [key] = until when
 
-function Offers.PutOff(offer) putOff[offer.key] = GetTime() + NOT_NOW end
+function Offers.PutOff(offer, seconds) putOff[offer.key] = GetTime() + (seconds or NOT_NOW) end
 function Offers.Reset() putOff = {} end
 
 -- The offers, the first one to make first.
@@ -28,8 +29,9 @@ function Offers.List()
     offer.n = #list + 1
     list[offer.n] = offer
   end
-  if account.gifts then ns.Gifts.Collect(add) end
-  if not ns.Quiet.Resting() then
+  local resting = ns.Quiet.Resting()
+  ns.Strangers.Collect(add, account.gifts, account.passers and not resting)
+  if not resting then
     if account.pet then ns.Pet.Collect(add) end
     if account.own then
       ns.Own.Collect(add)

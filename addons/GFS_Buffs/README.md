@@ -8,6 +8,7 @@ One button that suggests the next buff to cast. You click it, or press its key, 
 - **Your pet**, for hunters: call it, revive it, feed it with something from your bags that it eats.
 - **Your group**: who misses your buff, in reach, at the rank that suits their level. Blessings go by class, or stay the last one you gave.
 - **In return**: a player who just gave you a buff is offered one of yours.
+- **Players around you**, last: whoever misses your buff, as long as their nameplate shows.
 - **Quiet** when a click would do harm: mounted, casting, eating, stealthed; and in cities and inns, unless you ask. Hidden in combat, where the game does not let an addon change what a button casts.
 - **Right click**: not for the next five minutes. **Shift + left click**: move it.
 

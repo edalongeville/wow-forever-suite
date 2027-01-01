@@ -10,6 +10,7 @@ ns.Prompt = Prompt
 local WIDTH, HEIGHT, ICON = 210, 44, 32
 local HOME = { "CENTER", "CENTER", 0, -130 } -- until the player moves it
 local BINDING = "CLICK GFS_BuffsButton:Key"
+local NEXT = 10 -- seconds before a stranger is offered again: the cast may have failed (a wall, a step away)
 -- The left button, and the key: a click of its own, so that Shift may be part of the player's key while
 -- Shift + click only moves the button.
 local CASTS = { "1", "-Key" }
@@ -115,6 +116,9 @@ local function clicked(_, mouse)
     Prompt.Update()
   elseif what.pet then
     ns.Pet.Pressed(what.pet, what.item)
+  elseif what.stranger and not (mouse == "LeftButton" and IsShiftKeyDown()) then
+    ns.Offers.PutOff(what, NEXT)
+    Prompt.Update()
   end
 end
 

@@ -8,7 +8,7 @@ local AFTER_LOADING, AFTER_RIDE, AFTER_FIGHT = 5, 4, 2 -- seconds before auras a
 local function initDB()
   -- the account's: what to suggest, whether the button shows empty (empty), and where it is (at)
   local account = GFS_BuffsDB or {}
-  for _, key in ipairs({ "own", "group", "gifts", "pet", "empty" }) do
+  for _, key in ipairs({ "own", "group", "gifts", "passers", "pet", "empty" }) do
     if account[key] == nil then account[key] = true end
   end
   account.cities = account.cities == true
@@ -48,7 +48,7 @@ end
 function events.UNIT_AURA(unit, update)
   if not ns.Plain(unit) then return end
   ns.Auras.Changed(unit)
-  if ready and unit == "player" then ns.Gifts.Received(update) end
+  if ready and unit == "player" then ns.Strangers.Received(update) end
 end
 
 function events.UNIT_PET()

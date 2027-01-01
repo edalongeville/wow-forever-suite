@@ -1,9 +1,10 @@
--- Players out of the group who just gave the player a class buff: they are offered one in return.
+-- Players out of the group: those who just gave the player a class buff, offered one in return, and those
+-- who only are around.
 local _, ns = ...
 local Plain, Read, Others = ns.Plain, ns.Read, ns.Others
 
-local Gifts = {}
-ns.Gifts = Gifts
+local Strangers = {}
+ns.Strangers = Strangers
 
 local KEPT = 120 -- seconds during which a present may be returned
 local PLATES = 40
@@ -16,7 +17,7 @@ end
 
 -- The auras the game says were just added to the player. After a loading screen it sends them all at
 -- once: those are not new.
-function Gifts.Received(update)
+function Strangers.Received(update)
   if type(update) ~= "table" or Plain(update.isFullUpdate) == true then return end
   local added = Plain(update.addedAuras)
   if type(added) ~= "table" or #Others.Slots() == 0 then return end
@@ -29,36 +30,41 @@ function Gifts.Received(update)
   end
 end
 
--- { guid, unit } for those owed something who are in sight, the first to wait first.
+-- { guid, unit } for the strangers in sight, those who gave a present first, the oldest one first. The
+-- game only shows addons the players whose nameplate is on, and the target.
 local function inSight()
   local list, seen = {}, {}
   local function look(unit)
-    local guid = Read(UnitGUID, unit)
-    if not guid or not owed[guid] or seen[guid] then return end
+    local guid = stranger(unit) and Read(UnitGUID, unit)
+    if not guid or seen[guid] then return end
     seen[guid] = true
-    list[#list + 1] = { guid, unit }
+    list[#list + 1] = { guid, unit, #list }
   end
   look("target")
   for i = 1, PLATES do look("nameplate" .. i) end
   table.sort(list, function(a, b)
-    if owed[a[1]] ~= owed[b[1]] then return owed[a[1]] < owed[b[1]] end
-    return a[1] < b[1]
+    local x, y = owed[a[1]] or math.huge, owed[b[1]] or math.huge
+    if x ~= y then return x < y end
+    return a[3] < b[3]
   end)
   return list
 end
 
-function Gifts.Collect(add)
+-- gifts: whether presents are returned; passers: whether anyone else around is offered a buff.
+function Strangers.Collect(add, gifts, passers)
   local now = GetTime()
   for guid, untilWhen in pairs(owed) do
     if now >= untilWhen then owed[guid] = nil end
   end
-  if next(owed) == nil then return end
+  if #Others.Slots() == 0 or not (passers or gifts and next(owed)) then return end
   for _, one in ipairs(inSight()) do
     local guid, unit = one[1], one[2]
-    if stranger(unit) and Others.Reachable(unit) then
-      local id, soon = Others.For(unit, "gift")
+    local gift = gifts and owed[guid] ~= nil
+    if (gift or passers) and Others.Reachable(unit) then
+      local id, soon = Others.For(unit, "stranger")
       if id and not soon then
-        add({ key = "gift:" .. guid, unit = unit, spell = id, reason = "GIFT", rank = "gift", stranger = true })
+        add({ key = "stranger:" .. guid, unit = unit, spell = id, reason = gift and "GIFT" or "PASSER",
+          rank = gift and "gift" or "passer", stranger = true })
       end
     end
   end
