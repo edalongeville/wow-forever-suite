@@ -171,7 +171,7 @@ local function build()
   y = y - 4
   label(L.OPT_BUTTON, 16, "GameFontNormal")
   y = y - 20
-  option(L.OPT_PLACING, ns.Prompt.Placing, ns.Prompt.SetPlacing)
+  option(L.OPT_EMPTY, account("empty"))
   y = y - 8
   local hint = label(L.OPT_HINT, 16, "GameFontDisableSmall")
   hint:SetWidth(WIDTH)

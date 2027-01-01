@@ -2,7 +2,7 @@
 
 Part of [Garzak's Forever Suite](../../README.md), quality-of-life addons for World of Warcraft: Forever.
 
-One button that suggests the next buff to cast. You click it, or press its key, and the spell is cast; then it suggests the next one, or goes away.
+One button that suggests the next buff to cast. You click it, or press its key, and the spell is cast; then it suggests the next one. With nothing to suggest it stays there, empty, or hides if you prefer.
 
 - **You**: armour, aura, aspect, shield, weapon, blessing, tracking... whatever your class keeps on. It suggests the one you used last, or the one you choose in the options.
 - **Your pet**, for hunters: call it, revive it, feed it with something from your bags that it eats.

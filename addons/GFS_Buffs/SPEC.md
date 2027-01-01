@@ -10,7 +10,7 @@ One button that suggests the next buff to cast. The idea comes from the addon Ma
 - **Left click, or its key**: casts it. One click, one spell; the addon never casts by itself.
 - **Right click**: that suggestion stays away for five minutes.
 - **Shift + left click**: moves the button. The place is saved for the account.
-- Nothing to suggest: it is hidden, and its key does nothing.
+- Nothing to suggest: it stays on screen and says so, or is hidden if the option is off. A click or its key does nothing.
 - **In combat** it is hidden and emptied as the fight starts: the game lets an addon neither read buffs nor change a button that casts. It comes back two seconds after the fight.
 - The mouse over it shows the spell's own tooltip and what each click does.
 
@@ -63,9 +63,9 @@ A page in the game's Settings panel (Options → AddOns → GFS Buffs), also ope
 
 - **What to suggest**, for the account: own buffs, pet (hunters), group and returns (classes with a buff for others), cities and inns.
 - **This character's buffs**: a menu for each buff given to others (me and my group, me only, never; for blessings: automatic, one, never) and for each own family (automatic, never, one).
-- **The button**: show it even with nothing to suggest, to place it (until the next `/reload`).
+- **The button**: show it even with nothing to suggest (on by default).
 
-Saved in `GFS_BuffsDB` (account: `own`, `group`, `gifts`, `pet`, `cities`, `at`) and `GFS_BuffsCharDB` (character: `own`, `others`, the choices; `last`, the spell last used of each family; `blessed`, the last blessing given to each player; `pet`, `away`, `none`, `dead`).
+Saved in `GFS_BuffsDB` (account: `own`, `group`, `gifts`, `pet`, `cities`, `empty`, `at`) and `GFS_BuffsCharDB` (character: `own`, `others`, the choices; `last`, the spell last used of each family; `blessed`, the last blessing given to each player; `pet`, `away`, `none`, `dead`).
 
 ## Commands
 

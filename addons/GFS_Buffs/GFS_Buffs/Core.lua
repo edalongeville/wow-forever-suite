@@ -6,9 +6,9 @@ local INTERVAL = 0.5 -- seconds between two looks: the game has no event for a r
 local AFTER_LOADING, AFTER_RIDE, AFTER_FIGHT = 5, 4, 2 -- seconds before auras and the pet are back
 
 local function initDB()
-  -- the account's: what to suggest, and where the button is
+  -- the account's: what to suggest, whether the button shows empty (empty), and where it is (at)
   local account = GFS_BuffsDB or {}
-  for _, key in ipairs({ "own", "group", "gifts", "pet" }) do
+  for _, key in ipairs({ "own", "group", "gifts", "pet", "empty" }) do
     if account[key] == nil then account[key] = true end
   end
   account.cities = account.cities == true

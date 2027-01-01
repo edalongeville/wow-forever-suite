@@ -18,7 +18,6 @@ _G["BINDING_NAME_" .. BINDING] = L.BINDING
 
 local button, icon, title, line, count, key
 local offer, armed -- the offer on the button, and what its click was last set to
-local placing = false
 
 function Prompt.Offer() return offer end
 function Prompt.Built() return button ~= nil end
@@ -86,7 +85,7 @@ local function draw(more)
   icon:SetTexture(offer and (offer.item and Try(C_Item.GetItemIconByID, offer.item) or Book.Icon(offer.spell))
     or "Interface\\Icons\\Spell_Holy_MagicalSentry")
   title:SetText(offer and Book.Name(offer.spell) or ns.TITLE)
-  line:SetText(offer and reason(offer) or L.PLACING)
+  line:SetText(offer and reason(offer) or L.EMPTY)
   count:SetText(more > 0 and "+" .. more or "")
   local bound = Try(GetBindingKey, BINDING)
   key:SetText(bound and (Try(GetBindingText, bound, true) or bound) or "")
@@ -185,8 +184,8 @@ function Prompt.Update()
   offer = list[1]
   if not offer then
     arm(nil)
-    if placing then draw(0) end
-    button:SetShown(placing)
+    if ns.account.empty then draw(0) end
+    button:SetShown(ns.account.empty)
     return
   end
   arm(cast(offer))
@@ -201,13 +200,6 @@ function Prompt.Clear()
   offer = nil
   arm(nil)
   button:Hide()
-end
-
--- To put the button somewhere while nothing is suggested.
-function Prompt.Placing() return placing end
-function Prompt.SetPlacing(on)
-  placing = on
-  Prompt.Update()
 end
 
 function Prompt.ResetPlace()
