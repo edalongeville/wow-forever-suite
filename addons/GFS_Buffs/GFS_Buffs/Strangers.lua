@@ -69,3 +69,16 @@ function Strangers.Collect(add, gifts, passers)
     end
   end
 end
+
+-- For /gfsbuffs status: { name, why } for the strangers in sight who are not offered anything.
+function Strangers.LeftOut()
+  local list = {}
+  for _, one in ipairs(inSight()) do
+    local unit = one[2]
+    local reachable, why = Others.Reachable(unit)
+    local id, _
+    if reachable then id, _, why = Others.For(unit, "stranger") end
+    if not id then list[#list + 1] = { Others.FullName(unit) or unit, why } end
+  end
+  return list
+end

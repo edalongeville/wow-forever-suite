@@ -77,35 +77,44 @@ local function wouldFlag(unit)
   return Read(UnitIsPVP, unit) == true and Read(UnitIsPVP, "player") == false
 end
 
--- Whether a unit other than the player can be buffed at all.
+-- Whether a unit other than the player can be buffed at all, else why not (WHY_<word> in Locales.lua).
 function Others.Reachable(unit)
-  return Read(UnitExists, unit) == true
-    and Read(UnitIsConnected, unit) ~= false
-    and Read(UnitIsDeadOrGhost, unit) ~= true
-    and Read(UnitIsVisible, unit) ~= false
-    and Read(UnitCanAssist, "player", unit) ~= false
-    and not wouldFlag(unit)
+  if Read(UnitExists, unit) ~= true or Read(UnitIsConnected, unit) == false
+    or Read(UnitIsVisible, unit) == false then
+    return false, "AWAY"
+  end
+  if Read(UnitIsDeadOrGhost, unit) == true then return false, "DEAD" end
+  if Read(UnitCanAssist, "player", unit) == false then return false, "ENEMY" end
+  if wouldFlag(unit) then return false, "PVP" end
+  return true
 end
 
--- What to cast on a unit: the spell ID and whether it is a renewal; nil for nothing. scope: "self",
--- "group" or "stranger".
+-- What to cast on a unit: the spell ID and whether it is a renewal; nil for nothing, then why not.
+-- scope: "self", "group" or "stranger".
 function Others.For(unit, scope)
   local auras = Auras.Of(unit)
-  if not auras then return nil end
+  if not auras then return nil, nil, "HIDDEN" end
   local renewal
+  local why = "HAS"
   for _, slot in ipairs(Others.Slots()) do
     local choice = Others.Choice(slot)
     if choice ~= "none" and (scope == "self" or choice ~= "self") then
       local buff, soon = missing(slot, unit, auras)
       local id = buff and Book.Rank(buff[2], unit ~= "player" and Read(UnitLevel, unit) or nil)
-      if id and not Book.Unusable(id)
-        and (unit == "player" or Read(C_Spell.IsSpellInRange, id, unit) ~= false) then
+      if buff and not id then
+        why = "LEVEL"
+      elseif id and Book.Unusable(id) then
+        why = "UNUSABLE"
+      elseif id and unit ~= "player" and Read(C_Spell.IsSpellInRange, id, unit) == false then
+        why = "RANGE"
+      elseif id then
         if not soon then return id, false end
         renewal = renewal or id
       end
     end
   end
   if renewal then return renewal, true end
+  return nil, nil, why
 end
 
 -- The group's units, without the player.

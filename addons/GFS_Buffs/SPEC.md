@@ -6,13 +6,18 @@ One button that suggests the next buff to cast. The idea comes from the addon Ma
 
 ## The button
 
-- An icon, the spell's name, why it is suggested and on whom, how many other suggestions wait ("+2"), the key.
+- An icon; on the first line, the name of the one who gets the spell, in their class's colour (the player's own name included; the pet's); under it, smaller, the spell's name (or the pet's food), shrunk until it fits. Also how many other suggestions wait ("+2"), and the key.
+- A gold frame, which lights up under the mouse; the content moves a little when pressed. Grey when there is nothing to click.
 - **Left click, or its key**: casts it. One click, one spell; the addon never casts by itself.
 - **Right click**: that suggestion stays away for five minutes.
-- **Shift + left click**: moves the button. The place is saved for the account.
+- **Shift + left click**: moves the button. The place is saved for the account. Until then it is **above the chat's tabs**, on the left, and follows the chat. `/gfsbuffs reset` puts it back there.
 - Nothing to suggest: it stays on screen and says so, or is hidden if the option is off. A click or its key does nothing.
-- **In combat** it is hidden and emptied as the fight starts: the game lets an addon neither read buffs nor change a button that casts. It comes back two seconds after the fight.
-- The mouse over it shows the spell's own tooltip and what each click does.
+- **In combat** it is hidden and emptied as the fight starts: the game lets an addon neither read buffs nor change a button that casts. It comes back after the fight, its suggestions two seconds later.
+- The mouse over it shows the spell's own tooltip, why it is suggested and what each click does.
+
+## The icon beside the chat
+
+In the bar that the suite's addons share (`Shared/ChatBar.lua`), in the top group, right under the dice of GFS Roll (order 30). A click shows or hides the button, for the account. While the button is hidden its key casts nothing, and the game's notification point shows on the icon when there is something to suggest: anything the button would suggest, players around included. No point in combat.
 
 ## What it suggests, in this order
 
@@ -42,7 +47,7 @@ One spell of each at a time. See `Classes.lua` for the list.
 - Arcane Intellect, Power Word: Fortitude, Divine Spirit, Mark of the Wild: the player and the group. Shadow Protection and Thorns: nobody, until the options say so. Mana buffs skip warriors and rogues.
 - Any rank, any caster and the version for several people count as the buff being there.
 - The rank is the highest that the ally's level can receive (ten levels under the rank's own, at most).
-- **Blessings**: one per paladin on each ally. An ally with any blessing from the player is fine. Else, the last one the player gave them; else by class: Might then Kings for warriors, rogues and hunters, Wisdom then Kings for the others. One already there from another paladin is skipped. The options can choose one for all.
+- **Blessings**: one per paladin on each ally. An ally with any blessing from the player is fine. Else, the last one the player gave them; else by class: Might then Kings for warriors, rogues and hunters, Wisdom then Kings for the others. One already there from another paladin, in sight or not, is skipped. The options can choose one for all.
 - Skipped: dead, offline, out of sight or range, or flagged for PvP while the player is not.
 
 ### Feeding
@@ -66,14 +71,15 @@ A page in the game's Settings panel (Options → AddOns → GFS Buffs), also ope
 
 - **What to suggest**, for the account: own buffs, pet (hunters), group, returns and players around (classes with a buff for others), cities and inns.
 - **This character's buffs**: a menu for each buff given to others (me and my group, me only, never; for blessings: automatic, one, never) and for each own family (automatic, never, one).
-- **The button**: show it even with nothing to suggest (on by default).
+- **The button**: show it (the same as the icon beside the chat); show it even with nothing to suggest (on by default).
 
-Saved in `GFS_BuffsDB` (account: `own`, `group`, `gifts`, `passers`, `pet`, `cities`, `empty`, `at`) and `GFS_BuffsCharDB` (character: `own`, `others`, the choices; `last`, the spell last used of each family; `blessed`, the last blessing given to each player; `pet`, `away`, `none`, `dead`).
+Saved in `GFS_BuffsDB` (account: `own`, `group`, `gifts`, `passers`, `pet`, `cities`, `empty`, `shown`, `at`) and `GFS_BuffsCharDB` (character: `own`, `others`, the choices; `last`, the spell last used of each family; `blessed`, the last blessing given to each player; `pet`, `away`, `none`, `dead`).
 
 ## Commands
 
 - `/gfsbuffs`: opens the options.
-- `/gfsbuffs status`: what it suggests now, whether it is quiet, and what it believes of the pet.
+- `/gfsbuffs reset`: puts the button back above the chat.
+- `/gfsbuffs status`: up to twelve strangers in sight left out, with the reason; what it suggests now, whether it is quiet, and what it believes of the pet.
 - `/gfsbuffs help` (or anything else): shows the help.
 
 ## Strings
@@ -83,7 +89,7 @@ English and French, in `GFS_Buffs/Locales.lua`. Spell and item names come from t
 ## Implementation notes
 
 - `Classes.lua`: the buffs of each class, as data. **A spell to add or fix goes there and nowhere else.** One ID per spell: every rank has the same name.
-- `Book.lua`: the spells known, by name, and their ranks. `Auras.lua`: the buffs of a unit; a hidden value makes the whole unit unknown, and nothing is suggested for it.
+- `Book.lua`: the spells known, by name, and their ranks. `Auras.lua`: the buffs of a unit; while the game hides every buff, a unit is unknown and nothing is suggested for it; one hidden buff among others is skipped. A buff without a caster is from someone out of sight, never the player's.
 - `Own.lua`, `Others.lua`, `Strangers.lua`, `Pet.lua`: each finds its suggestions. `Quiet.lua`: when there are none. `Offers.lua`: the order, and "not now".
-- `Prompt.lua`: the secure button. Group members and the player are cast on by unit. Someone out of the group is targeted by name in a macro, then the player's target is given back; `[help]` keeps the spell off the enemy or oneself when they are gone.
+- `BarButton.lua`: the icon beside the chat. `Prompt.lua`: the secure button, never anchored to the chat: the game would then lock the chat too in combat. Group members and the player are cast on by unit. Someone out of the group is targeted by name in a macro, then the player's target is given back; `[help]` keeps the spell off the enemy or oneself when they are gone.
 - `Core.lua`: events. The button looks twice a second out of combat, for the game has no event for a range.

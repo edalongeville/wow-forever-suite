@@ -36,7 +36,9 @@ function ns.Every(frame, seconds, fn)
   end)
 end
 
-ns.TITLE = "GFS Buffs" -- the name players see: Settings page, chat prefix
+ns.TITLE = "GFS Buffs"
+-- the name players see: Settings page, chat prefix
+ns.ICON = "Interface\\Icons\\Spell_Holy_MagicalSentry" -- as in the .toc
 
 function ns.Print(...)
   print("|cffffd100" .. ns.TITLE .. "|r:", ...)

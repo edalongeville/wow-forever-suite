@@ -10,20 +10,32 @@ local cache = {} -- [unit] = what Of() answered, until the game says that they c
 -- A buff runs out soon in its last tenth, two minutes at most.
 local SOON, SOON_MOST = 0.1, 120
 
+-- Whether the game hides every buff for now, as in some dungeons' fights. Unknown is yes.
+local function allHidden()
+  return Read(C_Secrets and C_Secrets.ShouldAurasBeSecret) ~= false
+end
+
+-- Whether the player cast an aura. Their own always names them: one without a source is from someone
+-- out of sight. In doubt, when the source is hidden, it is theirs.
+local function isMine(aura)
+  if issecretvalue and issecretvalue(aura.sourceUnit) then return true end
+  return aura.sourceUnit ~= nil and Read(UnitIsUnit, aura.sourceUnit, "player") ~= false
+end
+
 local function read(unit)
   local list = Try(C_UnitAuras.GetUnitAuras, unit, "HELPFUL")
   if type(list) ~= "table" or Plain(list) == nil then return nil end
   local found = {}
   for _, aura in ipairs(list) do
     local name = Plain(aura.name)
-    if not name then return nil end -- hidden: nothing is known about that unit
+    if not name and allHidden() then return nil end -- nothing is known about that unit
     local source = Plain(aura.sourceUnit)
     -- of two auras with that name, the player's own counts
-    if not found[name] or source == "player" then
+    if name and (not found[name] or source == "player") then
       found[name] = {
         id = Plain(aura.spellId),
         source = source,
-        mine = source == nil or Read(UnitIsUnit, source, "player") ~= false, -- in doubt, it is
+        mine = isMine(aura),
         expires = Plain(aura.expirationTime) or 0,
         duration = Plain(aura.duration) or 0,
       }

@@ -10,7 +10,7 @@ local NOOP = {}
 for _, name in ipairs({
   "SetFrameStrata", "SetJustifyH", "SetMovable", "SetClampedToScreen", "RegisterForClicks", "SetBackdrop",
   "SetBackdropColor", "SetBackdropBorderColor", "SetFrameLevel", "SetAllPoints", "SetBlendMode", "SetWordWrap",
-  "SetTexture", "SetChecked", "StopMovingOrSizing",
+  "SetTexture", "SetChecked", "SetColorTexture", "SetAtlas", "SetHighlightTexture", "StopMovingOrSizing",
 }) do NOOP[name] = true end
 
 local FrameMethods = {}
@@ -24,6 +24,13 @@ function FrameMethods.GetFrameLevel() return 1 end
 function FrameMethods.StartMoving(self) self._moved = true end
 function FrameMethods.GetPoint() return "TOPLEFT", nil, "TOPLEFT", 11, -22 end
 function FrameMethods.ClearAllPoints(self) self._points = {} end
+function FrameMethods.GetHeight(self) return self._h or 0 end
+function FrameMethods.GetLeft(self) return self._left end
+function FrameMethods.GetRight(self) return self._right end
+function FrameMethods.GetTop(self) return self._top end
+function FrameMethods.GetEffectiveScale(self) return self._scale or 1 end
+function FrameMethods.SetTextScale(self, s) self._textScale = s end
+function FrameMethods.GetUnboundedStringWidth(self) return #(self._text or "") * 6 end
 function FrameMethods.GetChecked(self) return self._checked end
 function FrameMethods.OverrideText(self, t) self._text = t end
 function FrameMethods.SetupMenu(self, fn) self._menu = fn end
@@ -110,7 +117,8 @@ function M.unit(token, fields)
 end
 
 function M.aura(id, source, left, duration)
-  return { name = M.SPELLS[id][1], spellId = id, sourceUnit = source or "player",
+  -- source "" for a caster the game does not name
+  return { name = M.SPELLS[id][1], spellId = id, sourceUnit = source ~= "" and (source or "player") or nil,
     expirationTime = left and M.now + left or 0, duration = duration or 0 }
 end
 
@@ -129,6 +137,12 @@ local function world(opts)
   M.unit("player", { name = "Garzak", surname = "Barbecuivre", class = opts.class or "MAGE" })
   _G.GetTime = function() return M.now end
   _G.UIParent = newFrame("Frame")
+  _G.GFS_ChatBar, _G.ChatFrame1Tab, _G.QuickJoinToastButton = nil, nil, nil
+  _G.C_Secrets = { ShouldAurasBeSecret = function() return M.flags.secret == true end }
+  _G.C_Timer = { After = function(_, fn) fn() end }
+  _G.ChatFrame1 = newFrame("Frame")
+  _G.ChatFrame1._left, _G.ChatFrame1._top, _G.ChatFrame1.buttonFrame = 35, 200, newFrame("Frame")
+  _G.RAID_CLASS_COLORS = { MAGE = { colorStr = "ff3fc7eb" }, PRIEST = { colorStr = "ffffffff" } }
   _G.GameTooltip = newFrame("GameTooltip")
   for _, name in ipairs({ "SetOwner", "AddLine", "SetSpellByID" }) do rawset(_G.GameTooltip, name, M.noop) end
   rawset(_G.GameTooltip, "IsOwned", function() return false end)
@@ -281,7 +295,8 @@ function M.load(opts)
 
   local ns = {}
   local toc = assert(io.open(ADDON .. "/" .. ADDON .. ".toc")):read("*a")
-  for file in toc:gmatch("\n([%w_/]+%.lua)") do
+  for file in toc:gmatch("\n([%w_\\]+%.lua)") do
+    file = file:gsub("\\", "/")
     local chunk = assert(loadfile(ADDON .. "/" .. file))
     chunk(ADDON, ns)
   end

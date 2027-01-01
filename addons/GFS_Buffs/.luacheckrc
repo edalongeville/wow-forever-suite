@@ -13,7 +13,8 @@ globals = {
 
 -- WoW API used (read only).
 read_globals = {
-  "C_Container", "C_Item", "C_Minimap", "C_PetInfo", "C_Spell", "C_SpellBook", "C_UnitAuras", "Enum",
+  "GFS_ChatBar", -- Shared/ChatBar.lua
+  "C_Container", "C_Item", "C_Minimap", "C_PetInfo", "C_Secrets", "C_Spell", "C_SpellBook", "C_UnitAuras", "Enum",
   "GameTooltip", "GetBindingKey", "GetBindingText", "GetFlyoutInfo", "GetFlyoutSlotInfo", "GetInventoryItemID",
   "GetNumGroupMembers", "GetNumSubgroupMembers", "GetTime", "InCombatLockdown", "IsInRaid", "IsMounted",
   "IsResting", "IsShiftKeyDown", "IsStealthed", "RAID_CLASS_COLORS", "UIParent", "UNKNOWNOBJECT",
@@ -24,6 +25,7 @@ read_globals = {
   "C_AddOns", "CreateColor", "CreateFrame", "GetAddOnMetadata", "GetLocale", "issecretvalue", "Settings",
 }
 
+files["GFS_Buffs/Shared/"] = { ignore = { ".*" } }
 files["spec/"] = { std = "+busted", globals = { "_G" } }
 files["spec/helpers.lua"] = { max_line_length = 130 }
 files["GFS_Buffs/Locales.lua"] = { max_line_length = false }

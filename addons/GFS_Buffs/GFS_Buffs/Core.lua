@@ -6,9 +6,9 @@ local INTERVAL = 0.5 -- seconds between two looks: the game has no event for a r
 local AFTER_LOADING, AFTER_RIDE, AFTER_FIGHT = 5, 4, 2 -- seconds before auras and the pet are back
 
 local function initDB()
-  -- the account's: what to suggest, whether the button shows empty (empty), and where it is (at)
+  -- the account's: what to suggest, whether the button shows (shown), also empty (empty), and where it is (at)
   local account = GFS_BuffsDB or {}
-  for _, key in ipairs({ "own", "group", "gifts", "passers", "pet", "empty" }) do
+  for _, key in ipairs({ "own", "group", "gifts", "passers", "pet", "empty", "shown" }) do
     if account[key] == nil then account[key] = true end
   end
   account.cities = account.cities == true
@@ -32,6 +32,7 @@ end
 function events.PLAYER_LOGIN()
   ready = true
   ns.Book.Refresh()
+  ns.BarButton.Build()
   if not InCombatLockdown() then ns.Prompt.Build() end
   ns.Every(CreateFrame("Frame"), INTERVAL, ns.Prompt.Update)
 end
@@ -101,6 +102,8 @@ SlashCmdList.GFSBUFFS = function(msg)
   local cmd = (msg or ""):lower():match("^%s*(%S*)")
   if cmd == "" then
     ns.Options.Open()
+  elseif cmd == "reset" then
+    ns.Prompt.ResetPlace()
   elseif cmd == "status" then
     ns.Status()
   else
@@ -117,5 +120,10 @@ function ns.Status()
   for i, offer in ipairs(list) do
     print(("%d. %s (%s), %s, %s"):format(i, tostring(ns.Book.Name(offer.spell)), tostring(offer.spell),
       offer.unit, offer.reason))
+  end
+  if #ns.Others.Slots() == 0 then return end
+  for i, one in ipairs(ns.Strangers.LeftOut()) do
+    if i > 12 then break end -- a city would fill the chat
+    print("- " .. one[1] .. ": " .. L["WHY_" .. one[2]])
   end
 end

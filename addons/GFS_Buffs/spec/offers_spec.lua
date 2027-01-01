@@ -120,6 +120,7 @@ describe("the player's own buffs", function()
     H.login()
     assert.is_nil(H.click())
     H.unusable = {}
+    H.flags.secret = true
     H.auras("player", { { name = H.SECRET, spellId = H.SECRET, sourceUnit = H.SECRET } })
     H.wait(1)
     assert.is_nil(H.click())
@@ -318,6 +319,31 @@ describe("the players around", function()
     assert.truthy(H.click():find("/target Lune\n", 1, true))
   end)
 
+  it("get a blessing when those they have are from a paladin out of sight", function()
+    mage({ class = "PALADIN", book = { 19740, 19742, 20217 } })
+    H.units.player.auras = { H.aura(19742) }
+    H.unit("nameplate1", { class = "PALADIN", name = "Zento", surname = "Drakaris" }).auras = { H.aura(19742, "") }
+    H.login()
+    assert.truthy(H.click():find("Blessing of Kings", 1, true))
+  end)
+
+  it("are offered although the game hides one of their buffs", function()
+    crowd()
+    H.units.nameplate2.auras = { { name = H.SECRET, spellId = H.SECRET, sourceUnit = H.SECRET } }
+    H.wait(1)
+    assert.truthy(H.click():find("/target Kara\n", 1, true))
+  end)
+
+  it("are named by the status when left out, with the reason", function()
+    crowd()
+    H.units.nameplate2.pvp = true
+    H.units.nameplate4.auras = { H.aura(INT) }
+    H.slash("status")
+    local said = table.concat(H.printed, "\n")
+    assert.truthy(said:find("- Kara: flagged for PvP", 1, true))
+    assert.truthy(said:find("- Lune: misses nothing", 1, true))
+  end)
+
   it("are offered once when they are the target too", function()
     crowd()
     H.units.target = H.units.nameplate2
@@ -442,10 +468,107 @@ describe("the button", function()
     assert.is_false(H.button()._shown)
   end)
 
+  -- the name, and the spell with its scale
+  local function texts()
+    local found = {}
+    for _, f in ipairs(H.frames) do
+      local parent = f._kind == "FontString" and f._parent
+      for _ = 1, 2 do parent = parent and parent._parent end
+      if parent and parent == H.button() then
+        if f._template == "GameFontNormal" then found[1] = f._text end
+        if f._template == "GameFontHighlightSmall" then found[2], found[3] = f._text, f._textScale end
+      end
+    end
+    return found
+  end
+
+  it("says who in their class's colour, then the spell, made smaller when it is long", function()
+    mage()
+    H.units.player.auras = buffed()
+    H.unit("party1", { class = "PRIEST", name = "Kara" })
+    H.login()
+    assert.are.same({ "|cffffffffKara|r", "Arcane Intellect", 1 }, texts())
+    H.SPELLS[1461][1], H.SPELLS[1459][1], H.SPELLS[1460][1] = ("x"):rep(30), ("x"):rep(30), ("x"):rep(30)
+    H.fire("SPELLS_CHANGED")
+    H.auras("player", buffed())
+    H.wait(1)
+    assert.are.equal(150 / 180, texts()[3])
+    H.SPELLS[1461][1], H.SPELLS[1459][1], H.SPELLS[1460][1] = "Arcane Intellect", "Arcane Intellect", "Arcane Intellect"
+  end)
+
+  it("names the player too", function()
+    mage()
+    H.login()
+    assert.are.same({ "|cff3fc7ebGarzak|r", "Frost Armor", 1 }, texts())
+  end)
+
+  it("is above the chat and follows it, until it is moved", function()
+    mage()
+    H.login()
+    local function at()
+      local p = H.button()._points[1]
+      return { p[1], p[3], p[4], p[5] }
+    end
+    assert.are.same({ "BOTTOMLEFT", "BOTTOMLEFT", 35, 230 }, at())
+    assert.are.equal(_G.UIParent, H.button()._points[1][2]) -- never tied to the chat
+    _G.ChatFrame1._top = 300
+    H.wait(1)
+    assert.are.same({ "BOTTOMLEFT", "BOTTOMLEFT", 35, 330 }, at())
+    _G.GFS_BuffsDB.at = { "CENTER", "CENTER", 1, 2 }
+    H.wait(1)
+    assert.are.same({ "CENTER", "CENTER", 1, 2 }, at())
+    H.slash("reset")
+    assert.are.same({ "BOTTOMLEFT", "BOTTOMLEFT", 35, 330 }, at())
+  end)
+
   it("tells its status", function()
     mage()
     H.login()
     H.slash("status")
     assert.truthy(H.printed[2]:find("Frost Armor", 1, true))
+  end)
+end)
+
+describe("the icon beside the chat", function()
+  local function icon() return _G.GFS_BuffsBarButton end
+
+  it("is right under the dice of GFS Roll", function()
+    mage()
+    H.login()
+    local dice = _G.GFS_ChatBar:Add({ id = "dice", group = "top", order = 20 })
+    assert.are.equal(26, dice._points[1][5] - icon()._points[1][5])
+  end)
+
+  it("hides the button, then tells with a dot that a buff is missing", function()
+    mage()
+    H.login()
+    assert.is_false(icon().dot._shown)
+    icon()._scripts.OnClick()
+    assert.is_false(H.button()._shown)
+    assert.is_nil(H.button()._attributes["*type-Key"]) -- nothing cast unseen
+    assert.is_true(icon().dot._shown)
+    H.auras("player", buffed())
+    H.wait(1)
+    assert.is_false(icon().dot._shown)
+    assert.is_false(H.button()._shown)
+    H.auras("player", {})
+    H.wait(1)
+    icon()._scripts.OnClick()
+    assert.is_false(icon().dot._shown)
+    assert.are.equal("Frost Armor", H.click())
+  end)
+
+  it("works in combat, for after the fight", function()
+    mage()
+    H.login()
+    H.fire("PLAYER_REGEN_DISABLED")
+    H.combat = true
+    icon()._scripts.OnClick()
+    assert.is_false(icon().dot._shown)
+    H.combat = false
+    H.fire("PLAYER_REGEN_ENABLED")
+    H.wait(3)
+    assert.is_false(H.button()._shown)
+    assert.is_true(icon().dot._shown)
   end)
 end)

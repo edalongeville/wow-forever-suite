@@ -172,6 +172,7 @@ local function build()
   y = y - 4
   label(L.OPT_BUTTON, 16, "GameFontNormal")
   y = y - 20
+  option(L.OPT_SHOWN, account("shown"))
   option(L.OPT_EMPTY, account("empty"))
   y = y - 8
   local hint = label(L.OPT_HINT, 16, "GameFontDisableSmall")
@@ -185,6 +186,8 @@ local function build()
   if settingsPanel and settingsPanel.HookScript then settingsPanel:HookScript("OnShow", refresh) end
   Options.panel = panel
 end
+
+function Options.Refresh() refresh() end
 
 function Options.Build()
   if category or type(Settings) ~= "table" or type(Settings.RegisterCanvasLayoutCategory) ~= "function" then
