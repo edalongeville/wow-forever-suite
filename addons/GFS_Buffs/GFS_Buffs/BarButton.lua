@@ -8,8 +8,8 @@ ns.BarButton = BarButton
 local ORDER = 30 -- in the top group: 10 is the game menu of GFS Chat, 20 the dice of GFS Roll
 
 local icon
-local SIZE = 22 -- the bar's buttons
 local image
+local SIZE = 22 -- the bar's buttons
 
 function BarButton.Toggle()
   ns.account.shown = not ns.account.shown

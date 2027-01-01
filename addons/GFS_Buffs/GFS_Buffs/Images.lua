@@ -1,70 +1,89 @@
 -- The images the icon beside the chat can have, and /gfsbuffs icons, a window to compare them in game.
 -- For the time of a choice: once Eric has made it, only that image stays.
 local _, ns = ...
-local L = ns.L
+local L, Try = ns.L, ns.Try
 
 local Images = {}
 ns.Images = Images
 
--- The game's own, cut out. { number, name, width, height, and where the drawing is in it: left, top,
--- right, bottom }, for many have much empty room around.
+-- { key, atlas = one of the game's cut-out images } or { key, round = a spell's icon, cut in a circle }
 Images.LIST = {
-  { 1, "Crosshair_enchant_128", 128, 128, 10, 12, 119, 125 },
-  { 2, "icon_trackedbuffs", 64, 64, 19, 9, 47, 56 },
-  { 3, "icons_64x64_heal", 64, 64, 3, 2, 63, 62 },
-  { 4, "icons_64x64_magic", 64, 64, 2, 2, 63, 62 },
-  { 5, "icons_64x64_curse", 64, 64, 4, 1, 60, 62 },
-  { 6, "icons_64x64_poison", 64, 64, 10, 3, 56, 62 },
-  { 7, "icons_64x64_disease", 64, 64, 3, 2, 63, 62 },
-  { 8, "icons_64x64_bleed", 64, 64, 11, 3, 56, 62 },
-  { 9, "Garr_LevelUpgradeArrow", 33, 39, 5, 6, 27, 32 },
-  { 10, "CovenantSanctum-Upgrade-Icon-Available", 28, 32, 2, 2, 26, 30 },
-  { 11, "Soulbinds_Tree_Conduit_Icon_Protect", 52, 62, 7, 11, 45, 49 },
-  { 12, "Soulbinds_Tree_Conduit_Icon_Utility", 52, 62, 11, 10, 41, 52 },
-  { 13, "Mobile-MechanicIcon-Curse", 128, 128, 0, 0, 128, 128 },
-  { 14, "Mobile-MechanicIcon-Slowing", 128, 128, 30, 0, 101, 128 },
-  { 15, "delves-scenario-heart-icon", 64, 64, 5, 7, 59, 56 },
-  { 16, "DruidEclipse-SolarSun", 43, 45, 2, 3, 41, 41 },
-  { 17, "DruidEclipse-LunarMoon", 42, 45, 5, 4, 36, 41 },
-  { 18, "dreamsurge_fire-portal-icon", 64, 64, 9, 4, 54, 61 },
-  { 19, "UF-SoulShard-Icon", 30, 40, 0, 0, 30, 39 },
-  { 20, "Mobile-Jewelcrafting", 128, 128, 12, 1, 116, 127 },
-  { 21, "Mobile-Herbalism", 128, 128, 0, 0, 128, 127 },
-  { 22, "Rare-Elite-Star", 32, 32, 2, 1, 31, 30 },
-  { 23, "CampCollection-icon-star", 40, 38, 1, 0, 39, 37 },
-  { 24, "Relic-Holy-Slot", 72, 72, 6, 6, 66, 66 },
-  { 25, "Relic-Arcane-Slot", 72, 72, 4, 4, 68, 68 },
-  { 26, "Relic-Life-Slot", 72, 72, 3, 7, 69, 62 },
-  { 27, "UF-HolyPower-Rune1-Ready", 45, 46, 5, 5, 40, 42 },
-  { 28, "UI-EventPoi-WorldSoulMemory", 64, 64, 14, 14, 51, 49 },
-  { 29, "Icon-Healer", 64, 64, 6, 6, 59, 59 },
-  { 30, "SanctumUpgrades-NightFae-32x32", 32, 32, 0, 0, 32, 32 },
+  { "buffs", atlas = "gamepad-radial-icon-viewbuffs" },
+  { "greenarrow", atlas = "bags-greenarrow" },
+  { "levelarrow", atlas = "Garr_LevelUpgradeArrow" },
+  { "npearrow", atlas = "NPE_ArrowUp" },
+  { "plus", atlas = "common-icon-plus" },
+  { "greenplus", atlas = "ItemUpgrade_GreenPlusIcon" },
+  { "groupplus", atlas = "communities-icon-addgroupplus" },
+  { "healer", atlas = "UI-LFG-RoleIcon-Healer-Micro-GroupFinder" },
+  { "healer2", atlas = "Icon-Healer" },
+  { "heart", atlas = "GarrisonTroops-Health" },
+  { "star", atlas = "auctionhouse-icon-favorite" },
+  { "star2", atlas = "PetJournal-FavoritesIcon" },
+  { "star3", atlas = "campcollection-icon-star" },
+  { "burst", atlas = "Adventures-Buff-Heal-Burst" },
+  { "intellect", round = "Spell_Holy_MagicalSentry" },
+  { "kings", round = "Spell_Magic_MageArmor" },
+  { "wisdom", round = "Spell_Holy_SealOfWisdom" },
+  { "might", round = "Spell_Holy_FistOfJustice" },
+  { "fortitude", round = "Spell_Holy_WordFortitude" },
+  { "mark", round = "Spell_Nature_Regeneration" },
 }
 
-local COLUMNS, CELL, BIG, SMALL = 6, 84, 40, 22
+local CIRCLE = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
+local COLUMNS, CELL, BIG, SMALL = 5, 84, 40, 22
 
--- By its name, for the numbers change with the list.
-function Images.Chosen()
-  for _, image in ipairs(Images.LIST) do
-    if image[2] == ns.account.image then return image end
-  end
-  return Images.LIST[1]
+local function proportions(image)
+  if image.round then return 1, 1 end
+  local info = Try(C_Texture and C_Texture.GetAtlasInfo, image.atlas)
+  local width, height = info and info.width or 0, info and info.height or 0
+  if width > 0 and height > 0 then return width, height end
 end
 
--- The drawing fills the width or the height of a square of that size, in the middle of a frame.
+-- Only those this version of the game has.
+function Images.Available()
+  local list = {}
+  for _, image in ipairs(Images.LIST) do
+    if proportions(image) then list[#list + 1] = image end
+  end
+  return list
+end
+
+function Images.Chosen()
+  local available = Images.Available()
+  for _, image in ipairs(available) do
+    if image[1] == ns.account.image then return image end
+  end
+  return available[1]
+end
+
+-- Draws an image in the middle of a frame, size being its longest side.
 function Images.Draw(texture, parent, image, size)
-  local _, name, width, height, left, top, right, bottom = unpack(image)
-  local scale = size / math.max(right - left, bottom - top)
-  texture:SetAtlas(name)
+  local width, height = proportions(image)
+  local scale = size / math.max(width, height)
   texture:ClearAllPoints()
-  texture:SetPoint("CENTER", parent, "CENTER", (width - left - right) / 2 * scale, (top + bottom - height) / 2 * scale)
+  texture:SetPoint("CENTER", parent, "CENTER")
   texture:SetSize(width * scale, height * scale)
+  if image.atlas then
+    if texture.circle then texture:RemoveMaskTexture(texture.circle) end
+    texture.circle = nil
+    texture:SetAtlas(image.atlas)
+    return
+  end
+  texture:SetTexture("Interface\\Icons\\" .. image.round)
+  texture:SetTexCoord(0, 1, 0, 1) -- an atlas leaves its own
+  if not texture.circle then
+    texture.circle = parent:CreateMaskTexture()
+    texture.circle:SetTexture(CIRCLE, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    texture.circle:SetAllPoints(texture)
+    texture:AddMaskTexture(texture.circle)
+  end
 end
 
 local window
 
 local function build()
-  local list = Images.LIST
+  local list = Images.Available()
   window = CreateFrame("Frame", "GFS_BuffsImages", UIParent, "BackdropTemplate")
   window:SetSize(COLUMNS * CELL + 24, math.ceil(#list / COLUMNS) * CELL + 64)
   window:SetPoint("CENTER")
@@ -99,11 +118,11 @@ local function build()
     end
     local number = cell:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     number:SetPoint("BOTTOM", cell, "BOTTOM", 0, 2)
-    number:SetText(image[1])
+    number:SetText(i)
     cell:SetScript("OnClick", function()
-      ns.account.image = image[2]
+      ns.account.image = image[1]
       ns.BarButton.Draw()
-      ns.Print(L.IMAGES_CHOSEN:format(image[1]))
+      ns.Print(L.IMAGES_CHOSEN:format(i, image[1]))
     end)
   end
 end

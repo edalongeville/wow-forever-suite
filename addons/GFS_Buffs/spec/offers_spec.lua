@@ -539,34 +539,35 @@ describe("the icon beside the chat", function()
     assert.are.equal(26, dice._points[1][5] - icon()._points[1][5])
   end)
 
-  it("has an image as large as the button, in its middle", function()
+  it("has an image in its proportions, chosen among those the game has", function()
     local ns = mage()
     H.login()
-    ns.Images.LIST[1] = { 1, "test", 80, 80, 17, 23, 63, 54 }
-    ns.BarButton.Draw()
     local image = icon()._textures[1]
-    local scale = 22 / (63 - 17)
-    assert.are.equal("test", image._atlas)
-    assert.are.same({ 80 * scale, 80 * scale }, { image._w, image._h })
-    assert.are.same({ 0, -1.5 * scale }, { image._points[1][4], image._points[1][5] })
-  end)
-
-  it("can take another image, chosen in a window", function()
-    local ns = mage({ account = { image = 4 } }) -- a choice of an earlier version
-    H.login()
+    assert.are.equal("gamepad-radial-icon-viewbuffs", image._atlas)
+    assert.are.same({ 22, 11 }, { image._w, image._h })
+    assert.are.equal(#ns.Images.LIST, #ns.Images.Available())
     H.slash("icons")
     local cells = {}
     for _, f in ipairs(H.frames) do
       if f._kind == "Button" and f._parent == _G.GFS_BuffsImages and f._scripts.OnClick then cells[#cells + 1] = f end
     end
     assert.are.equal(#ns.Images.LIST, #cells)
-    assert.are.equal(30, #cells)
-    assert.are.equal(ns.Images.LIST[1][2], icon()._textures[1]._atlas)
+    cells[#cells]._scripts.OnClick() -- a round one
+    assert.are.equal("mark", _G.GFS_BuffsDB.image)
+    assert.is_not_nil(image._mask)
+    assert.are.same({ 22, 22 }, { image._w, image._h })
     cells[2]._scripts.OnClick()
-    assert.are.equal(ns.Images.LIST[2][2], icon()._textures[1]._atlas)
-    assert.are.equal(ns.Images.LIST[2][2], _G.GFS_BuffsDB.image)
+    assert.is_nil(image._mask)
+    assert.are.equal("bags-greenarrow", image._atlas)
     H.slash("icons")
     assert.is_false(_G.GFS_BuffsImages._shown)
+  end)
+
+  it("falls back on a round one when the game has none of the cut-out images", function()
+    local ns = mage()
+    H.atlas = nil
+    H.login()
+    assert.are.equal("intellect", ns.Images.Chosen()[1])
   end)
 
   it("hides the button, then tells with a dot that a buff is missing", function()
