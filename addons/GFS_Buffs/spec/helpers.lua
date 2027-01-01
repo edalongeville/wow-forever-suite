@@ -10,7 +10,7 @@ local NOOP = {}
 for _, name in ipairs({
   "SetFrameStrata", "SetJustifyH", "SetMovable", "SetClampedToScreen", "RegisterForClicks", "SetBackdrop",
   "SetBackdropColor", "SetBackdropBorderColor", "SetFrameLevel", "SetAllPoints", "SetBlendMode", "SetWordWrap",
-  "SetTexture", "SetChecked", "SetColorTexture", "SetAtlas", "SetHighlightTexture", "SetVertexColor", "StopMovingOrSizing",
+  "SetTexture", "SetChecked", "SetColorTexture", "SetHighlightTexture", "SetVertexColor", "StopMovingOrSizing",
 }) do NOOP[name] = true end
 
 local FrameMethods = {}
@@ -62,6 +62,7 @@ function FrameMethods.GetStringHeight() return 28 end
 function FrameMethods.SetColorTexture(self, ...) self._color = { ... } end
 function FrameMethods.SetGradient(self, ...) self._gradient = { ... } end
 function FrameMethods.SetRotation(self, r) self._rotation = r end
+function FrameMethods.SetAtlas(self, atlas) self._atlas = atlas end
 function FrameMethods.GetRegions(self) return unpack(self._textures) end
 function FrameMethods.GetObjectType(self) return self._kind end
 function FrameMethods.GetDrawLayer(self) return self._layer end
@@ -143,6 +144,8 @@ local function world(opts)
   _G.GetTime = function() return M.now end
   _G.UIParent = newFrame("Frame")
   _G.GFS_ChatBar, _G.ChatFrame1Tab, _G.QuickJoinToastButton = nil, nil, nil
+  _G.C_Texture = { GetAtlasInfo = function() return M.atlas end }
+  M.atlas = { width = 64, height = 32 }
   _G.C_Secrets = { ShouldAurasBeSecret = function() return M.flags.secret == true end }
   _G.C_Timer = { After = function(_, fn) fn() end }
   _G.ChatFrame1 = newFrame("Frame")

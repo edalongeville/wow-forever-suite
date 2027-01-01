@@ -539,11 +539,17 @@ describe("the icon beside the chat", function()
     assert.are.equal(26, dice._points[1][5] - icon()._points[1][5])
   end)
 
-  it("is grey, its dot is not", function()
+  it("has the game's image for buffs in its proportions, or the addon's own in grey", function()
     mage()
     H.login()
+    local image = icon()._textures[1]
+    assert.are.equal("gamepad-radial-icon-viewbuffs", image._atlas)
+    assert.are.same({ 22, 11 }, { image._w, image._h })
+    mage()
+    H.atlas = nil
+    H.login()
+    assert.is_nil(icon()._textures[1]._atlas)
     assert.is_true(icon()._textures[1]._grey)
-    assert.is_nil(icon().dot._grey)
   end)
 
   it("hides the button, then tells with a dot that a buff is missing", function()
