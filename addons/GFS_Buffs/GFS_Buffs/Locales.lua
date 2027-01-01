@@ -21,8 +21,7 @@ local enUS = {
   OPT_ITEMS = "Food, elixirs, scrolls, oils, poisons: those I have used, once their effect is gone",
   OPT_CITIES = "In cities and inns too (a buff in return always is)",
   OPT_SPELLS = "This character's buffs",
-  OPT_BUTTON = "The button",
-  OPT_SHOWN = "Show it (also: the icon beside the chat, which gets a dot when something waits)",
+  OPT_BUTTON = "Button",
   OPT_EMPTY = "Show it even when there is nothing to suggest",
   OPT_HINT = "Shift + left click moves the button. Its key is chosen in the game's options, under Keybindings, GFS Buffs. "
     .. "The game does not let an addon change what a button casts in combat: it hides during fights.",
@@ -97,8 +96,7 @@ local frFR = {
   OPT_ITEMS = "Nourriture, élixirs, parchemins, huiles, poisons : ceux que j'ai utilisés, quand leur effet est fini",
   OPT_CITIES = "Aussi dans les villes et les auberges (un buff en retour l'est toujours)",
   OPT_SPELLS = "Les buffs de ce personnage",
-  OPT_BUTTON = "Le bouton",
-  OPT_SHOWN = "L'afficher (aussi : l'icône à côté du chat, marquée d'un point quand un buff attend)",
+  OPT_BUTTON = "Bouton",
   OPT_EMPTY = "L'afficher même quand il n'y a rien à proposer",
   OPT_HINT = "Maj + clic gauche déplace le bouton. Sa touche se choisit dans les options du jeu, sous Raccourcis, GFS Buffs. "
     .. "Le jeu interdit à un addon de changer ce que lance un bouton en combat : il se cache pendant les combats.",

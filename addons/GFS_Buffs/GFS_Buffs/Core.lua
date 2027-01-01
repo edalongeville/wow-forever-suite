@@ -6,13 +6,14 @@ local INTERVAL = 0.5 -- seconds between two looks: the game has no event for a r
 local AFTER_LOADING, AFTER_RIDE, AFTER_FIGHT = 5, 4, 2 -- seconds before auras and the pet are back
 
 local function initDB()
-  -- the account's: what to suggest, whether the button shows (shown), also empty (empty), and where it is (at)
+  -- the account's: what to suggest, whether the button stays with nothing to suggest (empty), and
+  -- where it is (at)
   local account = GFS_BuffsDB or {}
-  for _, key in ipairs({ "own", "group", "gifts", "passers", "pet", "items", "raise", "together", "empty",
-    "shown" }) do
+  for _, key in ipairs({ "own", "group", "gifts", "passers", "pet", "items", "raise", "together", "empty" }) do
     if account[key] == nil then account[key] = true end
   end
   account.cities = account.cities == true
+  account.shown = nil -- until 1.3.0 the button could be hidden for good
   GFS_BuffsDB, ns.account = account, account
   -- the character's: own and others, the choices of the options page; last, the spell last used of each
   -- family; blessed, the last blessing given to each player; pet, what became of it;
