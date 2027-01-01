@@ -539,35 +539,17 @@ describe("the icon beside the chat", function()
     assert.are.equal(26, dice._points[1][5] - icon()._points[1][5])
   end)
 
-  it("has an image in its proportions, chosen among those the game has", function()
-    local ns = mage()
+  it("has the game's image for buffs in its proportions, or the addon's own in grey", function()
+    mage()
     H.login()
     local image = icon()._textures[1]
     assert.are.equal("gamepad-radial-icon-viewbuffs", image._atlas)
     assert.are.same({ 22, 11 }, { image._w, image._h })
-    assert.are.equal(#ns.Images.LIST, #ns.Images.Available())
-    H.slash("icons")
-    local cells = {}
-    for _, f in ipairs(H.frames) do
-      if f._kind == "Button" and f._parent == _G.GFS_BuffsImages and f._scripts.OnClick then cells[#cells + 1] = f end
-    end
-    assert.are.equal(#ns.Images.LIST, #cells)
-    cells[#cells]._scripts.OnClick() -- a round one
-    assert.are.equal("mark", _G.GFS_BuffsDB.image)
-    assert.is_not_nil(image._mask)
-    assert.are.same({ 22, 22 }, { image._w, image._h })
-    cells[2]._scripts.OnClick()
-    assert.is_nil(image._mask)
-    assert.are.equal("bags-greenarrow", image._atlas)
-    H.slash("icons")
-    assert.is_false(_G.GFS_BuffsImages._shown)
-  end)
-
-  it("falls back on a round one when the game has none of the cut-out images", function()
-    local ns = mage()
+    mage()
     H.atlas = nil
     H.login()
-    assert.are.equal("intellect", ns.Images.Chosen()[1])
+    assert.is_nil(icon()._textures[1]._atlas)
+    assert.is_true(icon()._textures[1]._grey)
   end)
 
   it("hides the button, then tells with a dot that a buff is missing", function()
