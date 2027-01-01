@@ -139,6 +139,7 @@ end
 
 local function world(opts)
   M.now, M.units, M.flags, M.book, M.bags, M.unusable = 1000, {}, {}, opts.book or {}, {}, {}
+  M.noRange = nil
   M.tracking, M.happiness, M.weapon, M.enchanted, M.tooFar = {}, 3, nil, false, {}
   M.unit("player", { name = "Garzak", surname = "Barbecuivre", class = opts.class or "MAGE" })
   _G.GetTime = function() return M.now end
@@ -164,7 +165,10 @@ local function world(opts)
     GetSpellLevelLearned = function(id) return M.SPELLS[id][2] end,
     GetSpellSubtext = function(id) return M.SPELLS[id][3] or "" end,
     IsSpellUsable = function(id) return not M.unusable[id] end,
-    IsSpellInRange = function(_, unit) return not M.tooFar[unit] end,
+    IsSpellInRange = function(_, unit)
+      if M.noRange then return nil end
+      return not M.tooFar[unit]
+    end,
   }
   _G.C_SpellBook = {
     GetNumSpellBookSkillLines = function() return 1 end,
@@ -224,6 +228,9 @@ local function world(opts)
   _G.UnitCastingInfo = fieldOf("casting")
   _G.UnitChannelInfo = fieldOf("channel")
   _G.UnitCanAssist = function(_, token) return M.units[token] ~= nil and not M.units[token].hostile end
+  M.distance, M.behind = {}, {} -- by unit: yards, and behind the camera
+  _G.CheckInteractDistance = function(token, index) return (M.distance[token] or 5) <= (index == 2 and 11 or 28) end
+  _G.C_NamePlateManager = { IsNamePlateUnitBehindCamera = function(token) return M.behind[token] == true end }
   _G.UnitInParty = function(token) return token:find("^party") ~= nil end
   _G.UnitInRaid = function(token) return token:find("^raid") and 1 or nil end
   _G.UnitIsUnit = function(a, b) return M.units[a] ~= nil and M.units[a] == M.units[b] end

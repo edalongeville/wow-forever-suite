@@ -334,6 +334,39 @@ describe("the players around", function()
     assert.truthy(H.click():find("/target Kara\n", 1, true))
   end)
 
+  it("are left alone far off or behind the camera, unless they are the target or gave a buff", function()
+    for _, where in ipairs({ "distance", "behind" }) do
+      crowd()
+      H.units.nameplate4 = nil
+      H[where].nameplate2 = where == "distance" and 20 or true
+      H.wait(1)
+      assert.is_nil(H.click())
+      H.slash("status")
+      local said = table.concat(H.printed, "\n")
+      assert.truthy(said:find(where == "distance" and "more than ten" or "behind the", 1, true))
+      H.units.target = H.units.nameplate2
+      H.wait(1)
+      assert.are.equal("target", (select(2, H.click())))
+      H.units.target = nil
+      H.auras("player", buffed(), { isFullUpdate = false, addedAuras = { H.aura(1243, "nameplate2") } })
+      H.wait(1)
+      assert.truthy(H.click():find("/target Kara\n", 1, true))
+    end
+  end)
+
+  it("are out of range past 28 yards when the game does not tell a spell's range", function()
+    mage()
+    H.units.player.auras = buffed()
+    H.unit("party1", { class = "PRIEST" })
+    H.noRange = true
+    H.distance.party1 = 40
+    H.login()
+    assert.is_nil(H.click())
+    H.distance.party1 = 25
+    H.wait(1)
+    assert.are.same({ "Arcane Intellect", "party1" }, { H.click() })
+  end)
+
   it("are named by the status when left out, with the reason", function()
     crowd()
     H.units.nameplate2.pvp = true

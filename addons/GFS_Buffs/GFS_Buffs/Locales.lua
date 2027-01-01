@@ -15,7 +15,7 @@ local enUS = {
   OPT_PET = "My pet: call it, revive it, feed it",
   OPT_GROUP = "The buffs my group is missing",
   OPT_GIFTS = "A buff in return for a player who gives me one",
-  OPT_PASSERS = "The players around me, if their nameplate shows",
+  OPT_PASSERS = "The players near me, if their nameplate shows",
   OPT_CITIES = "In cities and inns too (a buff in return always is)",
   OPT_SPELLS = "This character's buffs",
   OPT_BUTTON = "The button",
@@ -61,6 +61,8 @@ local enUS = {
   WHY_LEVEL = "no rank of yours suits their level",
   WHY_UNUSABLE = "the spell cannot be cast now (mana, form)",
   WHY_RANGE = "out of range",
+  WHY_FAR = "more than ten yards away",
+  WHY_BEHIND = "behind the camera",
   HELP = "/gfsbuffs: options\n/gfsbuffs reset: puts the button back above the chat\n/gfsbuffs status: what it suggests and why\n/gfsbuffs help: this help",
 }
 
@@ -74,7 +76,7 @@ local frFR = {
   OPT_PET = "Mon familier : l'appeler, le ressusciter, le nourrir",
   OPT_GROUP = "Les buffs qui manquent à mon groupe",
   OPT_GIFTS = "Un buff en retour au joueur qui m'en donne un",
-  OPT_PASSERS = "Les joueurs autour de moi, si leur barre de nom est affichée",
+  OPT_PASSERS = "Les joueurs proches de moi, si leur barre de nom est affichée",
   OPT_CITIES = "Aussi dans les villes et les auberges (un buff en retour l'est toujours)",
   OPT_SPELLS = "Les buffs de ce personnage",
   OPT_BUTTON = "Le bouton",
@@ -120,6 +122,8 @@ local frFR = {
   WHY_LEVEL = "aucun de vos rangs ne convient à son niveau",
   WHY_UNUSABLE = "le sort ne peut pas être lancé maintenant (mana, forme)",
   WHY_RANGE = "hors de portée",
+  WHY_FAR = "à plus de dix mètres",
+  WHY_BEHIND = "derrière la caméra",
   HELP = "/gfsbuffs : options\n/gfsbuffs reset : remet le bouton au-dessus du chat\n/gfsbuffs status : ce qui est proposé et pourquoi\n/gfsbuffs help : cette aide",
 }
 

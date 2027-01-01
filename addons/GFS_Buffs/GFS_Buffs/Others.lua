@@ -89,6 +89,15 @@ function Others.Reachable(unit)
   return true
 end
 
+-- Whether a spell reaches a unit. The game often has no answer: then whether they could be followed
+-- (about 28 yards, the buffs reaching 30).
+local FOLLOW = 4
+local function inRange(id, unit)
+  local answer = Read(C_Spell.IsSpellInRange, id, unit)
+  if answer == nil then answer = Read(CheckInteractDistance, unit, FOLLOW) end
+  return answer ~= false
+end
+
 -- What to cast on a unit: the spell ID and whether it is a renewal; nil for nothing, then why not.
 -- scope: "self", "group" or "stranger".
 function Others.For(unit, scope)
@@ -105,7 +114,7 @@ function Others.For(unit, scope)
         why = "LEVEL"
       elseif id and Book.Unusable(id) then
         why = "UNUSABLE"
-      elseif id and unit ~= "player" and Read(C_Spell.IsSpellInRange, id, unit) == false then
+      elseif id and unit ~= "player" and not inRange(id, unit) then
         why = "RANGE"
       elseif id then
         if not soon then return id, false end

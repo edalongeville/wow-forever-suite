@@ -50,6 +50,18 @@ local function inSight()
   return list
 end
 
+-- Whether someone who did nothing for the player is worth a suggestion: near, and in front of the camera.
+-- Plates stay, and so do their units, for players behind it or far off. Walls are not told.
+local NEAR = 2 -- as the game counts for a trade, about ten yards
+local function passes(unit)
+  if unit == "target" then return true end
+  if Read(CheckInteractDistance, unit, NEAR) == false then return false, "FAR" end
+  if Read(C_NamePlateManager and C_NamePlateManager.IsNamePlateUnitBehindCamera, unit) == true then
+    return false, "BEHIND"
+  end
+  return true
+end
+
 -- gifts: whether presents are returned; passers: whether anyone else around is offered a buff.
 function Strangers.Collect(add, gifts, passers)
   local now = GetTime()
@@ -60,7 +72,7 @@ function Strangers.Collect(add, gifts, passers)
   for _, one in ipairs(inSight()) do
     local guid, unit = one[1], one[2]
     local gift = gifts and owed[guid] ~= nil
-    if (gift or passers) and Others.Reachable(unit) then
+    if (gift or passers and passes(unit)) and Others.Reachable(unit) then
       local id, soon = Others.For(unit, "stranger")
       if id and not soon then
         add({ key = "stranger:" .. guid, unit = unit, spell = id, reason = gift and "GIFT" or "PASSER",
@@ -76,6 +88,7 @@ function Strangers.LeftOut()
   for _, one in ipairs(inSight()) do
     local unit = one[2]
     local reachable, why = Others.Reachable(unit)
+    if reachable and not owed[one[1]] then reachable, why = passes(unit) end
     local id, _
     if reachable then id, _, why = Others.For(unit, "stranger") end
     if not id then list[#list + 1] = { Others.FullName(unit) or unit, why } end
