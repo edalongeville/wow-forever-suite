@@ -7,7 +7,7 @@ One button that suggests the next buff to cast. The idea comes from the addon Ma
 ## The button
 
 - An icon; on the first line, the name of the one who gets the spell, in their class's colour (the player's own name included; the pet's); under it, smaller, the spell's name (or the pet's food), shrunk until it fits. Also how many other suggestions wait ("+2"), and the key.
-- A gold frame, which lights up under the mouse; the content moves a little when pressed. Grey when there is nothing to click.
+- A gold frame with rounded corners, which lights up under the mouse; the content moves a little when pressed. The frame and the icon are grey when there is nothing to click.
 - **Left click, or its key**: casts it. One click, one spell; the addon never casts by itself.
 - **Right click**: that suggestion stays away for five minutes.
 - **Shift + left click**: moves the button. The place is saved for the account. Until then it is **above the chat's tabs**, on the left, and follows the chat. `/gfsbuffs reset` puts it back there.
@@ -17,7 +17,7 @@ One button that suggests the next buff to cast. The idea comes from the addon Ma
 
 ## The icon beside the chat
 
-In the bar that the suite's addons share (`Shared/ChatBar.lua`), in the top group, right under the dice of GFS Roll (order 30). A click shows or hides the button, for the account. While the button is hidden its key casts nothing, and the game's notification point shows on the icon when there is something to suggest: anything the button would suggest, players around included. No point in combat.
+In the bar that the suite's addons share (`Shared/ChatBar.lua`), in the top group, right under the dice of GFS Roll (order 30), in grey to stay discreet. A click shows or hides the button, for the account. While the button is hidden its key casts nothing, and the game's notification point shows on the icon when there is something to suggest: anything the button would suggest, players around included. No point in combat.
 
 ## What it suggests, in this order
 

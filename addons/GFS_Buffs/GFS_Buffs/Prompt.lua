@@ -10,7 +10,7 @@ ns.Prompt = Prompt
 local WIDTH, HEIGHT, ICON = 210, 46, 30
 local TABS, GAP = 24, 6 -- above the chat: its tabs, then a little room
 local HOME = { "CENTER", "CENTER", 0, -130 } -- while there is no chat window to be above
-local GOLD, GREY = { 1, 1, 1 }, { 0.5, 0.5, 0.5 } -- the frame, when a click casts and when it does not
+local GOLD, GREY = { 1, 0.78, 0.2 }, { 0.5, 0.5, 0.5 } -- the frame, when a click casts and when it does not
 local SMALLEST = 0.7 -- how far a spell's name shrinks to fit, before the game cuts it
 local BINDING = "CLICK GFS_BuffsButton:Key"
 local NEXT = 10 -- seconds before a stranger is offered again: the cast may have failed (a wall, a step away)
@@ -106,6 +106,7 @@ end
 local function draw(more)
   icon:SetTexture(offer and (offer.item and Try(C_Item.GetItemIconByID, offer.item) or Book.Icon(offer.spell))
     or ns.ICON)
+  Try(icon.SetDesaturated, icon, offer == nil)
   title:SetText(offer and whose(offer) or ns.TITLE)
   writeLine(offer and spellLine(offer) or L.EMPTY)
   back:SetBackdropBorderColor(unpack(offer and GOLD or GREY))
@@ -212,7 +213,7 @@ function Prompt.Build()
   back:SetFrameLevel(button:GetFrameLevel())
   back:SetBackdrop({
     bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
-    edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Gold-Border",
+    edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
     edgeSize = 16, insets = { left = 4, right = 4, top = 4, bottom = 4 },
   })
   back:SetBackdropColor(0, 0, 0, 0.8)

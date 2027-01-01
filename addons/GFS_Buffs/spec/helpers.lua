@@ -10,7 +10,7 @@ local NOOP = {}
 for _, name in ipairs({
   "SetFrameStrata", "SetJustifyH", "SetMovable", "SetClampedToScreen", "RegisterForClicks", "SetBackdrop",
   "SetBackdropColor", "SetBackdropBorderColor", "SetFrameLevel", "SetAllPoints", "SetBlendMode", "SetWordWrap",
-  "SetTexture", "SetChecked", "SetColorTexture", "SetAtlas", "SetHighlightTexture", "StopMovingOrSizing",
+  "SetTexture", "SetChecked", "SetColorTexture", "SetAtlas", "SetHighlightTexture", "SetVertexColor", "StopMovingOrSizing",
 }) do NOOP[name] = true end
 
 local FrameMethods = {}
@@ -62,8 +62,13 @@ function FrameMethods.GetStringHeight() return 28 end
 function FrameMethods.SetColorTexture(self, ...) self._color = { ... } end
 function FrameMethods.SetGradient(self, ...) self._gradient = { ... } end
 function FrameMethods.SetRotation(self, r) self._rotation = r end
-function FrameMethods.CreateTexture(self)
+function FrameMethods.GetRegions(self) return unpack(self._textures) end
+function FrameMethods.GetObjectType(self) return self._kind end
+function FrameMethods.GetDrawLayer(self) return self._layer end
+function FrameMethods.SetDesaturated(self, on) self._grey = on end
+function FrameMethods.CreateTexture(self, _, layer)
   local t = newFrame("Texture", nil, self)
+  t._layer = layer
   table.insert(self._textures, t)
   return t
 end

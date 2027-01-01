@@ -539,6 +539,13 @@ describe("the icon beside the chat", function()
     assert.are.equal(26, dice._points[1][5] - icon()._points[1][5])
   end)
 
+  it("is grey, its dot is not", function()
+    mage()
+    H.login()
+    assert.is_true(icon()._textures[1]._grey)
+    assert.is_nil(icon().dot._grey)
+  end)
+
   it("hides the button, then tells with a dot that a buff is missing", function()
     mage()
     H.login()

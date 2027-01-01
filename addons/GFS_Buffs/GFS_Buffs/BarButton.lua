@@ -8,6 +8,7 @@ ns.BarButton = BarButton
 local ORDER = 30 -- in the top group: 10 is the game menu of GFS Chat, 20 the dice of GFS Roll
 
 local icon
+local DIM = 0.75 -- without its colours and a little darker: bright blue drew the eye
 
 function BarButton.Toggle()
   ns.account.shown = not ns.account.shown
@@ -18,6 +19,12 @@ end
 function BarButton.Build()
   icon = GFS_ChatBar:Add({ id = "GFS_Buffs.toggle", group = "top", order = ORDER, name = "GFS_BuffsBarButton",
     icon = ns.ICON, title = ns.TITLE, OnClick = BarButton.Toggle })
+  for _, region in ipairs({ icon:GetRegions() }) do
+    if region:GetObjectType() == "Texture" and region:GetDrawLayer() == "ARTWORK" then
+      region:SetDesaturated(true)
+      region:SetVertexColor(DIM, DIM, DIM)
+    end
+  end
   -- the game's notification point, as on the "?" of GFS Chat
   local dot = icon:CreateTexture(nil, "OVERLAY")
   dot:SetSize(16, 16)
