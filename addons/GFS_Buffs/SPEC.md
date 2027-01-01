@@ -27,7 +27,7 @@ In the bar that the suite's addons share (`Shared/ChatBar.lua`), in the top grou
 4. **The group's missing buffs**, party or raid.
 5. **Feed Pet**, while the pet is not happy and not already eating.
 6. **Renewals**: the player's buffs, then the group's, in the last tenth of their duration, two minutes at most.
-7. **Players around**, out of the group, who miss a buff: within about ten yards and not behind the camera, except the target. Only those with a nameplate, as above: the game tells addons nothing of the others. It does not tell either who is behind a wall.
+7. **Players around**, out of the group, who miss a buff: within about ten yards and not behind the camera, except the target. Only those with a nameplate or under the mouse: the game tells addons nothing of the others. Someone who goes out of sight stays offered, by name, for three seconds: nameplates come and go. It does not tell either who is behind a wall.
 
 After a click on a stranger, they are not offered again for ten seconds: the cast may have failed (a wall, a step away), and the next one gets their turn. Strangers get the buffs set to "me and my group".
 

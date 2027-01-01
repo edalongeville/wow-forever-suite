@@ -338,6 +338,7 @@ describe("the players around", function()
     for _, where in ipairs({ "distance", "behind" }) do
       crowd()
       H.units.nameplate4 = nil
+      H.wait(4)
       H[where].nameplate2 = where == "distance" and 20 or true
       H.wait(1)
       assert.is_nil(H.click())
@@ -352,6 +353,36 @@ describe("the players around", function()
       H.wait(1)
       assert.truthy(H.click():find("/target Kara\n", 1, true))
     end
+  end)
+
+  it("stay offered for three seconds once their plate is gone, by name", function()
+    crowd()
+    H.units.nameplate4 = nil
+    H.wait(4)
+    H.units.nameplate2 = nil
+    H.wait(2)
+    assert.truthy(H.click():find("/target Kara\n", 1, true))
+    H.wait(2)
+    assert.is_nil(H.click())
+  end)
+
+  it("do not stay offered once seen with the buff", function()
+    crowd()
+    H.units.nameplate4 = nil
+    H.wait(4)
+    H.units.nameplate2.auras = { H.aura(INT) }
+    H.wait(1)
+    assert.is_nil(H.click())
+  end)
+
+  it("are offered under the mouse too, after those with a plate", function()
+    crowd()
+    H.unit("mouseover", { class = "MAGE", name = "Souris" })
+    H.wait(1)
+    assert.truthy(H.click():find("/target Kara\n", 1, true))
+    H.units.nameplate2, H.units.nameplate4 = nil, nil
+    H.wait(4)
+    assert.truthy(H.click():find("/target Souris\n", 1, true))
   end)
 
   it("are out of range past 28 yards when the game does not tell a spell's range", function()
@@ -381,7 +412,7 @@ describe("the players around", function()
     crowd()
     H.units.target = H.units.nameplate2
     H.units.nameplate4 = nil
-    H.wait(1)
+    H.wait(4)
     assert.are.same({ "Arcane Intellect", "target" }, { H.click() })
     press()
     assert.is_nil(H.click())

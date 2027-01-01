@@ -119,7 +119,7 @@ function ns.Status()
   if ns.Pet.IsHunter() then print(L.STATUS_PET:format(ns.Pet.Describe())) end
   for i, offer in ipairs(list) do
     print(("%d. %s (%s), %s, %s"):format(i, tostring(ns.Book.Name(offer.spell)), tostring(offer.spell),
-      offer.unit, offer.reason))
+      offer.unit or offer.name, offer.reason))
   end
   if #ns.Others.Slots() == 0 then return end
   for i, one in ipairs(ns.Strangers.LeftOut()) do

@@ -10,6 +10,9 @@ local KEPT = 120 -- seconds during which a present may be returned
 local PLATES = 40
 local owed = {} -- [GUID] = until when
 
+local LINGER = 3 -- seconds during which someone stays offered once out of sight: plates come and go
+local recent = {} -- [GUID] = { at = when they were last in sight, offer }
+
 local function stranger(unit)
   return unit and Read(UnitIsPlayer, unit) == true and Read(UnitIsUnit, unit, "player") ~= true
     and Read(UnitInParty, unit) ~= true and Read(UnitInRaid, unit) == nil
@@ -31,7 +34,7 @@ function Strangers.Received(update)
 end
 
 -- { guid, unit } for the strangers in sight, those who gave a present first, the oldest one first. The
--- game only shows addons the players whose nameplate is on, and the target.
+-- game only shows addons the players whose nameplate is on, the target and who is under the mouse.
 local function inSight()
   local list, seen = {}, {}
   local function look(unit)
@@ -42,6 +45,7 @@ local function inSight()
   end
   look("target")
   for i = 1, PLATES do look("nameplate" .. i) end
+  look("mouseover")
   table.sort(list, function(a, b)
     local x, y = owed[a[1]] or math.huge, owed[b[1]] or math.huge
     if x ~= y then return x < y end
@@ -52,10 +56,13 @@ end
 
 -- Whether someone who did nothing for the player is worth a suggestion: near, and in front of the camera.
 -- Plates stay, and so do their units, for players behind it or far off. Walls are not told.
-local NEAR = 2 -- as the game counts for a trade, about ten yards
+local TRADE, DUEL = 2, 3 -- as the game counts for these, about ten yards; either will do
+local function near(unit)
+  return Read(CheckInteractDistance, unit, TRADE) ~= false or Read(CheckInteractDistance, unit, DUEL) ~= false
+end
 local function passes(unit)
   if unit == "target" then return true end
-  if Read(CheckInteractDistance, unit, NEAR) == false then return false, "FAR" end
+  if not near(unit) then return false, "FAR" end
   if Read(C_NamePlateManager and C_NamePlateManager.IsNamePlateUnitBehindCamera, unit) == true then
     return false, "BEHIND"
   end
@@ -80,12 +87,30 @@ function Strangers.Collect(add, gifts, passers)
     if now >= untilWhen then owed[guid] = nil end
   end
   if #Others.Slots() == 0 or not (passers or gifts and next(owed)) then return end
+  local function propose(offer)
+    add({ key = offer.key, unit = offer.unit, spell = offer.spell, rank = offer.rank, stranger = true,
+      name = offer.name, class = offer.class })
+  end
   for _, one in ipairs(inSight()) do
     local guid, unit = one[1], one[2]
     local gift = gifts and owed[guid] ~= nil
     local id = (gift or passers) and verdict(unit, gift)
-    if id then
-      add({ key = "stranger:" .. guid, unit = unit, spell = id, rank = gift and "gift" or "passer", stranger = true })
+    local name = ns.FullName(unit)
+    if id and name then
+      local _, class = Read(UnitClass, unit)
+      recent[guid] = { at = now, offer = { key = "stranger:" .. guid, unit = unit, spell = id,
+        rank = gift and "gift" or "passer", name = name, class = class } }
+      propose(recent[guid].offer)
+    else
+      recent[guid] = nil
+    end
+  end
+  for guid, one in pairs(recent) do
+    if now - one.at > LINGER then
+      recent[guid] = nil
+    elseif one.at < now then
+      one.offer.unit = nil -- the plate may be someone else's by now: by name only
+      propose(one.offer)
     end
   end
 end

@@ -46,7 +46,7 @@ end
 -- { [name] = { source, mine, expires, duration } }, or nil when the game does not tell.
 function Auras.Of(unit)
   -- a nameplate is given to someone else without an aura event
-  if unit:find("^nameplate") or unit == "target" then return read(unit) end
+  if unit:find("^nameplate") or unit == "target" or unit == "mouseover" then return read(unit) end
   if cache[unit] == nil then cache[unit] = read(unit) or false end
   return cache[unit] or nil
 end
