@@ -539,18 +539,20 @@ describe("the icon beside the chat", function()
     assert.are.equal(26, dice._points[1][5] - icon()._points[1][5])
   end)
 
-  it("has an eye as wide as the button, in its middle", function()
-    mage()
+  it("has an image as large as the button, in its middle", function()
+    local ns = mage()
     H.login()
+    ns.Images.LIST[1] = { 1, "test", 80, 80, 17, 23, 63, 54 }
+    ns.BarButton.Draw()
     local image = icon()._textures[1]
     local scale = 22 / (63 - 17)
-    assert.are.equal("GM-icon-visible", image._atlas)
+    assert.are.equal("test", image._atlas)
     assert.are.same({ 80 * scale, 80 * scale }, { image._w, image._h })
     assert.are.same({ 0, -1.5 * scale }, { image._points[1][4], image._points[1][5] })
   end)
 
   it("can take another image, chosen in a window", function()
-    local ns = mage({ account = { image = "E" } }) -- a choice of an earlier version
+    local ns = mage({ account = { image = 4 } }) -- a choice of an earlier version
     H.login()
     H.slash("icons")
     local cells = {}
@@ -558,10 +560,11 @@ describe("the icon beside the chat", function()
       if f._kind == "Button" and f._parent == _G.GFS_BuffsImages and f._scripts.OnClick then cells[#cells + 1] = f end
     end
     assert.are.equal(#ns.Images.LIST, #cells)
-    assert.are.equal("GM-icon-visible", icon()._textures[1]._atlas)
-    cells[1]._scripts.OnClick()
-    assert.are.equal("poi-nzothvision", icon()._textures[1]._atlas)
-    assert.are.equal(1, _G.GFS_BuffsDB.image)
+    assert.are.equal(30, #cells)
+    assert.are.equal(ns.Images.LIST[1][2], icon()._textures[1]._atlas)
+    cells[2]._scripts.OnClick()
+    assert.are.equal(ns.Images.LIST[2][2], icon()._textures[1]._atlas)
+    assert.are.equal(ns.Images.LIST[2][2], _G.GFS_BuffsDB.image)
     H.slash("icons")
     assert.is_false(_G.GFS_BuffsImages._shown)
   end)

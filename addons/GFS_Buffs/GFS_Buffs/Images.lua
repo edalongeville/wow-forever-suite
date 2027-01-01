@@ -9,20 +9,47 @@ ns.Images = Images
 -- The game's own, cut out. { number, name, width, height, and where the drawing is in it: left, top,
 -- right, bottom }, for many have much empty room around.
 Images.LIST = {
-  { 1, "poi-nzothvision", 68, 68, 7, 7, 61, 61 },
-  { 2, "bfa-threats-cornereye", 242, 220, 0, 103, 134, 217 },
-  { 3, "Nzoth-tooltip-topper", 95, 27, 11, 1, 85, 27 },
-  { 4, "GM-icon-visible", 80, 80, 17, 23, 63, 54 },
-  { 5, "UI_Editor_Eye_Icon", 14, 14, 1, 4, 13, 10 },
-  { 6, "UF-Arcane-Icon", 38, 38, 1, 1, 37, 38 },
-  { 7, "Relic-Arcane-TraitGlow", 120, 120, 6, 6, 113, 113 },
-  { 8, "Mage-ArcaneCharge", 39, 39, 4, 4, 34, 34 },
+  { 1, "Crosshair_enchant_128", 128, 128, 10, 12, 119, 125 },
+  { 2, "icon_trackedbuffs", 64, 64, 19, 9, 47, 56 },
+  { 3, "icons_64x64_heal", 64, 64, 3, 2, 63, 62 },
+  { 4, "icons_64x64_magic", 64, 64, 2, 2, 63, 62 },
+  { 5, "icons_64x64_curse", 64, 64, 4, 1, 60, 62 },
+  { 6, "icons_64x64_poison", 64, 64, 10, 3, 56, 62 },
+  { 7, "icons_64x64_disease", 64, 64, 3, 2, 63, 62 },
+  { 8, "icons_64x64_bleed", 64, 64, 11, 3, 56, 62 },
+  { 9, "Garr_LevelUpgradeArrow", 33, 39, 5, 6, 27, 32 },
+  { 10, "CovenantSanctum-Upgrade-Icon-Available", 28, 32, 2, 2, 26, 30 },
+  { 11, "Soulbinds_Tree_Conduit_Icon_Protect", 52, 62, 7, 11, 45, 49 },
+  { 12, "Soulbinds_Tree_Conduit_Icon_Utility", 52, 62, 11, 10, 41, 52 },
+  { 13, "Mobile-MechanicIcon-Curse", 128, 128, 0, 0, 128, 128 },
+  { 14, "Mobile-MechanicIcon-Slowing", 128, 128, 30, 0, 101, 128 },
+  { 15, "delves-scenario-heart-icon", 64, 64, 5, 7, 59, 56 },
+  { 16, "DruidEclipse-SolarSun", 43, 45, 2, 3, 41, 41 },
+  { 17, "DruidEclipse-LunarMoon", 42, 45, 5, 4, 36, 41 },
+  { 18, "dreamsurge_fire-portal-icon", 64, 64, 9, 4, 54, 61 },
+  { 19, "UF-SoulShard-Icon", 30, 40, 0, 0, 30, 39 },
+  { 20, "Mobile-Jewelcrafting", 128, 128, 12, 1, 116, 127 },
+  { 21, "Mobile-Herbalism", 128, 128, 0, 0, 128, 127 },
+  { 22, "Rare-Elite-Star", 32, 32, 2, 1, 31, 30 },
+  { 23, "CampCollection-icon-star", 40, 38, 1, 0, 39, 37 },
+  { 24, "Relic-Holy-Slot", 72, 72, 6, 6, 66, 66 },
+  { 25, "Relic-Arcane-Slot", 72, 72, 4, 4, 68, 68 },
+  { 26, "Relic-Life-Slot", 72, 72, 3, 7, 69, 62 },
+  { 27, "UF-HolyPower-Rune1-Ready", 45, 46, 5, 5, 40, 42 },
+  { 28, "UI-EventPoi-WorldSoulMemory", 64, 64, 14, 14, 51, 49 },
+  { 29, "Icon-Healer", 64, 64, 6, 6, 59, 59 },
+  { 30, "SanctumUpgrades-NightFae-32x32", 32, 32, 0, 0, 32, 32 },
 }
-local DEFAULT = 4
 
-local COLUMNS, CELL, BIG, SMALL = 4, 84, 40, 22
+local COLUMNS, CELL, BIG, SMALL = 6, 84, 40, 22
 
-function Images.Chosen() return Images.LIST[ns.account.image] or Images.LIST[DEFAULT] end
+-- By its name, for the numbers change with the list.
+function Images.Chosen()
+  for _, image in ipairs(Images.LIST) do
+    if image[2] == ns.account.image then return image end
+  end
+  return Images.LIST[1]
+end
 
 -- The drawing fills the width or the height of a square of that size, in the middle of a frame.
 function Images.Draw(texture, parent, image, size)
@@ -74,7 +101,7 @@ local function build()
     number:SetPoint("BOTTOM", cell, "BOTTOM", 0, 2)
     number:SetText(image[1])
     cell:SetScript("OnClick", function()
-      ns.account.image = image[1]
+      ns.account.image = image[2]
       ns.BarButton.Draw()
       ns.Print(L.IMAGES_CHOSEN:format(image[1]))
     end)
