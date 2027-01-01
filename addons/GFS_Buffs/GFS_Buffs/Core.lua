@@ -102,6 +102,8 @@ SlashCmdList.GFSBUFFS = function(msg)
   local cmd = (msg or ""):lower():match("^%s*(%S*)")
   if cmd == "" then
     ns.Options.Open()
+  elseif cmd == "icons" then
+    ns.Images.Toggle()
   elseif cmd == "reset" then
     ns.Prompt.ResetPlace()
   elseif cmd == "status" then

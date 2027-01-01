@@ -146,6 +146,7 @@ local function world(opts)
   _G.GetTime = function() return M.now end
   _G.UIParent = newFrame("Frame")
   _G.GFS_ChatBar, _G.ChatFrame1Tab, _G.QuickJoinToastButton = nil, nil, nil
+  _G.UISpecialFrames = {}
   _G.C_Secrets = { ShouldAurasBeSecret = function() return M.flags.secret == true end }
   _G.C_Timer = { After = function(_, fn) fn() end }
   _G.ChatFrame1 = newFrame("Frame")

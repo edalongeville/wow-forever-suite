@@ -549,6 +549,23 @@ describe("the icon beside the chat", function()
     assert.are.same({ 0, -1.5 * scale }, { image._points[1][4], image._points[1][5] })
   end)
 
+  it("can take another image, chosen in a window", function()
+    local ns = mage({ account = { image = "E" } }) -- a choice of an earlier version
+    H.login()
+    H.slash("icons")
+    local cells = {}
+    for _, f in ipairs(H.frames) do
+      if f._kind == "Button" and f._parent == _G.GFS_BuffsImages and f._scripts.OnClick then cells[#cells + 1] = f end
+    end
+    assert.are.equal(#ns.Images.LIST, #cells)
+    assert.are.equal("GM-icon-visible", icon()._textures[1]._atlas)
+    cells[1]._scripts.OnClick()
+    assert.are.equal("poi-nzothvision", icon()._textures[1]._atlas)
+    assert.are.equal(1, _G.GFS_BuffsDB.image)
+    H.slash("icons")
+    assert.is_false(_G.GFS_BuffsImages._shown)
+  end)
+
   it("hides the button, then tells with a dot that a buff is missing", function()
     mage()
     H.login()
