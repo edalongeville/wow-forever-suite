@@ -7,11 +7,11 @@ local Try, Read, Book = ns.Try, ns.Read, ns.Book
 local Prompt = {}
 ns.Prompt = Prompt
 
-local WIDTH, HEIGHT, ICON = 210, 46, 30
+local WIDTH, HEIGHT, ICON = 230, 46, 30
 local TABS, GAP = 24, 6 -- above the chat: its tabs, then a little room
 local HOME = { "CENTER", "CENTER", 0, -130 } -- while there is no chat window to be above
 local GOLD, GREY = { 1, 0.78, 0.2 }, { 0.5, 0.5, 0.5 } -- the frame, when a click casts and when it does not
-local SMALLEST = 0.7 -- how far a spell's name shrinks to fit, before the game cuts it
+local SMALLEST = 0.7 -- how far a text shrinks to fit, before the game cuts it
 local BINDING = "CLICK GFS_BuffsButton:Key"
 local NEXT = 10 -- seconds before a stranger is offered again: the cast may have failed (a wall, a step away)
 -- The left button, and the key: a click of its own, so that Shift may be part of the player's key while
@@ -22,7 +22,7 @@ _G["BINDING_NAME_" .. BINDING] = L.BINDING
 
 local button, back, icon, title, line, count, key, hover
 local content -- what moves when the button is pressed
-local lineWidth
+local titleWidth, lineWidth
 local offer, armed -- the offer on the button, and what its click was last set to
 
 function Prompt.Offer() return offer end
@@ -57,10 +57,12 @@ local function arm(kind, value, unit)
   end
 end
 
--- The name of a unit, in its class's colour.
+-- The first name and surname of a unit, in its class's colour.
 local function who(unit, byName)
   if unit == "player" and not byName then return L.YOU end
-  local name = Read(UnitName, unit) or L.SOMEONE
+  local name, surname = Read(UnitName, unit)
+  name = name or L.SOMEONE
+  if surname and surname ~= "" then name = name .. " " .. surname end
   local _, class = Read(UnitClass, unit)
   local color = unit ~= "pet" and class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
   return color and color.colorStr and "|c" .. color.colorStr .. name .. "|r" or name
@@ -78,12 +80,12 @@ local function spellLine(what)
   return Book.Name(what.spell)
 end
 
--- Small, and smaller until it fits.
-local function writeLine(text)
-  line:SetText(text)
-  Try(line.SetTextScale, line, 1)
-  local width = Read(line.GetUnboundedStringWidth, line) or 0
-  if width > lineWidth then Try(line.SetTextScale, line, math.max(SMALLEST, lineWidth / width)) end
+-- Smaller until it fits.
+local function write(fs, text, room)
+  fs:SetText(text)
+  Try(fs.SetTextScale, fs, 1)
+  local width = Read(fs.GetUnboundedStringWidth, fs) or 0
+  if width > room then Try(fs.SetTextScale, fs, math.max(SMALLEST, room / width)) end
 end
 
 local function writeTooltip()
@@ -107,8 +109,8 @@ local function draw(more)
   icon:SetTexture(offer and (offer.item and Try(C_Item.GetItemIconByID, offer.item) or Book.Icon(offer.spell))
     or ns.ICON)
   Try(icon.SetDesaturated, icon, offer == nil)
-  title:SetText(offer and whose(offer) or ns.TITLE)
-  writeLine(offer and spellLine(offer) or L.EMPTY)
+  write(title, offer and whose(offer) or ns.TITLE, titleWidth)
+  write(line, offer and spellLine(offer) or L.EMPTY, lineWidth)
   back:SetBackdropBorderColor(unpack(offer and GOLD or GREY))
   count:SetText(more > 0 and "+" .. more or "")
   local bound = Try(GetBindingKey, BINDING)
@@ -241,8 +243,8 @@ function Prompt.Build()
     fs:SetWordWrap(false)
     return fs
   end
-  title = text("GameFontNormal", 48, -9, WIDTH - 86)
-  lineWidth = WIDTH - 60
+  titleWidth, lineWidth = WIDTH - 86, WIDTH - 60 -- the number of other suggestions is beside the title
+  title = text("GameFontNormal", 48, -9, titleWidth)
   line = text("GameFontHighlightSmall", 48, -26, lineWidth)
   count = content:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
   count:SetPoint("TOPRIGHT", content, "TOPRIGHT", -11, -10)
