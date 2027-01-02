@@ -13,7 +13,6 @@ local SIZE = 22 -- the bar's buttons
 
 local function toggle()
   ns.account.shown = not ns.account.shown
-  ns.Options.Refresh()
   ns.Prompt.Update() -- in combat, after the fight
 end
 

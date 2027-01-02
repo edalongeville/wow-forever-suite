@@ -92,7 +92,7 @@ A page in the game's Settings panel (Options → AddOns → GFS Buffs), also ope
 
 - **What to suggest**, for the account: own buffs, pet (hunters), group, its versions for everyone and returns (classes with a buff for others), the dead (classes that can raise them), players around, consumables, cities and inns. The page scrolls.
 - **This character's buffs**: a menu for each buff given to others (me and my group, me only, never; for blessings: automatic, one, never) and for each own family (automatic, never, one); the consumables learned, each of which can be unticked.
-- **The button**: show it (the same as the icon beside the chat); show it even with nothing to suggest (on by default).
+- **Button**: show it even with nothing to suggest (on by default). Only the icon beside the chat hides it altogether.
 
 Saved in `GFS_BuffsDB` (account: `own`, `group`, `gifts`, `passers`, `pet`, `items`, `raise`, `together`, `cities`, `empty`, `shown`, `at`) and `GFS_BuffsCharDB` (character: `own`, `others`, the choices; `last`, the spell last used of each family; `blessed`, the last blessing given to each player; `pet`, `away`, `none`, `dead`; `items`, by effect, `spells`, what gave it, the last one first, and `off`).
 
