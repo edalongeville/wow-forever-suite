@@ -328,8 +328,15 @@ function ns.RefreshRollFrames()
   end
 end
 
+-- The game's events about its windows come together: one refresh for all of them, at the next frame.
+local refreshPending = false
 function ns.RefreshRollFramesSoon()
-  C_Timer.After(0, ns.RefreshRollFrames)
+  if refreshPending then return end
+  refreshPending = true
+  C_Timer.After(0, function()
+    refreshPending = false
+    ns.RefreshRollFrames()
+  end)
 end
 
 -- A drop changed (Core.lua, Chat.lua, TestRolls.lua): everything that shows it follows.
