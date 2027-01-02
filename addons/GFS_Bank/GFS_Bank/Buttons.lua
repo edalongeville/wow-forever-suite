@@ -69,20 +69,23 @@ end
 function UI.Buttons() return buttons end
 
 -- The parts of the game's button that glow on an item it marks "new": not shown here.
+local NEW_ITEM_PARTS = { "NewItemTexture", "BattlepayItemTexture" }
+local NEW_ITEM_ANIMS = { "newitemglowAnim", "flashAnim" }
 local function HideNewItemGlow(b)
-  for _, key in ipairs({ "NewItemTexture", "BattlepayItemTexture" }) do
+  for _, key in ipairs(NEW_ITEM_PARTS) do
     if b[key] then b[key]:Hide() end
   end
-  for _, key in ipairs({ "newitemglowAnim", "flashAnim" }) do
+  for _, key in ipairs(NEW_ITEM_ANIMS) do
     if b[key] then b[key]:Stop() end
   end
 end
 
--- Shows what the slot holds now: icon, count, quality, quest mark, cooldown, search marks.
-function UI.UpdateButton(b)
+-- Shows what the slot holds now: icon, count, quality, quest mark, cooldown, search marks. shield:
+-- a refundable item is held over the account bank.
+function UI.UpdateButton(b, shield)
   local bag, slot = b.gfsBag, b:GetID()
   local info = ns.ItemInfo(bag, slot)
-  b.gfsShield:SetShown(ns.HeldRefundable(UI.bankType) ~= nil)
+  b.gfsShield:SetShown(shield)
   Try(SetItemButtonTexture, b, info and info.iconFileID or TEX.EMPTY_SLOT)
   Try(SetItemButtonCount, b, info and info.stackCount or 0)
   Try(SetItemButtonDesaturated, b, info and info.isLocked)

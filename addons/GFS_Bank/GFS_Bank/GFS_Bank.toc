@@ -3,7 +3,7 @@
 ## Notes: The bank sorted into collapsible categories, in the game's own window. /gfsbank
 ## Notes-frFR: La banque triée en catégories repliables, dans la fenêtre du jeu. /gfsbank
 ## Category: Garzak's Forever Suite
-## Version: 0.1.0
+## Version: 0.1.1
 ## Author: Garzak
 ## X-License: MIT
 ## IconTexture: Interface\Icons\INV_Misc_Bag_10

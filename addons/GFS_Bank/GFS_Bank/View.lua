@@ -111,17 +111,20 @@ end
 -- Collapsing: a category title toggles its category; the +/- button collapses every category when
 -- at least one is open, else expands them all.
 
-function UI:AnyExpanded()
-  local cats, collapsed = self:ShownCategories()
+local function AnyOpen(cats, collapsed)
   for _, cat in ipairs(cats) do
     if not collapsed[cat.key] then return true end
   end
   return false
 end
 
+function UI:AnyExpanded()
+  return AnyOpen(self:ShownCategories())
+end
+
 function UI:ToggleAll()
-  local collapse = self:AnyExpanded()
   local cats, collapsed = self:ShownCategories()
+  local collapse = AnyOpen(cats, collapsed)
   for _, cat in ipairs(cats) do collapsed[cat.key] = collapse or nil end
   self:Relayout()
 end
@@ -214,12 +217,13 @@ function UI:Relayout()
   for _, b in pairs(UI.Buttons()) do
     if not used[b] then b:Hide() end
   end
-  self.fold:SetNormalTexture(self:AnyExpanded() and TEX.MINUS or TEX.PLUS)
+  self.fold:SetNormalTexture(AnyOpen(cats, collapsed) and TEX.MINUS or TEX.PLUS)
   self:UpdateButtons()
 end
 
 function UI:UpdateButtons()
+  local shield = ns.HeldRefundable(self.bankType) ~= nil -- the same answer for every button
   for _, b in pairs(UI.Buttons()) do
-    if b:IsShown() then UI.UpdateButton(b) end
+    if b:IsShown() then UI.UpdateButton(b, shield) end
   end
 end
