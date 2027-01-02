@@ -560,6 +560,26 @@ describe("the button", function()
     H.SPELLS[1461][1], H.SPELLS[1459][1], H.SPELLS[1460][1] = "Arcane Intellect", "Arcane Intellect", "Arcane Intellect"
   end)
 
+  it("asks the game for a spell's name once, until the spells change", function()
+    mage()
+    H.unit("party1", { class = "PRIEST", name = "Kara" })
+    H.login()
+    H.wait(1)
+    local ask, asked = _G.C_Spell.GetSpellName, 0
+    _G.C_Spell.GetSpellName = function(id)
+      local name = ask(id)
+      if name then asked = asked + 1 end -- a name the game does not give yet is asked again
+      return name
+    end
+    H.auras("player", buffed())
+    H.wait(5)
+    assert.are.equal(0, asked)
+    H.fire("SPELLS_CHANGED")
+    H.auras("player", buffed())
+    H.wait(1)
+    assert.is_true(asked > 0)
+  end)
+
   it("names the player too", function()
     mage()
     H.login()

@@ -8,7 +8,17 @@ ns.Book = Book
 local HIGHER = 10 -- the game refuses a buff on someone more than ten levels under the rank's own
 local known = {} -- [name] = { { id =, level = }, ... }
 
-function Book.Name(id) return id and Read(C_Spell.GetSpellName, id) or nil end
+-- Each look at the group needs dozens of names: the game is asked once for each, until SPELLS_CHANGED.
+local names = {} -- [spell ID] = name, once the game gives it
+function Book.Name(id)
+  if not id then return nil end
+  local name = names[id]
+  if not name then
+    name = Read(C_Spell.GetSpellName, id) or nil
+    names[id] = name
+  end
+  return name
+end
 function Book.Icon(id) return Try(C_Spell.GetSpellTexture, id) end
 
 local function add(id, name)
@@ -19,7 +29,7 @@ end
 
 -- After SPELLS_CHANGED.
 function Book.Refresh()
-  known = {}
+  known, names = {}, {}
   local book, bank, types = C_SpellBook, Enum.SpellBookSpellBank.Player, Enum.SpellBookItemType
   for line = 1, Try(book.GetNumSpellBookSkillLines) or 0 do
     local info = Try(book.GetSpellBookSkillLineInfo, line)
