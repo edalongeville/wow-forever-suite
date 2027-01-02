@@ -112,6 +112,24 @@ Called notes in game, `markers` in the code and the saved data. Id `markers`. Th
 - Right-click (on the map or the minimap): a popup to rename it, with a Delete button that asks for confirmation.
 - Shown to any faction choice; hidden by `/gfsmap markers` (adding one shows them again). `/gfsmap reset` keeps the notes.
 
+## Region levels
+
+Not a layer: no marker, no setting. Where the game shows a region's name at the top of the world map (the mouse over a region, mostly on the continent maps), its level range follows on the right, `(36-44)`, in the same font.
+
+- Coloured for the character as the game colours such ranges: yellow inside the range, else the quest colour of its nearest end (two levels off the top once outgrown).
+- Nothing beside cities, Moonglade, places inside a region, or any other text the game shows there.
+- The game's label has a place for these ranges but no numbers on Forever (`C_Map.GetMapLevels` answers 0). Should it get them, its text no longer is the bare name and ours stays away.
+- Our own text beside the game's (`ZoneLevels.lua`): the game's label is read and post-hooked, never written.
+
+Data: `Data/ZoneLevels.lua`, by map ID. Blizzard publishes no list. The ranges are our choice, by comparing what several public Forever guides report with the levels of Forever's quests in each region, not Classic's list:
+
+| New region | Range | Why |
+| --- | --- | --- |
+| Zephras Isle | 1-12 | Blizzard's own range |
+| Riverglades | 36-44 | reported exploration levels of the Forever client; Blizzard says "mid-30s to mid-40s"; most quests 38 to 44 |
+| Shen'dralas | 38-45 | its quests; no range in the client |
+| Mount Hyjal | 55-60 | the game's Group Finder, as reported; its quests agree |
+
 ## Adding a layer
 
 1. `Data/<Name>.lua`: the points in `ns.DATA.<id>`. Every point has `map`, `x`, `y` (percent) and `side`. Our own data only (see `CLAUDE.md`), or read from the game at run time.
@@ -130,6 +148,7 @@ Called notes in game, `markers` in the code and the saved data. Id `markers`. Th
 | `Data/<Name>.lua` | a layer's points |
 | `Layers/<Name>.lua` | a layer's own filters, art, title, tooltip lines, settings and commands |
 | `Pins.lua` | the icon frames, measuring overlaps on the world map and minimap, HereBeDragons-Pins placement, tooltip display |
+| `ZoneLevels.lua` | the region's level range beside its name (`Data/ZoneLevels.lua`) |
 | `MapButton.lua` | the three buttons on the world map |
 | `Shared/MapBar.lua` | the column of buttons, the same file in every addon that uses it (source: `shared/` at the root) |
 | `MarkerEditor.lua` | adding, renaming and deleting personal notes, and the hint |

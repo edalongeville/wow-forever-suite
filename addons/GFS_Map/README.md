@@ -10,6 +10,7 @@ Standalone: no dependency (the map libraries are included).
 
 - An icon on every stop: a compass ring in the faction's colour (blue Alliance, red Horde, yellow both) with a simple drawing of the transport
 - Tooltip: the place, every destination ("Boat to Auberdine") with its zone, and the next stop on the Auberdine / Menethil Harbor / Southshore circuit
+- On the world map, each region's level range beside its name under the mouse, WoW: Forever's new regions included
 - Your own notes, saved per character: Alt+click on a regional map to add one, right-click it to rename or delete it
 - Buttons on the world map to hide or show the travels, your notes and the flight masters there
 - Only your faction's and neutral routes by default; the other faction's and the Skyborne-only routes on request
