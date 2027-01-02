@@ -115,8 +115,10 @@ describe("C_LootHistory source", function()
     local items = {}
     for _, d in ipairs(env.GFS_RollDB.history) do items[d.itemID] = d.winner or "open" end
     assert.are.same({ [1234] = "open", [5678] = "Zed" }, items)
+    for _, d in ipairs(env.GFS_RollDB.history) do d.unread = nil end -- the player looked at the list
     H.fire("LOOT_HISTORY_UPDATE_ENCOUNTER", 100)
     assert.are.equal(2, #env.GFS_RollDB.history)
+    for _, d in ipairs(env.GFS_RollDB.history) do assert.is_nil(d.unread) end -- nothing new: no badge
   end)
 
   it("keeps an old drop as it was when the game gives its key to another item", function()
