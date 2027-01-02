@@ -122,6 +122,7 @@ function M.load(opts)
         return { GetWidth = function() return M.map.width end, GetHeight = function() return M.map.width end }
       end,
       GetCanvasScale = function() return M.map.scale end,
+      dataProviders = opts.map.dataProviders,
       OnMapChanged = function() end, OnCanvasScaleChanged = function() end,
     }
   else
@@ -130,8 +131,9 @@ function M.load(opts)
 
   _G.GFS_MapBar = nil
   local ns = {}
-  for _, file in ipairs({ "Locales", "Util", "Layers", "Data/Transports", "Layers/Transports", "Layers/Flights", "Layers/Markers", "Pins",
-    "Shared/MapBar", "MapButton", "MarkerEditor", "Options", "Core" }) do
+  for _, file in ipairs({ "Locales", "Util", "Layers", "Data/Transports", "Data/ZoneLevels", "Layers/Transports",
+    "Layers/Flights", "Layers/Markers", "Pins",
+    "ZoneLevels", "Shared/MapBar", "MapButton", "MarkerEditor", "Options", "Core" }) do
     local chunk = assert(loadfile("GFS_Map/" .. file .. ".lua"))
     chunk("GFS_Map", ns)
   end

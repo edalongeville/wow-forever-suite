@@ -19,7 +19,7 @@ In the game's addon list, they are grouped under **Garzak's Forever Suite**.
 | GFS Bank | The bank's slots sorted into collapsible categories, inside the game's own bank window. | In the suite |
 | GFS EscortWarning | Warns before you accept an escort quest, with your group's readiness. | In the suite |
 | GFS Nameplates | Chevrons and coloured names on nameplates for your group, friends, guild and quest enemies. | In the suite |
-| GFS Map | Boats, zeppelins and portals on the map and minimap, with where each one goes. | In the suite |
+| GFS Map | Boats, zeppelins and portals on the map and minimap, with where each one goes; the level range of each region. | In the suite |
 | GFS Roll | Who chose Need, Greed or Pass on each loot roll, with a roll history. | In the suite |
 | GFS Minimap | Region and place on two lines above the minimap, and less empty space around it. | In the suite |
 | GFS UnitFrames | Cast, dispel and buff by clicking the game's own unit frames, for every class. | In the suite |
