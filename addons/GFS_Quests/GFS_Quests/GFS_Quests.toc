@@ -3,7 +3,7 @@
 ## Notes: Track the quests of your zone in one click, scroll the quest list, see what quest items are for and which quests you can take on the map. /gfsquests
 ## Notes-frFR: Suivre les quêtes de sa zone en un clic, faire défiler la liste des quêtes, voir à quoi sert un objet de quête et, sur la carte, les quêtes à prendre. /gfsquests
 ## Category: Garzak's Forever Suite
-## Version: 0.3.4
+## Version: 0.3.5
 ## Author: Garzak
 ## X-License: GPL-3.0
 ## IconAtlas: gamepad-radial-icon-quests
