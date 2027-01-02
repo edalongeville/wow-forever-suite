@@ -4,6 +4,24 @@ local _, ns = ...
 local Core = ns.Core
 local call, isSecret, read = ns.Ask.call, ns.Ask.isSecret, ns.Ask.read
 
+-- OneTooltip returns api as it is for everything but unit's tooltip data (GetTooltipUnit), which the
+-- client builds anew at each call: it is asked at most once, on the first use, for all the questions
+-- below about unit (Core.UnitInfo). An error or a secret value reads as no data, as with call.
+function Core.OneTooltip(api, unit)
+  if type(api.GetTooltipUnit) ~= "function" then
+    return api
+  end
+  local asked, data = false, nil
+  return setmetatable({
+    GetTooltipUnit = function()
+      if not asked then
+        asked, data = true, call(api, "GetTooltipUnit", unit)
+      end
+      return data
+    end,
+  }, { __index = api })
+end
+
 -- QuestLookup tells whether unit is tied to one of the player's active quests (an enemy to kill,
 -- one that drops a quest item, an object to use, ...): api.IsRelatedToActiveQuest(unit), i.e.
 -- C_QuestLog.UnitIsRelatedToActiveQuest. It returns the answer and its source:

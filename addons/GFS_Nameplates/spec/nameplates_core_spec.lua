@@ -866,6 +866,36 @@ describe("GFS Nameplates Core", function()
       assert.are.equal(1, asked)
     end)
 
+    it("UnitInfo reads the unit's tooltip once for all its questions, and again the next time", function()
+      local asked = 0
+      local lines = { title("Q"), who("Laure"), objective("1/10", false) }
+      local api = tooltipAPI(lines, {
+        UnitCanAttack = function() return true end,
+        IsRelatedToActiveQuest = function(unit) return unit == "mine" end,
+        GetQuestObjectives = function() return {} end,
+        GetNumQuestLogEntries = function() return 0 end,
+        GetQuestLogInfo = function() return nil end,
+      })
+      api.GetTooltipUnit = function()
+        asked = asked + 1
+        return { lines = lines }
+      end
+      assert.is_true(Core.UnitInfo(api, "theirs", {}).partyQuest)
+      assert.are.equal(1, asked)
+      -- a quest unit whose tooltip says nothing: the quest log is asked too
+      lines = {}
+      local info = Core.UnitInfo(api, "mine", {})
+      assert.are.same({ "unit", "none" }, { info.questSource, info.questKindSource })
+      assert.are.equal(2, asked)
+      -- an error is not asked about again either
+      api.GetTooltipUnit = function()
+        asked = asked + 1
+        error("boom")
+      end
+      assert.is_false(Core.UnitInfo(api, "theirs", {}).partyQuest)
+      assert.are.equal(3, asked)
+    end)
+
     it("PlateMode: the player's own quest wins, then the party quest", function()
       local on = { enabled = true, compact = true }
       local base = { attackable = true, friend = false, player = false, member = false, self = false }
@@ -1541,36 +1571,6 @@ describe("GFS Nameplates Core", function()
       for _, bad in ipairs({ "off", 0, 1, {}, "false" }) do
         assert.is_true(Core.InitDB({ showlevel = bad }).showlevel, tostring(bad))
       end
-    end)
-  end)
-
-  describe("RaidTargetIndex", function()
-    local function api(index, fail)
-      return {
-        GetRaidTargetIndex = function()
-          if fail then
-            error("boom")
-          end
-          return index
-        end,
-        issecretvalue = function(v) return v == SECRET end,
-      }
-    end
-
-    it("returns the icon set on the unit, 1 to 8", function()
-      assert.are.equal(1, Core.RaidTargetIndex(api(1), "nameplate2"))
-      assert.are.equal(8, Core.RaidTargetIndex(api(8), "nameplate2"))
-    end)
-
-    it("returns nil for no icon or an icon that cannot be read", function()
-      for _, bad in ipairs({ nil, 0, 9, 2.5, "8", SECRET, 0 / 0, math.huge }) do
-        assert.is_nil(Core.RaidTargetIndex(api(bad), "nameplate2"), tostring(bad))
-      end
-      assert.is_nil(Core.RaidTargetIndex(api(8, true), "nameplate2"))
-      assert.is_nil(Core.RaidTargetIndex({}, "nameplate2"))
-      assert.is_nil(Core.RaidTargetIndex(api(8), SECRET))
-      assert.is_nil(Core.RaidTargetIndex(api(8), ""))
-      assert.is_nil(Core.RaidTargetIndex(nil, "nameplate2"))
     end)
   end)
 

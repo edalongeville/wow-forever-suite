@@ -261,10 +261,11 @@ function Core.UnitInfo(api, unit, settings)
     info.enemy = v
   end
   if info.attackable == true then
+    local asked = Core.OneTooltip(api, unit)
     info.quest, info.questSource = Core.QuestLookup(api, unit)
     local mineOpen
     info.questKill, info.questLoot, info.questKindSource, info.partyKill, info.partyLoot, mineOpen =
-      Core.QuestKindLookup(api, unit)
+      Core.QuestKindLookup(asked, unit)
     -- UnitIsRelatedToActiveQuest said no to a mob whose tooltip lists an open objective of the
     -- player's (seen in game on WoW: Forever for an item to loot from it): the tooltip wins.
     if info.quest ~= true and mineOpen == true then
@@ -273,7 +274,7 @@ function Core.UnitInfo(api, unit, settings)
     -- Dungeons: the tooltip's texts are secret, so nothing was typed; the quest log's open
     -- objectives on the map decide when they are all of one type (a guess, see QuestLogGuess).
     if info.quest == true and info.questSource == "unit" and info.questKindSource == "none" then
-      local guess = Core.QuestLogGuess(api, unit)
+      local guess = Core.QuestLogGuess(asked, unit)
       if guess == "monster" then
         info.questKill, info.questKindSource = true, "guessed from the quest log"
       elseif guess == "item" then
@@ -281,7 +282,7 @@ function Core.UnitInfo(api, unit, settings)
       end
     end
     if info.quest ~= true then
-      info.partyQuest, info.partyQuestSource = Core.PartyQuestLookup(api, unit)
+      info.partyQuest, info.partyQuestSource = Core.PartyQuestLookup(asked, unit)
     end
   end
   if Core.IsGroupMember(api, unit) then
@@ -403,20 +404,6 @@ end
 -- RAID_TARGET_TEXTURE is the game's sheet of the eight raid target icons (4 x 4 cells of 64 x 64,
 -- star first, skull eighth), the one Blizzard's own SetRaidTargetIconTexture uses.
 Core.RAID_TARGET_TEXTURE = "Interface\\TargetingFrame\\UI-RaidTargetingIcons"
-
--- RaidTargetIndex returns the raid target icon set on unit (GetRaidTargetIndex: 1 star ... 8 skull),
--- or nil: none, a missing function, an error, a secret value or anything but a whole number from 1
--- to 8.
-function Core.RaidTargetIndex(api, unit)
-  if type(api) ~= "table" or type(unit) ~= "string" or unit == "" or isSecret(api, unit) then
-    return nil
-  end
-  local index = call(api, "GetRaidTargetIndex", unit)
-  if not finite(index) or index ~= math.floor(index) or index < 1 or index > 8 then
-    return nil
-  end
-  return index
-end
 
 -- RaidTargetCoords returns the texture coordinates (left, right, top, bottom) of raid target icon
 -- index (1 to 8) in RAID_TARGET_TEXTURE, or nil for any other index.
