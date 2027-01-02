@@ -21,6 +21,17 @@ function Search.Fold(text)
   return (text:gsub("[\194-\244][\128-\191]+", PLAIN):lower())
 end
 
+-- The folded item names, kept: the same ones are looked through at every letter typed.
+local folded = {}
+local function FoldName(name)
+  local f = folded[name]
+  if not f then
+    f = Search.Fold(name)
+    folded[name] = f
+  end
+  return f
+end
+
 local MIN_LENGTH = 2 -- one letter would list nearly everything the characters own
 
 -- text: what is typed. nameOf(itemID): the item's name, nil when the game has not loaded it yet.
@@ -34,13 +45,13 @@ function Search.Elsewhere(all, guilds, currentGUID, text, nameOf)
     if names[itemID] == nil then
       local name = nameOf(itemID)
       if not name then missing = true end
-      names[itemID] = name and Search.Fold(name):find(wanted, 1, true) and name or false
+      names[itemID] = name and FoldName(name):find(wanted, 1, true) and name or false
     end
     return names[itemID]
   end
 
   local function row(itemID, owner)
-    return { itemID = itemID, name = names[itemID], order = Search.Fold(names[itemID]), owner = owner or "" }
+    return { itemID = itemID, name = names[itemID], order = FoldName(names[itemID]), owner = owner or "" }
   end
 
   local bank, others, guild = {}, {}, {}
