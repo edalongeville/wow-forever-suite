@@ -90,7 +90,8 @@ local function GroupKey(group)
   return key
 end
 
-local function Icon(layer, group, where)
+-- kind: the kind of map the world map shows (ns.ShownMapKind), nil on the minimap.
+local function Icon(layer, group, where, kind)
   local key = GroupKey(group)
   local f = icons[where][key]
   if not f then
@@ -101,7 +102,7 @@ local function Icon(layer, group, where)
   local size = Size(where)
   f:SetAlpha(Alpha(where))
   if layer.Icon then
-    local texture, scale, atlas = layer.Icon(group.points[1], where == "world" and ns.ShownMapKind() or nil)
+    local texture, scale, atlas = layer.Icon(group.points[1], kind)
     if atlas then
       f.icon:SetAtlas(texture)
     else
@@ -254,7 +255,7 @@ local function Place(where, force)
       local x, y = group.x / 100, group.y / 100
       if where == "world" then
         -- shown on every map that holds the point; Shown() picks the kinds of map
-        local icon = Icon(layer, group, "world")
+        local icon = Icon(layer, group, "world", kind)
         HBDPins:AddWorldMapIconMap(ADDON, icon, group.map, x, y, HBD_PINS_WORLDMAP_SHOW_WORLD, layer.pinLevel)
       else
         HBDPins:AddMinimapIconMap(ADDON, Icon(layer, group, "minimap"), group.map, x, y, true, false)
