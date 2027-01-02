@@ -94,6 +94,82 @@ describe("C_LootHistory source", function()
     assert.are.equal(3, #env.GFS_RollDB.history[1].rolls)
   end)
 
+  -- The game's loot history: { [lootListKey] = drop }, with the names of the client's documentation.
+  local function loot(drops)
+    env.C_LootHistory.GetSortedDropsForEncounter = function()
+      local list = {}
+      for key, drop in pairs(drops) do list[#list + 1] = { lootListKey = key, itemHyperlink = drop.itemHyperlink } end
+      return list
+    end
+    env.C_LootHistory.GetSortedInfoForDrop = function(_, key) return drops[key] end
+  end
+  local function drop(id, winner)
+    return { itemHyperlink = LINK:gsub("1234", id), rollInfos = {
+      { playerName = "Zed", playerClass = "ROGUE", state = winner and 0 or 4, isWinner = winner ~= nil } },
+      winner = winner and { playerName = winner } or nil }
+  end
+
+  it("reads every drop of a boss when the game says that its loot changed", function()
+    loot({ [3] = drop(1234), [4] = drop(5678, "Zed") })
+    H.fire("LOOT_HISTORY_UPDATE_ENCOUNTER", 100)
+    local items = {}
+    for _, d in ipairs(env.GFS_RollDB.history) do items[d.itemID] = d.winner or "open" end
+    assert.are.same({ [1234] = "open", [5678] = "Zed" }, items)
+    for _, d in ipairs(env.GFS_RollDB.history) do d.unread = nil end -- the player looked at the list
+    H.fire("LOOT_HISTORY_UPDATE_ENCOUNTER", 100)
+    assert.are.equal(2, #env.GFS_RollDB.history)
+    for _, d in ipairs(env.GFS_RollDB.history) do assert.is_nil(d.unread) end -- nothing new: no badge
+  end)
+
+  it("keeps an old drop as it was when the game gives its key to another item", function()
+    loot({ [3] = drop(1234, "Zed") })
+    H.fire("LOOT_HISTORY_UPDATE_DROP", 100, 3)
+    loot({ [3] = drop(5678) })
+    H.fire("LOOT_HISTORY_UPDATE_DROP", 100, 3)
+    local h = env.GFS_RollDB.history
+    assert.are.equal(2, #h)
+    assert.are.equal("Zed", h[1].winner)
+    assert.are.equal(1234, h[1].itemID)
+    assert.are.equal(5678, h[2].itemID)
+    assert.is_nil(h[2].winner)
+  end)
+
+  it("takes the same item, open again, for another drop", function()
+    loot({ [3] = drop(1234, "Zed") })
+    H.fire("LOOT_HISTORY_UPDATE_DROP", 100, 3)
+    H.fire("LOOT_HISTORY_UPDATE_DROP", 100, 3) -- told again, after a reload for one: the same
+    assert.are.equal(1, #env.GFS_RollDB.history)
+    loot({ [3] = drop(1234) })
+    H.fire("LOOT_HISTORY_UPDATE_DROP", 100, 3)
+    loot({ [3] = drop(1234, "Niwok") })
+    H.fire("LOOT_HISTORY_UPDATE_DROP", 100, 3)
+    local h = env.GFS_RollDB.history
+    assert.are.equal(2, #h)
+    assert.are.equal("Zed", h[1].winner)
+    assert.are.equal("Niwok", h[2].winner)
+  end)
+
+  it("still knows the newer drop of a key once the older one is forgotten", function()
+    loot({ [3] = drop(1234, "Zed") })
+    H.fire("LOOT_HISTORY_UPDATE_DROP", 100, 3)
+    loot({ [3] = drop(5678) })
+    H.fire("LOOT_HISTORY_UPDATE_DROP", 100, 3)
+    ns.SetMaxHistory(1)
+    H.fire("LOOT_HISTORY_UPDATE_DROP", 100, 3)
+    assert.are.equal(1, #env.GFS_RollDB.history)
+    assert.are.equal(5678, env.GFS_RollDB.history[1].itemID)
+  end)
+
+  it("looks at the roll windows once for the events of one frame", function()
+    H.runTimers()
+    H.fire("START_LOOT_ROLL", 7, 60)
+    H.fire("START_LOOT_ROLL", 8, 60)
+    assert.are.equal(1, #H.timers)
+    H.runTimers()
+    H.fire("START_LOOT_ROLL", 9, 60)
+    assert.are.equal(1, #H.timers)
+  end)
+
   it("ignores loot chat while the API is the source", function()
     H.fire("CHAT_MSG_LOOT", "Zed a passé pour : " .. LINK)
     assert.are.equal(0, #env.GFS_RollDB.history)
@@ -128,6 +204,23 @@ describe("chat source", function()
     assert.are.equal("MAGE", r.Panda.class)
     assert.are.equal("greed", r["Niwok Stormfury"].state)
     assert.are.equal("pass", r.Zed.state)
+  end)
+
+  it("keeps one drop for a roll going on while the history is cleared", function()
+    local now = os.time()
+    env.time = function() return now end
+    H.fire("START_LOOT_ROLL", 8, 60)
+    H.fire("CHAT_MSG_LOOT", "Zed a choisi Cupidité pour : " .. LINK)
+    now = now + 1
+    ns.ClearHistory()
+    H.fire("CHAT_MSG_LOOT", "Vous avez choisi Besoin pour : " .. LINK)
+    now = now + 1
+    local d = ns.RC:DropForRoll(8)
+    assert.is_truthy(d)
+    H.fire("CHAT_MSG_LOOT", "Vous avez gagné : " .. LINK)
+    assert.are.equal(d, ns.RC:DropForRoll(8))
+    assert.are.equal("Panda", d.winner)
+    assert.are.equal(1, #env.GFS_RollDB.history)
   end)
 
   it("marks everyone passed", function()

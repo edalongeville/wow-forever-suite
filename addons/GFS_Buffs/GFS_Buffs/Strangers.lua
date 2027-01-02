@@ -96,7 +96,7 @@ function Strangers.Collect(add, gifts, passers)
   for _, one in ipairs(inSight()) do
     local guid, unit = one[1], one[2]
     local gift = gifts and owed[guid] ~= nil
-    local raised = raise and ns.Raise.For(unit)
+    local raised = raise and ns.Raise.For(unit, raise)
     local id = raised or (gift or passers) and verdict(unit, gift)
     local name = ns.FullName(unit)
     if id and name then

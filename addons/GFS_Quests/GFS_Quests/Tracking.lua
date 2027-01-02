@@ -82,8 +82,6 @@ end
 ---------------------------------------------------------------------------
 -- Automatic mode
 ---------------------------------------------------------------------------
-function Tracking.Auto() return ns.db.auto end
-
 function Tracking.SetAuto(on)
   ns.db.auto = on and true or false
   if ns.Button then ns.Button.Refresh() end

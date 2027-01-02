@@ -13,14 +13,19 @@ local function Numbers(text)
   return out
 end
 
--- The fields of a quest's line (their order is in Data.lua).
+-- The fields of a quest's line (their order is in Data.lua). The last quest read is kept: each one is
+-- asked about several times in a row (its level, who can have it, its other choices).
+local lastID, last
 local function Quest(questID)
+  if questID ~= nil and questID == lastID then return last end
   local line = Data.quests[questID]
   if not line then return nil end
   local level, goals, turnIn, races, classes, repeatable, exclusive =
     line:match("^(%d+);([%d,]*);([%d,]*);(%d+);(%d+);(%d);([%d,]*)$")
-  return { level = tonumber(level), goals = goals, turnIn = turnIn, races = tonumber(races),
+  lastID = questID
+  last = { level = tonumber(level), goals = goals, turnIn = turnIn, races = tonumber(races),
     classes = tonumber(classes), repeatable = repeatable == "1", exclusive = exclusive }
+  return last
 end
 
 -- The zones of the quest's current goal, as a set: of its objectives, or of whoever takes it back

@@ -150,11 +150,12 @@ function Alert.Update()
   scan(UNITS)
 end
 
--- UNIT_AURA. Its arguments are secret while auras are.
+-- UNIT_AURA. Its arguments are secret while auras are. It comes for everyone in sight: the others are
+-- left before anything is asked of the game.
 function Alert.AurasChanged(unit, info)
-  if not readable() then return end
-  unit, info = Plain(unit), Plain(info)
-  if not unit or not WATCHED[unit] then return end
+  unit = Plain(unit)
+  if not unit or not WATCHED[unit] or not readable() then return end
+  info = Plain(info)
   if info and not info.isFullUpdate and not info.addedAuras then return end
   scan({ unit })
 end

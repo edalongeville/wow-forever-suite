@@ -76,7 +76,7 @@ function RC:TrimHistory()
   local h = GFS_RollDB.history
   while #h > GFS_RollDB.settings.maxHistory do
     local old = table.remove(h, 1)
-    self.index[old.key] = nil
+    if self.index[old.key] == old then self.index[old.key] = nil end -- a newer drop may have taken its key
   end
 end
 
@@ -149,13 +149,24 @@ function RC:Changed(d) ns.OnDropChanged(d) end
 ---------------------------------------------------------------------------
 -- Source 1: C_LootHistory (preferred). Source 2, the chat, is in Chat.lua.
 ---------------------------------------------------------------------------
-function RC:ReadDrop(encounterID, lootListID)
+
+-- Is the saved drop d the one the game tells about? The history outlives the session, and nothing says that
+-- the game never gives a boss's loot the same key again: another item, or a decided roll that is open again,
+-- is another drop.
+local function SameDrop(d, info)
+  if d.itemID ~= ns.ItemID(info.itemHyperlink) then return false end
+  local decided = info.winner ~= nil or info.allPassed == true
+  return decided or not (d.winner or d.allPassed)
+end
+
+function RC:ReadDrop(encounterID, lootListKey)
   if not (C_LootHistory and C_LootHistory.GetSortedInfoForDrop) then return end
-  local info = C_LootHistory.GetSortedInfoForDrop(encounterID, lootListID)
+  local info = C_LootHistory.GetSortedInfoForDrop(encounterID, lootListKey)
   if not info or not info.itemHyperlink then return end
 
-  local key = "api:" .. encounterID .. ":" .. lootListID
-  local d = self.index[key] or self:NewDrop(key, info.itemHyperlink)
+  local key = "api:" .. encounterID .. ":" .. lootListKey
+  local d = self.index[key]
+  if not d or not SameDrop(d, info) then d = self:NewDrop(key, info.itemHyperlink) end
 
   if not d.encounterName and C_LootHistory.GetInfoForEncounter then
     local enc = C_LootHistory.GetInfoForEncounter(encounterID)
@@ -175,7 +186,7 @@ end
 function RC:ReadEncounter(encounterID)
   if not (C_LootHistory and C_LootHistory.GetSortedDropsForEncounter) then return end
   for _, drop in ipairs(C_LootHistory.GetSortedDropsForEncounter(encounterID) or {}) do
-    if drop.lootListID then self:ReadDrop(encounterID, drop.lootListID) end
+    if drop.lootListKey then self:ReadDrop(encounterID, drop.lootListKey) end
   end
 end
 
@@ -287,6 +298,7 @@ end
 function ns.ClearHistory()
   wipe(GFS_RollDB.history)
   wipe(RC.index)
+  for _, a in pairs(RC.active) do a.dropKey = nil end -- a roll going on is tied to its next drop
   ns.RenderHistory()
   ns.FeedRefresh()
 end

@@ -292,27 +292,26 @@ end
 
 UI.searchCollapsed = {}
 
-function UI:AnyExpanded()
-  if not self.cats then return false end
-  local cats, collapsed = self:ShownCategories()
+local function AnyOpen(cats, collapsed)
   for _, cat in ipairs(cats) do
     if not collapsed[cat.key] then return true end
   end
   return false
 end
 
+function UI:AnyExpanded()
+  if not self.cats then return false end
+  return AnyOpen(self:ShownCategories())
+end
+
 function UI:ToggleAll()
   if not self.cats then return end
-  local collapse = self:AnyExpanded()
   local cats, collapsed = self:ShownCategories()
+  local collapse = AnyOpen(cats, collapsed)
   for _, cat in ipairs(cats) do
     collapsed[cat.key] = collapse or nil
   end
   self:Relayout()
-end
-
-local function UpdateFoldButton()
-  UI.frame.fold:SetNormalTexture(UI:AnyExpanded() and TEX.MINUS or TEX.PLUS)
 end
 
 -- Category titles: +/- toggle, "Title (n)", the trash value on the right, a separator line above.
@@ -415,7 +414,7 @@ function UI:Relayout(resizing)
   end
   self:UpdateTabs() -- the labels or icons depend on the width
   if resizing then return end
-  UpdateFoldButton()
+  f.fold:SetNormalTexture(AnyOpen(cats, collapsed) and TEX.MINUS or TEX.PLUS)
   self:UpdateButtons()
 end
 

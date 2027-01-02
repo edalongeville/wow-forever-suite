@@ -1,5 +1,5 @@
 -- /gfsbags, its diagnostics for checking in game, and the add-on menu entry.
-local ADDON, ns = ...
+local _, ns = ...
 local L = ns.L
 
 ------------------------------------------------------------------------------------------------
@@ -7,8 +7,7 @@ local L = ns.L
 
 -- /gfsbags status: the bag windows found, the bags, and the state of each feature.
 local function Status()
-  local version = ns.Try(C_AddOns and C_AddOns.GetAddOnMetadata or _G.GetAddOnMetadata, ADDON, "Version")
-  ns.Print("version " .. tostring(version) .. ", window " .. (ns.UI.frame:IsShown() and "shown" or "hidden"))
+  ns.Print("version " .. ns.Options.Version() .. ", window " .. (ns.UI.frame:IsShown() and "shown" or "hidden"))
   local frames = ns.GameBagsStatus()
   ns.Print(#frames .. " bag windows found")
   for _, line in ipairs(frames) do ns.Print(line) end

@@ -12,11 +12,10 @@ function Raise.Spell()
   return id and Book.Rank(id)
 end
 
--- The spell for a unit, nil unless it lies dead in reach with nobody raising it yet. Nothing for a
--- released spirit: the game tells where it is, not where the body lies.
-function Raise.For(unit)
-  local id = Raise.Spell()
-  if not id or Book.Unusable(id) then return nil end
+-- The player's spell (Raise.Spell) for a unit, nil unless it lies dead in reach with nobody raising it
+-- yet. Nothing for a released spirit: the game tells where it is, not where the body lies.
+function Raise.For(unit, id)
+  if Book.Unusable(id) then return nil end
   local _, why = Others.Reachable(unit)
   if why ~= "DEAD" or Read(UnitIsGhost, unit) == true or Read(UnitIsFeignDeath, unit) == true
     or Read(UnitHasIncomingResurrection, unit) == true or not Others.InRange(id, unit) then
@@ -26,9 +25,10 @@ function Raise.For(unit)
 end
 
 function Raise.Collect(add)
-  if not Raise.Spell() then return end
+  local spell = Raise.Spell()
+  if not spell then return end
   for _, unit in ipairs(Others.Units()) do
-    local id = Raise.For(unit)
+    local id = Raise.For(unit, spell)
     if id then
       add({ key = "raise:" .. (ns.FullName(unit) or unit), unit = unit, spell = id, rank = "raise" })
     end

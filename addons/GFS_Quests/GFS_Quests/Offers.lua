@@ -175,11 +175,21 @@ local function Within(map, continent)
   return false
 end
 
+-- The maps of a continent where quests are taken, kept once the game has told: they never move.
+local mapsOf = {}
+local function Maps(continent)
+  if mapsOf[continent] then return mapsOf[continent] end
+  local maps = {}
+  for map in pairs(ByMap()) do
+    if Within(map, continent) then maps[#maps + 1] = map end
+  end
+  if #maps > 0 then mapsOf[continent] = maps end
+  return maps
+end
+
 -- The same, for every map of a continent.
 function Offers.LookContinent(continent, grey)
   local places, me = {}, Me()
-  for map in pairs(ByMap()) do
-    if Within(map, continent) then Collect(places, map, grey, me) end
-  end
+  for _, map in ipairs(Maps(continent)) do Collect(places, map, grey, me) end
   return Sorted(places)
 end

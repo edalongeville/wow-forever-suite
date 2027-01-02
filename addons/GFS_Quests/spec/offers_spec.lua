@@ -118,6 +118,21 @@ describe("the world map", function()
     assert.are.same({ 20, 1, true }, { pin.icon._w, pin.icon._alpha, pin.icon._clicks })
   end)
 
+  it("asks which maps a continent holds once", function()
+    local ns = load()
+    local ask, asked = _G.C_Map.GetMapInfo, 0
+    _G.C_Map.GetMapInfo = function(id)
+      asked = asked + 1
+      return ask(id)
+    end
+    assert.are.equal(1, #ns.Offers.LookContinent(1))
+    assert.is_true(asked > 0)
+    asked = 0
+    assert.are.equal(1, #ns.Offers.LookContinent(1))
+    assert.are.equal(0, asked)
+    assert.are.same({}, ns.Offers.LookContinent(20)) -- a region holds none
+  end)
+
   it("has no quest nor button on the map of Azeroth, nor those of another continent", function()
     local ns = load({ db = { offers = true } })
     H.MAPS[947] = { name = "Azeroth", mapType = 1, parentMapID = 0 }

@@ -389,6 +389,21 @@ describe("what the characters own, in game", function()
       assert.same({}, GFS_BagsCharDB.collapsed)
     end)
 
+    it("looks through what the characters own once for each layout, or click on +/-", function()
+      twoCharacters()
+      ToggleAllBags(); H.runTimers()
+      search("herb")
+      local elsewhere, asked = ns.Search.Elsewhere, 0
+      ns.Search.Elsewhere = function(...)
+        asked = asked + 1
+        return elsewhere(...)
+      end
+      ns.UI:Relayout()
+      assert.equal(1, asked)
+      ns.UI:ToggleAll() -- what is open, then the new layout
+      assert.equal(3, asked)
+    end)
+
     it("shows no list without a match, nor once the field is cleared", function()
       twoCharacters()
       ToggleAllBags(); H.runTimers()
